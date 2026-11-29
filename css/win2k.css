@@ -461,6 +461,11 @@ input.w2k:focus{outline:0}
     inset  1px  1px 0 var(--shadow),
     inset -1px -1px 0 var(--hilite);
 }
+/* the taskbar's other toolbars, each a separator, its title, and its buttons or field */
+#tbbands{display:flex;align-items:flex-start;flex:0 0 auto;height:30px;overflow:hidden}
+.tbband{display:flex;align-items:flex-start;flex:0 0 auto}
+.tbband .tbtitle{margin-top:9px;padding:0 4px 0 0;white-space:nowrap;line-height:12px}
+.tbband .tbaddr{margin:5px 4px 0 0;width:120px}
 #tasks{
   flex:1 1 auto;
   min-width:0;
@@ -620,6 +625,15 @@ input.w2k:focus{outline:0}
 }
 .menu.hidden{display:none}
 
+/* The emulator's own menu, for the space outside the screen. It belongs to the page, not
+   the machine, so it is drawn in the page's plain style rather than the machine's. */
+#emu-menu{position:fixed;z-index:20000;background:#fff;color:#222;border:1px solid #999;
+  box-shadow:0 2px 8px rgba(0,0,0,.35);padding:4px 0;font:13px system-ui,sans-serif;min-width:160px}
+#emu-menu.hidden{display:none}
+#emu-menu .emu-opt{padding:5px 14px 5px 26px;cursor:pointer;position:relative}
+#emu-menu .emu-opt:hover{background:#e8eef8}
+#emu-menu .emu-opt.on::before{content:"\2713";position:absolute;left:9px}
+
 /* ---------- tooltips ---------- */
 
 /* the system tooltip: info-background yellow, a black hairline border, the UI font; it
@@ -698,6 +712,153 @@ input.w2k:focus{outline:0}
 }
 .mitem.checked:hover::before{background:#fff}
 .mitem.has-sub.dis::after{background:var(--shadow)}
+/* the default command is in bold; a shortcut key sits at the right */
+.mitem.mdef .mlabel{font-weight:bold}
+.mitem .mkey{margin-left:24px;white-space:nowrap}
+
+/* ---------- form controls ---------- */
+
+/* Check boxes and option buttons in the classic faces, sprites drawn pixel by pixel, so
+   no browser control ever shows inside the machine. */
+#screen input[type=checkbox]{
+  -webkit-appearance:none;appearance:none;
+  flex:0 0 13px;width:13px;height:13px;margin:0;vertical-align:-3px;background:#fff;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face);
+}
+#screen input[type=checkbox]:checked{background:#fff url(../assets/ui/check.png) no-repeat 3px 3px}
+#screen input[type=checkbox]:disabled{background-color:var(--face)}
+#screen input[type=checkbox]:disabled:checked{background-image:url(../assets/ui/check-dis.png)}
+#screen input[type=radio]{
+  -webkit-appearance:none;appearance:none;
+  flex:0 0 12px;width:12px;height:12px;margin:0;vertical-align:-2px;
+  background:url(../assets/ui/radio.png) no-repeat;
+}
+#screen input[type=radio]:checked{background-image:url(../assets/ui/radio-on.png)}
+#screen input[type=checkbox]:focus,#screen input[type=radio]:focus{outline:none}
+
+/* the white sunken field every text box and list uses */
+.w2k-field{height:19px;padding:0 4px;background:#fff;border:0;outline:0;font:inherit;color:#000;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+.w2k-field[readonly]{background:var(--face)}
+
+/* the panels the shell's own dialogs are laid out with */
+.sh-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:8px;
+  background:var(--face)}
+.sh-row{display:flex;align-items:center;gap:6px}
+.sh-grow{flex:1 1 auto;min-width:0}
+.sh-btns{display:flex;justify-content:flex-end;gap:6px}
+.sh-btns button{min-width:75px}
+.sh-text{white-space:pre-wrap;line-height:14px}
+.sh-group{border:1px solid var(--shadow);box-shadow:1px 1px 0 var(--hilite),inset 1px 1px 0 var(--hilite);
+  padding:4px 8px 8px;display:flex;flex-direction:column;gap:6px}
+.sh-group legend{padding:0 2px}
+.sh-list{background:#fff;overflow:auto;padding:1px;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+.sh-opt{display:flex;align-items:center;gap:4px;padding:1px 3px;white-space:nowrap;line-height:14px;
+  cursor:default}
+.sh-opt img{flex:0 0 auto}
+.sh-opt.sel{background:var(--sel);color:#fff}
+.sh-opt.head{font-weight:bold}
+/* list columns, for the lists that have them: a heading row and fixed widths */
+.sh-cols{display:flex;background:var(--face)}
+.sh-cols div,.sh-opt .c{flex:0 0 auto;overflow:hidden;white-space:nowrap;padding:0 4px}
+.sh-cols div{height:18px;line-height:16px;box-shadow:inset -1px -1px 0 var(--dark),
+  inset 1px 1px 0 var(--hilite),inset -2px -2px 0 var(--shadow)}
+.sh-opt .c{padding:0 4px 0 1px}
+.sh-num{text-align:right}
+
+/* property sheet tabs: the one in front is taller and runs into the page below it */
+.sh-tabs{display:flex;padding-left:2px;position:relative;z-index:1;margin-bottom:-2px}
+.sh-tab{height:18px;padding:0 8px;line-height:16px;margin-top:2px;cursor:default;background:var(--face);
+  box-shadow:inset 1px 1px 0 var(--hilite),inset -1px 0 0 var(--dark),inset -2px 0 0 var(--shadow)}
+.sh-tab.on{height:20px;margin:0 -2px;padding:0 10px;line-height:18px}
+.sh-page{flex:1 1 auto;min-height:0;position:relative;padding:10px;display:flex;flex-direction:column;
+  gap:8px;box-shadow:inset 1px 1px 0 var(--hilite),inset -1px -1px 0 var(--dark),
+  inset -2px -2px 0 var(--shadow)}
+
+/* a slider: a sunken channel and a raised thumb, moved by dragging or clicking */
+.sh-slider{position:relative;cursor:default}
+.sh-slider .chan{position:absolute;background:#fff;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+.sh-slider.h .chan{left:5px;right:5px;top:8px;height:4px}
+.sh-slider.v .chan{top:5px;bottom:5px;left:9px;width:4px}
+.sh-slider .thumb{position:absolute;background:var(--face);
+  box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--hilite),inset -2px -2px 0 var(--shadow)}
+.sh-slider.h .thumb{top:0;width:11px;height:21px}
+.sh-slider.v .thumb{left:0;width:21px;height:11px}
+
+/* a drop-down list: the field, its arrow button inside the frame, and the list that
+   hangs under it on the screen */
+.sh-combo{height:19px;display:flex;align-items:center;padding:0 2px 0 4px;background:#fff;min-width:0;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+.sh-combo span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+.sh-combo .sh-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;
+  background:var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat 4px 5px;
+  box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),
+             inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
+.sh-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000}
+.sh-popopt{padding:1px 3px;white-space:nowrap;overflow:hidden;line-height:14px;cursor:default}
+.sh-popopt.sel{background:var(--sel);color:#fff}
+.sh-title{font-weight:bold}
+.sh-bold{font-weight:bold}
+
+/* Search: the criteria on the left, what was found on the right */
+.se-wrap{position:absolute;inset:0 0 20px 0;display:flex;gap:4px;padding:2px;background:var(--face)}
+.se-pane{flex:0 0 180px;display:flex;flex-direction:column;gap:4px;padding:4px}
+.se-head{font-weight:bold;padding-bottom:4px}
+.se-res{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:#fff;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face);padding:2px}
+.se-res .se-list{flex:1 1 auto;box-shadow:none;padding:0}
+.se-wrap + .statusbar{position:absolute;left:0;right:0;bottom:0}
+
+/* Task Manager's meters */
+.tm-meter{flex:0 0 56px;height:60px}
+.sh-lcd canvas{display:block;image-rendering:pixelated}
+
+/* the month Date/Time Properties picks the day from */
+.dt-cal{display:grid;grid-template-columns:repeat(7,22px);background:#fff;padding:2px;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+.dt-c{height:16px;line-height:16px;text-align:center;cursor:default}
+.dt-h{background:var(--shadow);color:#fff}
+.dt-d.sel{background:var(--sel);color:#fff}
+
+/* the black display Task Manager draws its meters and graphs in */
+.sh-lcd{background:#000;position:relative;overflow:hidden;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset -1px -1px 0 var(--hilite)}
+
+/* ---------- the Folders bar ---------- */
+
+/* One row per visible folder. Each level of depth is a 19px cell; the dotted lines down
+   and across are drawn as 1px dots on whole pixels, and the box holds a plus or a minus. */
+.tr-pane{flex:0 0 170px;display:flex;flex-direction:column;margin:0 0 0 2px;min-height:0}
+.tr-head{height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 4px}
+.tr-head button{width:16px;height:14px;border:0;background:var(--face) url(../assets/ui/btn-close.png) no-repeat center;
+  cursor:default}
+.tr-list{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;padding:2px 0;
+  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
+             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+.tr-row{display:flex;align-items:center;height:18px;white-space:nowrap;cursor:default}
+.tr-cell{flex:0 0 19px;align-self:stretch;position:relative}
+.tr-cell.v::before,.tr-cell.t::before,.tr-cell.l::before{content:"";position:absolute;left:9px;width:1px;
+  background:repeating-linear-gradient(to bottom,#808080 0 1px,transparent 1px 2px)}
+.tr-cell.v::before,.tr-cell.t::before{top:0;bottom:0}
+.tr-cell.l::before{top:0;height:9px}
+.tr-cell.t::after,.tr-cell.l::after{content:"";position:absolute;left:10px;top:9px;width:8px;height:1px;
+  background:repeating-linear-gradient(to right,transparent 0 1px,#808080 1px 2px)}
+.tr-box{position:absolute;left:5px;top:5px;width:9px;height:9px;background:#fff;border:1px solid #808080;z-index:1}
+.tr-box::before{content:"";position:absolute;left:1px;top:3px;width:5px;height:1px;background:#000}
+.tr-box.plus::after{content:"";position:absolute;left:3px;top:1px;width:1px;height:5px;background:#000}
+.tr-row img{flex:0 0 16px;margin-right:3px}
+.tr-row span{padding:0 2px;line-height:14px}
+.tr-row.sel span{background:var(--sel);color:#fff}
+.tr-split{flex:0 0 4px}
 
 
 /* ---------- dragging files ---------- */
@@ -859,6 +1020,15 @@ input.w2k:focus{outline:0}
 .cur3 #screen .r-e, .cur3 #screen .r-w { cursor: url(../assets/cursors/size-ew@3x.png) 24 12, ew-resize; }
 .cur3 #screen .r-nw, .cur3 #screen .r-se { cursor: url(../assets/cursors/size-nwse@3x.png) 24 24, nwse-resize; }
 .cur3 #screen .r-ne, .cur3 #screen .r-sw { cursor: url(../assets/cursors/size-nesw@3x.png) 24 24, nesw-resize; }
+
+/* Move and Size from a window menu: the whole screen shows the four-way arrow, or the
+   corner arrows, until the window is put down */
+#screen.tracking-move, #screen.tracking-move * { cursor: url(../assets/cursors/move.png) 7 7, move; }
+#screen.tracking-size, #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse.png) 8 8, nwse-resize; }
+.cur2 #screen.tracking-move, .cur2 #screen.tracking-move * { cursor: url(../assets/cursors/move@2x.png) 14 14, move; }
+.cur2 #screen.tracking-size, .cur2 #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse@2x.png) 16 16, nwse-resize; }
+.cur3 #screen.tracking-move, .cur3 #screen.tracking-move * { cursor: url(../assets/cursors/move@3x.png) 21 21, move; }
+.cur3 #screen.tracking-size, .cur3 #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse@3x.png) 24 24, nwse-resize; }
 
 /* ---------- volume control ---------- */
 #volpanel{

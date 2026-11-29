@@ -43,6 +43,7 @@ var WM = (function () {
       title: opts.title || '',
       icon: opts.icon || 'assets/ui/pumpkin16.png',
       resizable: opts.resizable !== false,
+      dialog: !!opts.dialog,
       app: opts.app || null,        /* which registry entry opened it, for pinning */
       minWidth: opts.minWidth || 180,
       minHeight: opts.minHeight || 100,
@@ -95,9 +96,28 @@ var WM = (function () {
     bCls.setAttribute('data-tip', 'Close');
     bCls.onclick = function (ev) { ev.stopPropagation(); close(win); };
     tb.ondblclick = function (ev) {
-      if (ev.target.closest('.tbtn')) return;
+      if (ev.target.closest('.tbtn') || ev.target === ic) return;
       if (win.resizable) toggleMax(win);
     };
+
+    /* The window menu: right-click the title bar, or click the icon at its left, which
+       drops it from just under the icon. Double-clicking the icon closes the window. */
+    tb.addEventListener('contextmenu', function (ev) {
+      if (ev.target.closest('.tbtn')) return;
+      ev.preventDefault();
+      ev.stopPropagation();
+      focus(win);
+      var p = toScreenPoint(ev.clientX, ev.clientY);
+      sysMenu(win, p.x, p.y);
+    });
+    ic.addEventListener('mousedown', function (ev) { ev.stopPropagation(); focus(win); });
+    ic.onclick = function (ev) {
+      ev.stopPropagation();
+      var r = ic.getBoundingClientRect();
+      var p = toScreenPoint(r.left, r.bottom);
+      sysMenu(win, p.x - 2, p.y + 2);
+    };
+    ic.ondblclick = function (ev) { ev.stopPropagation(); Menu.hide(); close(win); };
 
     /* optional menu bar */
     if (opts.menu && opts.menu.length) {
@@ -272,10 +292,105 @@ var WM = (function () {
     return sr.width / SCREEN_W;
   }
 
+  function toScreenPoint(cx, cy) {
+    var sr = document.getElementById('screen').getBoundingClientRect();
+    var s = sr.width / SCREEN_W;
+    return { x: Math.round((cx - sr.left) / s), y: Math.round((cy - sr.top) / s) };
+  }
+
+  /* The window menu, the same from the title bar, the icon and the window's taskbar
+     button. A dialog's has only Move and Close, as a message box's does. */
+  function sysMenu(win, x, y) {
+    var items;
+    if (win.dialog) {
+      items = [
+        { label: 'Move', action: function () { track(win, 'move'); } },
+        '-',
+        { label: 'Close', bold: true, action: function () { close(win); } }
+      ];
+    } else {
+      items = [
+        { label: 'Restore', disabled: !win.minimized && !win.maximized, action: function () {
+          if (win.minimized) { restore(win); focus(win); }
+          else if (win.maximized) toggleMax(win);
+        } },
+        { label: 'Move', disabled: win.maximized || win.minimized,
+          action: function () { track(win, 'move'); } },
+        { label: 'Size', disabled: win.maximized || win.minimized || !win.resizable,
+          action: function () { track(win, 'size'); } },
+        { label: 'Minimize', disabled: win.minimized, action: function () { minimize(win); } },
+        { label: 'Maximize', disabled: win.maximized || !win.resizable, action: function () {
+          if (win.minimized) { restore(win); focus(win); }
+          toggleMax(win);
+        } },
+        '-',
+        { label: 'Close', bold: true, action: function () { close(win); } }
+      ];
+    }
+    Menu.show(x, y, items);
+  }
+
+  /* Move and Size from the window menu: the window follows the pointer without a button
+     held, the arrow keys nudge it, and a click or Enter puts it down where it is. Escape
+     puts it back. Size moves the bottom right corner. */
+  function track(win, kind) {
+    focus(win);
+    var e = win.el, scr = document.getElementById('screen');
+    var x0 = parseInt(e.style.left, 10) || 0, y0 = parseInt(e.style.top, 10) || 0;
+    var w0 = e.offsetWidth, h0 = e.offsetHeight;
+    var ref = null, dx = 0, dy = 0;
+    scr.classList.add(kind === 'move' ? 'tracking-move' : 'tracking-size');
+
+    function apply() {
+      if (kind === 'move') {
+        var nx = Math.max(-(w0 - 60), Math.min(x0 + dx, SCREEN_W - 60));
+        var ny = Math.max(0, Math.min(y0 + dy, DESK_H - 20));
+        e.style.left = nx + 'px';
+        e.style.top = ny + 'px';
+      } else {
+        e.style.width = Math.max(win.minWidth, w0 + dx) + 'px';
+        e.style.height = Math.max(win.minHeight, h0 + dy) + 'px';
+        if (win.onResize) win.onResize(win);
+      }
+    }
+    function onMove(ev) {
+      var s = screenScale(), p = { x: ev.clientX / s, y: ev.clientY / s };
+      if (!ref) { ref = { x: p.x - dx, y: p.y - dy }; return; }
+      dx = Math.round(p.x - ref.x);
+      dy = Math.round(p.y - ref.y);
+      apply();
+    }
+    function done(keep) {
+      document.removeEventListener('mousemove', onMove, true);
+      document.removeEventListener('mousedown', onDown, true);
+      document.removeEventListener('keydown', onKey, true);
+      scr.classList.remove('tracking-move', 'tracking-size');
+      if (!keep) { dx = 0; dy = 0; apply(); }
+    }
+    function onDown(ev) { ev.preventDefault(); ev.stopPropagation(); done(true); }
+    function onKey(ev) {
+      ev.preventDefault();
+      ev.stopPropagation();
+      var step = 8;
+      if (ev.key === 'Escape') { done(false); return; }
+      if (ev.key === 'Enter') { done(true); return; }
+      if (ev.key === 'ArrowLeft') dx -= step;
+      else if (ev.key === 'ArrowRight') dx += step;
+      else if (ev.key === 'ArrowUp') dy -= step;
+      else if (ev.key === 'ArrowDown') dy += step;
+      else return;
+      if (ref) ref = null;              /* the pointer picks up again from here */
+      apply();
+    }
+    document.addEventListener('mousemove', onMove, true);
+    document.addEventListener('mousedown', onDown, true);
+    document.addEventListener('keydown', onKey, true);
+  }
+
   function dragMove(win, handle) {
     handle.addEventListener('mousedown', function (ev) {
       if (ev.button !== 0) return;
-      if (ev.target.closest('.tbtn')) return;
+      if (ev.target.closest('.tbtn') || ev.target.classList.contains('ticon')) return;
       if (win.maximized) return;
       ev.preventDefault();
       var s = screenScale();
@@ -349,7 +464,7 @@ var WM = (function () {
   return {
     init: init, open: open, close: close, focus: focus, find: find,
     setTitle: setTitle, setIcon: setIcon, minimize: minimize, restore: restore,
-    blurAll: blurAll, screenScale: screenScale,
+    blurAll: blurAll, screenScale: screenScale, sysMenu: sysMenu,
     toggleMax: toggleMax, place: place,
     taskMenu: null,               /* the shell sets this; see taskButtonMenu */
     get list() { return wins; }
@@ -442,7 +557,12 @@ var Tip = (function () {
 
 var Menu = (function () {
   var box;
-  function init() { box = document.getElementById('ctxmenu'); }
+  /* A menu never takes the keyboard focus, so choosing from one leaves the text box or
+     rename field that was being edited still being edited, as real menus do. */
+  function init() {
+    box = document.getElementById('ctxmenu');
+    box.addEventListener('mousedown', function (e) { e.preventDefault(); });
+  }
 
   /* Rows are built by Flyout, so a context menu entry can carry an `items` array and
      cascade exactly like a Start menu one. */

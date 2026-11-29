@@ -123,8 +123,9 @@ Things worth knowing if you touch this:
 ## Scaling
 
 Whole-pixel scaling by default: 1x, 2x, 3x depending on the window, never anything in
-between, because a fractional scale resamples the sprites and the type. Right click the
-desktop to switch to stretch-to-fit; the choice is remembered.
+between, because a fractional scale resamples the sprites and the type. Right-click the
+black space around the screen to switch to stretch-to-fit; the choice is remembered. The
+setting belongs to the page, not the machine, so it is not in any of the machine's menus.
 
 Two traps, both of which produced soft, bumpy sprite edges at 2x before they were fixed:
 
@@ -156,6 +157,9 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/run.png`, `find.png`, `help.png`, `shutdown.png` | the 32px block of the Windows 98 sheet |
 | `assets/icons/folder16.png`, `file16.png` | the 16px block of the same sheet |
 | `assets/icons/finder32.png` | the supplied 16px Finder icon at an exact 2x, which is lossless for pixel art |
+| `assets/icons/desktop16.png`, `taskmgr16.png`, `taskmgr32.png`, `clock16.png`, `volctl16.png`, `multimedia16.png`, `multimedia32.png`, `search16.png`, `search32.png`, `folder-open16.png` | copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`desktop-4`, `computer_taskmgr-1` and `-0`, `clock-0`, `mixer_sound-1`, `multimedia-5` and `-0`, `search_file-2` and `-1`, `directory_open_cool-4`) |
+| `assets/ui/check.png`, `check-dis.png`, `radio.png`, `radio-on.png` | the check mark and option button faces, drawn pixel by pixel so no browser control shows inside the machine |
+| `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore

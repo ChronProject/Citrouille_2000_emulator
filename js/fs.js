@@ -262,14 +262,112 @@ var FS = (function () {
     return true;
   }
 
-  /* a new empty item in a folder, named the way the shell names them */
+  /* A new empty item in a folder, named the way the shell names them. A new picture or
+     sound is an empty file of that type: it opens, but there is nothing in it. */
+  var NEW_KINDS = {
+    folder: function () { return folder('New Folder'); },
+    txt: function () { return file('New Text Document.txt', 'txt', 0, ''); },
+    bmp: function () { var f = file('New Bitmap Image.bmp', 'bmp', 0); f.empty = true; return f; },
+    wav: function () { var f = file('New Wave Sound.wav', 'wav', 1); f.empty = true; return f; }
+  };
+
   function createIn(destPath, kind) {
     var dest = resolve(destPath);
-    if (!dest || dest.type !== 'folder') return null;
-    var node = kind === 'folder' ? folder('New Folder') : file('New Text Document.txt', 'txt', 0, '');
+    if (!dest || dest.type !== 'folder' || !NEW_KINDS[kind]) return null;
+    var node = NEW_KINDS[kind]();
     node.name = uniqueName(dest, node.name);
     dest.children.push(node);
     return node.name;
+  }
+
+  /* Copies one item into a folder, which is what Send To does across drives. Undo takes
+     the copy away again. */
+  function copyTo(fromPath, destPath) {
+    var src = resolve(fromPath), dest = resolve(destPath);
+    if (!src || !dest || dest.type !== 'folder') return false;
+    if ((destPath + '\\').indexOf(fromPath + '\\') === 0) return false;
+    var made = cloneNode(src);
+    delete made.from;
+    if (!add(destPath, made)) return false;
+    record({ label: 'Copy', revert: function () {
+      var d = resolve(destPath);
+      var i = d ? d.children.indexOf(made) : -1;
+      if (i >= 0) d.children.splice(i, 1);
+    } });
+    return true;
+  }
+
+  /* everything under a folder whose name has the words in it, and whose text has the
+     other words in it when they are given, for Search; both ignore case */
+  function search(lookIn, named, containing) {
+    var start = resolve(lookIn);
+    var out = [];
+    var want = String(named || '').toLowerCase().trim();
+    var has = String(containing || '').toLowerCase();
+    /* * and ? are wildcards, the way the real box takes them */
+    var re = null;
+    if (/[*?]/.test(want)) {
+      re = new RegExp('^' + want.replace(/[.+^${}()|[\]\\]/g, '\\$&')
+                                .replace(/\*/g, '.*').replace(/\?/g, '.') + '$');
+    }
+    function nameOk(n) {
+      if (!want) return true;
+      var s = n.toLowerCase();
+      return re ? re.test(s) : s.indexOf(want) >= 0;
+    }
+    function textOk(n) {
+      if (!has) return true;
+      return n.type === 'file' && typeof n.body === 'string' && n.body.toLowerCase().indexOf(has) >= 0;
+    }
+    function walkIn(node, path) {
+      (node.children || []).forEach(function (c) {
+        var p = path + '\\' + c.name;
+        if (nameOk(c.name) && textOk(c)) out.push({ node: c, path: p });
+        if (c.type === 'folder') walkIn(c, p);
+      });
+    }
+    if (start && start.type === 'folder') walkIn(start, lookIn.replace(/\\$/, ''));
+    return out;
+  }
+
+  /* ---------- drives ---------- */
+
+  /* A: takes floppies and D: takes compact discs; the rest are fixed disks. A compact
+     disc with nothing on it is no disc at all, so an empty D: is a drive with nothing in
+     it, and the shell says it is not ready. Eject takes the disc out, and pressing it
+     again closes the tray with the disc back in. */
+  function driveKind(key) {
+    key = String(key || '').toUpperCase();
+    return key === 'A:' ? 'floppy' : key === 'D:' ? 'cd' : 'fixed';
+  }
+
+  var trays = {};
+  function hasDisc(key) {
+    if (driveKind(key) !== 'cd') return true;
+    var d = root[key.toUpperCase()];
+    return !trays[key.toUpperCase()] && !!d && d.children.length > 0;
+  }
+
+  function eject(key) {
+    key = key.toUpperCase();
+    var d = root[key];
+    if (!d) return;
+    if (trays[key]) { d.children = trays[key]; delete trays[key]; }
+    else { trays[key] = d.children; d.children = []; }
+  }
+
+  /* the drive a path is on, when that drive has nothing in it to read */
+  function notReady(path) {
+    var key = String(path || '').split('\\')[0].toUpperCase();
+    return !!key && driveKind(key) === 'cd' && !hasDisc(key) ? key : null;
+  }
+
+  /* Format wipes a floppy; there is nothing to undo it with, the same as the real one */
+  function formatDrive(key) {
+    var d = root[key.toUpperCase()];
+    if (!d) return false;
+    d.children = [];
+    return true;
   }
 
   /* ---------- the Recycle Bin ---------- */
@@ -498,6 +596,16 @@ var FS = (function () {
     return node.type === 'folder' ? null : (assoc(node).open || null);
   }
 
+  /* Open With's "Always use this program": the type now opens in that program. A type
+     the machine did not know becomes one, named the way the shell names unknown types. */
+  function setOpener(ext, appId) {
+    ext = String(ext || '').toLowerCase();
+    if (!ext) return;
+    if (!ASSOC[ext]) ASSOC[ext] = { icon: I + 'file16.png', big: I + 'file32.png',
+                                    type: ext.toUpperCase() + ' File' };
+    ASSOC[ext].open = appId;
+  }
+
   /* The icon for a location: My Computer, a drive, or a folder. Pass big for the 32px
      face, which is what Explorer's large icons view and the desktop draw. */
   function iconForPath(path, big) {
@@ -632,7 +740,10 @@ var FS = (function () {
     typeOf: typeOf, openerFor: openerFor, isBinary: isBinary, iconForPath: iconForPath,
     menuIconFor: menuIconFor,
     folder: folder, file: file, sound: sound, shortcut: shortcut,
-    createShortcut: createShortcut, extOf: extOf,
+    createShortcut: createShortcut, extOf: extOf, copyTo: copyTo, search: search,
+    setOpener: setOpener, ensureFolder: ensureFolder,
+    driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,
+    formatDrive: formatDrive,
     sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize,
     add: add, move: move, removeAt: removeAt, rename: rename, createIn: createIn,
     setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,

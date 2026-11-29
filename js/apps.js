@@ -63,6 +63,11 @@ var APPS = (function () {
       return openNode(t, node.target, inFolder);
     }
     if (node.type === 'folder') {
+      var empty = FS.notReady(path);
+      if (empty) {
+        SHELL.notReady(empty, function () { openNode(node, path, inFolder); });
+        return null;
+      }
       if (inFolder) { inFolder(path); return null; }
       return explorer(path);
     }
@@ -77,9 +82,10 @@ var APPS = (function () {
      shell words them: a program's shortcut gives the program's description, or the folder
      the program is in when it has none; a shortcut to anything else gives where that is,
      a program file its description and maker, and any other file its type and size.
-     Folders have none. */
+     A folder has only the comment Customize This Folder gave it, if any. */
   function infoTip(node) {
-    if (!node || node.type === 'folder') return '';
+    if (!node) return '';
+    if (node.type === 'folder') return node.comment || '';
     var app = node.app && registry[node.app];
     if (app && node.kind === 'exe') {
       return 'Description: ' + app.label + '\nCompany: Citrouille Corporation' +
@@ -106,15 +112,24 @@ var APPS = (function () {
 
   /* ================= Explorer ================= */
 
-  function explorer(path, id, title, icon, appId) {
+  /* Explore: the same window with the Folders bar open, always a new one */
+  var exploreCount = 0;
+  function explore(path) {
+    exploreCount++;
+    return explorer(path || '', 'explore:' + exploreCount, null, null, null, { tree: true });
+  }
+
+  function explorer(path, id, title, icon, appId, opts) {
     var wid = id || ('explorer:' + path);
     var w = WM.find(wid);
     if (w) { WM.restore(w); WM.focus(w); return w; }
 
     /* view is large, small, list or details; sort and desc are Arrange Icons and the
-       Details headings; back and fwd are the places Back and Forward go to */
+       Details headings; back and fwd are the places Back and Forward go to; tree is the
+       Folders bar and open the branches of it that are expanded */
     var state = { path: path || '', view: 'small', sel: {}, anchor: -1,
-                  sort: 'name', desc: false, back: [], fwd: [] };
+                  sort: 'name', desc: false, back: [], fwd: [],
+                  tree: !!(opts && opts.tree), open: {} };
     var cleanups = [];      /* drop targets for the rows on show, replaced every render */
     var winDrops = [];      /* drop targets that last as long as the window */
 
@@ -124,7 +139,7 @@ var APPS = (function () {
       app: appId || 'file-explorer',
       title: title || 'My Computer',
       icon: icon || (ICON + 'my-computer.png'),
-      width: 480, height: 340,
+      width: state.tree ? 600 : 480, height: state.tree ? 380 : 340,
       minWidth: 260, minHeight: 180,
       onClose: function () {
         cleanups.concat(winDrops).forEach(function (f) { f(); });
@@ -154,9 +169,21 @@ var APPS = (function () {
           '<button class="tb-btn tb-solo ex-up" data-tip="Up"><img alt=""></button>' +
           '<span class="tb-sep"></span>' +
           '<input class="ex-path" spellcheck="false"></div>' +
-          '<div class="ex-list"></div>' +
+          '<div class="ex-main"><div class="tr-pane"><div class="tr-head"><span>Folders</span>' +
+          '<button class="tr-close" data-tip="Close"></button></div><div class="tr-list"></div></div>' +
+          '<div class="tr-split"></div><div class="ex-list"></div></div>' +
           '<div class="statusbar"><span class="grow ex-count"></span><span class="ex-free">Citrouille</span></div>';
         body.appendChild(el);
+        var treePane = el.querySelector('.tr-pane'), treeList = el.querySelector('.tr-list');
+        var treeSplit = el.querySelector('.tr-split');
+        el.querySelector('.tr-close').onclick = function () { state.tree = false; render(); };
+
+        /* Find Target and Open Containing Folder pick the item they were after */
+        win.selectName = function (name) {
+          state.sel = {};
+          state.sel[name] = true;
+          render();
+        };
 
         var list = el.querySelector('.ex-list');
         var pathEl = el.querySelector('.ex-path');
@@ -253,6 +280,12 @@ var APPS = (function () {
         function viewItems() {
           var icons = state.view === 'large' || state.view === 'small';
           return [
+            { label: 'Explorer Bar', items: [
+              { label: 'Search', action: function () { SHELL.search(state.path); } },
+              { label: 'Folders', checked: state.tree, action: function () {
+                state.tree = !state.tree; render(); } }
+            ] },
+            '-',
             { label: 'Large Icons', checked: state.view === 'large',
               action: function () { setView('large'); } },
             { label: 'Small Icons', checked: state.view === 'small',
@@ -271,11 +304,15 @@ var APPS = (function () {
           ];
         }
 
+        /* The icons in a folder window flow on the grid, so they are always arranged:
+           Auto Arrange is on and stays on, greyed so it reads as a setting in force. */
         function arrangeItems() {
           return [
             { label: 'by Name', action: function () { setSort('name', false); } },
             { label: 'by Type', action: function () { setSort('type', false); } },
-            { label: 'by Size', action: function () { setSort('size', false); } }
+            { label: 'by Size', action: function () { setSort('size', false); } },
+            '-',
+            { label: 'Auto Arrange', checked: true, disabled: true }
           ];
         }
 
@@ -297,8 +334,15 @@ var APPS = (function () {
           return { label: 'New', items: [
             { label: 'Folder', icon: ICON + 'folder16.png',
               action: function () { newItem('folder'); } },
+            { label: 'Shortcut', icon: ICON + 'file16.png',
+              action: function () { SHELL.newShortcut(state.path); } },
+            '-',
+            { label: 'Bitmap Image', icon: ICON + 'file-image16.png',
+              action: function () { newItem('bmp'); } },
             { label: 'Text Document', icon: ICON + 'file-text16.png',
-              action: function () { newItem('txt'); } }
+              action: function () { newItem('txt'); } },
+            { label: 'Wave Sound', icon: ICON + 'file-sound16.png',
+              action: function () { newItem('wav'); } }
           ] };
         }
 
@@ -523,30 +567,140 @@ var APPS = (function () {
               { label: 'Properties', action: propertiesOf }
             ];
           }
-          var out = [{ label: 'Open', disabled: many, action: function () { openItem(it); } }];
-          out.push('-');
-          if (state.path) {
-            out.push(cut);
-            out.push({ label: 'Copy',
-              action: function () { FS.setClip(selectedPaths(), 'copy'); } });
-            out.push('-');
-          }
-          out.push({ label: 'Create Shortcut', disabled: many, action: function () { shortcutOf(it); } });
-          if (state.path) {
-            out.push({ label: 'Delete', action: deleteSelection });
-            out.push({ label: 'Rename', disabled: many, action: renameSelection });
-          }
-          out.push('-');
-          out.push({ label: 'Properties', action: propertiesOf });
-          return out;
+          /* the shell's menu for the item; drives in My Computer cannot be cut, copied,
+             deleted or renamed, so those are left off */
+          var inFolder = !!state.path;
+          return SHELL.itemMenu({
+            node: it.node, path: it.path, many: many, paths: selectedPaths(),
+            open: function () { openItem(it); },
+            cut: inFolder ? function () { FS.setClip(selectedPaths(), 'cut'); } : null,
+            copy: inFolder ? function () { FS.setClip(selectedPaths(), 'copy'); } : null,
+            paste: inFolder ? function () { if (FS.paste(it.path)) EXPLORERS.refreshAll(); } : null,
+            del: inFolder ? deleteSelection : null,
+            rename: inFolder ? renameSelection : null,
+            shortcut: function () { shortcutOf(it); },
+            props: propertiesOf,
+            sendTo: inFolder
+          });
         }
 
         function showPath() {
           pathEl.value = state.path || 'My Computer';
         }
 
+        /* ---- the Folders bar ---- */
+
+        /* The tree runs from the Desktop: My Documents, My Computer with the drives under
+           it, and the Recycle Bin, then every folder under each. Only folders are listed.
+           The branch leading to the folder on show is opened whenever the window goes
+           somewhere new; other branches open and close with their boxes. */
+        var DOCS = 'C:\\My Documents';
+        function treeKids(n) {
+          if (n.key === 'desk') return [
+            { key: 'desk|docs', label: 'My Documents', path: DOCS, icon: ICON + 'sm-documents16.png' },
+            { key: 'desk|mc', label: 'My Computer', path: '', icon: ICON + 'my-computer16.png' },
+            { key: 'desk|bin', label: 'Recycle Bin', path: FS.RECYCLED, leaf: true,
+              icon: FS.iconForPath(FS.RECYCLED) }
+          ];
+          if (n.key === 'desk|mc') return FS.drives().map(function (dv) {
+            return { key: 'desk|mc|' + dv.key, label: dv.name, path: dv.key, icon: FS.iconForPath(dv.key) };
+          });
+          if (n.leaf || FS.notReady(n.path)) return [];
+          var f = FS.resolve(n.path);
+          if (!f || f.type !== 'folder') return [];
+          return FS.sortChildren(f.children)
+            .filter(function (c) { return c.type === 'folder'; })
+            .map(function (c) {
+              return { key: n.key + '\\' + c.name, label: c.name, path: n.path + '\\' + c.name,
+                       folder: true };
+            });
+        }
+
+        function chainKeys(p) {
+          var keys = ['desk'], k;
+          if (!p) return keys.concat(['desk|mc']);
+          if (p === FS.RECYCLED) return keys.concat(['desk|bin']);
+          if (p === DOCS || p.indexOf(DOCS + '\\') === 0) {
+            k = 'desk|docs';
+            keys.push(k);
+            p.slice(DOCS.length).split('\\').filter(Boolean).forEach(function (s) { k += '\\' + s; keys.push(k); });
+            return keys;
+          }
+          var parts = p.split('\\');
+          keys.push('desk|mc');
+          k = 'desk|mc|' + parts[0];
+          keys.push(k);
+          parts.slice(1).forEach(function (s) { k += '\\' + s; keys.push(k); });
+          return keys;
+        }
+
+        var treeFor = null;
+        function renderTree() {
+          if (treeFor !== state.path) {
+            var ch = chainKeys(state.path);
+            ch.slice(0, -1).forEach(function (k) { state.open[k] = true; });
+            treeFor = state.path;
+          }
+          var keep = treeList.scrollTop;
+          treeList.innerHTML = '';
+          var rows = [];
+          (function walk(n, depth, lasts) {
+            rows.push({ n: n, depth: depth, lasts: lasts });
+            if (!state.open[n.key]) return;
+            var kids = treeKids(n);
+            kids.forEach(function (c, i) { walk(c, depth + 1, lasts.concat([i === kids.length - 1])); });
+          })({ key: 'desk', label: 'Desktop', path: FS.DESKTOP, icon: ICON + 'desktop16.png' }, 0, []);
+
+          var picked = false;
+          rows.forEach(function (r) {
+            var d = document.createElement('div');
+            d.className = 'tr-row';
+            var kids = treeKids(r.n).length > 0;
+            for (var lv = 1; lv < r.depth; lv++) {
+              var c = document.createElement('div');
+              c.className = 'tr-cell' + (r.lasts[lv - 1] ? '' : ' v');
+              d.appendChild(c);
+            }
+            if (r.depth > 0) {
+              var con = document.createElement('div');
+              con.className = 'tr-cell ' + (r.lasts[r.depth - 1] ? 'l' : 't');
+              if (kids) {
+                var bx = document.createElement('div');
+                bx.className = 'tr-box' + (state.open[r.n.key] ? '' : ' plus');
+                bx.onmousedown = function (e) {
+                  e.stopPropagation();
+                  state.open[r.n.key] = !state.open[r.n.key];
+                  renderTree();
+                };
+                con.appendChild(bx);
+              }
+              d.appendChild(con);
+            }
+            var here = !picked && r.n.path === state.path && r.n.key !== 'desk';
+            if (here) picked = true;
+            var im = document.createElement('img');
+            im.alt = '';
+            im.src = r.n.folder ? ICON + (here ? 'folder-open16.png' : 'folder16.png') : r.n.icon;
+            var lab = document.createElement('span');
+            lab.textContent = r.n.label;
+            d.appendChild(im); d.appendChild(lab);
+            if (here) d.classList.add('sel');
+            d.onmousedown = function () { if (r.n.path !== state.path) go(r.n.path); };
+            d.ondblclick = function () {
+              if (!kids) return;
+              state.open[r.n.key] = !state.open[r.n.key];
+              renderTree();
+            };
+            treeList.appendChild(d);
+          });
+          treeList.scrollTop = keep;
+        }
+
         /* Going somewhere is remembered for Back, unless it is Back or Forward doing it */
         function go(p, fromHistory) {
+          /* a drive with no disc in it says so and stays where it was */
+          var empty = FS.notReady(p);
+          if (empty) { SHELL.notReady(empty, function () { go(p, fromHistory); }); return; }
           if (p !== state.path && !fromHistory) {
             state.back.push(state.path);
             state.fwd = [];
@@ -563,9 +717,15 @@ var APPS = (function () {
           /* if the folder we were in has been moved or deleted, fall back to the
              nearest one that still exists, the way Explorer does */
           while (state.path && !FS.resolve(state.path)) state.path = FS.parentPath(state.path);
+          if (FS.notReady(state.path)) state.path = '';
           list.innerHTML = '';
           /* the pane carries the view, so the layout follows it */
           list.className = 'ex-list ' + state.view;
+          /* a folder given a background picture by Customize This Folder shows it */
+          var here0 = state.path && FS.resolve(state.path);
+          list.style.backgroundImage = here0 && here0.bg ? 'url("' + here0.bg + '")' : '';
+          treePane.style.display = treeSplit.style.display = state.tree ? '' : 'none';
+          if (state.tree) renderTree();
           setNav(backBtn, state.back.length > 0, 'tb-back');
           setNav(fwdBtn, state.fwd.length > 0, 'tb-fwd');
           setNav(upBtn, !!state.path, 'tb-up');
@@ -779,6 +939,9 @@ var APPS = (function () {
 
           Menu.show(p.x, p.y, arrange.concat([
             '-',
+            { label: 'Customize This Folder...', action: function () {
+              SHELL.customizeFolder(state.path, render); } },
+            '-',
             { label: 'Paste',
               disabled: !FS.canPaste(state.path),
               action: function () { if (FS.paste(state.path)) EXPLORERS.refreshAll(); } },
@@ -830,7 +993,12 @@ var APPS = (function () {
           };
           input.onblur = function () { finish(true); };
           input.onmousedown = function (ev) { ev.stopPropagation(); };
-          input.oncontextmenu = function (ev) { ev.stopPropagation(); };
+          input.oncontextmenu = function (ev) {
+            ev.stopPropagation();
+            ev.preventDefault();
+            var p = DRAG.toScreen(ev);
+            Menu.show(p.x, p.y, SHELL.editMenu(input));
+          };
         }
 
         /* renames the row that is currently showing a given name, once the list has
@@ -894,7 +1062,10 @@ var APPS = (function () {
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
       '.ex-path::selection{background:#0A246A;color:#fff}' +
-      '.ex-list{flex:1 1 auto;min-height:0;margin:0 2px;background:#fff;overflow:auto;padding:4px;' +
+      '.ex-main{flex:1 1 auto;min-height:0;display:flex}' +
+      '.ex-main .tr-pane{margin-left:2px}' +
+      '.ex-list{background-repeat:repeat;' +
+      'flex:1 1 auto;min-height:0;min-width:0;margin:0 2px;background-color:#fff;overflow:auto;padding:4px;' +
         'display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
@@ -1047,6 +1218,9 @@ var APPS = (function () {
         win.find = { text: '', matchCase: false, down: true };
         ta.value = fileText(node);
         ta.setSelectionRange(0, 0);       /* a file opens with the caret at the top */
+        /* right-clicking the text gives the edit box menu, run through Notepad's own Undo
+           and clipboard: the Edit menu down to Select All */
+        ta._editMenu = function () { return padEdit(id).slice(0, 8); };
 
         /* Notepad has one level of undo, and undoing again puts the change back. A run of
            typing is one change; moving the caret or using a menu command ends it. */
@@ -1460,7 +1634,7 @@ var APPS = (function () {
       { label: 'Select All', action: function () { ta.select(); ta.focus(); } },
       { label: 'Time/Date', action: function () {
         var now = new Date();
-        replace(RUNDEAN.clock(now) + '  ' +
+        replace(RUNDEAN.clock(RUNDEAN.now()) + '  ' +
                 RUNDEAN.format(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day));
       } },
       '-',
@@ -1488,7 +1662,7 @@ var APPS = (function () {
   var sndCount = 0;
   var SND_EXTS = ['wav', 'mp3'];
 
-  function soundPlayer(node, path) {
+  function soundPlayer(node, path, opts) {
     sndCount++;
     var id = 'sound:' + sndCount;
 
@@ -1541,9 +1715,11 @@ var APPS = (function () {
         };
 
         sndLoad(win, node || null, path || null);
-        /* opening a sound plays it; a refusal is silent, the same as anywhere else */
-        if (win.audio) win.audio.play().then(function () { sndPaint(win); },
-                                             function () { sndPaint(win); });
+        /* Play, the default, plays it as it opens; Open from the menu only loads it. A
+           refusal to play is silent, the same as anywhere else. */
+        if (win.audio && !(opts && opts.noPlay)) {
+          win.audio.play().then(function () { sndPaint(win); }, function () { sndPaint(win); });
+        }
       }
     });
   }
@@ -2285,7 +2461,7 @@ var APPS = (function () {
       icon: ICON + 'file-sound32.png', icon16: ICON + 'file-sound16.png',
       exe: 'sndrec.exe', size: 64, system: true, group: 'Accessories',
       comment: 'Plays sound files',
-      run: function (node, path) { return soundPlayer(node, path); }
+      run: function (node, path, opts) { return soundPlayer(node, path, opts); }
     },
 
     /* the handler for pictures: .bmp, .png, .gif and .jpg */
@@ -2309,13 +2485,22 @@ var APPS = (function () {
       exe: 'notepad.exe', size: 52, system: true, group: 'Accessories',
       comment: 'Creates and edits text files using basic text formatting',
       run: function (node, path) { return notepad(node, path); }
+    },
+
+    /* opened from the taskbar's menu; like the real one it has no Start menu entry */
+    'taskmgr': {
+      label: 'Task Manager',
+      icon: ICON + 'taskmgr32.png', icon16: ICON + 'taskmgr16.png',
+      exe: 'taskmgr.exe', size: 108, system: true,
+      run: function () { return SHELL.taskManager(); }
     }
   };
 
-  /* returns the window it opened, so a caller can act on it */
-  function run(id, node, path) {
+  /* returns the window it opened, so a caller can act on it. opts carries a verb's own
+     wishes, such as Open on a sound, which loads it without playing it. */
+  function run(id, node, path, opts) {
     var a = registry[id];
-    return a ? a.run(node, path) : null;
+    return a ? a.run(node, path, opts) : null;
   }
 
   /* ids in registry order, filtered by one of the flags above */
@@ -2325,7 +2510,11 @@ var APPS = (function () {
 
   return {
     registry: registry, run: run, listBy: listBy,
-    dialog: dialog, explorer: explorer, openNode: openNode, infoTip: infoTip
+    dialog: dialog, explorer: explorer, explore: explore, openNode: openNode, infoTip: infoTip,
+    fileDialog: fileDialog, noPrinter: noPrinter, helpTopics: helpTopics,
+    /* the machine's own clipboard for text, shared by Notepad and every text box */
+    getClip: function () { return padClip; },
+    setClip: function (s) { padClip = String(s || ''); }
   };
 })();
 

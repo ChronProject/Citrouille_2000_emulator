@@ -1,0 +1,1399 @@
+/* Citrouille Tarte 2000 - the shell's right-click menus and the windows they open
+   One builder makes the menu for anything the shell lists (a file, a folder, a drive, a
+   shortcut), so the desktop, Explorer, the Start menu, Quick Launch and Search all give
+   the same menu for the same thing. The windows here are the ones those menus and the
+   taskbar open: Search, Task Manager, the volume and sound settings, Date/Time, the
+   shortcut and folder wizards, and the small dialogs behind Format, Copy Disk, Open With
+   and Rename. */
+
+var SHELL = (function () {
+
+  var ICON = 'assets/icons/';
+  var count = 0;
+
+  function refresh() { EXPLORERS.refreshAll(); }
+  function dialog(t, m, o) { return APPS.dialog(t, m, o); }
+  function esc(s) {
+    return String(s).replace(/[&<>"]/g, function (c) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
+    });
+  }
+  function nameOf(path) { return path.split('\\').pop(); }
+  function driveOf(path) { return String(path || '').split('\\')[0].toUpperCase(); }
+
+  /* what kind of thing an entry is, which decides the commands it gets */
+  function kindOf(node, path) {
+    if (!node) return 'none';
+    if (/^[A-Za-z]:$/.test(path)) return 'drive';
+    if (node.app === 'my-computer') return 'mycomputer';
+    if (node.app === 'recycle-bin') return 'bin';
+    if (node.type === 'folder') return 'folder';
+    if (node.kind === 'lnk' || node.target) return 'lnk';
+    if (node.app) return 'exe';
+    return 'file';
+  }
+
+  var TEXT = ['txt', 'ini', 'bat', 'log', 'inf', 'doc'];
+  var PICTURES = ['bmp', 'png', 'gif', 'jpg', 'jpeg'];
+  var SOUNDS = ['wav', 'mp3'];
+
+  /* the programs a type can be opened with, for Open With */
+  function programsFor(node) {
+    var ext = FS.extOf(node.name), out = [];
+    var own = FS.openerFor(node);
+    if (own) out.push(own);
+    if (TEXT.indexOf(ext) >= 0 && out.indexOf('notepad') < 0) out.push('notepad');
+    if (PICTURES.indexOf(ext) >= 0 && out.indexOf('imageview') < 0) out.push('imageview');
+    if (SOUNDS.indexOf(ext) >= 0 && out.indexOf('sound') < 0) out.push('sound');
+    return out;
+  }
+
+  function appLabel(id) {
+    var a = APPS.registry[id];
+    return a ? a.label.replace('\n', ' ') : id;
+  }
+  function appIcon(id) {
+    var a = APPS.registry[id];
+    return a ? (a.icon16 || a.icon) : ICON + 'file-exe16.png';
+  }
+
+  /* ---------- the item menu ---------- */
+
+  /* ctx describes the item and what the place it is listed in can do with it:
+       node, path, many    the item, and whether more than one is picked
+       open()              what double clicking it does in that place
+       cut, copy, paste, del, rename, props, shortcut, emptyBin, restore
+                           the place's own commands; any left out are left off the menu
+       sortByName          the Start menu's own command
+     Entries are in the order the real menus list them, with the default in bold. */
+  function itemMenu(ctx) {
+    var node = ctx.node, path = ctx.path, k = kindOf(node, path);
+    var out = [];
+    function add(it) { out.push(it); }
+    function sep() { if (out.length && out[out.length - 1] !== '-') out.push('-'); }
+    function cmd(label, fn, extra) {
+      if (!fn) return;
+      var it = { label: label, action: fn };
+      if (extra) Object.keys(extra).forEach(function (x) { it[x] = extra[x]; });
+      add(it);
+    }
+    var one = !ctx.many;
+
+    if (k === 'drive') {
+      var dk = FS.driveKind(path);
+      if (dk === 'cd') {
+        cmd('AutoPlay', function () { autoPlay(path, ctx); }, { bold: FS.hasDisc(path) });
+        cmd('Open', ctx.open, { bold: !FS.hasDisc(path) });
+      } else cmd('Open', ctx.open, { bold: true });
+      cmd('Explore', function () { explore(path); });
+      cmd('Search...', function () { search(path); });
+      sep();
+      if (dk === 'floppy') cmd('Copy Disk...', function () { copyDisk(path); });
+      if (dk === 'cd') cmd('Eject', function () { FS.eject(path); refresh(); });
+      else cmd('Format...', function () { format(path); });
+      sep();
+      cmd('Create Shortcut', ctx.shortcut);
+      sep();
+      cmd('Properties', ctx.props);
+      return clean(out);
+    }
+
+    if (k === 'mycomputer') {
+      cmd('Open', ctx.open, { bold: true });
+      cmd('Explore', function () { explore(''); });
+      cmd('Search...', function () { search('C:'); });
+      cmd('Manage', function () {
+        dialog('Computer Management', 'Computer Management is not installed.',
+               { icon: ICON + 'my-computer16.png' });
+      });
+      sep();
+      cmd('Create Shortcut', ctx.shortcut);
+      cmd('Rename', ctx.rename);
+      sep();
+      cmd('Properties', ctx.props);
+      return clean(out);
+    }
+
+    if (k === 'bin') {
+      cmd('Open', ctx.open, { bold: true });
+      cmd('Explore', function () { explore(FS.RECYCLED); });
+      add({ label: 'Empty Recycle Bin', disabled: FS.recycleCount() === 0,
+            action: ctx.emptyBin || function () { FS.emptyRecycle(); refresh(); } });
+      sep();
+      cmd('Create Shortcut', ctx.shortcut);
+      sep();
+      cmd('Properties', ctx.props);
+      return clean(out);
+    }
+
+    /* the verbs at the top, which depend on what the item is */
+    if (k === 'folder') {
+      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+      add({ label: 'Explore', disabled: !one, action: function () { explore(path); } });
+      add({ label: 'Search...', disabled: !one, action: function () { search(path); } });
+    } else if (k === 'lnk') {
+      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+      add({ label: 'Find Target...', disabled: !one, action: function () { findTarget(node); } });
+    } else if (k === 'exe') {
+      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+    } else {
+      var ext = FS.extOf(node.name);
+      var progs = programsFor(node);
+      if (SOUNDS.indexOf(ext) >= 0) {
+        add({ label: 'Play', bold: true, disabled: !one, action: ctx.open });
+        add({ label: 'Open', disabled: !one, action: function () {
+          APPS.run('sound', node, path, { noPlay: true }); } });
+      } else if (FS.openerFor(node)) {
+        add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+      } else {
+        /* a type nothing is set to open: the default is to ask */
+        add({ label: 'Open With...', bold: true, disabled: !one,
+              action: function () { chooseProgram(node, path); } });
+      }
+      if (TEXT.indexOf(ext) >= 0 || PICTURES.indexOf(ext) >= 0) {
+        add({ label: 'Print', disabled: !one, action: function () {
+          APPS.noPrinter(appLabel(FS.openerFor(node) || 'notepad')); } });
+      }
+      if (progs.length && one) {
+        add({ label: 'Open With', items: progs.map(function (id) {
+          return { label: appLabel(id), icon: appIcon(id),
+                   action: function () { APPS.run(id, node, path); } };
+        }).concat(['-', { label: 'Choose Program...',
+                          action: function () { chooseProgram(node, path); } }]) });
+      }
+    }
+
+    if (ctx.restore) { sep(); cmd('Restore', ctx.restore); }
+    sep();
+    if (ctx.sendTo !== false) add({ label: 'Send To', items: sendToItems(ctx) });
+    sep();
+    cmd('Cut', ctx.cut);
+    cmd('Copy', ctx.copy);
+    if (k === 'folder' && ctx.paste) {
+      add({ label: 'Paste', disabled: !one || !FS.canPaste(path), action: ctx.paste });
+    }
+    sep();
+    if (ctx.shortcut) add({ label: 'Create Shortcut', disabled: !one, action: ctx.shortcut });
+    cmd('Delete', ctx.del);
+    if (ctx.rename) add({ label: 'Rename', disabled: !one, action: ctx.rename });
+    if (ctx.sortByName) { sep(); cmd('Sort by Name', ctx.sortByName); }
+    sep();
+    cmd('Properties', ctx.props);
+    return clean(out);
+  }
+
+  /* no separator at either end or two in a row */
+  function clean(list) {
+    var out = [];
+    list.forEach(function (it) {
+      if (it === '-' && (!out.length || out[out.length - 1] === '-')) return;
+      out.push(it);
+    });
+    while (out.length && out[out.length - 1] === '-') out.pop();
+    return out;
+  }
+
+  /* ---------- Send To ---------- */
+
+  /* The floppy gets a copy. The desktop gets a shortcut. My Documents gets the file
+     itself when it is on the same drive and a copy when it is not, which is what
+     dropping it there would do. */
+  function sendToItems(ctx) {
+    var paths = ctx.paths || [ctx.path];
+    return [
+      { label: '3\u00BD Floppy (A:)', icon: ICON + 'drive-floppy16.png', action: function () {
+        FS.batch('Copy', function () { paths.forEach(function (p) { FS.copyTo(p, 'A:'); }); });
+        refresh();
+      } },
+      { label: 'Desktop (create shortcut)', icon: ICON + 'desktop16.png', action: function () {
+        paths.forEach(function (p) { FS.createShortcut(p, FS.DESKTOP); });
+        refresh();
+      } },
+      { label: 'My Documents', icon: ICON + 'sm-documents16.png', action: function () {
+        var docs = 'C:\\My Documents';
+        FS.batch('Move', function () {
+          paths.forEach(function (p) {
+            if (FS.parentPath(p) === docs) return;
+            if (driveOf(p) === 'C:') FS.move(p, docs); else FS.copyTo(p, docs);
+          });
+        });
+        refresh();
+      } }
+    ];
+  }
+
+  /* ---------- small windows ---------- */
+
+  /* a dialog window laid out with the shell's panels; build fills the panel */
+  function box(id, title, icon, w, h, build, extra) {
+    var o = { id: id, title: title, icon: icon || ICON + 'msg-info16.png', width: w, height: h,
+              resizable: false, dialog: true,
+              build: function (body, win) {
+                var d = document.createElement('div');
+                d.className = 'sh-wrap';
+                body.appendChild(d);
+                build(d, win);
+              } };
+    if (extra) Object.keys(extra).forEach(function (k) { o[k] = extra[k]; });
+    return WM.open(o);
+  }
+
+  function button(label, fn, cls) {
+    var b = document.createElement('button');
+    b.className = 'w2k' + (cls ? ' ' + cls : '');
+    b.textContent = label;
+    b.onclick = fn;
+    return b;
+  }
+
+  function field(value, cls) {
+    var i = document.createElement('input');
+    i.className = 'w2k-field' + (cls ? ' ' + cls : '');
+    i.spellcheck = false;
+    i.value = value || '';
+    i.addEventListener('keydown', function (e) { e.stopPropagation(); });
+    return i;
+  }
+
+  function row() {
+    var r = document.createElement('div');
+    r.className = 'sh-row';
+    for (var i = 0; i < arguments.length; i++) if (arguments[i]) r.appendChild(arguments[i]);
+    return r;
+  }
+
+  function text(s, cls) {
+    var t = document.createElement('div');
+    t.className = 'sh-text' + (cls ? ' ' + cls : '');
+    t.textContent = s;
+    return t;
+  }
+
+  function btnRow() {
+    var r = document.createElement('div');
+    r.className = 'sh-btns';
+    for (var i = 0; i < arguments.length; i++) if (arguments[i]) r.appendChild(arguments[i]);
+    return r;
+  }
+
+  /* A list box: rows of { label, icon, cols } with one picked. onPick fires on a click
+     and onOpen on a double click. */
+  function listBox(rows, opts) {
+    opts = opts || {};
+    var l = document.createElement('div');
+    l.className = 'sh-list';
+    var picked = opts.picked == null ? -1 : opts.picked;
+    function draw() {
+      l.innerHTML = '';
+      rows.forEach(function (r, i) {
+        var d = document.createElement('div');
+        d.className = 'sh-opt' + (i === picked ? ' sel' : '') + (r.head ? ' head' : '');
+        if (r.indent) d.style.paddingLeft = (3 + r.indent) + 'px';
+        if (r.icon) { var im = document.createElement('img'); im.src = r.icon; im.alt = ''; d.appendChild(im); }
+        if (r.cols) {
+          d.style.gap = '0';
+          if (im) im.style.marginRight = '4px';
+          r.cols.forEach(function (c, j) {
+            var s = document.createElement('div');
+            s.className = 'c' + (opts.align && opts.align[j] === 'r' ? ' sh-num' : '');
+            /* the first column shares its width with the icon, so the columns stay
+               under their headings */
+            s.style.width = (opts.widths[j] - (j === 0 && r.icon ? 20 : 0) - (j === 0 ? 3 : 0)) + 'px';
+            s.textContent = c;
+            d.appendChild(s);
+          });
+        } else {
+          var s2 = document.createElement('span');
+          s2.textContent = r.label;
+          d.appendChild(s2);
+        }
+        if (!r.head) {
+          d.onmousedown = function () { picked = i; draw(); if (opts.onPick) opts.onPick(i, r); };
+          d.ondblclick = function () { if (opts.onOpen) opts.onOpen(i, r); };
+          if (opts.onContext) {
+            d.oncontextmenu = function (ev) {
+              ev.preventDefault(); ev.stopPropagation();
+              picked = i; draw();
+              opts.onContext(i, r, ev);
+            };
+          }
+        }
+        l.appendChild(d);
+      });
+    }
+    draw();
+    l.redraw = function (newRows, keep) { rows = newRows; if (!keep) picked = -1; draw(); };
+    l.picked = function () { return picked; };
+    return l;
+  }
+
+  /* a heading row for a list with columns */
+  function colHead(names, widths) {
+    var h = document.createElement('div');
+    h.className = 'sh-cols';
+    names.forEach(function (n, i) {
+      var d = document.createElement('div');
+      d.style.width = widths[i] + 'px';
+      d.textContent = n;
+      h.appendChild(d);
+    });
+    return h;
+  }
+
+  /* A drop-down list: the field shows the choice and pressing it opens the list under it,
+     on the screen so it can hang past the bottom of the window. */
+  function combo(options, value, onChange) {
+    var c = document.createElement('div');
+    c.className = 'sh-combo';
+    var t = document.createElement('span');
+    var b = document.createElement('button');
+    b.className = 'sh-drop';
+    c.appendChild(t); c.appendChild(b);
+    var current = value;
+    function show() {
+      var o = options.filter(function (x) { return x.value === current; })[0];
+      t.textContent = o ? o.label : '';
+    }
+    show();
+    var pop = null;
+    function close() {
+      if (!pop) return;
+      pop.remove(); pop = null;
+      document.removeEventListener('mousedown', outside, true);
+    }
+    function outside(e) { if (pop && !pop.contains(e.target) && !c.contains(e.target)) close(); }
+    c.onmousedown = function (e) {
+      e.preventDefault();
+      if (pop) { close(); return; }
+      var scr = document.getElementById('screen');
+      var sr = scr.getBoundingClientRect(), cr = c.getBoundingClientRect(), k = sr.width / 800;
+      pop = document.createElement('div');
+      pop.className = 'sh-pop';
+      pop.style.left = Math.round((cr.left - sr.left) / k) + 'px';
+      pop.style.top = Math.round((cr.bottom - sr.top) / k) + 'px';
+      pop.style.width = Math.round(cr.width / k) + 'px';
+      options.forEach(function (o) {
+        var r = document.createElement('div');
+        r.className = 'sh-popopt' + (o.value === current ? ' sel' : '');
+        r.textContent = o.label;
+        r.onmouseenter = function () {
+          pop.querySelectorAll('.sh-popopt').forEach(function (x) { x.classList.remove('sel'); });
+          r.classList.add('sel');
+        };
+        r.onmousedown = function (ev) {
+          ev.preventDefault();
+          current = o.value; show(); close();
+          if (onChange) onChange(current);
+        };
+        pop.appendChild(r);
+      });
+      scr.appendChild(pop);
+      document.addEventListener('mousedown', outside, true);
+    };
+    c.value = function () { return current; };
+    c.set = function (v) { current = v; show(); };
+    c.setOptions = function (o, v) { options = o; current = v; show(); };
+    return c;
+  }
+
+  /* A slider: horizontal or vertical, from 0 to 1, with the thumb on whole pixels. */
+  function slider(dir, length, value, onChange) {
+    var s = document.createElement('div');
+    s.className = 'sh-slider ' + dir;
+    if (dir === 'h') { s.style.width = length + 'px'; s.style.height = '22px'; }
+    else { s.style.height = length + 'px'; s.style.width = '22px'; }
+    var ch = document.createElement('div'); ch.className = 'chan';
+    var th = document.createElement('div'); th.className = 'thumb';
+    s.appendChild(ch); s.appendChild(th);
+    var travel = length - 11, v = value;
+    function place() {
+      if (dir === 'h') th.style.left = Math.round(v * travel) + 'px';
+      else th.style.top = Math.round((1 - v) * travel) + 'px';
+    }
+    place();
+    function fromEvent(e) {
+      var r = s.getBoundingClientRect(), k = WM.screenScale();
+      var pos = dir === 'h' ? (e.clientX - r.left) / k - 5 : (e.clientY - r.top) / k - 5;
+      var f = Math.max(0, Math.min(travel, Math.round(pos))) / travel;
+      v = dir === 'h' ? f : 1 - f;
+      place();
+      if (onChange) onChange(v);
+    }
+    s.onmousedown = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      fromEvent(e);
+      function mv(e2) { fromEvent(e2); }
+      function up() { document.removeEventListener('mousemove', mv); document.removeEventListener('mouseup', up); }
+      document.addEventListener('mousemove', mv);
+      document.addEventListener('mouseup', up);
+    };
+    s.value = function () { return v; };
+    s.set = function (x) { v = x; place(); };
+    return s;
+  }
+
+  /* property sheet tabs; each page is built the first time it is shown */
+  function tabs(host, pages) {
+    var strip = document.createElement('div');
+    strip.className = 'sh-tabs';
+    var page = document.createElement('div');
+    page.className = 'sh-page';
+    host.appendChild(strip);
+    host.appendChild(page);
+    var built = {};
+    function show(i) {
+      strip.querySelectorAll('.sh-tab').forEach(function (t, j) { t.classList.toggle('on', i === j); });
+      Array.prototype.forEach.call(page.children, function (c) { c.style.display = 'none'; });
+      if (!built[i]) {
+        var p = document.createElement('div');
+        p.style.cssText = 'display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0';
+        page.appendChild(p);
+        pages[i].build(p);
+        built[i] = p;
+      }
+      built[i].style.display = 'flex';
+    }
+    pages.forEach(function (p, i) {
+      var t = document.createElement('div');
+      t.className = 'sh-tab';
+      t.textContent = p.label;
+      t.onmousedown = function () { show(i); };
+      strip.appendChild(t);
+    });
+    show(0);
+    return page;
+  }
+
+  /* ---------- Properties, for places that have no Properties of their own ---------- */
+
+  function properties(node, path) {
+    var where = FS.parentPath(path);
+    dialog(node.name + ' Properties',
+           'Type: ' + FS.typeOf(node) +
+           '\nLocation: ' + (where || 'My Computer') +
+           (node.type === 'file' ? '\nSize: ' + (node.size || 0) + ' KB' : '') +
+           (node.target ? '\nTarget: ' + node.target : ''),
+           { icon: FS.iconFor(node) });
+  }
+
+  /* ---------- the drive commands ---------- */
+
+  /* a CD drive with nothing in it, which is what the real shell says when asked to open
+     one */
+  function notReady(key, retry) {
+    dialog(key + '\\', key + '\\ is not accessible.' + '\n\n' + 'The device is not ready.',
+           { buttons: ['Retry', 'Cancel'], onPick: function (a) {
+             if (a === 'Retry' && retry) retry();
+           } });
+  }
+
+  /* AutoPlay on a disc opens it; with nothing in the drive there is nothing to play */
+  function autoPlay(key, ctx) {
+    if (!FS.hasDisc(key)) { notReady(key, function () { autoPlay(key, ctx); }); return; }
+    if (ctx && ctx.open) ctx.open(); else APPS.explorer(key);
+  }
+
+  function explore(path) {
+    if (path && FS.notReady(path)) { notReady(FS.notReady(path), function () { explore(path); }); return; }
+    APPS.explore(path);
+  }
+
+  /* The Format box. The disk the machine is running from cannot be formatted. Formatting
+     the floppy really does empty it, after the warning the real one gives. */
+  function format(key) {
+    var drive = FS.resolve(key);
+    if (FS.driveKind(key) === 'fixed') {
+      dialog('Format ' + drive.name, 'Citrouille cannot format this drive. Quit any disk utilities ' +
+             'or other programs that are using this drive, and make sure that no window is ' +
+             'displaying the contents of the drive. Then try formatting again.', { width: 400 });
+      return;
+    }
+    box('format:' + key, 'Format ' + drive.name, ICON + 'drive-floppy16.png', 252, 330, function (d, win) {
+      var cap = combo([{ value: '1.44', label: '3.5", 1.44MB, 512 bytes/sector' }], '1.44');
+      var fs = combo([{ value: 'fat', label: 'FAT' }], 'fat');
+      var unit = combo([{ value: 'def', label: 'Default allocation size' }], 'def');
+      var label = field('');
+      var quick = document.createElement('input'); quick.type = 'checkbox';
+      d.appendChild(text('Capacity:')); d.appendChild(cap);
+      d.appendChild(text('File system')); d.appendChild(fs);
+      d.appendChild(text('Allocation unit size')); d.appendChild(unit);
+      d.appendChild(text('Volume label')); d.appendChild(label);
+      var g = document.createElement('fieldset'); g.className = 'sh-group';
+      g.innerHTML = '<legend>Format options</legend>';
+      var ql = document.createElement('label'); ql.className = 'sh-row';
+      ql.appendChild(quick); ql.appendChild(document.createTextNode('Quick Format'));
+      g.appendChild(ql);
+      d.appendChild(g);
+      var spacer = document.createElement('div'); spacer.className = 'sh-grow'; d.appendChild(spacer);
+      var start = button('Start', function () {
+        dialog('Format ' + drive.name, 'WARNING: Formatting will erase ALL data on this disk.' +
+               '\n' + 'To format the disk, click OK. To quit, click CANCEL.',
+               { buttons: ['OK', 'Cancel'], onPick: function (a) {
+                 if (a !== 'OK') return;
+                 FS.formatDrive(key);
+                 refresh();
+                 dialog('Formatting ' + drive.name, 'Format Complete.');
+               } });
+      });
+      d.appendChild(btnRow(start, button('Close', function () { WM.close(win); })));
+    });
+  }
+
+  /* Copy Disk with one floppy drive: from A: to A:, swapping disks, which here leaves the
+     disk as it was. */
+  function copyDisk(key) {
+    box('copydisk', 'Copy Disk', ICON + 'drive-floppy16.png', 320, 210, function (d, win) {
+      var from = listBox([{ label: '3\u00BD Floppy (A:)', icon: ICON + 'drive-floppy16.png' }], { picked: 0 });
+      var to = listBox([{ label: '3\u00BD Floppy (A:)', icon: ICON + 'drive-floppy16.png' }], { picked: 0 });
+      from.style.height = to.style.height = '60px';
+      var cols = document.createElement('div'); cols.className = 'sh-row'; cols.style.alignItems = 'flex-start';
+      var c1 = document.createElement('div'); c1.className = 'sh-grow'; c1.style.cssText += ';display:flex;flex-direction:column;gap:4px';
+      var c2 = c1.cloneNode();
+      c1.appendChild(text('Copy from:')); c1.appendChild(from);
+      c2.appendChild(text('Copy to:')); c2.appendChild(to);
+      cols.appendChild(c1); cols.appendChild(c2);
+      d.appendChild(cols);
+      var status = text(' ');
+      d.appendChild(status);
+      d.appendChild(btnRow(button('Start', function () {
+        status.textContent = 'Reading source disk...';
+        setTimeout(function () {
+          status.textContent = 'Writing to destination disk...';
+          setTimeout(function () { status.textContent = 'Copy completed successfully.'; }, 900);
+        }, 900);
+      }), button('Close', function () { WM.close(win); })));
+    });
+  }
+
+  /* ---------- Open With ---------- */
+
+  /* The Open With box: every program that opens documents, the ones that suit the type
+     first, and whether to make the choice stick. */
+  function chooseProgram(node, path) {
+    var ids = ['notepad', 'imageview', 'sound'].filter(function (id) { return APPS.registry[id]; });
+    var ext = FS.extOf(node.name);
+    var pick = Math.max(0, ids.indexOf(programsFor(node)[0]));
+    box('openwith', 'Open With', ICON + 'file16.png', 300, 300, function (d, win) {
+      d.appendChild(text('Click the program you want to use to open the file \'' + node.name + '\'.'));
+      var list = listBox(ids.map(function (id) { return { label: appLabel(id), icon: appIcon(id) }; }),
+                         { picked: pick, onPick: function (i) { pick = i; }, onOpen: function () { go(); } });
+      list.style.flex = '1 1 auto';
+      d.appendChild(text('Choose the program you want to use:'));
+      d.appendChild(list);
+      var always = document.createElement('input'); always.type = 'checkbox';
+      always.checked = !FS.openerFor(node);
+      var al = document.createElement('label'); al.className = 'sh-row';
+      al.appendChild(always); al.appendChild(document.createTextNode('Always use this program to open these files'));
+      d.appendChild(al);
+      function go() {
+        var id = ids[pick];
+        if (!id) return;
+        if (always.checked && ext) FS.setOpener(ext, id);
+        WM.close(win);
+        refresh();
+        APPS.run(id, node, path);
+      }
+      d.appendChild(btnRow(button('OK', go), button('Cancel', function () { WM.close(win); })));
+    });
+  }
+
+  /* ---------- Find Target ---------- */
+
+  /* opens the folder the shortcut's target is in, with the target picked */
+  function findTarget(node) {
+    var target = node.target;
+    if (!target && node.app) {
+      var app = APPS.registry[node.app];
+      if (!app || !app.exe) {
+        dialog('Find Target', 'This shortcut does not point to a file.');
+        return;
+      }
+      target = (app.system ? 'C:\\Citrouille' : 'C:\\Program Files\\' + app.label.replace('\n', ' ')) +
+               '\\' + app.exe;
+    }
+    if (!FS.resolve(target)) {
+      dialog('Problem with Shortcut', 'The item "' + nameOf(target) + '" that this shortcut refers ' +
+             'to has been changed or moved, so this shortcut will no longer work properly.');
+      return;
+    }
+    var w = APPS.explorer(FS.parentPath(target));
+    if (w && w.selectName) w.selectName(nameOf(target));
+  }
+
+  /* ---------- Rename, for the places that have no in-place rename ---------- */
+
+  function renameDialog(path, after) {
+    var node = FS.resolve(path);
+    if (!node) return;
+    box('rename', 'Rename', ICON + 'file16.png', 300, 120, function (d, win) {
+      var f = field(node.name);
+      d.appendChild(row(text('New name:'), f));
+      f.classList.add('sh-grow');
+      function go() {
+        if (f.value !== node.name && !FS.rename(path, f.value)) {
+          dialog('Rename', 'Cannot rename "' + node.name + '": a file with that name already exists, ' +
+                 'or the name contains a character that is not allowed.');
+          return;
+        }
+        WM.close(win);
+        refresh();
+        if (after) after();
+      }
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      d.appendChild(btnRow(button('OK', go), button('Cancel', function () { WM.close(win); })));
+      setTimeout(function () { f.focus(); f.select(); }, 20);
+    });
+  }
+
+  /* ---------- the menu a text box gives ---------- */
+
+  /* Undo, Cut, Copy, Paste, Delete and Select All, the standard edit box menu. Cut and
+     paste go through the machine's own clipboard, the one Notepad uses. */
+  function editMenu(el) {
+    if (el._editMenu) return el._editMenu();
+    var ro = el.readOnly || el.disabled;
+    var a = el.selectionStart, b = el.selectionEnd, some = b > a;
+    function put(s) {
+      el.focus();
+      el.setSelectionRange(a, b);
+      document.execCommand('insertText', false, s);
+    }
+    return [
+      { label: 'Undo', disabled: ro, action: function () { el.focus(); document.execCommand('undo'); } },
+      '-',
+      { label: 'Cut', disabled: ro || !some, action: function () {
+        APPS.setClip(el.value.slice(a, b)); put(''); } },
+      { label: 'Copy', disabled: !some, action: function () { APPS.setClip(el.value.slice(a, b)); } },
+      { label: 'Paste', disabled: ro || !APPS.getClip(), action: function () { put(APPS.getClip()); } },
+      { label: 'Delete', disabled: ro || !some, action: function () { put(''); } },
+      '-',
+      { label: 'Select All', action: function () { el.focus(); el.select(); } }
+    ];
+  }
+
+  /* ---------- the Create Shortcut wizard ---------- */
+
+  /* Two steps: where the shortcut points, then what it is called. The location can be a
+     path on the machine or the name of a program's file. */
+  function newShortcut(where) {
+    var step = 1, target = '', title = '';
+    box('newlnk:' + where, 'Create Shortcut', ICON + 'file16.png', 380, 200, function (d, win) {
+      function resolveTarget(s) {
+        s = s.trim().replace(/^"|"$/g, '');
+        if (FS.resolve(s)) return { path: s };
+        var low = s.toLowerCase().replace(/\.exe$/, '');
+        var ids = Object.keys(APPS.registry);
+        for (var i = 0; i < ids.length; i++) {
+          var a = APPS.registry[ids[i]];
+          if (a.exe && a.exe.toLowerCase().replace(/\.exe$/, '') === low) return { app: ids[i] };
+        }
+        return null;
+      }
+      function draw() {
+        d.innerHTML = '';
+        if (step === 1) {
+          d.appendChild(text('This wizard helps you to create shortcuts to local or network programs, ' +
+                             'files, folders, computers, or Internet addresses.'));
+          d.appendChild(text('Type the location of the item:'));
+          var f = field(target);
+          f.classList.add('sh-grow');
+          var browse = button('Browse...', function () {
+            APPS.fileDialog({ mode: 'open', path: where, onPick: function (n, full) { f.value = full; } });
+          });
+          d.appendChild(row(f, browse));
+          var sp = document.createElement('div'); sp.className = 'sh-grow'; d.appendChild(sp);
+          d.appendChild(btnRow(button('< Back', null), button('Next >', function () {
+            var t = resolveTarget(f.value);
+            if (!t) {
+              dialog('Create Shortcut', 'The file ' + f.value + ' cannot be found.' + '\n' +
+                     'Check the spelling and try again.');
+              return;
+            }
+            target = f.value;
+            var n = t.app ? APPS.registry[t.app].label.replace('\n', ' ') : nameOf(t.path);
+            title = title || n;
+            step = 2; draw();
+          }), button('Cancel', function () { WM.close(win); })));
+          d.querySelector('.sh-btns button').disabled = true;
+          setTimeout(function () { f.focus(); }, 20);
+        } else {
+          d.appendChild(text('Type a name for this shortcut:'));
+          var nf = field(title);
+          d.appendChild(nf);
+          var sp2 = document.createElement('div'); sp2.className = 'sh-grow'; d.appendChild(sp2);
+          d.appendChild(btnRow(button('< Back', function () { title = nf.value; step = 1; draw(); }),
+            button('Finish', function () {
+              var t = resolveTarget(target);
+              if (!t || !nf.value.trim()) return;
+              if (t.app) {
+                var a = APPS.registry[t.app];
+                FS.add(where, FS.shortcut(nf.value.trim(), t.app, a.icon16 || a.icon, a.icon, a.icon24));
+              } else {
+                var made = FS.createShortcut(t.path, where);
+                if (made) FS.rename(where + '\\' + made, nf.value.trim());
+              }
+              WM.close(win);
+              refresh();
+            }), button('Cancel', function () { WM.close(win); })));
+          setTimeout(function () { nf.focus(); nf.select(); }, 20);
+        }
+      }
+      draw();
+    });
+  }
+
+  /* ---------- the Customize This Folder wizard ---------- */
+
+  /* What a folder can be given: a picture behind its icons and a comment, which is what
+     pointing at the folder then shows. */
+  function customizeFolder(path, after) {
+    var node = FS.resolve(path);
+    if (!node) return;
+    var step = 0, wantBg = true, wantComment = false;
+    var bg = node.bg || '', comment = node.comment || '';
+    var pictures = FS.search('C:', '', '').filter(function (r) {
+      return r.node.type === 'file' && r.node.src && PICTURES.indexOf(FS.extOf(r.node.name)) >= 0;
+    });
+    box('custfolder:' + path, 'Customize This Folder', ICON + 'folder16.png', 380, 300, function (d, win) {
+      function nav(back, nextLabel, next) {
+        var sp = document.createElement('div'); sp.className = 'sh-grow'; d.appendChild(sp);
+        d.appendChild(btnRow(button('< Back', back), button(nextLabel, next),
+                             button('Cancel', function () { WM.close(win); })));
+        if (!back) d.querySelector('.sh-btns button').disabled = true;
+      }
+      function draw() {
+        d.innerHTML = '';
+        if (step === 0) {
+          d.appendChild(text('Welcome to the Customize This Folder Wizard', 'sh-title'));
+          d.appendChild(text('This wizard helps you change how the folder "' + node.name + '" looks ' +
+                             'when you open it.'));
+          d.appendChild(text('To continue, click Next.'));
+          nav(null, 'Next >', function () { step = 1; draw(); });
+        } else if (step === 1) {
+          d.appendChild(text('Choose what you want to change:'));
+          var a = document.createElement('input'); a.type = 'checkbox'; a.checked = wantBg;
+          var b = document.createElement('input'); b.type = 'checkbox'; b.checked = wantComment;
+          var la = document.createElement('label'); la.className = 'sh-row';
+          la.appendChild(a); la.appendChild(document.createTextNode('Modify background picture'));
+          var lb = document.createElement('label'); lb.className = 'sh-row';
+          lb.appendChild(b); lb.appendChild(document.createTextNode('Add folder comment'));
+          d.appendChild(la); d.appendChild(lb);
+          nav(function () { step = 0; draw(); }, 'Next >', function () {
+            wantBg = a.checked; wantComment = b.checked;
+            step = wantBg ? 2 : wantComment ? 3 : 4; draw();
+          });
+        } else if (step === 2) {
+          d.appendChild(text('Select a background picture for this folder:'));
+          var rows = [{ label: '(None)' }].concat(pictures.map(function (p) {
+            return { label: p.node.name, icon: FS.iconFor(p.node), src: p.node.src };
+          }));
+          var cur = 0;
+          rows.forEach(function (r, i) { if (r.src && r.src === bg) cur = i; });
+          var l = listBox(rows, { picked: cur, onPick: function (i, r) { bg = r.src || ''; } });
+          l.style.flex = '1 1 auto';
+          d.appendChild(l);
+          nav(function () { step = 1; draw(); }, 'Next >', function () { step = wantComment ? 3 : 4; draw(); });
+        } else if (step === 3) {
+          d.appendChild(text('Type the comment you want to appear when the pointer rests on this folder:'));
+          var ta = document.createElement('textarea');
+          ta.className = 'w2k-field';
+          ta.style.cssText = 'flex:1 1 auto;height:auto;resize:none;padding:2px 4px;line-height:14px';
+          ta.value = comment;
+          ta.addEventListener('input', function () { comment = ta.value; });
+          ta.addEventListener('keydown', function (e) { e.stopPropagation(); });
+          d.appendChild(ta);
+          nav(function () { step = wantBg ? 2 : 1; draw(); }, 'Next >', function () { step = 4; draw(); });
+        } else {
+          d.appendChild(text('You have successfully completed the Customize This Folder Wizard.'));
+          d.appendChild(text('To close this wizard, click Finish.'));
+          nav(function () { step = wantComment ? 3 : wantBg ? 2 : 1; draw(); }, 'Finish', function () {
+            if (wantBg) { if (bg) node.bg = bg; else delete node.bg; }
+            if (wantComment) { if (comment.trim()) node.comment = comment.trim(); else delete node.comment; }
+            WM.close(win);
+            refresh();
+            if (after) after();
+          });
+        }
+      }
+      draw();
+    });
+  }
+
+  function toScreen(ev) {
+    var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
+    return { x: Math.round((ev.clientX - sr.left) / k), y: Math.round((ev.clientY - sr.top) / k) };
+  }
+
+  function group(title) {
+    var g = document.createElement('fieldset');
+    g.className = 'sh-group';
+    var l = document.createElement('legend');
+    l.textContent = title;
+    g.appendChild(l);
+    return g;
+  }
+
+  function statusBar(parts) {
+    var s = document.createElement('div');
+    s.className = 'statusbar';
+    parts.forEach(function (p) {
+      var sp = document.createElement('span');
+      if (p.grow) sp.className = 'grow';
+      if (p.width) sp.style.width = p.width + 'px';
+      s.appendChild(sp);
+    });
+    return s;
+  }
+
+  /* ---------- Search ---------- */
+
+  /* Search for Files and Folders: a name, words the file contains, and where to look, on
+     the left; what was found, and the folder each one is in, on the right. */
+  function search(lookIn) {
+    count++;
+    var id = 'search:' + count;
+    var found = [];
+    var W = [130, 150, 50, 110];
+    var places = [{ value: '', label: 'Local Hard Drives (C:)' }];
+    if (lookIn && !/^[A-Za-z]:$/.test(lookIn) && lookIn !== 'C:\\My Documents') {
+      places.push({ value: lookIn, label: nameOf(lookIn) });
+    }
+    places.push({ value: 'C:\\My Documents', label: 'My Documents' });
+    places.push({ value: FS.DESKTOP, label: 'Desktop' });
+    FS.drives().forEach(function (dv) { places.push({ value: dv.key, label: dv.name }); });
+    var start = lookIn == null ? '' : (lookIn === 'C:' ? '' : lookIn);
+
+    return WM.open({
+      id: id, title: 'Search Results', icon: ICON + 'search16.png',
+      width: 650, height: 360, minWidth: 420, minHeight: 240,
+      menu: [
+        { label: 'File', items: [{ label: 'Close', action: function () { WM.close(WM.find(id)); } }] },
+        { label: 'Help', items: [{ label: 'Help Topics', action: APPS.helpTopics }] }
+      ],
+      build: function (body, win) {
+        var wrap = document.createElement('div');
+        wrap.className = 'se-wrap';
+        body.appendChild(wrap);
+
+        var pane = document.createElement('div');
+        pane.className = 'se-pane';
+        var head = document.createElement('div');
+        head.className = 'se-head';
+        head.textContent = 'Search for Files and Folders';
+        pane.appendChild(head);
+        var named = field(''), has = field('');
+        var look = combo(places, places.some(function (p) { return p.value === start; }) ? start : '');
+        pane.appendChild(text('Search for files or folders named:'));
+        pane.appendChild(named);
+        pane.appendChild(text('Containing text:'));
+        pane.appendChild(has);
+        pane.appendChild(text('Look in:'));
+        pane.appendChild(look);
+        var go = button('Search Now', run);
+        pane.appendChild(btnRow(go));
+        wrap.appendChild(pane);
+
+        var res = document.createElement('div');
+        res.className = 'se-res';
+        res.appendChild(colHead(['Name', 'In Folder', 'Size', 'Type'], W));
+        var list = listBox([], {
+          widths: W, align: [0, 0, 'r', 0],
+          onOpen: function (i) { var r = found[i]; if (r) APPS.openNode(r.node, r.path); },
+          onContext: function (i, r, ev) {
+            var f = found[i];
+            if (!f) return;
+            var p = toScreen(ev);
+            Menu.show(p.x, p.y, [
+              { label: 'Open Containing Folder', action: function () {
+                var w = APPS.explorer(FS.parentPath(f.path));
+                if (w && w.selectName) w.selectName(f.node.name);
+              } }, '-'
+            ].concat(itemMenu({
+              node: f.node, path: f.path,
+              open: function () { APPS.openNode(f.node, f.path); },
+              cut: function () { FS.setClip([f.path], 'cut'); },
+              copy: function () { FS.setClip([f.path], 'copy'); },
+              shortcut: function () { FS.createShortcut(f.path, FS.DESKTOP); refresh(); },
+              del: function () { FS.recycleAt(f.path); run(); refresh(); },
+              props: function () { properties(f.node, f.path); }
+            })));
+          }
+        });
+        list.classList.add('se-list');
+        res.appendChild(list);
+        wrap.appendChild(res);
+
+        var sb = statusBar([{ grow: true }]);
+        body.appendChild(sb);
+        var stat = sb.firstChild;
+        stat.textContent = 'Enter your search criteria to begin.';
+
+        function run() {
+          var where = look.value();
+          var roots = where ? [where] : FS.drives().filter(function (dv) {
+            return FS.driveKind(dv.key) === 'fixed';
+          }).map(function (dv) { return dv.key; });
+          found = [];
+          roots.forEach(function (r) {
+            if (FS.notReady(r)) return;
+            found = found.concat(FS.search(r, named.value, has.value));
+          });
+          list.redraw(found.map(function (f) {
+            return { icon: FS.iconFor(f.node), cols: [
+              f.node.name, FS.parentPath(f.path),
+              f.node.type === 'file' ? (f.node.size || 0) + ' KB' : '', FS.typeOf(f.node)
+            ] };
+          }));
+          stat.textContent = found.length + ' file(s) found';
+          WM.setTitle(win, 'Search Results' + (named.value ? ' - ' + named.value : ''));
+        }
+        [named, has].forEach(function (f) {
+          f.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
+        });
+        setTimeout(function () { named.focus(); }, 20);
+      }
+    });
+  }
+
+  /* ---------- Task Manager ---------- */
+
+  /* Applications lists the open windows; Processes the programs behind them, each
+     Notepad window its own process and every Explorer window one shared explorer.exe;
+     Performance the processor and memory. The figures are the machine's own: 128 MB of
+     memory, and a processor that has very little to do. */
+  var TOTAL_K = 130544, BASE_K = 41896, LIMIT_K = 316040;
+  var pidMap = {}, nextPid = 1124;
+  function pidOf(key) {
+    if (!pidMap[key]) { pidMap[key] = nextPid; nextPid += 4 * (1 + (nextPid % 5)); }
+    return pidMap[key];
+  }
+  var EXPLORER_APPS = ['file-explorer', 'my-computer', 'recycle-bin'];
+
+  function processes() {
+    var list = [
+      { name: 'System Idle Process', pid: 0, mem: 16, system: true },
+      { name: 'System', pid: 8, mem: 212, system: true },
+      { name: 'explorer.exe', pid: pidOf('explorer'), mem: 9440, wins: [] }
+    ];
+    WM.list.forEach(function (w) {
+      if (w.id === 'taskmgr') return;
+      var app = w.app && APPS.registry[w.app];
+      if (!app || EXPLORER_APPS.indexOf(w.app) >= 0 || !app.exe) {
+        list[2].wins.push(w);
+        list[2].mem += 640;
+        return;
+      }
+      list.push({ name: app.exe, pid: pidOf(w.id), mem: (app.size || 64) * 44, wins: [w] });
+    });
+    list.push({ name: 'taskmgr.exe', pid: pidOf('taskmgr'), mem: 1920, self: true });
+    return list;
+  }
+
+  function taskManager() {
+    var have = WM.find('taskmgr');
+    if (have) { WM.restore(have); WM.focus(have); return have; }
+    var timer = null, cpu = [], mem = [];
+    return WM.open({
+      id: 'taskmgr', title: 'Task Manager', icon: ICON + 'taskmgr16.png',
+      width: 400, height: 430, minWidth: 320, minHeight: 320,
+      menu: [
+        { label: 'File', items: [
+          { label: 'New Task (Run...)', action: function () { if (SHELL.runDialog) SHELL.runDialog(); } },
+          '-',
+          { label: 'Exit Task Manager', action: function () { WM.close(WM.find('taskmgr')); } }
+        ] },
+        { label: 'View', items: [{ label: 'Refresh Now', action: function () {
+          if (SHELL._tmTick) SHELL._tmTick(); } }] },
+        { label: 'Help', items: [
+          { label: 'Task Manager Help Topics', action: APPS.helpTopics },
+          '-',
+          { label: 'About Task Manager', action: function () {
+            dialog('About Task Manager', 'Citrouille Task Manager' + '\n' + 'Citrouille Tarte 2000'); } }
+        ] }
+      ],
+      onClose: function () { clearInterval(timer); SHELL._tmTick = null; },
+      build: function (body, win) {
+        var wrap = document.createElement('div');
+        wrap.className = 'sh-wrap';
+        wrap.style.bottom = '20px';
+        body.appendChild(wrap);
+        var sb = statusBar([{ width: 90 }, { width: 100 }, { grow: true }]);
+        sb.style.cssText = 'position:absolute;left:0;right:0;bottom:0';
+        body.appendChild(sb);
+
+        var apps, procs, lcd = {};
+        var AW = [250, 80], PW = [140, 50, 40, 90];
+
+        tabs(wrap, [
+          { label: 'Applications', build: function (p) {
+            p.appendChild(colHead(['Task', 'Status'], AW));
+            apps = listBox([], { widths: AW, onOpen: switchTo });
+            apps.style.flex = '1 1 auto';
+            p.appendChild(apps);
+            p.appendChild(btnRow(button('End Task', endTask), button('Switch To', switchTo),
+                                 button('New Task...', function () { if (SHELL.runDialog) SHELL.runDialog(); })));
+            drawApps();
+          } },
+          { label: 'Processes', build: function (p) {
+            p.appendChild(colHead(['Image Name', 'PID', 'CPU', 'Mem Usage'], PW));
+            procs = listBox([], { widths: PW, align: [0, 'r', 'r', 'r'] });
+            procs.style.flex = '1 1 auto';
+            p.appendChild(procs);
+            p.appendChild(btnRow(button('End Process', endProcess)));
+            drawProcs();
+          } },
+          { label: 'Performance', build: function (p) {
+            function meter(title, key) {
+              var g = group(title);
+              var m = document.createElement('div');
+              m.className = 'sh-lcd tm-meter';
+              var c = document.createElement('canvas');
+              c.width = 56; c.height = 60;
+              m.appendChild(c);
+              g.appendChild(m);
+              lcd[key] = c;
+              return g;
+            }
+            function graph(title, key) {
+              var g = group(title);
+              g.style.flex = '1 1 auto';
+              var m = document.createElement('div');
+              m.className = 'sh-lcd';
+              var c = document.createElement('canvas');
+              c.width = 200; c.height = 60;
+              m.appendChild(c);
+              g.appendChild(m);
+              lcd[key] = c;
+              return g;
+            }
+            p.appendChild(row(meter('CPU Usage', 'cpu'), graph('CPU Usage History', 'cpuh')));
+            p.appendChild(row(meter('MEM Usage', 'mem'), graph('Memory Usage History', 'memh')));
+            var nums = document.createElement('div');
+            nums.className = 'sh-row tm-nums';
+            nums.style.alignItems = 'flex-start';
+            var tot = group('Totals'), phys = group('Physical Memory (K)'), com = group('Commit Charge (K)');
+            [tot, phys, com].forEach(function (g) { g.style.flex = '1 1 0'; nums.appendChild(g); });
+            p.appendChild(nums);
+            lcd.tot = tot; lcd.phys = phys; lcd.com = com;
+            drawPerf();
+          } }
+        ]);
+
+        function picked(list) { return list ? list.picked() : -1; }
+        function appWins() { return WM.list.filter(function (w) { return w.id !== 'taskmgr'; }); }
+        function drawApps() {
+          if (!apps) return;
+          apps.redraw(appWins().map(function (w) {
+            return { icon: w.icon, cols: [w.title, 'Running'] };
+          }), true);
+        }
+        function drawProcs() {
+          if (!procs) return;
+          var list = processes();
+          var busy = Math.round(cpu.length ? cpu[cpu.length - 1] : 1);
+          procs.redraw(list.map(function (pr) {
+            var c = pr.pid === 0 ? 100 - busy : pr.self ? busy : 0;
+            return { cols: [pr.name, String(pr.pid), ('0' + c).slice(-2),
+                            group3(pr.mem) + ' K'] };
+          }), true);
+        }
+        function group3(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+        function used() {
+          return BASE_K + processes().reduce(function (s, pr) { return s + pr.mem; }, 0);
+        }
+        function drawLine(c, data, max, color) {
+          /* the graph fills its box, whatever width the window gives it */
+          var room = c.parentNode.clientWidth - 2;
+          if (room > 20 && c.width !== room) c.width = room;
+          var g = c.getContext('2d');
+          g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+          g.fillStyle = '#008040';
+          for (var x = 0; x < c.width; x += 12) g.fillRect(x, 0, 1, c.height);
+          for (var y = 0; y < c.height; y += 12) g.fillRect(0, y, c.width, 1);
+          g.fillStyle = color;
+          var step = 3, n = data.length;
+          for (var i = 0; i < n; i++) {
+            var x2 = c.width - (n - i) * step;
+            var y2 = c.height - 1 - Math.round(data[i] / max * (c.height - 2));
+            if (i > 0) {
+              var y1 = c.height - 1 - Math.round(data[i - 1] / max * (c.height - 2));
+              var lo = Math.min(y1, y2), hi = Math.max(y1, y2);
+              g.fillRect(x2, lo, 1, hi - lo + 1);
+              g.fillRect(x2 - step, y1, step, 1);
+            }
+          }
+        }
+        function drawMeter(c, frac, label) {
+          var g = c.getContext('2d');
+          g.fillStyle = '#000'; g.fillRect(0, 0, c.width, c.height);
+          var bars = 10, lit = Math.round(frac * bars);
+          for (var i = 0; i < bars; i++) {
+            g.fillStyle = (bars - i) <= lit ? '#00FF00' : '#008040';
+            g.fillRect(14, 4 + i * 4, 12, 3);
+            g.fillRect(30, 4 + i * 4, 12, 3);
+          }
+          g.fillStyle = '#00FF00';
+          g.font = '11px "Citrouille UI"';
+          g.textBaseline = 'top';
+          var w = Math.round(g.measureText(label).width);
+          g.fillText(label, Math.floor((c.width - w) / 2), 46);
+        }
+        function setNums(gEl, rows) {
+          Array.prototype.slice.call(gEl.children, 1).forEach(function (c) { c.remove(); });
+          rows.forEach(function (r) {
+            var d = document.createElement('div');
+            d.className = 'sh-row';
+            d.innerHTML = '<span class="sh-grow">' + esc(r[0]) + '</span><span>' + esc(r[1]) + '</span>';
+            gEl.appendChild(d);
+          });
+        }
+        function drawPerf() {
+          if (!lcd.cpu) return;
+          var busy = cpu.length ? cpu[cpu.length - 1] : 1;
+          var u = used();
+          drawMeter(lcd.cpu, busy / 100, Math.round(busy) + ' %');
+          drawMeter(lcd.mem, u / LIMIT_K, group3(u) + 'K');
+          drawLine(lcd.cpuh, cpu, 100, '#00FF00');
+          drawLine(lcd.memh, mem, LIMIT_K, '#FFFF00');
+          var pl = processes();
+          setNums(lcd.tot, [['Handles', group3(1800 + pl.length * 47)], ['Threads', String(150 + pl.length * 9)],
+                            ['Processes', String(pl.length)]]);
+          setNums(lcd.phys, [['Total', group3(TOTAL_K)], ['Available', group3(TOTAL_K - Math.min(TOTAL_K - 4096, u))],
+                             ['System Cache', group3(38220)]]);
+          setNums(lcd.com, [['Total', group3(u)], ['Limit', group3(LIMIT_K)], ['Peak', group3(Math.max.apply(null, mem.concat([u])))]]);
+        }
+        function tick() {
+          /* a little work now and then, never much */
+          var c = Math.random() < 0.8 ? Math.random() * 3 : 3 + Math.random() * 9;
+          cpu.push(c); if (cpu.length > 70) cpu.shift();
+          var u = used();
+          mem.push(u); if (mem.length > 70) mem.shift();
+          drawApps(); drawProcs(); drawPerf();
+          var s = sb.children;
+          s[0].textContent = 'Processes: ' + processes().length;
+          s[1].textContent = 'CPU Usage: ' + Math.round(c) + '%';
+          s[2].textContent = 'Mem Usage: ' + group3(u) + 'K / ' + group3(LIMIT_K) + 'K';
+        }
+        SHELL._tmTick = tick;
+        function endTask() {
+          var w = appWins()[picked(apps)];
+          if (w) { WM.close(w); tick(); }
+        }
+        function switchTo() {
+          var w = appWins()[picked(apps)];
+          if (!w) return;
+          WM.restore(w); WM.focus(w);
+          WM.minimize(win);
+        }
+        function endProcess() {
+          var pr = processes()[picked(procs)];
+          if (!pr) return;
+          if (pr.system) {
+            dialog('Unable to Terminate Process', 'This is a critical system process. Task Manager ' +
+                   'cannot end this process.');
+            return;
+          }
+          dialog('Task Manager Warning', 'WARNING: Terminating a process can cause undesired results ' +
+                 'including loss of data and system instability. The process will not be given the ' +
+                 'chance to save its state or data before it is terminated. Are you sure you want to ' +
+                 'terminate the process?', { buttons: ['Yes', 'No'], width: 400, onPick: function (a) {
+                   if (a !== 'Yes') return;
+                   if (pr.self) { WM.close(win); return; }
+                   (pr.wins || []).forEach(function (w) { w.onClose = null; WM.close(w); });
+                   tick();
+                 } });
+        }
+        tick();
+        timer = setInterval(tick, 1000);
+      }
+    });
+  }
+
+  /* ---------- Volume Control ---------- */
+
+  function volumeControl() {
+    var have = WM.find('sndvol');
+    if (have) { WM.restore(have); WM.focus(have); return have; }
+    return WM.open({
+      id: 'sndvol', title: 'Volume Control', icon: ICON + 'volctl16.png',
+      width: 190, height: 250, resizable: false,
+      menu: [
+        { label: 'Options', items: [
+          { label: 'Advanced Controls', disabled: true },
+          '-',
+          { label: 'Exit', action: function () { WM.close(WM.find('sndvol')); } }
+        ] },
+        { label: 'Help', items: [
+          { label: 'Help Topics', action: APPS.helpTopics },
+          '-',
+          { label: 'About Volume Control', action: function () {
+            dialog('About Volume Control', 'Citrouille Volume Control' + '\n' + 'Citrouille Tarte 2000'); } }
+        ] }
+      ],
+      build: function (body, win) {
+        var d = document.createElement('div');
+        d.className = 'sh-wrap';
+        d.style.alignItems = 'center';
+        body.appendChild(d);
+        d.appendChild(text('Volume Control', 'sh-bold'));
+        d.appendChild(text('Volume:'));
+        var s = slider('v', 110, SND.volume(), function (v) {
+          SND.setVolume(v);
+          if (SHELL.paintTray) SHELL.paintTray();
+        });
+        d.appendChild(s);
+        var m = document.createElement('input'); m.type = 'checkbox'; m.checked = SND.isMuted();
+        m.onchange = function () { SND.setMuted(m.checked); if (SHELL.paintTray) SHELL.paintTray(); };
+        var l = document.createElement('label'); l.className = 'sh-row';
+        l.appendChild(m); l.appendChild(document.createTextNode('Mute all'));
+        d.appendChild(l);
+        win.refreshVolume = function () { s.set(SND.volume()); m.checked = SND.isMuted(); };
+      }
+    });
+  }
+
+  /* ---------- Sounds and Multimedia Properties ---------- */
+
+  var EVENTS = [
+    { head: 'Citrouille' },
+    { label: 'Start Citrouille', key: 'startup', file: 'Citrouille Start.wav' },
+    { label: 'Exit Citrouille', key: 'shutdown', file: 'Citrouille Shutdown.wav' },
+    { head: 'Citrouille Explorer' },
+    { label: 'Empty Recycle Bin', key: 'recycle', file: 'Recycle.wav' }
+  ];
+
+  function soundsProperties() {
+    var level = SND.volume(), showIcon = SHELL.trayVolumeShown ? SHELL.trayVolumeShown() : true;
+    return box('mmsys', 'Sounds and Multimedia Properties', ICON + 'multimedia16.png', 360, 380, function (d, win) {
+      var page = tabs(d, [{ label: 'Sounds', build: function (p) {
+        var g = group('Sound Events');
+        g.style.flex = '1 1 auto';
+        var name = field('', ''); name.readOnly = true; name.classList.add('sh-grow');
+        var playKey = null;
+        var l = listBox(EVENTS.map(function (e) {
+          return e.head ? { label: e.head, head: true, icon: ICON + 'desktop16.png' }
+                        : { label: e.label, icon: ICON + 'file-sound16.png', indent: 20 };
+        }), { onPick: function (i) { var e = EVENTS[i]; name.value = e.file || ''; playKey = e.key || null; } });
+        l.style.flex = '1 1 auto';
+        g.appendChild(l);
+        p.appendChild(g);
+        var play = button('\u25B6', function () { if (playKey) SND.play(playKey); });
+        play.style.minWidth = '24px';
+        p.appendChild(row(text('Name:'), name, play));
+        var vg = group('Sound Volume');
+        var vs = slider('h', 180, level, function (v) { level = v; });
+        vg.appendChild(row(text('Low'), vs, text('High')));
+        var cb = document.createElement('input'); cb.type = 'checkbox'; cb.checked = showIcon;
+        cb.onchange = function () { showIcon = cb.checked; };
+        var cl = document.createElement('label'); cl.className = 'sh-row';
+        cl.appendChild(cb); cl.appendChild(document.createTextNode('Show volume control on the taskbar'));
+        vg.appendChild(cl);
+        p.appendChild(vg);
+      } }]);
+      function apply() {
+        SND.setVolume(level);
+        if (SHELL.setTrayVolume) SHELL.setTrayVolume(showIcon);
+        if (SHELL.paintTray) SHELL.paintTray();
+      }
+      d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),
+                           button('Cancel', function () { WM.close(win); }),
+                           button('Apply', apply)));
+    });
+  }
+
+  /* ---------- Date/Time Properties ---------- */
+
+  /* The month and year, a month on the Rundean calendar to pick the day from, and the
+     time. OK or Apply sets the machine's date and clock. */
+  function dateTime() {
+    var t = RUNDEAN.now();
+    var y = RUNDEAN.TODAY.year, m = RUNDEAN.TODAY.month, day = RUNDEAN.TODAY.day;
+    return box('timedate', 'Date/Time Properties', ICON + 'clock16.png', 440, 290, function (d, win) {
+      var cols, timeF;
+      tabs(d, [{ label: 'Date & Time', build: function (p) {
+        cols = document.createElement('div');
+        cols.className = 'sh-row';
+        cols.style.alignItems = 'stretch';
+        p.appendChild(cols);
+        var dg = group('Date');
+        var months = RUNDEAN.MONTHS.map(function (mo, i) { return { value: i + 1, label: mo.name }; });
+        var mc = combo(months, m, function (v) { m = v; clampDay(); grid(); });
+        mc.style.width = '100px';
+        var yf = field(String(y));
+        yf.style.width = '48px';
+        yf.addEventListener('change', function () { var n = parseInt(yf.value, 10); if (n > 0) { y = n; clampDay(); grid(); } });
+        var up = button('+', function () { y++; yf.value = y; clampDay(); grid(); });
+        var dn = button('-', function () { y = Math.max(1, y - 1); yf.value = y; clampDay(); grid(); });
+        up.style.minWidth = dn.style.minWidth = '20px';
+        dg.appendChild(row(mc, yf, up, dn));
+        var cal = document.createElement('div');
+        cal.className = 'dt-cal';
+        dg.appendChild(cal);
+        cols.appendChild(dg);
+        var tg = group('Time');
+        tg.style.cssText += ';flex:1 1 auto;min-width:0';
+        timeF = field(clockText(t));
+        timeF.style.width = '100%';
+        tg.appendChild(timeF);
+        cols.appendChild(tg);
+        function clampDay() { day = Math.min(day, RUNDEAN.monthDays(m, y)); }
+        function grid() {
+          cal.innerHTML = '';
+          RUNDEAN.WEEKDAYS.forEach(function (w) {
+            var c = document.createElement('div'); c.className = 'dt-c dt-h'; c.textContent = w.ab; cal.appendChild(c);
+          });
+          var first = RUNDEAN.weekday(y, m, 1);
+          for (var i = 1; i < first; i++) { var e = document.createElement('div'); e.className = 'dt-c'; cal.appendChild(e); }
+          for (var dd = 1; dd <= RUNDEAN.monthDays(m, y); dd++) {
+            (function (n) {
+              var c = document.createElement('div');
+              c.className = 'dt-c dt-d' + (n === day ? ' sel' : '');
+              c.textContent = n;
+              c.onmousedown = function () { day = n; grid(); };
+              cal.appendChild(c);
+            })(dd);
+          }
+        }
+        grid();
+      } }]);
+      function apply() {
+        RUNDEAN.TODAY.year = y; RUNDEAN.TODAY.month = m; RUNDEAN.TODAY.day = day;
+        var p = parseClock(timeF.value);
+        if (p) RUNDEAN.setTime(p.h, p.m, p.s);
+        if (SHELL.tickClock) SHELL.tickClock();
+      }
+      d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),
+                           button('Cancel', function () { WM.close(win); }),
+                           button('Apply', apply)));
+    });
+  }
+
+  function two(n) { return ('0' + n).slice(-2); }
+  function clockText(date) {
+    var h = date.getHours(), half = h >= 12 ? 'MM' : 'PM';
+    h = h % 12; if (h === 0) h = 12;
+    return two(h) + ':' + two(date.getMinutes()) + ':' + two(date.getSeconds()) + ' ' + half;
+  }
+  function parseClock(s) {
+    var m = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(PM|MM)?\s*$/i.exec(s);
+    if (!m) return null;
+    var h = parseInt(m[1], 10) % 12, mi = parseInt(m[2], 10), se = parseInt(m[3] || '0', 10);
+    if ((m[4] || '').toUpperCase() === 'MM') h += 12;
+    if (mi > 59 || se > 59) return null;
+    return { h: h, m: mi, s: se };
+  }
+
+  return {
+    itemMenu: itemMenu, sendToItems: sendToItems, properties: properties,
+    notReady: notReady, explore: explore, search: function (p) { return search(p); },
+    format: format, copyDisk: copyDisk, chooseProgram: chooseProgram, findTarget: findTarget,
+    renameDialog: renameDialog, editMenu: editMenu, newShortcut: newShortcut,
+    customizeFolder: customizeFolder, taskManager: taskManager, volumeControl: volumeControl,
+    soundsProperties: soundsProperties, dateTime: dateTime,
+    /* set by the shell in main.js, which owns the Run box, the tray and the clock */
+    runDialog: null, paintTray: null, setTrayVolume: null, trayVolumeShown: null, tickClock: null,
+    /* the pieces the other windows below are built from */
+    _ui: { box: box, button: button, field: field, row: row, text: text, btnRow: btnRow,
+           listBox: listBox, colHead: colHead, combo: combo, slider: slider, tabs: tabs, esc: esc }
+  };
+})();

@@ -32,7 +32,9 @@ var Flyout = (function () {
         return;
       }
       var d = document.createElement('div');
-      d.className = 'mitem' + (it.disabled ? ' dis' : '') + (it.checked ? ' checked' : '');
+      /* bold marks the default command, the one a double click carries out */
+      d.className = 'mitem' + (it.disabled ? ' dis' : '') + (it.checked ? ' checked' : '') +
+                    (it.bold ? ' mdef' : '');
 
       if (anyIcon) {
         var im = document.createElement('img');
@@ -46,6 +48,25 @@ var Flyout = (function () {
       sp.className = 'mlabel';
       sp.textContent = it.label;
       d.appendChild(sp);
+      /* a keyboard shortcut, set off to the right, as in "Close  Alt+F4" */
+      if (it.key) {
+        var k = document.createElement('span');
+        k.className = 'mkey';
+        k.textContent = it.key;
+        d.appendChild(k);
+      }
+      /* A row that is itself a file, a Start menu entry say, has a right-click menu of
+         its own. it.context returns its items; picking one closes the menus first. */
+      if (it.context) {
+        d.addEventListener('contextmenu', function (e) {
+          e.preventDefault();
+          e.stopPropagation();
+          var scr = document.getElementById('screen').getBoundingClientRect();
+          var s = scr.width / SCREEN_W;
+          Menu.show(Math.round((e.clientX - scr.left) / s), Math.round((e.clientY - scr.top) / s),
+                    it.context());
+        });
+      }
 
       var kids = it.items && it.items.length ? it.items : null;
       if (it.items) d.classList.add('has-sub');   /* the arrow, even when it is empty */
@@ -78,6 +99,7 @@ var Flyout = (function () {
   function openPanel(ownerRow, items, depth, onPick, variant) {
     var el = document.createElement('div');
     el.className = 'flyout' + (variant ? ' flyout-' + variant : '');
+    el.addEventListener('mousedown', function (e) { e.preventDefault(); });
     document.getElementById('screen').appendChild(el);
     fill(el, items, depth, onPick, variant);
     ownerRow.classList.add('open');

@@ -179,6 +179,8 @@
     deskDrops = [];
     var deskFolder = FS.resolve(FS.DESKTOP);
     if (!deskFolder) return;
+    /* Auto Arrange: every icon is put back in order each time the desktop is drawn */
+    if (deskAuto) deskPos = {};
 
     FS.sortChildren(deskFolder.children).forEach(function (node) {
       var path = FS.DESKTOP + '\\' + node.name;
@@ -241,42 +243,31 @@
       }
 
 
+      /* the shell's menu for the item, with the desktop's own way of renaming */
       d.addEventListener('contextmenu', function (e) {
         e.preventDefault();
         e.stopPropagation();
         select(d);
         var p = toScreen(e);
-        var items = [{ label: 'Open', action: open }, '-'];
-
-        var makeShortcut = { label: 'Create Shortcut', action: function () {
-          FS.createShortcut(path, FS.DESKTOP);
-          shellRefresh();
-        } };
-        if (node.app === 'recycle-bin') {
-          items.push({ label: 'Empty Recycle Bin',
-                       disabled: FS.recycleCount() === 0,
-                       action: function () { FS.emptyRecycle(); shellRefresh(); } });
-          items.push('-');
-          items.push(makeShortcut);
-        } else {
-          items.push({ label: 'Cut',  action: function () { FS.setClip(path, 'cut'); } });
-          items.push({ label: 'Copy', action: function () { FS.setClip(path, 'copy'); } });
-          items.push('-');
-          items.push(makeShortcut);
-          items.push({ label: 'Delete', action: function () {
-            FS.recycleAt(path); delete deskPos[node.name]; shellRefresh(); } });
-          items.push({ label: 'Rename', action: function () { beginDeskRename(d, node, path); } });
-        }
-
-        items.push('-');
-        items.push({ label: 'Properties', action: function () {
-          APPS.dialog(node.name + ' Properties',
-            node.app === 'recycle-bin'
-              ? 'Location: ' + FS.RECYCLED + '\nContains: ' + FS.recycleCount() + ' item(s)'
-              : 'Type: ' + FS.typeOf(node) + '\nLocation: ' + FS.DESKTOP,
-            { icon: node.icon }); } });
-
-        Menu.show(p.x, p.y, items);
+        var bin = node.app === 'recycle-bin';
+        Menu.show(p.x, p.y, SHELL.itemMenu({
+          node: node, path: path,
+          open: open,
+          cut: function () { FS.setClip(path, 'cut'); },
+          copy: function () { FS.setClip(path, 'copy'); },
+          paste: function () { if (FS.paste(path)) shellRefresh(); },
+          del: function () { FS.recycleAt(path); delete deskPos[node.name]; shellRefresh(); },
+          rename: function () { beginDeskRename(d, node, path); },
+          shortcut: function () { FS.createShortcut(path, FS.DESKTOP); shellRefresh(); },
+          emptyBin: function () { FS.emptyRecycle(); shellRefresh(); },
+          props: function () {
+            if (bin) {
+              APPS.dialog(node.name + ' Properties',
+                'Location: ' + FS.RECYCLED + '\nContains: ' + FS.recycleCount() + ' item(s)',
+                { icon: node.icon });
+            } else SHELL.properties(node, path);
+          }
+        }));
       });
 
       host.appendChild(d);
@@ -323,7 +314,7 @@
       function (item, p) {
         var pos = snap(p.x - 30, p.y - 16);
         if (item.from === FS.DESKTOP) {         /* already here, so this is a reposition */
-          deskPos[item.node.name] = pos;
+          if (!deskAuto) deskPos[item.node.name] = pos;
           buildIcons();
           return;
         }
@@ -377,7 +368,12 @@
     };
     input.onblur = function () { finish(true); };
     input.onmousedown = function (ev) { ev.stopPropagation(); };
-    input.oncontextmenu = function (ev) { ev.stopPropagation(); };
+    input.oncontextmenu = function (ev) {
+      ev.stopPropagation();
+      ev.preventDefault();
+      var p = toScreen(ev);
+      Menu.show(p.x, p.y, SHELL.editMenu(input));
+    };
   }
 
   /* renames whichever desktop icon is showing a given name, once it has been drawn */
@@ -415,13 +411,43 @@
       e.preventDefault();
       select(null);
       var p = toScreen(e);
+      function newOne(kind) {
+        return function () {
+          var name = FS.createIn(FS.DESKTOP, kind);
+          shellRefresh();
+          if (name) renameDeskByName(name);
+        };
+      }
       Menu.show(p.x, p.y, [
+        /* Active Desktop: there are no Web items on this desktop, so the switches for them
+           change nothing that can be seen, the same as on a real desktop with none */
+        { label: 'Active Desktop', items: [
+          { label: 'Show Web Content', checked: deskWeb, action: function () { deskWeb = !deskWeb; } },
+          { label: 'Show Desktop Icons', checked: deskIconsOn, action: function () {
+            deskIconsOn = !deskIconsOn;
+            document.getElementById('icons').style.display = deskIconsOn ? '' : 'none';
+          } },
+          { label: 'Lock Desktop Items', checked: deskLocked, action: function () { deskLocked = !deskLocked; } },
+          { label: 'Synchronize', action: function () { } },
+          '-',
+          { label: 'Customize My Desktop...', action: displayProperties },
+          { label: 'New Desktop Item...', action: function () {
+            APPS.dialog('New Active Desktop Item', 'The computer is not connected to the Internet.');
+          } }
+        ] },
+        '-',
         { label: 'Arrange Icons', items: [
           { label: 'by Name', action: function () { arrangeDesktop('name'); } },
           { label: 'by Type', action: function () { arrangeDesktop('type'); } },
-          { label: 'by Size', action: function () { arrangeDesktop('size'); } }
+          { label: 'by Size', action: function () { arrangeDesktop('size'); } },
+          '-',
+          { label: 'Auto Arrange', checked: deskAuto, action: function () {
+            deskAuto = !deskAuto;
+            if (deskAuto) arrangeDesktop('name');
+          } }
         ] },
-        { label: 'Line Up Icons', action: lineUpDesktop },
+        /* with Auto Arrange on, the icons are already in line, so this is greyed */
+        { label: 'Line Up Icons', disabled: deskAuto, action: lineUpDesktop },
         '-',
         { label: 'Refresh', action: function () { shellRefresh(); } },
         '-',
@@ -436,27 +462,59 @@
           action: function () { if (FS.undo()) shellRefresh(); } },
         '-',
         { label: 'New', items: [
-          { label: 'Folder', icon: ICON16 + 'folder16.png', action: function () {
-            var name = FS.createIn(FS.DESKTOP, 'folder');
-            shellRefresh();
-            if (name) renameDeskByName(name);
-          } },
-          { label: 'Text Document', icon: ICON16 + 'file-text16.png', action: function () {
-            var name = FS.createIn(FS.DESKTOP, 'txt');
-            shellRefresh();
-            if (name) renameDeskByName(name);
-          } }
+          { label: 'Folder', icon: ICON16 + 'folder16.png', action: newOne('folder') },
+          { label: 'Shortcut', icon: ICON16 + 'file16.png', action: function () {
+            SHELL.newShortcut(FS.DESKTOP); } },
+          '-',
+          { label: 'Bitmap Image', icon: ICON16 + 'file-image16.png', action: newOne('bmp') },
+          { label: 'Text Document', icon: ICON16 + 'file-text16.png', action: newOne('txt') },
+          { label: 'Wave Sound', icon: ICON16 + 'file-sound16.png', action: newOne('wav') }
         ] },
         '-',
-        { label: (pref('stretch', '0') === '1' ? 'Scale: stretch to fit' : 'Scale: whole pixels'),
-          action: function () {
-            setPref('stretch', pref('stretch', '0') === '1' ? '0' : '1');
-            fit();
-          } },
-        { label: 'Properties', action: function () {
-          APPS.dialog('Display Properties', 'Citrouille Tarte 2000\n800 x 600, True Colour'); } }
+        { label: 'Properties', action: displayProperties }
       ]);
     });
+  }
+
+  function displayProperties() {
+    APPS.dialog('Display Properties', 'Citrouille Tarte 2000\n800 x 600, True Colour');
+  }
+
+  /* The Active Desktop switches and Auto Arrange. Turning Auto Arrange on keeps the icons
+     in name order down the left, the way the real one does. */
+  var deskWeb = false, deskIconsOn = true, deskLocked = false, deskAuto = false;
+
+  /* The scale the page is drawn at is the emulator's own setting, not the machine's, so
+     it lives outside the screen: right-click the space around it. */
+  function wireStageMenu() {
+    var stage = document.getElementById('stage');
+    var box = document.createElement('div');
+    box.id = 'emu-menu';
+    box.className = 'hidden';
+    document.body.appendChild(box);
+    function hideIt() { box.classList.add('hidden'); }
+    stage.addEventListener('contextmenu', function (e) {
+      if (e.target !== stage) return;
+      e.preventDefault();
+      var stretch = pref('stretch', '0') === '1';
+      box.innerHTML = '';
+      [['0', 'Whole-pixel scaling'], ['1', 'Stretch to fit']].forEach(function (o) {
+        var r = document.createElement('div');
+        r.className = 'emu-opt' + ((o[0] === '1') === stretch ? ' on' : '');
+        r.textContent = o[1];
+        r.onmousedown = function (ev) {
+          ev.stopPropagation();
+          setPref('stretch', o[0]);
+          fit();
+          hideIt();
+        };
+        box.appendChild(r);
+      });
+      box.style.left = Math.min(e.clientX, window.innerWidth - 170) + 'px';
+      box.style.top = Math.min(e.clientY, window.innerHeight - 60) + 'px';
+      box.classList.remove('hidden');
+    });
+    document.addEventListener('mousedown', function (e) { if (!box.contains(e.target)) hideIt(); }, true);
   }
 
   function marqueeStart(e) {
@@ -502,21 +560,17 @@
      ends up here. */
   /* ---------- quick launch ---------- */
 
-  /* The strip is the contents of C:\Citrouille\Quick Launch, so pinning and unpinning
-     are ordinary file operations, exactly as they are for the desktop and Start menu. */
+  /* The strip is the contents of C:\Citrouille\Quick Launch. Something goes on it by
+     dragging it there, which makes a shortcut, and comes off it with its own Delete, the
+     way the real one works: it is an ordinary folder of shortcuts. */
   function buildQuickLaunch() {
     var host = document.getElementById('tbleft');
     host.querySelectorAll('.qlbtn,.tbsep.ql').forEach(function (e) { e.remove(); });
+    if (!bars.quick) return;
     var folder = FS.resolve(FS.QUICKLAUNCH);
     var items = folder ? FS.sortChildren(folder.children) : [];
     items.forEach(function (node) {
-      var b = document.createElement('button');
-      b.className = 'qlbtn';
-      b.setAttribute('data-tip', node.name);
-      b.dataset.app = node.app || '';
-      b.style.backgroundImage = 'url(' + (node.icon || FS.iconFor(node)) + ')';
-      b.style.width = '20px';
-      host.appendChild(b);
+      host.appendChild(bandButton(node, FS.QUICKLAUNCH + '\\' + node.name, 'qlbtn'));
     });
     if (items.length) {
       var sep = document.createElement('span');
@@ -525,53 +579,151 @@
     }
   }
 
-  function pinnedIndex(appId) {
-    var folder = FS.resolve(FS.QUICKLAUNCH);
-    if (!folder || !appId) return -1;
-    for (var i = 0; i < folder.children.length; i++) {
-      if (folder.children[i].app === appId) return i;
+  /* A button on a taskbar toolbar stands for one item in the toolbar's folder: a click
+     opens it, and a right-click gives that item's own menu. */
+  function bandButton(node, path, cls) {
+    var b = document.createElement('button');
+    b.className = cls || 'qlbtn';
+    b.setAttribute('data-tip', node.name);
+    b.style.backgroundImage = 'url(' + FS.iconFor(node) + ')';
+    b.style.width = '20px';
+    b.onclick = function () { APPS.openNode(node, path); };
+    b.oncontextmenu = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var p = toScreen(e);
+      Menu.show(p.x, p.y, SHELL.itemMenu({
+        node: node, path: path,
+        open: function () { APPS.openNode(node, path); },
+        cut: function () { FS.setClip(path, 'cut'); },
+        copy: function () { FS.setClip(path, 'copy'); },
+        del: function () { FS.recycleAt(path); shellRefresh(); },
+        rename: function () { SHELL.renameDialog(path); },
+        shortcut: function () { FS.createShortcut(path, FS.parentPath(path)); shellRefresh(); },
+        props: function () { SHELL.properties(node, path); }
+      }));
+    };
+    return b;
+  }
+
+  /* kept for the places that rebuild the strip; the buttons now wire themselves */
+  function wireQuickLaunch() { }
+
+  /* Dropping something on the Quick Launch strip puts a shortcut to it there; a shortcut
+     dropped there is copied, keeping its name. The Start button inside the strip takes
+     its own drops, so those still go to the Start menu. */
+  function wireQuickLaunchDrop() {
+    DRAG.target(
+      document.getElementById('tbleft'),
+      function (item) { return bars.quick && !!item.path && FS.parentPath(item.path) !== FS.QUICKLAUNCH; },
+      function (item) {
+        if (item.node.kind === 'lnk') FS.copyTo(item.path, FS.QUICKLAUNCH);
+        else FS.createShortcut(item.path, FS.QUICKLAUNCH);
+        shellRefresh();
+      }
+    );
+  }
+
+  /* ---------- taskbar toolbars ---------- */
+
+  /* Toolbars on the taskbar: Quick Launch, and the ones the taskbar's menu can add,
+     Address, Links, Desktop, and any folder made into one with New Toolbar. Each folder
+     toolbar shows its title and a button for each thing in its folder. */
+  var LINKS = FS.STARTMENU + '\\Favorites\\Links';
+  var bars = { quick: true, address: false, links: false, desktop: false, custom: [] };
+
+  function buildBands() {
+    var tray = document.getElementById('tray');
+    var host = document.getElementById('tbbands');
+    if (!host) {
+      host = document.createElement('div');
+      host.id = 'tbbands';
+      tray.parentNode.insertBefore(host, tray);
     }
-    return -1;
-  }
-
-  function isPinned(appId) { return pinnedIndex(appId) >= 0; }
-
-  function pinToTaskbar(appId) {
-    var app = APPS.registry[appId];
-    if (!app || isPinned(appId)) return false;
-    var label = app.label.replace('\n', ' ');
-    FS.add(FS.QUICKLAUNCH,
-           FS.shortcut(label, appId, app.icon16 || app.icon, app.icon, app.icon24));
-    buildQuickLaunch();
-    wireQuickLaunch();
-    return true;
-  }
-
-  function unpinFromTaskbar(appId) {
-    var i = pinnedIndex(appId);
-    if (i < 0) return false;
-    var folder = FS.resolve(FS.QUICKLAUNCH);
-    FS.removeAt(FS.QUICKLAUNCH + '\u005C' + folder.children[i].name);
-    buildQuickLaunch();
-    wireQuickLaunch();
-    return true;
-  }
-
-  /* the strip is rebuilt whenever it changes, so its buttons are wired each time */
-  function wireQuickLaunch() {
-    document.querySelectorAll('.qlbtn').forEach(function (b) {
-      var id = b.dataset.app;
-      b.onclick = function () { if (id) APPS.run(id); };
-      b.oncontextmenu = function (e) {
-        e.preventDefault();
+    host.innerHTML = '';
+    function band(title) {
+      var b = document.createElement('div');
+      b.className = 'tbband';
+      var s = document.createElement('span'); s.className = 'tbsep'; b.appendChild(s);
+      var t = document.createElement('span'); t.className = 'tbtitle'; t.textContent = title; b.appendChild(t);
+      host.appendChild(b);
+      return b;
+    }
+    function folderBand(title, path) {
+      var b = band(title);
+      var f = FS.resolve(path);
+      (f ? FS.sortChildren(f.children) : []).forEach(function (node) {
+        b.appendChild(bandButton(node, path + '\\' + node.name));
+      });
+    }
+    if (bars.address) {
+      var a = band('Address');
+      var inp = document.createElement('input');
+      inp.className = 'w2k-field tbaddr';
+      inp.spellcheck = false;
+      inp.addEventListener('keydown', function (e) {
         e.stopPropagation();
-        var p = toScreen(e);
-        Menu.show(p.x, p.y, [
-          { label: 'Open', action: function () { if (id) APPS.run(id); } },
-          '-',
-          { label: 'Unpin from taskbar', action: function () { unpinFromTaskbar(id); } }
-        ]);
-      };
+        if (e.key === 'Enter') { openTyped(inp.value); inp.value = ''; }
+      });
+      a.appendChild(inp);
+    }
+    if (bars.links) { FS.ensureFolder(LINKS); folderBand('Links', LINKS); }
+    if (bars.desktop) folderBand('Desktop', FS.DESKTOP);
+    bars.custom.forEach(function (c) { if (FS.resolve(c.path)) folderBand(c.title, c.path); });
+  }
+
+  /* what the Address toolbar and Run do with what is typed: a place opens, a program's
+     file starts it, and anything else is not found */
+  function openTyped(v) {
+    v = String(v || '').trim().replace(/^"|"$/g, '');
+    if (!v) return;
+    var node = FS.resolve(v);
+    if (node) { APPS.openNode(node, v); return; }
+    var low = v.toLowerCase().replace(/\.exe$/, '');
+    if (APPS.registry[low]) { APPS.run(low); return; }
+    if (low === 'explorer') { APPS.run('my-computer'); return; }
+    var ids = Object.keys(APPS.registry);
+    for (var i = 0; i < ids.length; i++) {
+      var app = APPS.registry[ids[i]];
+      if (app.exe && app.exe.toLowerCase().replace(/\.exe$/, '') === low) { APPS.run(ids[i]); return; }
+    }
+    APPS.dialog(v, 'Cannot find \'' + v + '\'. Make sure the path or Internet address is correct.');
+  }
+
+  function toolbarItems() {
+    var out = [
+      { label: 'Address', checked: bars.address, action: function () { bars.address = !bars.address; buildBands(); } },
+      { label: 'Links', checked: bars.links, action: function () { bars.links = !bars.links; buildBands(); } },
+      { label: 'Desktop', checked: bars.desktop, action: function () { bars.desktop = !bars.desktop; buildBands(); } },
+      { label: 'Quick Launch', checked: bars.quick, action: function () { bars.quick = !bars.quick; buildQuickLaunch(); } }
+    ];
+    bars.custom.forEach(function (c, i) {
+      out.push({ label: c.title, checked: true, action: function () { bars.custom.splice(i, 1); buildBands(); } });
+    });
+    out.push('-');
+    out.push({ label: 'New Toolbar...', action: newToolbar });
+    return out;
+  }
+
+  /* New Toolbar: any folder on the machine becomes a toolbar of its own */
+  function newToolbar() {
+    var ui = SHELL._ui;
+    ui.box('newbar', 'New Toolbar', ICON16 + 'folder16.png', 320, 130, function (d, win) {
+      d.appendChild(ui.text('Choose a folder, or type an Internet address:'));
+      var f = ui.field('C:\\My Documents');
+      d.appendChild(f);
+      function go() {
+        var node = FS.resolve(f.value.trim());
+        if (!node || node.type !== 'folder') {
+          APPS.dialog('New Toolbar', 'Cannot find \'' + f.value.trim() + '\'.');
+          return;
+        }
+        bars.custom.push({ title: node.name, path: f.value.trim() });
+        WM.close(win);
+        buildBands();
+      }
+      f.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
+      d.appendChild(ui.btnRow(ui.button('OK', go), ui.button('Cancel', function () { WM.close(win); })));
     });
   }
 
@@ -582,9 +734,22 @@
     document.getElementById('traykn').onclick = function () {
       APPS.dialog('Keyboard', 'Input locale: KN', { icon: 'assets/icons/keyboard16.png' });
     };
-    document.getElementById('trayvol').onclick = function (e) {
+    var vol = document.getElementById('trayvol');
+    vol.onclick = function (e) {
       e.stopPropagation();
       toggleVolume();
+    };
+    /* the speaker: a click opens the slider, a double click or the menu opens the full
+       Volume Control */
+    vol.ondblclick = function (e) { e.stopPropagation(); hideVolume(); SHELL.volumeControl(); };
+    vol.oncontextmenu = function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      var p = toScreen(e);
+      Menu.show(p.x, p.y, [
+        { label: 'Open Volume Controls', bold: true, action: function () { SHELL.volumeControl(); } },
+        { label: 'Adjust Audio Properties', action: function () { SHELL.soundsProperties(); } }
+      ]);
     };
     paintTray();
 
@@ -592,27 +757,36 @@
       e.stopPropagation();
       toggleCalendar();
     };
+    document.getElementById('clock').ondblclick = function (e) {
+      e.stopPropagation(); hideCalendar(); SHELL.dateTime();
+    };
 
-    /* Right-clicking the bar itself. A click on a task button is handled by the button,
-       so this only fires on the empty stretch and the tray. */
+    /* Right-clicking the bar itself. A click on a task button or a toolbar button is
+       handled by the button, so this only fires on the empty stretch, the toolbars'
+       titles and the tray. The clock adds its own Adjust Date/Time at the top. */
     document.getElementById('taskbar').addEventListener('contextmenu', function (e) {
       if (e.target.closest('.taskbtn') || e.target.closest('.qlbtn')) return;
-      if (e.target.closest('#startbtn')) return;
+      if (e.target.closest('#startbtn') || e.target.closest('#trayvol')) return;
       e.preventDefault();
       e.stopPropagation();
-      var open = WM.list.filter(function (w) { return !w.minimized; });
+      var p = toScreen(e);
+      var items = taskbarMenu();
+      if (e.target.closest('#clock')) {
+        items = [{ label: 'Adjust Date/Time', action: function () { SHELL.dateTime(); } }, '-'].concat(items);
+      }
+      Menu.show(p.x, p.y, items);
+    });
+
+    /* the Start button's own menu: it is the Start Menu folder */
+    document.getElementById('startbtn').addEventListener('contextmenu', function (e) {
+      e.preventDefault();
+      e.stopPropagation();
+      StartMenu.hide();
       var p = toScreen(e);
       Menu.show(p.x, p.y, [
-        { label: 'Cascade Windows', disabled: !open.length, action: cascadeWindows },
-        { label: 'Tile Windows Horizontally', disabled: !open.length, action: tileWindows },
-        '-',
-        { label: 'Minimize All Windows',
-          disabled: !open.length,
-          action: function () { open.forEach(function (w) { WM.minimize(w); }); } },
-        '-',
-        { label: 'Properties', action: function () {
-          APPS.dialog('Taskbar Properties',
-                      'Right-click a task button to pin its program to the taskbar.'); } }
+        { label: 'Open', bold: true, action: function () { APPS.explorer(FS.STARTMENU); } },
+        { label: 'Explore', action: function () { SHELL.explore(FS.STARTMENU); } },
+        { label: 'Search...', action: function () { SHELL.search(FS.STARTMENU); } }
       ]);
     });
 
@@ -620,32 +794,48 @@
     setInterval(tickClock, 1000);
   }
 
-  /* The window menu on a task button, plus the pin. Pinning acts on the application the
-     window belongs to, never on the document it happens to have open, so pinning a
-     Notepad window that is showing readme.txt pins Notepad. */
-  function taskButtonMenu(win, x, y) {
-    var id = win.app;
-    var app = id ? APPS.registry[id] : null;
-    var items = [
-      { label: 'Restore', disabled: !win.minimized && !win.maximized,
-        action: function () { WM.restore(win); WM.focus(win); } },
-      { label: 'Minimize', disabled: win.minimized,
-        action: function () { WM.minimize(win); } },
-      { label: 'Maximize', disabled: !win.resizable || win.maximized,
-        action: function () { WM.restore(win); WM.focus(win); WM.toggleMax(win); } }
+  function taskbarMenu() {
+    var open = WM.list.filter(function (w) { return !w.minimized; });
+    return [
+      { label: 'Toolbars', items: toolbarItems() },
+      '-',
+      { label: 'Cascade Windows', disabled: !open.length, action: cascadeWindows },
+      { label: 'Tile Windows Horizontally', disabled: !open.length, action: tileWindows },
+      { label: 'Tile Windows Vertically', disabled: !open.length, action: tileWindowsVertically },
+      { label: 'Minimize All Windows',
+        disabled: !open.length,
+        action: function () { open.forEach(function (w) { WM.minimize(w); }); } },
+      '-',
+      { label: 'Task Manager...', action: function () { SHELL.taskManager(); } },
+      '-',
+      { label: 'Properties', action: taskbarProperties }
     ];
-    if (app) {
-      items.push('-');
-      items.push({
-        label: 'Pin to taskbar',
-        disabled: isPinned(id),
-        action: function () { pinToTaskbar(id); }
-      });
-    }
-    items.push('-');
-    items.push({ label: 'Close', action: function () { WM.close(win); } });
-    Menu.show(x, y, items);
   }
+
+  /* Taskbar and Start Menu Properties, with the clock switch the real one has */
+  function taskbarProperties() {
+    var ui = SHELL._ui;
+    var clock = document.getElementById('clock');
+    ui.box('tbprops', 'Taskbar and Start Menu Properties', ICON16 + 'sm-settings16.png', 330, 170,
+      function (d, win) {
+        var top = document.createElement('input'); top.type = 'checkbox'; top.checked = true; top.disabled = true;
+        var show = document.createElement('input'); show.type = 'checkbox';
+        show.checked = clock.style.display !== 'none';
+        [[top, 'Always on top'], [show, 'Show clock']].forEach(function (r) {
+          var l = document.createElement('label'); l.className = 'sh-row';
+          l.appendChild(r[0]); l.appendChild(document.createTextNode(r[1]));
+          d.appendChild(l);
+        });
+        var sp = document.createElement('div'); sp.className = 'sh-grow'; d.appendChild(sp);
+        function apply() { clock.style.display = show.checked ? '' : 'none'; }
+        d.appendChild(ui.btnRow(ui.button('OK', function () { apply(); WM.close(win); }),
+                                ui.button('Cancel', function () { WM.close(win); }),
+                                ui.button('Apply', apply)));
+      });
+  }
+
+  /* a task button's menu is the window's own menu */
+  function taskButtonMenu(win, x, y) { WM.sysMenu(win, x, y); }
 
   /* the two window arrangements the taskbar menu offers */
   function cascadeWindows() {
@@ -670,10 +860,20 @@
     });
   }
 
+  function tileWindowsVertically() {
+    var open = WM.list.filter(function (w) { return !w.minimized; });
+    if (!open.length) return;
+    var w0 = Math.floor(800 / open.length);
+    open.forEach(function (w, i) {
+      WM.restore(w);
+      WM.place(w, i * w0, 0, w0, 572);
+    });
+  }
+
 
   function tickClock() {
     var el = document.getElementById('clock');
-    el.textContent = RUNDEAN.clock(new Date());
+    el.textContent = RUNDEAN.clock(RUNDEAN.now());
     /* hovering the clock gives the full date, the same as the real tray does */
     el.setAttribute('data-tip',
                     RUNDEAN.formatLong(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day));
@@ -900,6 +1100,30 @@
 
   /* A folder rendered as a cascading menu. Program groups are folders on disk, so this
      is all the Programs list is: Windows keeps it exactly the same way. */
+  /* A Start menu entry is a file or folder in the Start Menu folder, so right-clicking
+     one gives that item's own menu. Whatever is picked closes the Start menu first, and
+     the menu is read again afterwards, since the item may have moved or gone. */
+  function startContext(node, path) {
+    function act(fn) {
+      return function () { StartMenu.hide(); fn(); rebuildStartMenu(); };
+    }
+    return function () {
+      return SHELL.itemMenu({
+        node: node, path: path,
+        open: act(function () { openNode(node, path); }),
+        cut: act(function () { FS.setClip(path, 'cut'); }),
+        copy: act(function () { FS.setClip(path, 'copy'); }),
+        paste: act(function () { FS.paste(path); shellRefresh(); }),
+        del: act(function () { FS.recycleAt(path); shellRefresh(); }),
+        rename: act(function () { SHELL.renameDialog(path, rebuildStartMenu); }),
+        shortcut: act(function () { FS.createShortcut(path, FS.parentPath(path)); shellRefresh(); }),
+        /* the menu is always kept in name order, so this lays it out again as it is */
+        sortByName: act(function () { }),
+        props: act(function () { SHELL.properties(node, path); })
+      });
+    };
+  }
+
   function menuFromFolder(path, groupIcon) {
     var f = FS.resolve(path);
     if (!f || f.type !== 'folder') return [{ label: '(Empty)', disabled: true }];
@@ -911,13 +1135,15 @@
         return {
           label: node.name,
           icon: groupIcon || ICON16 + 'sm-programs16.png',
-          items: menuFromFolder(p, groupIcon)
+          items: menuFromFolder(p, groupIcon),
+          context: startContext(node, p)
         };
       }
       return {
         label: node.name,
         icon: node.icon || FS.iconFor(node),
         tip: APPS.infoTip(node),
+        context: startContext(node, p),
         action: function () { openNode(node, p); }
       };
     });
@@ -942,6 +1168,7 @@
           label: node.name,
           icon: FS.iconFor(node),
           tip: APPS.infoTip(node),
+          context: startContext(node, path + '\\' + node.name),
           action: function () { openNode(node, path + '\\' + node.name); }
         });
       });
@@ -965,8 +1192,8 @@
           label: node.name,
           icon: FS.menuIconFor(node),
           tip: APPS.infoTip(node),
-          action: function () { openNode(node, path); },
-          onRemove: function () { FS.removeAt(path); rebuildStartMenu(); }
+          context: startContext(node, path),
+          action: function () { openNode(node, path); }
         };
       });
 
@@ -981,11 +1208,11 @@
           APPS.dialog('Control Panel', 'The Control Panel is not installed.',
                       { icon: I + 'sm-settings.png' }); } },
         { label: 'Folder Options...', disabled: true },
-        { label: 'Taskbar && Start Menu...', disabled: true }
+        { label: 'Taskbar & Start Menu...', action: taskbarProperties }
       ] },
       { label: 'Find', icon: I + 'sm-find.png', items: [
         { label: 'Files or Folders...', icon: I + 'sm-find16.png', action: function () {
-          APPS.dialog('Find', 'Search is not installed.', { icon: I + 'sm-find.png' }); } },
+          SHELL.search('C:'); } },
         { label: 'Computer...', disabled: true }
       ] },
       { label: 'Help', icon: I + 'sm-help.png', action: function () {
@@ -1095,15 +1322,26 @@
       FS.updateRecycleIcons(APPS.registry);
       buildIcons();
       rebuildStartMenu();
+      buildQuickLaunch();
+      buildBands();
     });
     buildIcons();
     wireDesktop();
     wireDesktopDrop();
+    wireStageMenu();
     FS.onRecycle = function () { SND.play('recycle'); };
     WM.taskMenu = taskButtonMenu;
+    /* the windows in shell.js reach the Run box, the tray and the clock through these */
+    SHELL.runDialog = runDialog;
+    SHELL.paintTray = paintTray;
+    SHELL.tickClock = tickClock;
+    SHELL.trayVolumeShown = function () { return document.getElementById('trayvol').style.display !== 'none'; };
+    SHELL.setTrayVolume = function (on) { document.getElementById('trayvol').style.display = on ? '' : 'none'; };
     buildQuickLaunch();
+    buildBands();
     wireTaskbar();
     wireStartDrop();
+    wireQuickLaunchDrop();
     boot();
 
     document.addEventListener('mousedown', function (e) {
@@ -1125,8 +1363,17 @@
     /* a key counts as a gesture too, for anyone who reaches for the keyboard first */
     document.addEventListener('keydown', function () { SND.gesture(); });
 
+    /* Nothing in the machine gives the browser's own menu. A text box gives the edit box
+       menu: Undo, Cut, Copy, Paste, Delete and Select All. */
     document.addEventListener('contextmenu', function (e) {
-      if (!e.target.closest('.br-frame')) e.preventDefault();
+      if (e.target.closest('.br-frame')) return;
+      e.preventDefault();
+      var t = e.target;
+      if (t.closest && t.closest('#screen') &&
+          (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && t.type === 'text'))) {
+        var p = toScreen(e);
+        Menu.show(p.x, p.y, SHELL.editMenu(t));
+      }
     });
   });
 

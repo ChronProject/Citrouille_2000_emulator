@@ -88,6 +88,16 @@ var RUNDEAN = (function () {
     return weekdayName(year, month, day) + ', ' + format(year, month, day);
   }
 
+  /* The time of day: the real clock, moved by however far Date/Time Properties has set
+     the machine's clock forward or back. */
+  var offset = 0;
+  function now() { return new Date(Date.now() + offset); }
+  function setTime(h, m, s) {
+    var real = new Date(), want = new Date(real.getTime());
+    want.setHours(h, m, s, 0);
+    offset = want.getTime() - real.getTime();
+  }
+
   /* Morning is PM and afternoon is MM, the reverse of the pair this machine's clock
      uses, so noon is where the label changes. */
   function clock(date) {
@@ -101,6 +111,6 @@ var RUNDEAN = (function () {
     MONTHS: MONTHS, WEEKDAYS: WEEKDAYS, TODAY: TODAY,
     isLeap: isLeap, monthDays: monthDays, monthName: monthName,
     weekday: weekday, weekdayName: weekdayName, isToday: isToday,
-    format: format, formatLong: formatLong, clock: clock
+    format: format, formatLong: formatLong, clock: clock, now: now, setTime: setTime
   };
 })();
