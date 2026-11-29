@@ -13,7 +13,7 @@
 #                                           opening it gives what a real one would
 #   any other file                          listed at its real size; pictures and sounds
 #                                           are opened straight from drive\
-# desktop.ini, Thumbs.db and hidden or system files are skipped. Google Drive puts a
+# desktop.ini, Thumbs.db, .gitkeep and hidden or system files are skipped. Google Drive puts a
 # desktop.ini in every folder, so they would otherwise turn up everywhere.
 
 $ErrorActionPreference = 'Stop'
@@ -22,7 +22,7 @@ $drive = Join-Path $root 'drive'
 $out   = Join-Path $root 'js\disk.js'
 
 $TEXT  = @('txt', 'ini', 'bat', 'log', 'inf')
-$SKIP  = @('desktop.ini', 'thumbs.db', '.ds_store')
+$SKIP  = @('desktop.ini', 'thumbs.db', '.ds_store', '.gitkeep')
 $PLACEHOLDER = '^\s*size\s*[:=]\s*(\d+)\s*(kb)?\s*$'
 $utf8 = New-Object System.Text.UTF8Encoding $false
 

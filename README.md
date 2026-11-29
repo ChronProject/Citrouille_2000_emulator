@@ -71,7 +71,9 @@ rewritten on every build.
 | any other file | listed at its real size |
 
 `desktop.ini`, `Thumbs.db` and hidden or system files are skipped. Google Drive puts a
-`desktop.ini` in every folder, so they would otherwise show up everywhere.
+`desktop.ini` in every folder, so they would otherwise show up everywhere. `.gitkeep` is
+skipped too: git does not store empty folders, so each empty folder in `drive\` holds one
+to keep it.
 
 The shell's own folders work like real ones:
 
