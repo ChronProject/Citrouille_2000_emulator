@@ -57,6 +57,19 @@ html,body{
 }
 #boot.done{display:none}
 
+/* the screen of a machine that is switched off, until the first click */
+#power{
+  position:absolute;
+  inset:0;
+  z-index:9800;
+  background:#000;
+  color:#C0C0C0;
+  line-height:12px;
+}
+/* placed by main.js on whole pixels; centring it in CSS can land it on a half pixel */
+#power span{position:absolute;white-space:nowrap}
+#power.done{display:none}
+
 /* the bar frame in boot.png sits at 324,506 - 546,517.
    Blocks are inset 3px and are 16x6. */
 #bootbar{

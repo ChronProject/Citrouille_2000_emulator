@@ -9,8 +9,8 @@ Open `index.html` in any browser. No server needed.
 
 | URL | Effect |
 | --- | --- |
-| `index.html` | normal boot |
-| `index.html#dev` | skip the boot screen |
+| `index.html` | normal boot, once the page is clicked |
+| `index.html#dev` | skip the click and the boot screen |
 | `index.html#dev:finder,minesweeper` | skip boot and open those apps |
 | `index.html#dev:citrouille-search,twotabs` | as above, plus a second browser tab so the inactive tab styling is visible |
 | `index.html#dev:path=C:\My Documents` | skip boot and open a folder in Explorer, or a file in the program its type opens with |
@@ -20,7 +20,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 
 ## What works
 
-- Boot screen with an animating progress bar, then the desktop.
+- A switched-off black screen until you click, then the boot screen with an animating
+  progress bar, then the desktop.
 - Desktop icons: click to select, drag a marquee to select several, double click to open,
   right click for a context menu.
 - Windows: drag, resize from the corner, minimise, maximise, close, correct z-order,

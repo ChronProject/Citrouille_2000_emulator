@@ -74,8 +74,31 @@
     return { skipboot: true, open: rest };
   }
 
+  /* The machine stays off until someone clicks. The click is listened for on the whole
+     page, because the screen and the space around it are both black and look the same.
+     It also counts as the interaction a browser wants before it will play a sound, so
+     the startup sound is allowed when the boot finishes. */
   function boot() {
     var opts = devOpts();
+    var power = document.getElementById('power');
+    if (opts.skipboot) { power.classList.add('done'); start(opts); return; }
+    /* centred by hand, rounded down, so the type stays on the pixel grid */
+    var label = power.firstElementChild;
+    function place() {
+      label.style.left = Math.floor((power.clientWidth - label.offsetWidth) / 2) + 'px';
+      label.style.top = Math.floor((power.clientHeight - label.offsetHeight) / 2) + 'px';
+    }
+    place();
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(place);
+    function on() {
+      document.removeEventListener('click', on);
+      power.classList.add('done');
+      start(opts);
+    }
+    document.addEventListener('click', on);
+  }
+
+  function start(opts) {
     /* The bar crawls: blocks fill left to right until the track is full, then the
        desktop appears. 16px blocks with a 2px gap, matching the loading screen art. */
     var bar = document.getElementById('bootbar');
