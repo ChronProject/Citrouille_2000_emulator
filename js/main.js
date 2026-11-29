@@ -204,13 +204,7 @@
       d.appendChild(art);
       d.appendChild(cap);
 
-      function open() {
-        if (node.type === 'folder') { APPS.explorer(path); return; }
-        if (node.app) { APPS.run(node.app, node, path); return; }
-        var opener = FS.openerFor(node);
-        if (opener) { APPS.run(opener, node, path); return; }
-        APPS.dialog('Citrouille', 'No program is associated with "' + node.name + '".');
-      }
+      function open() { APPS.openNode(node, path); }
 
       /* the drag chip is 16px, so hand it the list-size artwork rather than letting
          the 32px desktop icon be resampled down to half size */
@@ -252,14 +246,21 @@
         var p = toScreen(e);
         var items = [{ label: 'Open', action: open }, '-'];
 
+        var makeShortcut = { label: 'Create Shortcut', action: function () {
+          FS.createShortcut(path, FS.DESKTOP);
+          shellRefresh();
+        } };
         if (node.app === 'recycle-bin') {
           items.push({ label: 'Empty Recycle Bin',
                        disabled: FS.recycleCount() === 0,
                        action: function () { FS.emptyRecycle(); shellRefresh(); } });
+          items.push('-');
+          items.push(makeShortcut);
         } else {
           items.push({ label: 'Cut',  action: function () { FS.setClip(path, 'cut'); } });
           items.push({ label: 'Copy', action: function () { FS.setClip(path, 'copy'); } });
           items.push('-');
+          items.push(makeShortcut);
           items.push({ label: 'Delete', action: function () {
             FS.recycleAt(path); delete deskPos[node.name]; shellRefresh(); } });
           items.push({ label: 'Rename', action: function () { beginDeskRename(d, node, path); } });
@@ -283,6 +284,33 @@
   /* Anything that changes the filesystem calls this, so open Explorer windows, the
      desktop and the Start menu can never disagree about what exists. */
   function shellRefresh() { EXPLORERS.refreshAll(); }
+
+  /* Arrange Icons: every icon goes back on the grid from the top left, down the columns,
+     in the order asked for */
+  function arrangeDesktop(key) {
+    var deskFolder = FS.resolve(FS.DESKTOP);
+    if (!deskFolder) return;
+    deskPos = {};
+    FS.sortBy(deskFolder.children, key, false).forEach(function (node) {
+      deskPos[node.name] = nextFreeSlot();
+    });
+    buildIcons();
+  }
+
+  /* Line Up Icons: each icon moves to the nearest free grid cell, keeping roughly where
+     it was, which is what the real one does */
+  function lineUpDesktop() {
+    var names = Object.keys(deskPos), done = {};
+    var old = deskPos;
+    deskPos = {};
+    names.forEach(function (n) {
+      var p = snap(old[n].x, old[n].y), key = p.x + ',' + p.y;
+      if (done[key]) p = nextFreeSlot();
+      deskPos[n] = p;
+      done[p.x + ',' + p.y] = 1;
+    });
+    buildIcons();
+  }
 
   /* Dropping onto open desktop moves the file here; if it was already a desktop item
      this is just a reposition. */
@@ -386,12 +414,24 @@
       select(null);
       var p = toScreen(e);
       Menu.show(p.x, p.y, [
-        { label: 'Arrange Icons', disabled: true },
+        { label: 'Arrange Icons', items: [
+          { label: 'by Name', action: function () { arrangeDesktop('name'); } },
+          { label: 'by Type', action: function () { arrangeDesktop('type'); } },
+          { label: 'by Size', action: function () { arrangeDesktop('size'); } }
+        ] },
+        { label: 'Line Up Icons', action: lineUpDesktop },
+        '-',
         { label: 'Refresh', action: function () { shellRefresh(); } },
         '-',
         { label: 'Paste',
           disabled: !FS.canPaste(FS.DESKTOP),
           action: function () { if (FS.paste(FS.DESKTOP)) shellRefresh(); } },
+        { label: 'Paste Shortcut', disabled: !FS.clipboard(), action: function () {
+          FS.clipboard().paths.forEach(function (p) { FS.createShortcut(p, FS.DESKTOP); });
+          shellRefresh();
+        } },
+        { label: FS.undoLabel(), disabled: !FS.canUndo(),
+          action: function () { if (FS.undo()) shellRefresh(); } },
         '-',
         { label: 'New', items: [
           { label: 'Folder', icon: ICON16 + 'folder16.png', action: function () {
@@ -849,16 +889,11 @@
 
   /* Opens whatever a Start menu or desktop entry points at: a folder in Explorer, an
      application by its registry id, or a document through its association. */
-  function openNode(node, path) {
-    if (node.type === 'folder') { APPS.explorer(path); return; }
-    /* A shortcut or an executable starts its program with nothing loaded. Passing the
-       shortcut itself along would have the program treat its own launcher as a document,
-       which is how Notepad came up titled after itself. */
-    if (node.app) { APPS.run(node.app); return; }
-    var opener = FS.openerFor(node);
-    if (opener) { APPS.run(opener, node, path); return; }
-    APPS.dialog('Citrouille', 'No program is associated with "' + node.name + '".');
-  }
+  /* A shortcut or an executable starts its program with nothing loaded. Passing the
+     shortcut itself along would have the program treat its own launcher as a document,
+     which is how Notepad came up titled after itself. APPS.openNode does it the same way
+     for the desktop, the Start menu and Explorer. */
+  function openNode(node, path) { APPS.openNode(node, path); }
 
   /* A folder rendered as a cascading menu. Program groups are folders on disk, so this
      is all the Programs list is: Windows keeps it exactly the same way. */
@@ -991,7 +1026,7 @@
     if (WM.find(id)) { WM.focus(WM.find(id)); return; }
     WM.open({
       id: id, title: 'Run', icon: 'assets/ui/pumpkin16.png',
-      width: 320, height: 140, resizable: false,
+      width: 320, height: 140, resizable: false, dialog: true,
       build: function (body) {
         var d = document.createElement('div');
         d.style.cssText = 'position:absolute;inset:0;padding:10px;display:flex;flex-direction:column;gap:8px';

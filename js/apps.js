@@ -20,11 +20,65 @@ var APPS = (function () {
 
   var ICON = 'assets/icons/';
 
+  /* the down arrow on a drop-down list's button, 7 by 4 pixels, drawn as rectangles so it
+     stays hard-edged at every whole-pixel scale */
+  var DROP_ARROW = 'url("data:image/svg+xml,' + encodeURIComponent(
+    '<svg xmlns="http://www.w3.org/2000/svg" width="7" height="4" shape-rendering="crispEdges">' +
+    '<path d="M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z"/></svg>') + '")';
+
+  /* Help is a menu item every program has, and none of them has its help installed. */
+  function helpTopics() {
+    dialog('Citrouille Help', 'Help is not installed.', { icon: ICON + 'sm-help16.png' });
+  }
+
+  /* There is no printer on the machine, so Page Setup and Print say what the real system
+     says when none is installed. */
+  function noPrinter(app) {
+    dialog(app, 'Before you can set up a page or print a document, you need to install ' +
+                'a printer.');
+  }
+
   /* address bar patterns: a trailing separator, the My Computer name, a bare drive */
   var TRAILING   = new RegExp('[\\\\/]+$');
   var MYCOMPUTER = /^my computer$/i;
   var DRIVE      = /^[a-z]:$/i;
 
+
+  /* ================= opening things ================= */
+
+  /* Opens what a double click opens. A shortcut opens what it points at, or says it is
+     broken when that has been moved or deleted. A program's shortcut or executable starts
+     the program empty, and a document opens in the program its type belongs to. A folder
+     opens in a new Explorer window unless inFolder is given, which is how an Explorer
+     window browses into it in place. */
+  function openNode(node, path, inFolder) {
+    if (node.target) {
+      var t = FS.resolve(node.target);
+      if (!t) {
+        dialog('Problem with Shortcut',
+               'The item "' + node.target.split('\\').pop() + '" that this shortcut refers ' +
+               'to has been changed or moved, so this shortcut will no longer work properly.');
+        return null;
+      }
+      return openNode(t, node.target, inFolder);
+    }
+    if (node.type === 'folder') {
+      if (inFolder) { inFolder(path); return null; }
+      return explorer(path);
+    }
+    if (node.app) return run(node.app);
+    var opener = FS.openerFor(node);
+    if (opener) return run(opener, node, path);
+    dialog('Citrouille', 'No program is associated with "' + node.name + '".');
+    return null;
+  }
+
+  /* what My Computer's Details and a drive's Properties call each drive */
+  function driveType(key) {
+    if (key === 'A:') return '3½-Inch Floppy Disk';
+    if (key === 'D:') return 'Compact Disc';
+    return 'Local Disk';
+  }
 
   /* ================= Explorer ================= */
 
@@ -33,7 +87,10 @@ var APPS = (function () {
     var w = WM.find(wid);
     if (w) { WM.restore(w); WM.focus(w); return w; }
 
-    var state = { path: path || '', view: 'small', sel: {}, anchor: -1 };
+    /* view is large, small, list or details; sort and desc are Arrange Icons and the
+       Details headings; back and fwd are the places Back and Forward go to */
+    var state = { path: path || '', view: 'small', sel: {}, anchor: -1,
+                  sort: 'name', desc: false, back: [], fwd: [] };
     var cleanups = [];      /* drop targets for the rows on show, replaced every render */
     var winDrops = [];      /* drop targets that last as long as the window */
 
@@ -62,7 +119,8 @@ var APPS = (function () {
         var el = document.createElement('div');
         el.className = 'ex-wrap';
         el.innerHTML =
-          '<div class="ex-bar"><button class="ex-up">Up</button>' +
+          '<div class="ex-bar"><button class="ex-back">Back</button>' +
+          '<button class="ex-fwd">Forward</button><button class="ex-up">Up</button>' +
           '<input class="ex-path" spellcheck="false"></div>' +
           '<div class="ex-list"></div>' +
           '<div class="statusbar"><span class="grow ex-count"></span><span class="ex-free">Citrouille</span></div>';
@@ -73,9 +131,21 @@ var APPS = (function () {
         var countEl = el.querySelector('.ex-count');
 
         var upBtn = el.querySelector('.ex-up');
+        var backBtn = el.querySelector('.ex-back');
+        var fwdBtn = el.querySelector('.ex-fwd');
         upBtn.onclick = function () {
           if (!state.path) return;
           go(FS.parentPath(state.path));
+        };
+        backBtn.onclick = function () {
+          if (!state.back.length) return;
+          state.fwd.push(state.path);
+          go(state.back.pop(), true);
+        };
+        fwdBtn.onclick = function () {
+          if (!state.fwd.length) return;
+          state.back.push(state.path);
+          go(state.fwd.pop(), true);
         };
         /* dropping on Up moves the file up a level, the same as it does in the real shell */
         winDrops.push(DRAG.target(
@@ -106,20 +176,33 @@ var APPS = (function () {
         pathEl.onblur = function () { showPath(); };
 
         /* The View menu, rebuilt whenever it drops so the mark sits on the view that is
-           actually in force. Details is not written yet. */
+           actually in force. */
         function viewItems() {
+          var icons = state.view === 'large' || state.view === 'small';
           return [
             { label: 'Large Icons', checked: state.view === 'large',
               action: function () { setView('large'); } },
             { label: 'Small Icons', checked: state.view === 'small',
               action: function () { setView('small'); } },
+            { label: 'List', checked: state.view === 'list',
+              action: function () { setView('list'); } },
+            { label: 'Details', checked: state.view === 'details',
+              action: function () { setView('details'); } },
             '-',
-            { label: 'Details', disabled: true },
-            '-',
-            { label: 'Arrange Icons', disabled: true },
-            { label: 'Line up Icons', disabled: true },
+            { label: 'Arrange Icons', items: arrangeItems() },
+            /* The icons flow on a grid, so they are always lined up and this only lays
+               them out again. It is greyed in the two list views, as the real one is. */
+            { label: 'Line Up Icons', disabled: !icons, action: function () { render(); } },
             '-',
             { label: 'Refresh', action: function () { render(); } }
+          ];
+        }
+
+        function arrangeItems() {
+          return [
+            { label: 'by Name', action: function () { setSort('name', false); } },
+            { label: 'by Type', action: function () { setSort('type', false); } },
+            { label: 'by Size', action: function () { setSort('size', false); } }
           ];
         }
 
@@ -129,24 +212,51 @@ var APPS = (function () {
           render();
         }
 
+        function setSort(key, desc) {
+          state.sort = key;
+          state.desc = !!desc;
+          render();
+        }
+
+        function inBin() { return state.path === FS.RECYCLED; }
+
+        function newMenu() {
+          return { label: 'New', items: [
+            { label: 'Folder', icon: ICON + 'folder16.png',
+              action: function () { newItem('folder'); } },
+            { label: 'Text Document', icon: ICON + 'file-text16.png',
+              action: function () { newItem('txt'); } }
+          ] };
+        }
+
+        function undoItem() {
+          return { label: FS.undoLabel(), disabled: !FS.canUndo(),
+                   action: function () { if (FS.undo()) EXPLORERS.refreshAll(); } };
+        }
+
         function fileItems() {
           var picked = selected();
-          var many = picked.length > 1;
+          var one = picked.length === 1;
           var out = [];
-          if (state.path) {
-            out.push({ label: 'New', items: [
-              { label: 'Folder', icon: ICON + 'folder16.png',
-                action: function () { newItem('folder'); } },
-              { label: 'Text Document', icon: ICON + 'file-text16.png',
-                action: function () { newItem('txt'); } }
-            ] });
+          if (inBin()) {
+            /* a deleted file cannot be opened or renamed, only put back or got rid of */
+            out.push({ label: 'Restore', disabled: !picked.length, action: restoreSelection });
             out.push('-');
-          }
-          out.push({ label: 'Open', disabled: picked.length !== 1,
-                     action: function () { openItem(picked[0]); } });
-          if (state.path) {
+            out.push({ label: 'Empty Recycle Bin', disabled: FS.recycleCount() === 0,
+                       action: emptyBin });
+            out.push('-');
             out.push({ label: 'Delete', disabled: !picked.length, action: deleteSelection });
-            out.push({ label: 'Rename', disabled: picked.length !== 1, action: renameSelection });
+          } else {
+            if (state.path) { out.push(newMenu()); out.push('-'); }
+            out.push({ label: 'Open', disabled: !one,
+                       action: function () { openItem(picked[0]); } });
+            out.push('-');
+            out.push({ label: 'Create Shortcut', disabled: !one,
+                       action: function () { shortcutOf(picked[0]); } });
+            if (state.path) {
+              out.push({ label: 'Delete', disabled: !picked.length, action: deleteSelection });
+              out.push({ label: 'Rename', disabled: !one, action: renameSelection });
+            }
           }
           out.push('-');
           out.push({ label: 'Properties', action: propertiesOf });
@@ -158,7 +268,7 @@ var APPS = (function () {
         function editItems() {
           var picked = selected().length;
           return [
-            { label: 'Undo', disabled: true },
+            undoItem(),
             '-',
             { label: 'Cut', disabled: !picked || !state.path,
               action: function () { FS.setClip(selectedPaths(), 'cut'); } },
@@ -174,8 +284,7 @@ var APPS = (function () {
 
         function helpItems() {
           return [
-            { label: 'Help Topics', icon: ICON + 'sm-help16.png', action: function () {
-              dialog('Citrouille Help', 'Help is not installed.'); } },
+            { label: 'Help Topics', icon: ICON + 'sm-help16.png', action: helpTopics },
             '-',
             { label: 'About Citrouille Explorer', action: function () {
               dialog('About Citrouille Explorer',
@@ -225,13 +334,11 @@ var APPS = (function () {
           paintSelection();
         }
 
+        /* A folder, or a shortcut to one, opens in this window. In the bin a file cannot
+           be opened, so double clicking it shows its Properties, as in the real bin. */
         function openItem(it) {
-          if (it.node.type === 'folder') { go(it.path); return; }
-          /* a shortcut or an executable starts its program empty, it is not a document */
-          if (it.node.app) { run(it.node.app); return; }
-          var opener = FS.openerFor(it.node);        /* its association */
-          if (opener) { run(opener, it.node, it.path); return; }
-          dialog('Citrouille', 'No program is associated with "' + it.node.name + '".');
+          if (inBin()) { propertiesOf(); return; }
+          openNode(it.node, it.path, go);
         }
 
         /* ---- the things the menus do ---- */
@@ -239,8 +346,51 @@ var APPS = (function () {
         function deleteSelection() {
           var paths = selectedPaths();
           if (!paths.length) return;
-          paths.forEach(function (p) { FS.recycleAt(p); });
+          FS.batch('Delete', function () {
+            paths.forEach(function (p) { FS.recycleAt(p); });
+          });
           state.sel = {};
+          EXPLORERS.refreshAll();
+        }
+
+        function restoreSelection() {
+          var paths = selectedPaths();
+          if (!paths.length) return;
+          FS.restore(paths);
+          state.sel = {};
+          EXPLORERS.refreshAll();
+        }
+
+        function emptyBin() {
+          FS.emptyRecycle();
+          state.sel = {};
+          EXPLORERS.refreshAll();
+        }
+
+        /* My Computer is not a folder, so a shortcut to a drive has to go somewhere else;
+           the real shell offers the desktop, and so does this. */
+        function shortcutOf(it) {
+          if (!it) return;
+          if (!state.path) {
+            dialog('Shortcut', 'Citrouille cannot create a shortcut here.' + '\n' +
+                   'Do you want the shortcut to be placed on the desktop instead?',
+                   { buttons: ['Yes', 'No'], onPick: function (a) {
+                     if (a === 'Yes' && FS.createShortcut(it.path, FS.DESKTOP)) EXPLORERS.refreshAll();
+                   } });
+            return;
+          }
+          var name = FS.createShortcut(it.path, state.path);
+          if (!name) return;
+          state.sel = {};
+          state.sel[name] = true;
+          EXPLORERS.refreshAll();
+        }
+
+        /* Paste Shortcut: a shortcut to each thing on the clipboard, here */
+        function pasteShortcut() {
+          var clip = FS.clipboard();
+          if (!clip || !state.path) return;
+          clip.paths.forEach(function (p) { FS.createShortcut(p, state.path); });
           EXPLORERS.refreshAll();
         }
 
@@ -261,11 +411,15 @@ var APPS = (function () {
           }
           var it = picked[0];
           if (it) {
+            /* a deleted file gives the folder it was deleted from, a shortcut its target */
+            var where = inBin() && it.node.from
+              ? '\nOrigin: ' + it.node.from
+              : '\nLocation: ' + (FS.parentPath(it.path) || 'My Computer');
             dialog(it.name + ' Properties',
-                   'Type: ' + FS.typeOf(it.node) +
-                   '\nLocation: ' + (FS.parentPath(it.path) || 'My Computer') +
-                   (it.node.type === 'file' ? '\nSize: ' + (it.node.size || 0) + ' KB' : ''),
-                   { icon: it.icon });
+                   'Type: ' + (state.path ? FS.typeOf(it.node) : driveType(it.path)) + where +
+                   (it.node.type === 'file' ? '\nSize: ' + (it.node.size || 0) + ' KB' : '') +
+                   (it.node.target ? '\nTarget: ' + it.node.target : ''),
+                   { icon: state.path ? FS.iconFor(it.node) : FS.iconForPath(it.path) });
             return;
           }
           var here = state.path ? FS.resolve(state.path) : null;
@@ -287,14 +441,25 @@ var APPS = (function () {
 
         function itemMenu(it) {
           var many = selected().length > 1;
+          var cut = { label: 'Cut', action: function () { FS.setClip(selectedPaths(), 'cut'); } };
+          if (inBin()) {
+            return [
+              { label: 'Restore', action: restoreSelection }, '-',
+              cut, '-',
+              { label: 'Delete', action: deleteSelection }, '-',
+              { label: 'Properties', action: propertiesOf }
+            ];
+          }
           var out = [{ label: 'Open', disabled: many, action: function () { openItem(it); } }];
+          out.push('-');
           if (state.path) {
-            out.push('-');
-            out.push({ label: 'Cut',
-              action: function () { FS.setClip(selectedPaths(), 'cut'); } });
+            out.push(cut);
             out.push({ label: 'Copy',
               action: function () { FS.setClip(selectedPaths(), 'copy'); } });
             out.push('-');
+          }
+          out.push({ label: 'Create Shortcut', disabled: many, action: function () { shortcutOf(it); } });
+          if (state.path) {
             out.push({ label: 'Delete', action: deleteSelection });
             out.push({ label: 'Rename', disabled: many, action: renameSelection });
           }
@@ -304,13 +469,18 @@ var APPS = (function () {
         }
 
         function showPath() {
-
           pathEl.value = state.path || 'My Computer';
         }
 
-        function go(p) {
-
+        /* Going somewhere is remembered for Back, unless it is Back or Forward doing it */
+        function go(p, fromHistory) {
+          if (p !== state.path && !fromHistory) {
+            state.back.push(state.path);
+            state.fwd = [];
+          }
           state.path = p;
+          state.sel = {};
+          state.anchor = -1;
           render();
         }
 
@@ -321,18 +491,23 @@ var APPS = (function () {
              nearest one that still exists, the way Explorer does */
           while (state.path && !FS.resolve(state.path)) state.path = FS.parentPath(state.path);
           list.innerHTML = '';
-          /* the pane carries the view, so the layout follows the chosen icon size */
-          list.className = 'ex-list' + (state.view === 'large' ? ' large' : '');
+          /* the pane carries the view, so the layout follows it */
+          list.className = 'ex-list ' + state.view;
+          backBtn.disabled = !state.back.length;
+          fwdBtn.disabled = !state.fwd.length;
+          upBtn.disabled = !state.path;
           var items;
+          var big = state.view === 'large';
           /* the window icon follows the location, the way Explorer's does, so the same
              folder always shows the same icon however you got there */
           WM.setIcon(win, FS.iconForPath(state.path));
           if (!state.path) {
             showPath();
             WM.setTitle(win, 'My Computer');
+            /* drives stay in drive letter order, as they do in the real My Computer */
             items = FS.drives().map(function (d) {
-              return { name: d.name, node: d.node, path: d.key,
-                       icon: FS.iconForPath(d.key, state.view === 'large') };
+              return { name: d.name, node: d.node, path: d.key, type: driveType(d.key),
+                       icon: FS.iconForPath(d.key, big) };
             });
           } else {
             var node = FS.resolve(state.path);
@@ -341,11 +516,14 @@ var APPS = (function () {
             WM.setTitle(win, state.path === FS.RECYCLED ? 'Recycle Bin'
                                                         : (node ? node.name : state.path));
             if (!node || node.type !== 'folder') { items = []; }
-            else items = FS.sortChildren(node.children).map(function (c) {
+            else items = FS.sortBy(node.children, state.sort, state.desc).map(function (c) {
               return { name: c.name, node: c, path: state.path + '\\' + c.name,
-                       icon: state.view === 'large' ? FS.largeIconFor(c) : FS.iconFor(c) };
+                       type: FS.typeOf(c),
+                       icon: big ? FS.largeIconFor(c) : FS.iconFor(c) };
             });
           }
+
+          if (state.view === 'details') list.appendChild(detailsHead());
 
           /* Selection is a set of names, so it survives a redraw. Plain click picks one,
              ctrl-click adds or removes, shift-click takes the run from the last anchor:
@@ -355,15 +533,28 @@ var APPS = (function () {
             d.className = 'ex-item' + (state.sel[it.name] ? ' sel' : '');
             var im = document.createElement('img'); im.src = it.icon; im.alt = '';
             var sp = document.createElement('span'); sp.textContent = it.name;
-            if (state.view === 'large') {
+            if (big) {
               var band = document.createElement('div');
               band.className = 'exicon';
               band.appendChild(im);
               d.appendChild(band);
+              d.appendChild(sp);
+            } else if (state.view === 'details') {
+              /* the name column holds the icon and the name, then size and type */
+              var nm = document.createElement('div');
+              nm.className = 'c-name';
+              nm.appendChild(im); nm.appendChild(sp);
+              var sz = document.createElement('div');
+              sz.className = 'c-size';
+              sz.textContent = it.node.type === 'file' && state.path ? (it.node.size || 0) + ' KB' : '';
+              var ty = document.createElement('div');
+              ty.className = 'c-type';
+              ty.textContent = it.type;
+              d.appendChild(nm); d.appendChild(sz); d.appendChild(ty);
             } else {
               d.appendChild(im);
+              d.appendChild(sp);
             }
-            d.appendChild(sp);
 
             d.ondblclick = function () { openItem(it); };
 
@@ -440,6 +631,26 @@ var APPS = (function () {
           countEl.textContent = items.length + ' object(s)' + (kb ? '   ' + kb + ' KB' : '');
         }
 
+        /* The Details headings. Pressing one sorts by that column and pressing the same
+           one again turns the order round, as the real headings do. My Computer keeps its
+           drives in letter order, so there the headings do nothing. */
+        function detailsHead() {
+          var h = document.createElement('div');
+          h.className = 'ex-head';
+          [['name', 'Name', 'h-name'], ['size', 'Size', 'h-size'], ['type', 'Type', 'h-type']]
+            .forEach(function (c) {
+              var b = document.createElement('div');
+              b.className = c[2];
+              b.textContent = c[1];
+              b.onclick = function () {
+                if (!state.path) return;
+                setSort(c[0], state.sort === c[0] ? !state.desc : false);
+              };
+              h.appendChild(b);
+            });
+          return h;
+        }
+
         /* a press on the empty part of the pane drops the selection */
         list.onmousedown = function (e) {
           if (e.target === list) clearSelection();
@@ -454,17 +665,29 @@ var APPS = (function () {
           list.querySelectorAll('.ex-item.sel').forEach(function (x) { x.classList.remove('sel'); });
           var p = DRAG.toScreen(e);
 
+          var arrange = [
+            { label: 'View', items: viewItems() },
+            '-',
+            { label: 'Arrange Icons', items: arrangeItems() },
+            { label: 'Line Up Icons', disabled: state.view === 'list' || state.view === 'details',
+              action: function () { render(); } },
+            '-',
+            { label: 'Refresh', action: function () { render(); } }
+          ];
+
           if (state.path === FS.RECYCLED) {
             Menu.show(p.x, p.y, [{
               label: 'Empty Recycle Bin',
               disabled: FS.recycleCount() === 0,
-              action: function () { FS.emptyRecycle(); EXPLORERS.refreshAll(); }
-            }]);
+              action: emptyBin
+            }, '-'].concat(arrange, ['-', undoItem(), '-',
+              { label: 'Properties', action: propertiesOf }]));
             return;
           }
 
           if (!state.path) {                     /* My Computer has no folder to act on */
             Menu.show(p.x, p.y, [
+              { label: 'View', items: viewItems() },
               { label: 'Refresh', action: function () { render(); } },
               '-',
               { label: 'Properties', action: function () {
@@ -473,24 +696,18 @@ var APPS = (function () {
             return;
           }
 
-          Menu.show(p.x, p.y, [
-            { label: 'View', items: viewItems() },
-            { label: 'Arrange Icons', disabled: true },
-            { label: 'Refresh', action: function () { render(); } },
+          Menu.show(p.x, p.y, arrange.concat([
             '-',
             { label: 'Paste',
               disabled: !FS.canPaste(state.path),
               action: function () { if (FS.paste(state.path)) EXPLORERS.refreshAll(); } },
+            { label: 'Paste Shortcut', disabled: !FS.clipboard(), action: pasteShortcut },
+            undoItem(),
             '-',
-            { label: 'New', items: [
-              { label: 'Folder', icon: ICON + 'folder16.png',
-                action: function () { newItem('folder'); } },
-              { label: 'Text Document', icon: ICON + 'file-text16.png',
-                action: function () { newItem('txt'); } }
-            ] },
+            newMenu(),
             '-',
             { label: 'Properties', action: propertiesOf }
-          ]);
+          ]));
         };
 
         /* Inline renaming, the way the shell does it: the label turns into a field,
@@ -502,7 +719,8 @@ var APPS = (function () {
           input.className = 'ex-rename';
           input.value = it.name;
           span.style.display = 'none';
-          row.appendChild(input);
+          /* the field takes the name's place, which in Details is inside the first column */
+          span.parentNode.insertBefore(input, span.nextSibling);
           input.focus();
           /* the stem is selected but the extension is not, same as Explorer */
           var dot = it.node.type === 'file' ? it.name.lastIndexOf('.') : -1;
@@ -600,6 +818,31 @@ var APPS = (function () {
         'line-height:12px;text-overflow:clip}' +
       '.ex-list.large .ex-item.sel span{background:#0A246A;color:#fff}' +
       '.ex-list.large .ex-item.sel{background:none;color:inherit}' +
+      '.ex-bar button:active:not(:disabled){box-shadow:inset 1px 1px 0 #404040,' +
+        'inset -1px -1px 0 #fff,inset 2px 2px 0 #808080,inset -2px -2px 0 #D4D0C8}' +
+      '.ex-bar button:disabled{color:#808080;text-shadow:1px 1px 0 #fff}' +
+      /* List: the same small icons, filling columns top to bottom and scrolling sideways */
+      '.ex-list.list{flex-direction:column;flex-wrap:wrap;overflow-x:auto;overflow-y:hidden;' +
+        'align-content:flex-start}' +
+      '.ex-list.list .ex-item{width:150px}' +
+      /* Details: a heading row that stays put, then one row per item in three columns */
+      '.ex-list.details{display:block;padding:0}' +
+      '.ex-head{position:sticky;top:0;z-index:1;display:flex;background:#D4D0C8}' +
+      '.ex-head div{flex:0 0 auto;height:18px;line-height:16px;padding:0 6px;white-space:nowrap;' +
+        'overflow:hidden;cursor:default;box-shadow:inset -1px -1px 0 #404040,' +
+        'inset 1px 1px 0 #fff,inset -2px -2px 0 #808080}' +
+      '.ex-head div:active{box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #808080}' +
+      '.ex-head .h-name,.ex-list.details .c-name{width:190px}' +
+      '.ex-head .h-size,.ex-list.details .c-size{width:64px}' +
+      '.ex-head .h-type,.ex-list.details .c-type{width:150px}' +
+      '.ex-head .h-size{text-align:right}' +
+      '.ex-list.details .ex-item{width:auto;display:flex;gap:0;padding:0;margin:1px 0}' +
+      '.ex-list.details .c-name{display:flex;align-items:center;gap:4px;padding:1px 6px 1px 4px;' +
+        'overflow:hidden}' +
+      '.ex-list.details .c-size{text-align:right;padding:1px 6px;white-space:nowrap}' +
+      '.ex-list.details .c-type{padding:1px 6px;white-space:nowrap;overflow:hidden}' +
+      '.ex-list.details .ex-item.sel{background:none;color:inherit}' +
+      '.ex-list.details .ex-item.sel .c-name span{background:#0A246A;color:#fff}' +
       '.ex-wrap .statusbar{padding:2px}';
     document.head.appendChild(s);
   }
@@ -673,7 +916,10 @@ var APPS = (function () {
       menu: [
         { label: 'File', items: function () { return padFile(id); } },
         { label: 'Edit', items: function () { return padEdit(id); } },
+        { label: 'Search', items: function () { return padSearch(id); } },
         { label: 'Help', items: [
+          { label: 'Help Topics', action: helpTopics },
+          '-',
           { label: 'About Notepad', action: function () {
             dialog('About Notepad', 'Citrouille Notepad' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
@@ -704,11 +950,33 @@ var APPS = (function () {
         win.path = path || null;
         win.dirty = false;
         win.wrap = false;
+        win.undo = null;          /* the text as it was before the last change */
+        win.typing = false;       /* whether keys typed now still belong to that change */
+        win.find = { text: '', matchCase: false, down: true };
         ta.value = fileText(node);
+        ta.setSelectionRange(0, 0);       /* a file opens with the caret at the top */
 
+        /* Notepad has one level of undo, and undoing again puts the change back. A run of
+           typing is one change; moving the caret or using a menu command ends it. */
+        ta.addEventListener('beforeinput', function () {
+          if (win.typing) return;
+          win.undo = padSnap(win);
+          win.typing = true;
+        });
+        ta.addEventListener('mousedown', function () { win.typing = false; });
         ta.addEventListener('input', function () { padTouch(win); });
         /* the shell listens for keys, so what is typed here stays here */
-        ta.addEventListener('keydown', function (e) { e.stopPropagation(); });
+        ta.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          var k = e.key;
+          if (e.ctrlKey && (k === 'z' || k === 'Z' || k === 'y' || k === 'Y')) {
+            e.preventDefault();             /* the browser's own undo would fight this one */
+            if (k === 'z' || k === 'Z') padUndo(win);
+            return;
+          }
+          if (k === 'F3') { e.preventDefault(); padFindNext(win); return; }
+          if (/^(Arrow|Page|Home|End)/.test(k)) win.typing = false;
+        });
         setTimeout(function () { ta.focus(); }, 20);
       }
     });
@@ -743,7 +1011,7 @@ var APPS = (function () {
       mode: 'save',
       path: win.path ? FS.parentPath(win.path) : null,
       name: padName(win) === 'Untitled' ? 'Untitled.txt' : padName(win),
-      exts: ['txt'],
+      exts: ['txt'], defExt: 'txt',
       onPick: function (existing, full) {
         var name = full.split('\\').pop();
         var dir = FS.parentPath(full);
@@ -768,12 +1036,17 @@ var APPS = (function () {
     fileDialog({
       mode: 'open',
       path: win.path ? FS.parentPath(win.path) : null,
-      exts: ['txt', 'ini', 'bat', 'doc'],
+      /* only .txt is listed until Files of type is switched to All Files, as in the real one */
+      exts: ['txt'],
       onPick: function (picked, full) {
         win.file = picked;
         win.path = full;
         win.pad.value = fileText(picked);
+        win.pad.setSelectionRange(0, 0);
+        win.pad.scrollTop = 0;
         win.dirty = false;
+        win.undo = null;
+        win.typing = false;
         padTitle(win);
       }
     });
@@ -806,7 +1079,7 @@ var APPS = (function () {
       { label: 'New', action: function () {
         padGuard(win, function () {
           win.file = null; win.path = null; win.pad.value = '';
-          win.dirty = false; padTitle(win);
+          win.dirty = false; win.undo = null; win.typing = false; padTitle(win);
         });
       } },
       { label: 'Open...', action: function () {
@@ -817,8 +1090,249 @@ var APPS = (function () {
       } },
       { label: 'Save As...', action: function () { padSaveAs(win); } },
       '-',
+      { label: 'Page Setup...', action: function () { noPrinter('Notepad'); } },
+      { label: 'Print', action: function () { noPrinter('Notepad'); } },
+      '-',
       { label: 'Exit', action: function () { WM.close(win); } }
     ];
+  }
+
+  function padSnap(win) {
+    var ta = win.pad;
+    return { value: ta.value, a: ta.selectionStart, b: ta.selectionEnd };
+  }
+
+  /* swaps the text with the copy kept before the last change, so a second Undo redoes */
+  function padUndo(win) {
+    if (!win.undo) return;
+    var now = padSnap(win), was = win.undo, ta = win.pad;
+    ta.value = was.value;
+    ta.setSelectionRange(was.a, was.b);
+    win.undo = now;
+    win.typing = false;
+    padTouch(win);
+    ta.focus();
+  }
+
+  function padSearch(id) {
+    var win = WM.find(id);
+    return [
+      { label: 'Find...', action: function () { padFindDialog(win); } },
+      { label: 'Find Next', action: function () { padFindNext(win); } }
+    ];
+  }
+
+  /* Looks for the search text from the caret, down or up, and selects what it finds. With
+     nothing searched for yet, Find Next opens Find, as the real one does. */
+  function padFindNext(win) {
+    var f = win.find, ta = win.pad;
+    if (!f.text) { padFindDialog(win); return; }
+    var hay = f.matchCase ? ta.value : ta.value.toLowerCase();
+    var needle = f.matchCase ? f.text : f.text.toLowerCase();
+    var at = f.down ? hay.indexOf(needle, ta.selectionEnd)
+                    : (ta.selectionStart > 0 ? hay.lastIndexOf(needle, ta.selectionStart - 1) : -1);
+    if (at < 0) {
+      dialog('Notepad', 'Cannot find "' + f.text + '"');
+      return;
+    }
+    win.typing = false;
+    ta.focus();
+    ta.setSelectionRange(at, at + needle.length);
+    /* keep the find in view: the line it is on, roughly in the middle of the window */
+    var line = ta.value.slice(0, at).split('\n').length - 1;
+    var y = line * 14;
+    if (y < ta.scrollTop || y > ta.scrollTop + ta.clientHeight - 14) {
+      ta.scrollTop = Math.max(0, y - Math.floor(ta.clientHeight / 2));
+    }
+  }
+
+  /* The Find box: what to look for, whether case counts, and which way to go. It stays
+     open while Find Next is pressed again and again. */
+  function padFindDialog(win) {
+    var did = 'find:' + win.id;
+    if (WM.find(did)) { WM.focus(WM.find(did)); return; }
+    WM.open({
+      id: did, title: 'Find', icon: 'assets/ui/ql-notes.png',
+      width: 352, height: 116, resizable: false, dialog: true,
+      build: function (body) {
+        injectDlgFormCss();
+        var d = document.createElement('div');
+        d.className = 'df-wrap';
+        d.innerHTML =
+          '<div class="df-row"><span>Find what:</span>' +
+          '<input class="df-text w2k-field" spellcheck="false">' +
+          '<button class="w2k df-next">Find Next</button></div>' +
+          '<div class="df-row"><label class="df-check"><input type="checkbox" class="df-case">' +
+          ' Match case</label>' +
+          '<fieldset class="df-dir"><legend>Direction</legend>' +
+          '<label><input type="radio" name="dir' + did + '" class="df-up"> Up</label>' +
+          '<label><input type="radio" name="dir' + did + '" class="df-down"> Down</label></fieldset>' +
+          '<button class="w2k df-cancel">Cancel</button></div>';
+        body.appendChild(d);
+        var text = d.querySelector('.df-text'), mc = d.querySelector('.df-case');
+        var up = d.querySelector('.df-up'), down = d.querySelector('.df-down');
+        var next = d.querySelector('.df-next');
+        var ta = win.pad;
+        /* starts from what is selected, the way the real box does */
+        text.value = ta.value.slice(ta.selectionStart, ta.selectionEnd) || win.find.text;
+        mc.checked = win.find.matchCase;
+        (win.find.down ? down : up).checked = true;
+        function sync() {
+          win.find.text = text.value;
+          win.find.matchCase = mc.checked;
+          win.find.down = down.checked;
+          next.disabled = !text.value;
+        }
+        text.oninput = sync;
+        mc.onchange = sync;
+        up.onchange = down.onchange = sync;
+        sync();
+        next.onclick = function () { sync(); padFindNext(win); };
+        d.querySelector('.df-cancel').onclick = function () { WM.close(WM.find(did)); };
+        text.onkeydown = function (e) {
+          e.stopPropagation();
+          if (e.key === 'Enter' && text.value) next.click();
+          if (e.key === 'Escape') WM.close(WM.find(did));
+        };
+        setTimeout(function () { text.focus(); text.select(); }, 20);
+      }
+    });
+  }
+
+  /* The fonts Notepad can use: the ones in C:\Citrouille\Fonts that it can draw. They are
+     the pixel fonts, so each comes in the one size it was drawn at, and the Size list only
+     offers that, the way a bitmap font only offers its own sizes. A font deleted from the
+     folder drops out of the list. */
+  var PAD_FONTS = [
+    { file: 'tahoma.ttf', name: 'Tahoma', css: '"Citrouille UI"', px: 11, pt: 8,
+      styles: ['Regular', 'Bold'] },
+    { file: 'citmono.ttf', name: 'Citrouille Mono', css: '"Citrouille Mono"', px: 12, pt: 9,
+      styles: ['Regular'] }
+  ];
+
+  function padFonts() {
+    var dir = FS.resolve('C:\\Citrouille\\Fonts');
+    return PAD_FONTS.filter(function (f) {
+      return dir && dir.children.some(function (c) { return c.name.toLowerCase() === f.file; });
+    });
+  }
+
+  function padSetFont(win, font, style) {
+    var ta = win.pad;
+    win.font = { name: font.name, style: style };
+    ta.style.fontFamily = font.css + ',monospace';
+    ta.style.fontSize = font.px + 'px';
+    ta.style.fontWeight = style === 'Bold' ? '700' : '400';
+    ta.style.lineHeight = '14px';      /* even, so the type stays on the pixel grid */
+  }
+
+  /* Font: three lists, a sample, OK and Cancel. Nothing changes until OK. */
+  function padFontDialog(win) {
+    var did = 'font:' + win.id;
+    if (WM.find(did)) { WM.focus(WM.find(did)); return; }
+    var fonts = padFonts();
+    var cur = win.font || { name: 'Citrouille Mono', style: 'Regular' };
+    var pick = fonts.filter(function (f) { return f.name === cur.name; })[0] || fonts[0];
+    var style = pick && pick.styles.indexOf(cur.style) >= 0 ? cur.style : 'Regular';
+
+    WM.open({
+      id: did, title: 'Font', icon: 'assets/ui/ql-notes.png',
+      width: 392, height: 236, resizable: false, dialog: true,
+      build: function (body) {
+        injectDlgFormCss();
+        var d = document.createElement('div');
+        d.className = 'df-wrap df-font';
+        d.innerHTML =
+          '<div class="df-cols">' +
+          '<div class="df-col"><span>Font:</span><div class="df-box w2k-field df-fname"></div>' +
+          '<div class="df-list df-fonts"></div></div>' +
+          '<div class="df-col"><span>Font style:</span><div class="df-box w2k-field df-sname"></div>' +
+          '<div class="df-list df-styles"></div></div>' +
+          '<div class="df-col df-narrow"><span>Size:</span><div class="df-box w2k-field df-zname"></div>' +
+          '<div class="df-list df-sizes"></div></div>' +
+          '<div class="df-btns"><button class="w2k df-ok">OK</button>' +
+          '<button class="w2k df-cancel">Cancel</button></div></div>' +
+          '<fieldset class="df-sample"><legend>Sample</legend>' +
+          '<div class="df-show"><span>AaBbYyZz</span></div></fieldset>';
+        body.appendChild(d);
+
+        function fill(host, items, current, onPick) {
+          host.innerHTML = '';
+          items.forEach(function (label) {
+            var r = document.createElement('div');
+            r.className = 'df-opt' + (label === current ? ' sel' : '');
+            r.textContent = label;
+            r.onmousedown = function () { onPick(label); };
+            host.appendChild(r);
+          });
+        }
+        function paint() {
+          if (!pick) {
+            d.querySelector('.df-show').textContent = '';
+            return;
+          }
+          d.querySelector('.df-fname').textContent = pick.name;
+          d.querySelector('.df-sname').textContent = style;
+          d.querySelector('.df-zname').textContent = String(pick.pt);
+          fill(d.querySelector('.df-fonts'), fonts.map(function (f) { return f.name; }), pick.name,
+               function (n) {
+                 pick = fonts.filter(function (f) { return f.name === n; })[0];
+                 if (pick.styles.indexOf(style) < 0) style = 'Regular';
+                 paint();
+               });
+          fill(d.querySelector('.df-styles'), pick.styles, style,
+               function (s) { style = s; paint(); });
+          fill(d.querySelector('.df-sizes'), [String(pick.pt)], String(pick.pt), function () { });
+          var show = d.querySelector('.df-show'), sp = show.firstChild;
+          show.style.fontFamily = pick.css;
+          show.style.fontSize = pick.px + 'px';
+          show.style.fontWeight = style === 'Bold' ? '700' : '400';
+          /* centred by hand and rounded down, so the sample stays on the pixel grid */
+          sp.style.marginLeft = Math.max(0, Math.floor((show.clientWidth - sp.offsetWidth) / 2)) + 'px';
+        }
+        paint();
+        d.querySelector('.df-ok').onclick = function () {
+          if (pick) padSetFont(win, pick, style);
+          WM.close(WM.find(did));
+        };
+        d.querySelector('.df-cancel').onclick = function () { WM.close(WM.find(did)); };
+      }
+    });
+  }
+
+  /* the shared look of the small forms: Find and Font */
+  function injectDlgFormCss() {
+    if (document.getElementById('df-css')) return;
+    var s = document.createElement('style');
+    s.id = 'df-css';
+    var sunken = 'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
+                 'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8;';
+    s.textContent =
+      '.df-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;' +
+        'padding:10px;background:#D4D0C8}' +
+      '.df-row{display:flex;align-items:center;gap:8px}' +
+      '.df-row button{flex:0 0 76px}' +
+      '.w2k-field{height:19px;padding:0 4px;background:#fff;border:0;outline:0;font:inherit;' +
+        'color:#000;' + sunken + '}' +
+      '.df-text{flex:1 1 auto;min-width:0}' +
+      '.df-check{flex:1 1 auto;display:flex;align-items:center;gap:4px}' +
+      '.df-dir{border:1px solid #808080;box-shadow:1px 1px 0 #fff,inset 1px 1px 0 #fff;' +
+        'padding:0 8px 4px;display:flex;gap:10px}' +
+      '.df-dir legend,.df-sample legend{padding:0 2px}' +
+      '.df-dir label{display:flex;align-items:center;gap:3px}' +
+      '.df-cols{display:flex;gap:8px;align-items:flex-start}' +
+      '.df-col{display:flex;flex-direction:column;gap:2px;width:118px}' +
+      '.df-col.df-narrow{width:52px}' +
+      '.df-box{display:flex;align-items:center;overflow:hidden;white-space:nowrap}' +
+      '.df-list{height:84px;overflow:auto;background:#fff;padding:2px;' + sunken + '}' +
+      '.df-opt{padding:1px 2px;white-space:nowrap;line-height:14px;cursor:default}' +
+      '.df-opt.sel{background:#0A246A;color:#fff}' +
+      '.df-btns{display:flex;flex-direction:column;gap:6px;padding-top:14px;margin-left:auto}' +
+      '.df-btns button{width:68px}' +
+      '.df-sample{border:1px solid #808080;box-shadow:1px 1px 0 #fff,inset 1px 1px 0 #fff;' +
+        'padding:4px 8px 6px;width:248px;margin-left:126px}' +
+      '.df-show{height:34px;display:flex;align-items:center;line-height:14px;white-space:nowrap}';
+    document.head.appendChild(s);
   }
 
   function padEdit(id) {
@@ -826,8 +1340,11 @@ var APPS = (function () {
     var ta = win.pad;
     var some = ta.selectionEnd > ta.selectionStart;
 
+    /* each menu edit is a change of its own for Undo */
     function replace(text) {
       var a = ta.selectionStart, b = ta.selectionEnd;
+      win.undo = padSnap(win);
+      win.typing = false;
       ta.value = ta.value.slice(0, a) + text + ta.value.slice(b);
       ta.selectionStart = ta.selectionEnd = a + text.length;
       padTouch(win);
@@ -835,7 +1352,7 @@ var APPS = (function () {
     }
 
     return [
-      { label: 'Undo', disabled: true },
+      { label: 'Undo', disabled: !win.undo, action: function () { padUndo(win); } },
       '-',
       { label: 'Cut', disabled: !some, action: function () {
         padClip = ta.value.slice(ta.selectionStart, ta.selectionEnd);
@@ -859,7 +1376,8 @@ var APPS = (function () {
         win.wrap = !win.wrap;
         ta.wrap = win.wrap ? 'soft' : 'off';
         ta.style.whiteSpace = win.wrap ? 'pre-wrap' : 'pre';
-      } }
+      } },
+      { label: 'Set Font...', action: function () { padFontDialog(win); } }
     ];
   }
 
@@ -891,8 +1409,11 @@ var APPS = (function () {
       resizable: false,
       menu: [
         { label: 'File', items: function () { return sndFile(id); } },
-        { label: 'Help', items: [{ label: 'About Sound', action: function () {
-          dialog('Sound', 'Citrouille Sound'); } }] }
+        { label: 'Help', items: [
+          { label: 'Help Topics', action: helpTopics },
+          '-',
+          { label: 'About Sound', action: function () { dialog('Sound', 'Citrouille Sound'); } }
+        ] }
       ],
       onClose: function (win) { sndDrop(win); },
       build: function (body, win) {
@@ -1117,42 +1638,187 @@ var APPS = (function () {
 
   /* Shows a picture off the disk at its own size, on a sunken grey field with scroll bars
      when it is bigger than the window, the way the bundled viewer of the period did. A
-     placeholder picture, one with no image behind it, says so instead. */
+     placeholder picture, one with no image behind it, says so instead. The window keeps
+     the file it is showing and the zoom, so File Open can load another into it. */
   var imgCount = 0;
+  var IMG_EXTS = ['bmp', 'png', 'gif', 'jpg', 'jpeg'];
+  var IMG_ZOOMS = [0.125, 0.25, 0.5, 1, 2, 4, 8];
+
   function imageViewer(node, path) {
     imgCount++;
     var id = 'imageview:' + imgCount;
-    var name = node ? node.name : 'Untitled';
 
     return WM.open({
       id: id,
       app: 'imageview',
-      title: name + ' - Image Viewer',
+      title: (node ? node.name : 'Untitled') + ' - Image Viewer',
       icon: ICON + 'file-image16.png',
       width: 420, height: 320,
       menu: [
-        { label: 'File', items: [{ label: 'Exit', action: function () { WM.close(WM.find(id)); } }] },
-        { label: 'Help', items: [{ label: 'About Image Viewer', action: function () {
-          dialog('Image Viewer', 'Citrouille Image Viewer'); } }] }
+        { label: 'File', items: function () { return imgFile(id); } },
+        { label: 'View', items: function () { return imgView(id); } },
+        { label: 'Help', items: [
+          { label: 'Help Topics', action: helpTopics },
+          '-',
+          { label: 'About Image Viewer', action: function () {
+            dialog('Image Viewer', 'Citrouille Image Viewer'); } }
+        ] }
       ],
-      build: function (body) {
+      build: function (body, win) {
         injectImageCss();
         var field = document.createElement('div');
         field.className = 'img-field';
         body.appendChild(field);
-        if (!node || !node.src) {
-          field.innerHTML = '<div class="img-none">No preview available.</div>';
-          return;
-        }
-        var im = document.createElement('img');
-        im.alt = '';
-        im.onerror = function () {
-          field.innerHTML = '<div class="img-none">Drawing failed.</div>';
-        };
-        im.src = node.src;
-        field.appendChild(im);
+        win.field = field;
+        win.zoom = 1;
+        win.onResize = function () { if (win.zoom === 'fit') imgPaint(win); };
+        imgLoad(win, node || null, path || null);
       }
     });
+  }
+
+  function imgName(win) { return win.file ? win.file.name : 'Untitled'; }
+
+  function imgLoad(win, node, path) {
+    win.file = node;
+    win.path = path;
+    win.img = null;
+    var field = win.field;
+    field.innerHTML = '';
+    WM.setTitle(win, imgName(win) + ' - Image Viewer');
+    if (!node) return;
+    if (!node.src) {
+      field.innerHTML = '<div class="img-none">No preview available.</div>';
+      return;
+    }
+    var im = document.createElement('img');
+    im.alt = '';
+    im.onerror = function () {
+      win.img = null;
+      field.innerHTML = '<div class="img-none">Drawing failed.</div>';
+    };
+    im.onload = function () { imgPaint(win); };
+    im.src = node.src;
+    field.appendChild(im);
+    win.img = im;
+  }
+
+  /* the scale in force: a step from IMG_ZOOMS, or for Best Fit whatever fits the window */
+  function imgScale(win) {
+    var im = win.img;
+    if (win.zoom !== 'fit') return win.zoom;
+    if (!im || !im.naturalWidth) return 1;
+    return Math.min((win.field.clientWidth - 2) / im.naturalWidth,
+                    (win.field.clientHeight - 2) / im.naturalHeight);
+  }
+
+  function imgPaint(win) {
+    var im = win.img;
+    if (!im || !im.naturalWidth) return;
+    var s = imgScale(win);
+    im.style.width = Math.max(1, Math.round(im.naturalWidth * s)) + 'px';
+    im.style.height = Math.max(1, Math.round(im.naturalHeight * s)) + 'px';
+  }
+
+  /* Zoom In and Out step through the fixed levels from wherever the picture is now,
+     including from Best Fit */
+  function imgStep(win, dir) {
+    var s = imgScale(win), next = null;
+    IMG_ZOOMS.forEach(function (z) {
+      if (dir > 0 && z > s + 1e-6 && next === null) next = z;
+      if (dir < 0 && z < s - 1e-6) next = z;
+    });
+    if (next === null) return;
+    win.zoom = next;
+    imgPaint(win);
+  }
+
+  function imgFile(id) {
+    var win = WM.find(id);
+    return [
+      { label: 'Open...', action: function () { imgOpenInto(win); } },
+      { label: 'Save As...', disabled: !win.file, action: function () { imgSaveAs(win); } },
+      '-',
+      { label: 'Print...', disabled: !win.file, action: function () { noPrinter('Image Viewer'); } },
+      '-',
+      { label: 'Properties', disabled: !win.file, action: function () { imgProperties(win); } },
+      '-',
+      { label: 'Exit', action: function () { WM.close(win); } }
+    ];
+  }
+
+  function imgView(id) {
+    var win = WM.find(id);
+    var some = !!(win.img && win.img.naturalWidth);
+    var s = imgScale(win);
+    return [
+      { label: 'Zoom In', disabled: !some || s >= IMG_ZOOMS[IMG_ZOOMS.length - 1] - 1e-6,
+        action: function () { imgStep(win, 1); } },
+      { label: 'Zoom Out', disabled: !some || s <= IMG_ZOOMS[0] + 1e-6,
+        action: function () { imgStep(win, -1); } },
+      '-',
+      { label: 'Best Fit', checked: win.zoom === 'fit', disabled: !some,
+        action: function () { win.zoom = 'fit'; imgPaint(win); } },
+      { label: 'Actual Size', checked: win.zoom === 1, disabled: !some,
+        action: function () { win.zoom = 1; imgPaint(win); } }
+    ];
+  }
+
+  function imgOpenInto(win) {
+    fileDialog({
+      mode: 'open',
+      path: win.path ? FS.parentPath(win.path) : ('C:\\My Documents\\My Pictures'),
+      exts: IMG_EXTS, kind: 'Pictures',
+      onPick: function (picked, full) {
+        if (IMG_EXTS.indexOf(FS.extOf(picked.name)) < 0) {
+          dialog('Image Viewer', 'Cannot open ' + picked.name + '.' + '\n' + 'It is not a picture.');
+          return;
+        }
+        win.zoom = 1;
+        imgLoad(win, picked, full);
+      }
+    });
+  }
+
+  /* a saved copy is the same picture under another name, the way Sound's copies are */
+  function imgSaveAs(win) {
+    var ext = FS.extOf(win.file.name);
+    fileDialog({
+      mode: 'save',
+      path: win.path ? FS.parentPath(win.path) : null,
+      name: win.file.name,
+      exts: [ext], kind: 'Pictures', defExt: ext,
+      onPick: function (existing, full) {
+        var name = full.split('\\').pop();
+        var dir = FS.parentPath(full);
+        var target = existing;
+        if (target === win.file) return;
+        if (!target) {
+          target = FS.file(name, FS.extOf(name) || ext, 1);
+          if (!FS.add(dir, target)) {
+            dialog('Save As', 'Cannot write to ' + dir + '.');
+            return;
+          }
+        }
+        if (win.file.src) target.src = win.file.src; else delete target.src;
+        target.size = win.file.size || 1;
+        win.file = target;
+        win.path = dir + '\\' + target.name;
+        WM.setTitle(win, imgName(win) + ' - Image Viewer');
+        EXPLORERS.refreshAll();
+      }
+    });
+  }
+
+  function imgProperties(win) {
+    var f = win.file, im = win.img;
+    dialog(imgName(win) + ' Properties',
+           'Type: ' + FS.typeOf(f) +
+           (win.path ? '\nLocation: ' + FS.parentPath(win.path) : '') +
+           '\nSize: ' + (f.size || 0) + ' KB' +
+           (im && im.naturalWidth ? '\nDimensions: ' + im.naturalWidth + ' x ' + im.naturalHeight +
+                                    ' pixels' : ''),
+           { icon: ICON + 'file-image16.png', symbol: ICON + 'file-image32.png' });
   }
 
   function injectImageCss() {
@@ -1196,7 +1862,7 @@ var APPS = (function () {
       title: title,
       icon: opts.icon || ICON + 'msg-info16.png',
       width: opts.width || Math.max(340, 90 + labels.length * 84), height: 148,
-      resizable: false,
+      resizable: false, dialog: true,
       onClose: function () {
         if (!answered) {
           answered = true;
@@ -1241,24 +1907,33 @@ var APPS = (function () {
 
   /* Open and Save As. A folder to look in, the files that match, and a name to use. It is
      the same window either way; only the wording and what pressing the button means
-     differ, which is how the real pair work. opts.kind names the files exts matches, for
-     the Files of type line, and opts.defExt is put on a name typed without one. */
+     differ, which is how the real pair work. opts.exts and opts.kind give the first entry
+     under Files of type, "Text Documents (*.txt)" say; All Files always follows it, and
+     picking it lists everything. opts.defExt is put on a name typed without one. */
   var fileDlgCount = 0;
   function fileDialog(opts) {
     opts = opts || {};
     var save = opts.mode === 'save';
     fileDlgCount++;
     var id = 'filedlg' + fileDlgCount;
-    var exts = opts.exts || null;             /* null shows everything */
+    var filters = [];
+    if (opts.exts) filters.push({ label: opts.kind || 'Text Documents', exts: opts.exts });
+    filters.push({ label: 'All Files', exts: null });
+    var filter = filters[0];
+    var exts = filter.exts;                   /* null shows everything */
     var here = opts.path || ('C:' + '\\' + 'My Documents');
     if (!FS.resolve(here)) here = 'C:';
+
+    function filterText(f) {
+      return f.label + ' (' + (f.exts ? '*.' + f.exts.join(';*.') : '*.*') + ')';
+    }
 
     return WM.open({
       id: id,
       title: save ? 'Save As' : 'Open',
       icon: ICON + 'file-explorer16.png',
       width: 372, height: 268,
-      resizable: false,
+      resizable: false, dialog: true,
       build: function (body) {
         injectFileDlgCss();
         var el = document.createElement('div');
@@ -1272,7 +1947,7 @@ var APPS = (function () {
           '<input class="fd-name" spellcheck="false">' +
           '<button class="w2k fd-go"></button></div>' +
           '<div class="fd-row"><span class="fd-nlabel">Files of type:</span>' +
-          '<input class="fd-kind" spellcheck="false" readonly>' +
+          '<div class="fd-combo"><span class="fd-kind"></span><button class="fd-drop"></button></div>' +
           '<button class="w2k fd-cancel">Cancel</button></div>';
         body.appendChild(el);
 
@@ -1281,10 +1956,58 @@ var APPS = (function () {
         var nameEl = el.querySelector('.fd-name');
         el.querySelector('.fd-label').textContent = save ? 'Save in:' : 'Look in:';
         el.querySelector('.fd-go').textContent = save ? 'Save' : 'Open';
-        el.querySelector('.fd-kind').value =
-          exts ? (opts.kind || 'Text Documents') + ' (*.' + exts.join(', *.') + ')'
-               : 'All Files (*.*)';
         nameEl.value = opts.name || '';
+
+        /* Files of type is a drop-down list: pressing it opens the list under it, and
+           picking an entry lists the folder again through that filter. */
+        var combo = el.querySelector('.fd-combo');
+        var kindEl = el.querySelector('.fd-kind');
+        var pop = null;
+        function showKind() { kindEl.textContent = filterText(filter); }
+        function outside(e) {
+          if (pop && !pop.contains(e.target) && !combo.contains(e.target)) closePop();
+        }
+        function closePop() {
+          if (!pop) return;
+          pop.remove();
+          pop = null;
+          document.removeEventListener('mousedown', outside, true);
+        }
+        combo.onmousedown = function (e) {
+          e.preventDefault();
+          if (pop) { closePop(); return; }
+          /* the list hangs below the field and may run past the bottom of the dialog, so
+             it lives on the screen, the way menus do, rather than inside the window */
+          var scr = document.getElementById('screen');
+          var sr = scr.getBoundingClientRect(), cr = combo.getBoundingClientRect();
+          var k = sr.width / 800;
+          pop = document.createElement('div');
+          pop.className = 'fd-pop';
+          pop.style.left = Math.round((cr.left - sr.left) / k) + 'px';
+          pop.style.top = Math.round((cr.bottom - sr.top) / k) + 'px';
+          pop.style.width = Math.round(cr.width / k) + 'px';
+          filters.forEach(function (f) {
+            var r = document.createElement('div');
+            r.className = 'fd-opt' + (f === filter ? ' sel' : '');
+            r.textContent = filterText(f);
+            r.onmouseenter = function () {
+              pop.querySelectorAll('.fd-opt').forEach(function (x) { x.classList.remove('sel'); });
+              r.classList.add('sel');
+            };
+            r.onmousedown = function (ev) {
+              ev.preventDefault();
+              filter = f;
+              exts = f.exts;
+              showKind();
+              closePop();
+              render();
+            };
+            pop.appendChild(r);
+          });
+          scr.appendChild(pop);
+          document.addEventListener('mousedown', outside, true);
+        };
+        showKind();
 
         function matches(node) {
           if (node.type === 'folder') return true;
@@ -1396,12 +2119,24 @@ var APPS = (function () {
       '.fd-item.sel{background:#0A246A;color:#fff}' +
       '.fd-row{display:flex;align-items:center;gap:6px}' +
       '.fd-nlabel{flex:0 0 74px}' +
-      '.fd-name,.fd-kind{flex:1 1 auto;min-width:0;height:19px;padding:0 4px;background:#fff;' +
+      '.fd-name{flex:1 1 auto;min-width:0;height:19px;padding:0 4px;background:#fff;' +
         'border:0;outline:0;font:inherit;color:#000;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
-      '.fd-kind{color:#808080}' +
-      '.fd-row button{flex:0 0 68px}';
+      '.fd-row button{flex:0 0 68px}' +
+      /* the drop-down list: a sunken field with its arrow button inside the frame */
+      '.fd-combo{flex:1 1 auto;min-width:0;height:19px;display:flex;align-items:center;' +
+        'padding:0 2px 0 4px;background:#fff;' +
+        'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
+        'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
+      '.fd-kind{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}' +
+      '.fd-row .fd-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;' +
+        'background:#D4D0C8 ' + DROP_ARROW + ' no-repeat 4px 5px;' +
+        'box-shadow:inset -1px -1px 0 #404040,inset 1px 1px 0 #D4D0C8,' +
+        'inset -2px -2px 0 #808080,inset 2px 2px 0 #fff}' +
+      '.fd-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000;padding:0}' +
+      '.fd-opt{padding:1px 3px;white-space:nowrap;overflow:hidden;line-height:14px}' +
+      '.fd-opt.sel{background:#0A246A;color:#fff}';
     document.head.appendChild(s);
   }
 
@@ -1492,7 +2227,7 @@ var APPS = (function () {
 
   return {
     registry: registry, run: run, listBy: listBy,
-    dialog: dialog, explorer: explorer
+    dialog: dialog, explorer: explorer, openNode: openNode
   };
 })();
 

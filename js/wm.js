@@ -25,7 +25,7 @@ var WM = (function () {
     return null;
   }
 
-  /* opts: id, title, icon, width, height, x, y, resizable, minWidth, minHeight,
+  /* opts: id, title, icon, width, height, x, y, resizable, minWidth, minHeight, dialog,
            menu:[{label,items:[{label,action}]}], build(body, win), onClose(win) */
   function open(opts) {
     var existing = find(opts.id);
@@ -73,18 +73,21 @@ var WM = (function () {
     win.titleEl = tt;
     var btns = el('div', 'tbtns', tb);
 
-    var bMin = el('button', 'tbtn min', btns);
-    var bMax = el('button', 'tbtn max', btns);
-    win.maxGlyph = bMax;
-    /* a fixed-size window still shows the button, greyed out, rather than hiding it */
-    if (!win.resizable) bMax.className = 'tbtn max dis';
+    /* A dialog (opts.dialog) has only the close button, the way message boxes, property
+       sheets and the Open and Save boxes do. Anything else gets all three. */
+    if (!opts.dialog) {
+      var bMin = el('button', 'tbtn min', btns);
+      var bMax = el('button', 'tbtn max', btns);
+      win.maxGlyph = bMax;
+      /* a fixed-size window still shows the button, greyed out, rather than hiding it */
+      if (!win.resizable) bMax.className = 'tbtn max dis';
+      bMin.onclick = function (ev) { ev.stopPropagation(); minimize(win); };
+      bMax.onclick = function (ev) {
+        ev.stopPropagation();
+        if (win.resizable) toggleMax(win);
+      };
+    }
     var bCls = el('button', 'tbtn close', btns);
-
-    bMin.onclick = function (ev) { ev.stopPropagation(); minimize(win); };
-    bMax.onclick = function (ev) {
-      ev.stopPropagation();
-      if (win.resizable) toggleMax(win);
-    };
     bCls.onclick = function (ev) { ev.stopPropagation(); close(win); };
     tb.ondblclick = function (ev) {
       if (ev.target.closest('.tbtn')) return;

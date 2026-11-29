@@ -118,9 +118,54 @@ var FS = (function () {
     return parent.children.splice(i, 1)[0];
   }
 
+  /* ---------- undo ---------- */
+
+  /* What the shell can take back, newest last: renames, moves, deletes into the bin and
+     copies. One command is one entry however many files it touched, so deleting five
+     files comes back in one go, the way it does in the real shell. Ten are kept. */
+  var undoStack = [], batching = null, undoing = false;
+
+  function pushUndo(entry) {
+    undoStack.push(entry);
+    if (undoStack.length > 10) undoStack.shift();
+  }
+
+  function record(step) {
+    if (undoing) return;
+    if (batching) { batching.steps.push(step); return; }
+    pushUndo({ label: step.label, steps: [step] });
+  }
+
+  /* runs fn as one undoable command, named label in the Edit menu */
+  function batch(label, fn) {
+    if (batching || undoing) return fn();
+    batching = { label: label, steps: [] };
+    try { return fn(); }
+    finally {
+      var b = batching;
+      batching = null;
+      if (b.steps.length) pushUndo(b);
+    }
+  }
+
+  function canUndo() { return undoStack.length > 0; }
+  function undoLabel() {
+    var e = undoStack[undoStack.length - 1];
+    return e ? 'Undo ' + e.label : 'Undo';
+  }
+
+  function undo() {
+    var e = undoStack.pop();
+    if (!e) return false;
+    undoing = true;
+    try { e.steps.slice().reverse().forEach(function (s) { s.revert(); }); }
+    finally { undoing = false; }
+    return true;
+  }
+
   /* Moves a node into a folder. Refuses the moves a real shell refuses: onto itself,
-     onto its own parent, and into any folder beneath it. */
-  function move(fromPath, destPath) {
+     onto its own parent, and into any folder beneath it. label is what Undo calls it. */
+  function move(fromPath, destPath, label) {
     if (!fromPath || !destPath) return false;
     if (fromPath === destPath) return false;
     if (parentPath(fromPath) === destPath) return false;
@@ -129,8 +174,14 @@ var FS = (function () {
     if (!dest || dest.type !== 'folder') return false;
     var node = removeAt(fromPath);
     if (!node) return false;
+    var origin = parentPath(fromPath), was = node.name;
     node.name = uniqueName(dest, node.name);
     dest.children.push(node);
+    record({ label: label || 'Move', revert: function () {
+      if (!move(destPath + '\\' + node.name, origin)) return;
+      delete node.from;
+      if (node.name !== was) rename(origin + '\\' + node.name, was);
+    } });
     return true;
   }
 
@@ -175,10 +226,20 @@ var FS = (function () {
   function paste(destPath) {
     if (!canPaste(destPath)) return 0;
     var mode = clip.mode, done = 0;
-    clip.paths.forEach(function (from) {
-      if (!canPasteOne(from, destPath, mode)) return;
-      if (mode === 'cut') { if (move(from, destPath)) done++; }
-      else if (add(destPath, cloneNode(resolve(from)))) done++;
+    batch(mode === 'cut' ? 'Move' : 'Copy', function () {
+      clip.paths.forEach(function (from) {
+        if (!canPasteOne(from, destPath, mode)) return;
+        if (mode === 'cut') { if (move(from, destPath)) done++; return; }
+        var made = cloneNode(resolve(from));
+        if (!add(destPath, made)) return;
+        done++;
+        /* undoing a copy takes the copy away again, wherever it is still sitting */
+        record({ label: 'Copy', revert: function () {
+          var dest = resolve(destPath);
+          var i = dest ? dest.children.indexOf(made) : -1;
+          if (i >= 0) dest.children.splice(i, 1);
+        } });
+      });
     });
     if (mode === 'cut') clip = null;
     return done;
@@ -193,9 +254,11 @@ var FS = (function () {
     var node = resolve(path);
     var parent = resolve(parentPath(path));
     if (!node || !parent) return false;
-    if (name.toLowerCase() === node.name.toLowerCase()) { node.name = name; return true; }
-    if (indexIn(parent, name) >= 0) return false;
+    if (name.toLowerCase() !== node.name.toLowerCase() && indexIn(parent, name) >= 0) return false;
+    var was = node.name, dir = parentPath(path);
+    if (was === name) return true;
     node.name = name;
+    record({ label: 'Rename', revert: function () { rename(dir + '\\' + node.name, was); } });
     return true;
   }
 
@@ -219,12 +282,34 @@ var FS = (function () {
      anything about sound. The second, permanent delete of a single file is silent. */
   var onRecycle = null;
 
+  /* A deleted item remembers the folder it came from, which is what Restore puts it back
+     into and what its Properties give as the origin. */
   function recycleAt(path) {
     if (!path) return false;
     if (path.indexOf(RECYCLED + '\\') === 0) return !!removeAt(path);
-    var moved = move(path, RECYCLED);
+    var node = resolve(path);
+    var moved = move(path, RECYCLED, 'Delete');
+    if (moved) node.from = parentPath(path);
     if (moved && onRecycle) onRecycle(path, 'delete');
     return moved;
+  }
+
+  /* Puts things in the bin back where they were deleted from, making the folder again if
+     it has gone since, the way the real bin does. */
+  function restore(paths) {
+    var done = 0;
+    undoing = true;                  /* putting something back is not itself undoable */
+    try {
+      paths.forEach(function (p) {
+        var node = resolve(p);
+        if (!node || parentPath(p) !== RECYCLED) return;
+        var to = node.from || 'C:';
+        if (!root[to.split('\\')[0]]) to = 'C:';
+        if (!resolve(to)) ensureFolder(to);
+        if (move(p, to)) { delete node.from; done++; }
+      });
+    } finally { undoing = false; }
+    return done;
   }
 
   function emptyRecycle() {
@@ -272,6 +357,26 @@ var FS = (function () {
       type: 'file', name: label, kind: 'lnk', size: 1, app: appId,
       icon: icon, icon32: icon32 || icon, icon24: icon24 || null
     };
+  }
+
+  /* Create Shortcut: a shortcut to a file, folder or drive, named the way the shell names
+     one, put in the folder given. One made from a program's shortcut or executable points
+     at the program, the way the real one does. Moving or renaming the item it points at
+     breaks it, which is also how the real ones behave. */
+  function createShortcut(path, where) {
+    var node = resolve(path);
+    if (!node) return null;
+    var s;
+    if (node.app) s = shortcut(node.name, node.app, node.icon, node.icon32, node.icon24);
+    else if (node.type === 'folder') {
+      s = { type: 'file', kind: 'lnk', size: 1, target: path,
+            icon: iconForPath(path), icon32: iconForPath(path, true) };
+    } else {
+      s = { type: 'file', kind: 'lnk', size: 1, target: path,
+            icon: iconFor(node), icon32: largeIconFor(node) };
+    }
+    s.name = 'Shortcut to ' + node.name;
+    return add(where, s) ? s.name : null;
   }
 
   function resolve(path) {
@@ -348,7 +453,11 @@ var FS = (function () {
     return i < 0 ? '' : name.slice(i + 1).toLowerCase();
   }
 
+  /* a shortcut is one whatever its name, since a shortcut's name has no extension */
+  var LNK = { icon: I + 'file16.png', big: I + 'file32.png', type: 'Shortcut' };
+
   function assoc(node) {
+    if (node.kind === 'lnk') return LNK;
     return ASSOC[extOf(node.name)] || { icon: I + 'file16.png', type: 'File' };
   }
 
@@ -412,6 +521,25 @@ var FS = (function () {
     return list.slice().sort(function (a, b) {
       if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
       return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+    });
+  }
+
+  /* Arrange Icons and the Details column headings: folders still come first, then by the
+     key, then by name; desc turns the key round but leaves the folders first. */
+  function sortBy(list, key, desc) {
+    function size(n) { return n.type === 'file' ? (n.size || 0) : 0; }
+    function byName(a, b) {
+      var x = a.name.toLowerCase(), y = b.name.toLowerCase();
+      return x < y ? -1 : x > y ? 1 : 0;
+    }
+    return list.slice().sort(function (a, b) {
+      if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
+      var c = 0;
+      if (key === 'size') c = size(a) - size(b);
+      else if (key === 'type') c = typeOf(a).toLowerCase() < typeOf(b).toLowerCase() ? -1
+                                 : typeOf(a).toLowerCase() > typeOf(b).toLowerCase() ? 1 : 0;
+      if (c === 0) c = byName(a, b);
+      return desc ? -c : c;
     });
   }
 
@@ -504,10 +632,12 @@ var FS = (function () {
     typeOf: typeOf, openerFor: openerFor, isBinary: isBinary, iconForPath: iconForPath,
     menuIconFor: menuIconFor,
     folder: folder, file: file, sound: sound, shortcut: shortcut,
-    sortChildren: sortChildren, totalSize: totalSize,
+    createShortcut: createShortcut, extOf: extOf,
+    sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize,
     add: add, move: move, removeAt: removeAt, rename: rename, createIn: createIn,
     setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,
-    recycleAt: recycleAt, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
+    batch: batch, undo: undo, canUndo: canUndo, undoLabel: undoLabel,
+    recycleAt: recycleAt, restore: restore, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
     set onRecycle(fn) { onRecycle = fn; },
     updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED,
     DESKTOP: DESKTOP, STARTMENU: STARTMENU, QUICKLAUNCH: QUICKLAUNCH,
