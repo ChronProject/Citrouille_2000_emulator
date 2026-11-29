@@ -872,31 +872,29 @@ var APPS = (function () {
 
   /* The player a wave file opens into, laid out like the recorder of the period: a
      position readout over a flat wave window, a slider, and transport buttons. It plays
-     as soon as it opens, which is what double clicking a sound is for. */
+     as soon as it opens, which is what double clicking a sound is for. File Open loads
+     another sound into the same window without playing it, as the real one does.
+     The window keeps the file it is showing, so the title, Save and Properties agree. */
   var sndCount = 0;
+  var SND_EXTS = ['wav', 'mp3'];
+
   function soundPlayer(node, path) {
     sndCount++;
     var id = 'sound:' + sndCount;
-    var name = node ? node.name : 'Sound';
-    var key = node && node.sound;
 
     return WM.open({
       id: id,
       app: 'sound',
-      title: name + ' - Sound',
+      title: (node ? node.name : 'Untitled') + ' - Sound',
       icon: ICON + 'file-sound16.png',
       width: 268, height: 148,
       resizable: false,
       menu: [
-        { label: 'File', items: [{ label: 'Exit', action: function () { WM.close(WM.find(id)); } }] },
+        { label: 'File', items: function () { return sndFile(id); } },
         { label: 'Help', items: [{ label: 'About Sound', action: function () {
           dialog('Sound', 'Citrouille Sound'); } }] }
       ],
-      onClose: function (win) {
-        if (!win.audio) return;
-        win.audio.pause();
-        SND.release(win.audio);
-      },
+      onClose: function (win) { sndDrop(win); },
       build: function (body, win) {
         injectSoundCss();
         var el = document.createElement('div');
@@ -911,53 +909,184 @@ var APPS = (function () {
           '<button class="w2k snd-stop">Stop</button></div>';
         body.appendChild(el);
 
-        var posEl = el.querySelector('.snd-pos');
-        var lenEl = el.querySelector('.snd-len');
-        var fill  = el.querySelector('.snd-fill');
-        var line  = el.querySelector('.snd-line');
+        win.snd = {
+          pos:  el.querySelector('.snd-pos'),
+          len:  el.querySelector('.snd-len'),
+          fill: el.querySelector('.snd-fill'),
+          line: el.querySelector('.snd-line'),
+          play: el.querySelector('.snd-play'),
+          stop: el.querySelector('.snd-stop')
+        };
+        win.snd.play.onclick = function () {
+          if (win.audio) win.audio.play().then(function () { sndPaint(win); }, function () { });
+        };
+        win.snd.stop.onclick = function () {
+          if (!win.audio) return;
+          win.audio.pause();
+          win.audio.currentTime = 0;
+          sndPaint(win);
+        };
 
-        /* a file off the disk plays itself; the older keyed entries ask the sound module */
-        var audio = node && node.src ? SND.openSrc(node.src) : (key ? SND.open(key) : null);
-        win.audio = audio;
-
-        function secs(v) {
-          return (isFinite(v) ? v : 0).toFixed(2) + ' sec.';
-        }
-        function paint() {
-          var dur = audio && isFinite(audio.duration) ? audio.duration : 0;
-          var at = audio ? audio.currentTime : 0;
-          posEl.textContent = 'Position:  ' + secs(at);
-          lenEl.textContent = 'Length:  ' + secs(dur);
-          fill.style.width = (dur ? Math.round((at / dur) * 100) : 0) + '%';
-          line.classList.toggle('live', !!audio && !audio.paused);
-        }
-
-        if (!audio) {
-          posEl.textContent = 'Position:  0.00 sec.';
-          lenEl.textContent = 'Length:  0.00 sec.';
-          el.querySelector('.snd-play').disabled = true;
-          el.querySelector('.snd-stop').disabled = true;
-        } else {
-          audio.addEventListener('loadedmetadata', paint);
-          audio.addEventListener('timeupdate', paint);
-          audio.addEventListener('ended', function () {
-            audio.currentTime = 0;
-            paint();
-          });
-          el.querySelector('.snd-play').onclick = function () {
-            audio.play().then(paint, function () { });
-          };
-          el.querySelector('.snd-stop').onclick = function () {
-            audio.pause();
-            audio.currentTime = 0;
-            paint();
-          };
-          /* opening a sound plays it; a refusal is silent, the same as anywhere else */
-          audio.play().then(paint, function () { paint(); });
-        }
-        paint();
+        sndLoad(win, node || null, path || null);
+        /* opening a sound plays it; a refusal is silent, the same as anywhere else */
+        if (win.audio) win.audio.play().then(function () { sndPaint(win); },
+                                             function () { sndPaint(win); });
       }
     });
+  }
+
+  function sndName(win) { return win.file ? win.file.name : 'Untitled'; }
+
+  /* Puts a sound in the window, or empties it when node is null, which is File New. */
+  function sndLoad(win, node, path) {
+    sndDrop(win);
+    win.file = node;
+    win.path = path;
+    /* a file off the disk plays itself; the older keyed entries ask the sound module */
+    var key = node && node.sound;
+    var audio = node && node.src ? SND.openSrc(node.src) : (key ? SND.open(key) : null);
+    win.audio = audio;
+    if (audio) {
+      audio.addEventListener('loadedmetadata', function () { sndPaint(win); });
+      audio.addEventListener('timeupdate', function () { sndPaint(win); });
+      audio.addEventListener('ended', function () { audio.currentTime = 0; sndPaint(win); });
+    }
+    win.snd.play.disabled = win.snd.stop.disabled = !audio;
+    WM.setTitle(win, sndName(win) + ' - Sound');
+    sndPaint(win);
+  }
+
+  /* lets go of the sound the window is holding */
+  function sndDrop(win) {
+    if (!win.audio) return;
+    win.audio.pause();
+    SND.release(win.audio);
+    win.audio = null;
+  }
+
+  function sndSecs(v) { return (isFinite(v) ? v : 0).toFixed(2) + ' sec.'; }
+
+  /* The length, from the sound once it has loaded and from the file's header before. */
+  function sndLength(win) {
+    var a = win.audio, w = win.file && win.file.wave;
+    if (a && isFinite(a.duration) && a.duration > 0) return a.duration;
+    if (!w) return 0;
+    if (w.tag === 85) return w.kbps ? w.bytes * 8 / (w.kbps * 1000) : 0;
+    var perSec = w.rate * w.channels * (w.bits / 8);
+    return perSec ? w.bytes / perSec : 0;
+  }
+
+  function sndPaint(win) {
+    var a = win.audio, s = win.snd;
+    var dur = sndLength(win), at = a ? a.currentTime : 0;
+    s.pos.textContent = 'Position:  ' + sndSecs(at);
+    s.len.textContent = 'Length:  ' + sndSecs(dur);
+    s.fill.style.width = (dur ? Math.min(100, Math.round((at / dur) * 100)) : 0) + '%';
+    s.line.classList.toggle('live', !!a && !a.paused);
+  }
+
+  function sndFile(id) {
+    var win = WM.find(id);
+    return [
+      { label: 'New', action: function () { sndLoad(win, null, null); } },
+      { label: 'Open...', action: function () { sndOpenInto(win); } },
+      { label: 'Save', action: function () { if (!sndOnDisk(win)) sndSaveAs(win); } },
+      { label: 'Save As...', action: function () { sndSaveAs(win); } },
+      /* nothing in the window changes the sound, so there is never anything to revert */
+      { label: 'Revert...', disabled: true },
+      '-',
+      { label: 'Properties', action: function () { sndProperties(win); } },
+      '-',
+      { label: 'Exit', action: function () { WM.close(win); } }
+    ];
+  }
+
+  /* An unchanged sound that is already a file has nothing to write, so Save only does
+     anything for a new one, where it becomes Save As. */
+  function sndOnDisk(win) {
+    return !!(win.file && win.path && FS.resolve(win.path));
+  }
+
+  function sndExt(name) {
+    var dot = name.lastIndexOf('.');
+    return dot > 0 ? name.slice(dot + 1).toLowerCase() : '';
+  }
+
+  function sndOpenInto(win) {
+    fileDialog({
+      mode: 'open',
+      path: win.path ? FS.parentPath(win.path) : null,
+      exts: SND_EXTS, kind: 'Sounds',
+      onPick: function (picked, full) {
+        if (SND_EXTS.indexOf(sndExt(picked.name)) < 0) {
+          dialog('Sound', 'Cannot open ' + picked.name + '.' + '\n' + 'It is not a sound file.');
+          return;
+        }
+        sndLoad(win, picked, full);
+      }
+    });
+  }
+
+  /* Saving a copy makes a file that is the same recording: it points at the same data and
+     keeps the same format. A new, empty sound saves as an empty file. */
+  function sndSaveAs(win) {
+    var ext = win.file ? sndExt(win.file.name) : '';
+    if (SND_EXTS.indexOf(ext) < 0) ext = 'wav';
+    fileDialog({
+      mode: 'save',
+      path: win.path ? FS.parentPath(win.path) : null,
+      name: win.file ? win.file.name : 'Untitled.' + ext,
+      exts: [ext], kind: 'Sounds', defExt: ext,
+      onPick: function (existing, full) {
+        var name = full.split('\\').pop();
+        var dir = FS.parentPath(full);
+        var target = existing;
+        if (target === win.file) return;
+        if (!target) {
+          target = FS.file(name, sndExt(name) || ext, 1);
+          if (!FS.add(dir, target)) {
+            dialog('Save As', 'Cannot write to ' + dir + '.');
+            return;
+          }
+        }
+        var from = win.file || { empty: true };
+        ['src', 'sound', 'wave', 'empty'].forEach(function (k) {
+          if (from[k]) target[k] = from[k]; else delete target[k];
+        });
+        target.size = from.size || 1;
+        win.file = target;
+        win.path = dir + '\\' + target.name;
+        WM.setTitle(win, sndName(win) + ' - Sound');
+        EXPLORERS.refreshAll();
+      }
+    });
+  }
+
+  function sndGroup(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* the format line, worded the way the period's recorder words it */
+  function sndFormat(w) {
+    var NAMES = { 1: 'PCM', 2: 'ADPCM', 3: 'IEEE Float', 6: 'A-Law', 7: 'u-Law',
+                  17: 'IMA ADPCM', 85: 'MPEG Layer-3' };
+    var parts = [];
+    if (w.tag === 85 && w.kbps) parts.push(w.kbps + ' kBit/s');
+    if (w.rate) parts.push(sndGroup(w.rate) + ' Hz');
+    if (w.bits && w.tag !== 85) parts.push(w.bits + ' Bit');
+    parts.push(w.channels === 1 ? 'Mono' : w.channels === 2 ? 'Stereo' : w.channels + ' Channels');
+    return (NAMES[w.tag] || 'Unknown') + ' ' + parts.join(', ');
+  }
+
+  function sndProperties(win) {
+    var f = win.file, w = f && f.wave;
+    /* without a header to read, a file is taken to be as big as it says it is; a new
+       sound, saved or not, holds nothing */
+    var bytes = w ? w.bytes : (f && !f.empty ? (f.size || 0) * 1024 : 0);
+    dialog(sndName(win) + ' Properties',
+           'Copyright: No copyright information' +
+           '\nLength: ' + sndSecs(sndLength(win)) +
+           '\nData size: ' + sndGroup(bytes) + ' bytes' +
+           (w ? '\nAudio format: ' + sndFormat(w) : ''),
+           { icon: ICON + 'file-sound16.png', symbol: ICON + 'file-sound32.png', width: 400 });
   }
 
   function injectSoundCss() {
@@ -1045,7 +1174,7 @@ var APPS = (function () {
      the buttons on their own row. opts.icon sets the title bar icon and opts.symbol the
      large one in the body. opts.buttons is a list of labels; whichever is pressed is
      handed to opts.onPick, and closing by the title bar counts as the last one, which is
-     Cancel in a three way prompt. */
+     Cancel in a three way prompt. opts.width widens it for longer lines. */
   var dlgCount = 0;
   function dialog(title, text, opts) {
     opts = opts || {};
@@ -1066,7 +1195,7 @@ var APPS = (function () {
       id: id,
       title: title,
       icon: opts.icon || ICON + 'msg-info16.png',
-      width: Math.max(340, 90 + labels.length * 84), height: 148,
+      width: opts.width || Math.max(340, 90 + labels.length * 84), height: 148,
       resizable: false,
       onClose: function () {
         if (!answered) {
@@ -1112,7 +1241,8 @@ var APPS = (function () {
 
   /* Open and Save As. A folder to look in, the files that match, and a name to use. It is
      the same window either way; only the wording and what pressing the button means
-     differ, which is how the real pair work. */
+     differ, which is how the real pair work. opts.kind names the files exts matches, for
+     the Files of type line, and opts.defExt is put on a name typed without one. */
   var fileDlgCount = 0;
   function fileDialog(opts) {
     opts = opts || {};
@@ -1152,7 +1282,8 @@ var APPS = (function () {
         el.querySelector('.fd-label').textContent = save ? 'Save in:' : 'Look in:';
         el.querySelector('.fd-go').textContent = save ? 'Save' : 'Open';
         el.querySelector('.fd-kind').value =
-          exts ? 'Text Documents (*.' + exts.join(', *.') + ')' : 'All Files (*.*)';
+          exts ? (opts.kind || 'Text Documents') + ' (*.' + exts.join(', *.') + ')'
+               : 'All Files (*.*)';
         nameEl.value = opts.name || '';
 
         function matches(node) {
@@ -1200,6 +1331,11 @@ var APPS = (function () {
           var full = here + '\\' + name;
           var node = FS.resolve(full);
           if (node && node.type === 'folder') { here = full; render(); return; }
+          if (save && opts.defExt && name.indexOf('.') < 0) {
+            name += '.' + opts.defExt;
+            full = here + '\\' + name;
+            node = FS.resolve(full);
+          }
 
           if (!save) {
             if (!node) {

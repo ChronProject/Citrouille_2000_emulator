@@ -13,6 +13,7 @@
 #                                           opening it gives what a real one would
 #   any other file                          listed at its real size; pictures and sounds
 #                                           are opened straight from drive\
+#   a .wav or .mp3                          also has its format read, for Sound's Properties
 # desktop.ini, Thumbs.db, .gitkeep and hidden or system files are skipped. Google Drive puts a
 # desktop.ini in every folder, so they would otherwise turn up everywhere.
 
@@ -34,6 +35,68 @@ function Get-Ext($name) {
 
 function Get-Kb($bytes) {
     return [int][Math]::Ceiling($bytes / 1024.0)
+}
+
+# What a sound holds, for Sound's Properties: its format, channels and rate, and how many
+# bytes of sound there are. A wave file says so in its header and an MP3 in the header of
+# its first frame. tag is the wave format number: 1 is PCM, 85 is MPEG Layer-3, which is
+# also what an MP3 is given. Anything that is neither gives nothing.
+function Read-Sound($file) {
+    $b = [IO.File]::ReadAllBytes($file)
+    $n = $b.Length
+    $ascii = [Text.Encoding]::ASCII
+
+    if ($n -ge 12 -and $ascii.GetString($b, 0, 4) -eq 'RIFF' -and $ascii.GetString($b, 8, 4) -eq 'WAVE') {
+        $info = [ordered]@{}
+        $p = 12
+        while ($p + 8 -le $n) {
+            $id   = $ascii.GetString($b, $p, 4)
+            $len  = [long][BitConverter]::ToUInt32($b, $p + 4)
+            $body = $p + 8
+            if ($id -eq 'fmt ' -and $body + 16 -le $n) {
+                $info.tag      = [int][BitConverter]::ToUInt16($b, $body)
+                $info.channels = [int][BitConverter]::ToUInt16($b, $body + 2)
+                $info.rate     = [int][BitConverter]::ToUInt32($b, $body + 4)
+                $info.bits     = [int][BitConverter]::ToUInt16($b, $body + 14)
+            } elseif ($id -eq 'data') {
+                $info.bytes = [Math]::Min($len, [long]($n - $body))
+                break
+            }
+            $p = $body + $len + ($len % 2)
+        }
+        if ($info.Contains('tag') -and $info.Contains('bytes')) { return $info }
+        return $null
+    }
+
+    # an MP3: step over an ID3 tag if there is one, then find the first frame
+    $p = 0
+    if ($n -ge 10 -and $ascii.GetString($b, 0, 3) -eq 'ID3') {
+        $p = 10 + (($b[6] -band 0x7F) -shl 21) + (($b[7] -band 0x7F) -shl 14) +
+                  (($b[8] -band 0x7F) -shl 7) + ($b[9] -band 0x7F)
+    }
+    $start = $p
+    $limit = [Math]::Min($n - 4, $p + 65536)
+    while ($p -le $limit -and -not ($b[$p] -eq 0xFF -and ($b[$p + 1] -band 0xE0) -eq 0xE0)) { $p++ }
+    if ($p -gt $limit) { return $null }
+
+    $ver   = ($b[$p + 1] -shr 3) -band 3       # 3 MPEG-1, 2 MPEG-2, 0 MPEG-2.5
+    $layer = ($b[$p + 1] -shr 1) -band 3       # 1 is Layer III
+    $bi    = ($b[$p + 2] -shr 4) -band 15
+    $si    = ($b[$p + 2] -shr 2) -band 3
+    $mode  = ($b[$p + 3] -shr 6) -band 3       # 3 is mono
+    if ($layer -ne 1 -or $ver -eq 1 -or $bi -eq 0 -or $bi -eq 15 -or $si -eq 3) { return $null }
+
+    if ($ver -eq 3) {
+        $kbps  = (0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320)[$bi]
+        $rates = 44100, 48000, 32000
+    } else {
+        $kbps  = (0, 8, 16, 24, 32, 40, 48, 56, 64, 80, 96, 112, 128, 144, 160)[$bi]
+        $rates = if ($ver -eq 2) { 22050, 24000, 16000 } else { 11025, 12000, 8000 }
+    }
+    return [ordered]@{
+        tag = 85; channels = $(if ($mode -eq 3) { 1 } else { 2 }); rate = $rates[$si]
+        kbps = $kbps; bytes = [long]($n - $start)
+    }
 }
 
 function Read-Folder($dir, $rel) {
@@ -59,7 +122,13 @@ function Read-Folder($dir, $rel) {
                 if ($line -match $PLACEHOLDER) { $fake = [int]$Matches[1] }
             }
             if ($fake -ne $null) { $node.size = $fake }
-            else { $node.src = "drive/$path" }
+            else {
+                $node.src = "drive/$path"
+                if ($ext -eq 'wav' -or $ext -eq 'mp3') {
+                    $wave = Read-Sound $item.FullName
+                    if ($wave) { $node.wave = $wave }
+                }
+            }
         }
         [void]$nodes.Add($node)
     }

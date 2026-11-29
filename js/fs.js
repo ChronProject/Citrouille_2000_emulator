@@ -34,6 +34,7 @@ var FS = (function () {
       if (n.children) return folder(n.name, fromDisk(n.children));
       var f = file(n.name, extOf(n.name), n.size, n.text);
       if (n.src) f.src = urlOf(n.src);
+      if (n.wave) f.wave = n.wave;          /* a sound's format, for Sound's Properties */
       return f;
     });
   }
