@@ -78,6 +78,10 @@ var WM = (function () {
     if (!opts.dialog) {
       var bMin = el('button', 'tbtn min', btns);
       var bMax = el('button', 'tbtn max', btns);
+      bMin.setAttribute('data-tip', 'Minimize');
+      bMax._tip = function () {
+        return win.resizable ? (win.maximized ? 'Restore' : 'Maximize') : '';
+      };
       win.maxGlyph = bMax;
       /* a fixed-size window still shows the button, greyed out, rather than hiding it */
       if (!win.resizable) bMax.className = 'tbtn max dis';
@@ -88,6 +92,7 @@ var WM = (function () {
       };
     }
     var bCls = el('button', 'tbtn close', btns);
+    bCls.setAttribute('data-tip', 'Close');
     bCls.onclick = function (ev) { ev.stopPropagation(); close(win); };
     tb.ondblclick = function (ev) {
       if (ev.target.closest('.tbtn')) return;
@@ -141,6 +146,8 @@ var WM = (function () {
     var im = document.createElement('img'); im.src = win.icon; im.alt = '';
     var sp = document.createElement('span'); sp.textContent = win.title;
     b.appendChild(im); b.appendChild(sp);
+    /* a button too narrow for its title shows the whole title when pointed at */
+    b._tip = function () { return sp.scrollWidth > sp.clientWidth ? win.title : ''; };
     b.onclick = function () {
       if (win.minimized) { restore(win); focus(win); }
       else if (focused === win) { minimize(win); }
@@ -347,6 +354,87 @@ var WM = (function () {
     taskMenu: null,               /* the shell sets this; see taskButtonMenu */
     get list() { return wins; }
   };
+})();
+
+
+/* ---------- tooltips ---------- */
+
+/* The system's own tooltips, drawn inside the machine rather than by the browser: a pale
+   yellow box with a black border that fades in once the pointer has rested on something
+   for half a second, sits just under the pointer, and goes after five seconds, on a click
+   or a key, or when the pointer moves off. Moving straight on to the next thing that has a
+   tip shows its tip almost at once, as the real ones do.
+   An element gets its tip from data-tip, or from a _tip function for text that changes or
+   is only wanted some of the time; an empty string means no tip. */
+var Tip = (function () {
+  var SCREEN_W = 800, SCREEN_H = 600;
+  var INITIAL = 500, RESHOW = 100, AUTOPOP = 5000;
+  var box = null, owner = null, wait = null, pop = null, shown = false, lastShown = 0;
+  var px = 0, py = 0;
+
+  function source(t) {
+    while (t && t.nodeType === 1) {
+      if (t._tip || t.hasAttribute('data-tip')) return t;
+      t = t.parentNode;
+    }
+    return null;
+  }
+
+  function textOf(el) {
+    var t = typeof el._tip === 'function' ? el._tip() : el.getAttribute('data-tip');
+    return t || '';
+  }
+
+  function hide() {
+    clearTimeout(wait);
+    clearTimeout(pop);
+    wait = pop = null;
+    if (shown) lastShown = Date.now();
+    shown = false;
+    if (box) box.classList.remove('on');
+  }
+
+  function show() {
+    if (!owner || !owner.isConnected) return;
+    var text = textOf(owner);
+    if (!text) return;
+    box.textContent = text;
+    box.classList.add('on');
+    /* under the pointer and clear of its arrow, kept on the screen */
+    var w = box.offsetWidth, h = box.offsetHeight;
+    var x = px, y = py + 20;
+    if (x + w > SCREEN_W - 2) x = SCREEN_W - 2 - w;
+    if (y + h > SCREEN_H - 2) y = py - h - 4;
+    box.style.left = Math.max(0, Math.round(x)) + 'px';
+    box.style.top = Math.max(0, Math.round(y)) + 'px';
+    shown = true;
+    pop = setTimeout(hide, AUTOPOP);
+  }
+
+  function init() {
+    var scr = document.getElementById('screen');
+    box = document.createElement('div');
+    box.id = 'tip';
+    scr.appendChild(box);
+    scr.addEventListener('mousemove', function (e) {
+      var r = scr.getBoundingClientRect(), k = r.width / SCREEN_W;
+      px = (e.clientX - r.left) / k;
+      py = (e.clientY - r.top) / k;
+      var el = source(e.target);
+      if (el === owner) return;
+      var quick = shown || Date.now() - lastShown < 300;
+      hide();
+      owner = el;
+      if (el) wait = setTimeout(show, quick ? RESHOW : INITIAL);
+    });
+    scr.addEventListener('mouseleave', function () { hide(); owner = null; });
+    /* a press or a key puts the tip away until the pointer moves on to something else */
+    document.addEventListener('mousedown', hide, true);
+    document.addEventListener('keydown', hide, true);
+    document.addEventListener('wheel', hide, true);
+  }
+
+  return { init: init, hide: hide };
 })();
 
 

@@ -73,6 +73,25 @@ var APPS = (function () {
     return null;
   }
 
+  /* The pop-up description a file gives when the pointer rests on it, worded the way the
+     shell words them: a program's shortcut gives the program's description, a shortcut to
+     anything else gives where that is, a program file its description and maker, and any
+     other file its type and size. Folders have none. */
+  function infoTip(node) {
+    if (!node || node.type === 'folder') return '';
+    var app = node.app && registry[node.app];
+    if (app && node.kind === 'exe') {
+      return 'Description: ' + app.label + '\nCompany: Citrouille Corporation' +
+             '\nSize: ' + (node.size || 0) + ' KB';
+    }
+    if (app) return app.comment || '';
+    if (node.target) {
+      var dir = FS.parentPath(node.target), at = dir && FS.resolve(dir);
+      return 'Location: ' + (!dir ? 'My Computer' : at ? at.name : dir.split('\\').pop());
+    }
+    return 'Type: ' + FS.typeOf(node) + '\nSize: ' + (node.size || 0) + ' KB';
+  }
+
   /* what My Computer's Details and a drive's Properties call each drive */
   function driveType(key) {
     if (key === 'A:') return '3½-Inch Floppy Disk';
@@ -123,11 +142,11 @@ var APPS = (function () {
            Forward. */
         el.innerHTML =
           '<div class="ex-bar">' +
-          '<div class="tb-split ex-back" title="Back"><button class="tb-btn tb-main">' +
+          '<div class="tb-split ex-back" data-tip="Back"><button class="tb-btn tb-main">' +
           '<img alt=""><span>Back</span></button><button class="tb-btn tb-drop"><img alt=""></button></div>' +
-          '<div class="tb-split ex-fwd" title="Forward"><button class="tb-btn tb-main"><img alt="">' +
+          '<div class="tb-split ex-fwd" data-tip="Forward"><button class="tb-btn tb-main"><img alt="">' +
           '</button><button class="tb-btn tb-drop"><img alt=""></button></div>' +
-          '<button class="tb-btn tb-solo ex-up" title="Up"><img alt=""></button>' +
+          '<button class="tb-btn tb-solo ex-up" data-tip="Up"><img alt=""></button>' +
           '<span class="tb-sep"></span>' +
           '<input class="ex-path" spellcheck="false"></div>' +
           '<div class="ex-list"></div>' +
@@ -604,6 +623,14 @@ var APPS = (function () {
               d.appendChild(im);
               d.appendChild(sp);
             }
+
+            /* The pop-up description, and the whole name first when the list has had to
+               cut it short. Drives in My Computer have no description. */
+            d._tip = function () {
+              var info = state.path ? infoTip(it.node) : '';
+              var cut = sp.scrollWidth > sp.clientWidth || sp.scrollHeight > sp.clientHeight;
+              return cut ? it.name + (info ? '\n' + info : '') : info;
+            };
 
             d.ondblclick = function () { openItem(it); };
 
@@ -2209,6 +2236,7 @@ var APPS = (function () {
        icon16   16px, for title bars, taskbar buttons, quick launch and Explorer
        exe      its file on disk; omit it for a namespace like My Computer
        system   part of the shell, so its exe lives in C:\Citrouille
+       comment  the description a shortcut to it shows when pointed at
        desktop / start / quick   where it appears
      Add an entry and it shows up in all of those places at once; remove one and it
      disappears from all of them. Nothing else needs editing. */
@@ -2218,6 +2246,7 @@ var APPS = (function () {
       icon: ICON + 'file-explorer.png', icon16: ICON + 'file-explorer16.png',
       icon24: ICON + 'file-explorer24.png',
       exe: 'explorer.exe', size: 236, system: true,
+      comment: 'Browses the files and folders on your computer',
       desktop: true, start: true, quick: true, group: '',
       run: function () { return explorer('C:', 'explorer:main', 'Local Disk (C:)', ICON + 'file-explorer16.png'); }
     },
@@ -2225,6 +2254,7 @@ var APPS = (function () {
       label: 'My Computer',
       icon: ICON + 'my-computer.png', icon16: ICON + 'my-computer16.png',
       icon24: ICON + 'my-computer24.png',
+      comment: 'Displays the files and folders on your computer',
       desktop: true, start: true,
       run: function () {
         return explorer('', 'explorer:mycomputer', 'My Computer', ICON + 'my-computer16.png', 'my-computer');
@@ -2238,6 +2268,7 @@ var APPS = (function () {
       icon:     ICON + 'recycle-empty.png', icon16:     ICON + 'recycle-empty16.png',
       iconFull: ICON + 'recycle-full.png',  iconFull16: ICON + 'recycle-full16.png',
       icon24:   ICON + 'recycle-empty24.png', iconFull24: ICON + 'recycle-full24.png',
+      comment: 'Contains the files and folders that you have deleted',
       desktop: true,
       run: function () {
         return explorer(FS.RECYCLED, 'explorer:recycled', 'Recycle Bin',
@@ -2249,6 +2280,7 @@ var APPS = (function () {
       label: 'Sound',
       icon: ICON + 'file-sound32.png', icon16: ICON + 'file-sound16.png',
       exe: 'sndrec.exe', size: 64, system: true, group: 'Accessories',
+      comment: 'Plays sound files',
       run: function (node, path) { return soundPlayer(node, path); }
     },
 
@@ -2257,6 +2289,7 @@ var APPS = (function () {
       label: 'Image Viewer',
       icon: ICON + 'file-image32.png', icon16: ICON + 'file-image16.png',
       exe: 'imgview.exe', size: 96, system: true, group: 'Accessories',
+      comment: 'Displays pictures',
       run: function (node, path) { return imageViewer(node, path); }
     },
 
@@ -2270,6 +2303,7 @@ var APPS = (function () {
       icon: 'assets/ui/ql-notes32.png', icon16: 'assets/ui/ql-notes.png',
       icon24: 'assets/ui/ql-notes24.png',
       exe: 'notepad.exe', size: 52, system: true, group: 'Accessories',
+      comment: 'Creates and edits text files using basic text formatting',
       run: function (node, path) { return notepad(node, path); }
     }
   };
@@ -2287,7 +2321,7 @@ var APPS = (function () {
 
   return {
     registry: registry, run: run, listBy: listBy,
-    dialog: dialog, explorer: explorer, openNode: openNode
+    dialog: dialog, explorer: explorer, openNode: openNode, infoTip: infoTip
   };
 })();
 

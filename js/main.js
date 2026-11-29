@@ -203,6 +203,8 @@
 
       d.appendChild(art);
       d.appendChild(cap);
+      /* the same pop-up description Explorer gives the file */
+      d._tip = function () { return APPS.infoTip(node); };
 
       function open() { APPS.openNode(node, path); }
 
@@ -510,7 +512,7 @@
     items.forEach(function (node) {
       var b = document.createElement('button');
       b.className = 'qlbtn';
-      b.title = node.name;
+      b.setAttribute('data-tip', node.name);
       b.dataset.app = node.app || '';
       b.style.backgroundImage = 'url(' + (node.icon || FS.iconFor(node)) + ')';
       b.style.width = '20px';
@@ -673,7 +675,8 @@
     var el = document.getElementById('clock');
     el.textContent = RUNDEAN.clock(new Date());
     /* hovering the clock gives the full date, the same as the real tray does */
-    el.title = RUNDEAN.formatLong(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day);
+    el.setAttribute('data-tip',
+                    RUNDEAN.formatLong(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day));
   }
 
   /* ---------- volume ---------- */
@@ -754,8 +757,8 @@
     if (!b) return;
     b.style.backgroundImage =
       'url(assets/ui/tray-vol' + (SND.silent() ? '-muted' : '') + '.png)';
-    b.title = SND.silent() ? 'Volume: muted'
-                           : 'Volume: ' + Math.round(SND.volume() * 100) + '%';
+    b.setAttribute('data-tip', SND.silent() ? 'Volume: muted'
+                                           : 'Volume: ' + Math.round(SND.volume() * 100) + '%');
   }
 
   function volumeVisible() {
@@ -809,7 +812,7 @@
       var c = document.createElement('div');
       c.className = 'cal-cell';
       c.textContent = w.ab;
-      c.title = w.name;
+      c.setAttribute('data-tip', w.name);
       names.appendChild(c);
     });
     body.appendChild(names);
@@ -843,7 +846,7 @@
           cell.className += ' sel';
         }
         cell.textContent = it.d;
-        cell.title = RUNDEAN.formatLong(it.y, it.m, it.d);
+        cell.setAttribute('data-tip', RUNDEAN.formatLong(it.y, it.m, it.d));
         (function (pick) {
           cell.onclick = function (e) {
             e.stopPropagation();
@@ -1079,6 +1082,7 @@
     fit();
     WM.init();
     Menu.init();
+    Tip.init();
     /* the filesystem mirrors what is installed, and the Start menu is read out of it,
        so it has to be built first */
     FS.syncApps(APPS.registry);
