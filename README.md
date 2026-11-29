@@ -1,0 +1,198 @@
+# Citrouille Tarte 2000
+
+A browser reimplementation of the Citrouille desktop from Chron. 800x600, scaled to fit
+whatever window you open it in.
+
+Open `index.html` in any browser. No server needed.
+
+## Dev shortcuts
+
+| URL | Effect |
+| --- | --- |
+| `index.html` | normal boot |
+| `index.html#dev` | skip the boot screen |
+| `index.html#dev:finder,minesweeper` | skip boot and open those apps |
+| `index.html#dev:citrouille-search,twotabs` | as above, plus a second browser tab so the inactive tab styling is visible |
+| `index.html#dev:path=C:\My Documents` | skip boot and open a folder in Explorer, or a file in the program its type opens with |
+
+App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `good-mail`,
+`recycle-bin`, `citrouille-search`, `minesweeper`, `horns-3`, `finder`.
+
+## What works
+
+- Boot screen with an animating progress bar, then the desktop.
+- Desktop icons: click to select, drag a marquee to select several, double click to open,
+  right click for a context menu.
+- Windows: drag, resize from the corner, minimise, maximise, close, correct z-order,
+  double click the title bar to maximise.
+- Taskbar with buttons for open windows, quick launch, tray, and a live clock.
+- Start menu, including Run and Shut Down.
+- **Citrouille Search**: tabbed browser with back, forward, reload, an address bar and a
+  working site index. Typing something without a dot searches instead of navigating.
+- **Finder**: the Current Events 3 chat room, replaying the transcript from the artwork.
+  You can type into it.
+- **Minesweeper**: fully playable. Left click clears, right click flags, left click a
+  satisfied number to chord. Three difficulties.
+- **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
+  in Notepad.
+- **Good Mail**: three-message inbox.
+- **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.
+
+## Where to add content
+
+| File | Holds |
+| --- | --- |
+| `js/web.js` | every page in the in-world web. Add `url: {title, keywords, html}` entries and Citrouille Search indexes them automatically. |
+| `drive\` | everything on the machine's disks. See **The disk** below. |
+| `js/apps.js` | the chat transcript (`CHAT`), the roster (`ROSTER`), the mailbox (`MAIL`), and every app. |
+| `js/main.js` | desktop icon layout, Start menu contents. |
+
+Everything currently in `js/web.js` and `drive\` is placeholder text built only from
+names already visible in the Citrouille artwork. None of it is canon.
+
+## The disk
+
+The machine's drives are the folders in `drive\`: `drive\C` is C:, `drive\A` is A:,
+`drive\D` is D:. A new single-letter folder, such as `drive\E`, becomes another drive.
+To add a file to the machine, put it in the matching folder and double click
+`build-disk.bat`, then reload the page.
+
+The build step is needed because a page opened from a file is not allowed to read a
+folder. `build-disk.bat` runs `tools\build-disk.ps1`, which reads `drive\` and writes
+`js\disk.js`, and the machine boots from that. Never edit `js\disk.js` by hand; it is
+rewritten on every build.
+
+| What you put in | What the machine does with it |
+| --- | --- |
+| a text file: `.txt` `.ini` `.bat` `.log` `.inf` | copies the text in, so Notepad opens it |
+| a picture: `.bmp` `.png` `.gif` `.jpg` | opens it in Image Viewer, straight from `drive\` |
+| a sound: `.wav` `.mp3` | plays it in Sound, straight from `drive\` |
+| a non-text file containing only a line like `size: 88 KB` | a placeholder: it is listed as an 88 KB file and opens the way a real one would (gibberish in Notepad for a `.doc`, "No preview available" for a picture) |
+| any other file | listed at its real size |
+
+`desktop.ini`, `Thumbs.db` and hidden or system files are skipped. Google Drive puts a
+`desktop.ini` in every folder, so they would otherwise show up everywhere.
+
+The shell's own folders work like real ones:
+
+- `C:\Citrouille\Desktop` is the desktop. A file put there shows up as a desktop icon.
+- `C:\Citrouille\Start Menu`, `Start Menu\Programs` and `Quick Launch` are read the same
+  way.
+- The startup, shutdown and recycle sounds are the files in `C:\Citrouille\Media`.
+  Replace one, keeping its name, to change the sound.
+- The applications put their own `.exe` files and shortcuts in at boot, next to whatever
+  the disk holds. They are not files in `drive\`.
+
+If one of the shell's folders is missing from `drive\`, the machine makes it empty rather
+than failing.
+
+## Type
+
+The UI does not use a system font. `tools/PixelFont.cs` builds real TrueType fonts whose
+glyphs are the exact 1-bit bitmaps GDI produces for **Tahoma at 11px** (everything) and
+**Microsoft Sans Serif Bold at 11px** (window captions only, which is what the artwork
+uses). Every outline is axis-aligned rectangles on whole-pixel boundaries, so the type
+stays hard-edged at 11px and at every integer multiple of it, the way the artwork looks.
+
+Rebuild them with:
+
+```
+powershell -File "tools\build-fonts.ps1"
+```
+
+That regenerates `assets/fonts/*.ttf` and `css/fonts.css`, which embeds them as data URIs.
+They have to be embedded: browsers refuse to fetch fonts over `file://`.
+
+Things worth knowing if you touch this:
+
+- Use `font-size:11px` only. Any other size puts the outlines off the pixel grid.
+- Keep every `line-height` **even**. The font's content box is 12px, so an odd line-height
+  gives a half-pixel of leading and the baseline lands off-grid.
+- Advances come from `GetCharABCWidths`, not `MeasureText`, which pads every string.
+- Side bearings do **not** come from `GetCharABCWidths`. It reports `abcA = -1` for most
+  Tahoma glyphs, but that is an overhang allowance, not where ink starts: measured, every
+  glyph's ink begins exactly at the pen. Trusting it shifts the whole font a pixel left
+  and clips the first character of anything sitting against a clipping edge. Glyph x is
+  measured from the pen instead.
+- Glyphs are traced from raw GDI with `NONANTIALIASED_QUALITY`; anything that goes through
+  ClearType adds a fringe pixel to every stem and fattens the whole face.
+
+## Scaling
+
+Whole-pixel scaling by default: 1x, 2x, 3x depending on the window, never anything in
+between, because a fractional scale resamples the sprites and the type. Right click the
+desktop to switch to stretch-to-fit; the choice is remembered.
+
+Two traps, both of which produced soft, bumpy sprite edges at 2x before they were fixed:
+
+- Scale with `zoom`, not `transform`. A transform hands the compositor a texture to
+  stretch, and a real GPU filters it rather than point-sampling. Software rendering does
+  not, so this is invisible in a headless screenshot and obvious on an actual screen.
+  `zoom` re-lays-out at the target size so everything rasterizes natively.
+- What has to land on whole pixels is **device** pixels, not CSS pixels. On a display
+  running at 125% or 150%, `devicePixelRatio` is not 1, so an integer CSS scale is still a
+  fractional device scale. `fit()` picks the integer device scale first and works back to
+  the CSS zoom that produces it.
+
+## Assets
+
+All sliced at 1:1 out of the original files, nothing redrawn:
+
+| Asset | Source |
+| --- | --- |
+| `assets/wallpaper.png` | layer 1 of `citrouille 2000.pdn` |
+| `assets/icons/*.png` | layer 2 of the same file, which holds the icons on transparency |
+| `assets/ui/start.png`, `sep.png`, `ql-*.png`, `tray-*.png` | layer 4, one sprite per part, so the Start button can actually depress |
+| `assets/ui/notes16.png` | the Notes icon, lifted out of the quick launch strip |
+| `assets/ui/finder-icon.png` | supplied, the real Finder icon |
+| `assets/ui/btn-*.png` | the title bar buttons, from the Finder window on layer 3 |
+| `assets/finder/*.png` | the Finder toolbar icons and the WEBPAPER banner, layer 3 |
+| `assets/browser/nav-*.png`, `addr-drop.png` | the Citrouille Search toolbar, from `Vokando-Buravetian fancy.png` |
+| `assets/browser/tab-*.png` | tab end caps, close and new-tab glyphs, from `search-bar example.png` |
+| `assets/icons/run.png`, `find.png`, `help.png`, `shutdown.png` | the 32px block of the Windows 98 sheet |
+| `assets/icons/folder16.png`, `file16.png` | the 16px block of the same sheet |
+| `assets/icons/finder32.png` | the supplied 16px Finder icon at an exact 2x, which is lossless for pixel art |
+| `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
+
+Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
+button, since no maximised window appears in any of the art, and the enabled maximise
+button, because the one on the Finder window is the greyed-out version (Finder cannot be
+maximised). The disabled one is kept as `btn-max-disabled.png`.
+
+The inactive tab caps are the active ones recoloured, so an inactive tab still flares on
+an edge that does not meet another tab.
+
+### The Windows 98 icon sheet
+
+`assets/ui/generic assets.png` is a contact sheet of real Windows 98 icons. It is not one
+scale: it holds separate blocks at **48, 32 and 16 px native**, all hand-drawn at those
+sizes. Take what you need from the block that already matches; do not downscale a 48px
+icon to 16, because the 16px version in the sheet was drawn by hand and a resample of the
+big one is strictly worse.
+
+Pull any icon out with:
+
+```
+powershell -File "tools\cut-icon.ps1" -X 700 -Y 1090 -Name find -Preview
+```
+
+X,Y is any point inside the icon. The script finds the tight bounding box itself and
+writes `assets/icons/<name>.png` at native size, plus a magnified `<name>.preview.png` for
+checking if you pass `-Preview`.
+
+The window chrome is not sprited. It is CSS, using the exact palette sampled from the
+artwork: face `#D4D0C8`, highlight `#FFFFFF`, shadow `#808080`, dark `#404040`, active
+caption `#0B256B` to `#A6CAF0`, inactive caption a flat `#6080B4`. Finder is `#CCCCCC`
+because it is an older application. Pressed taskbar buttons get the classic 50% dither.
+
+The browser chrome is measured, not guessed: a 20px tab strip running `#000000` to
+`#616161` over a 1px `#1E1E1E` line, then a 30px toolbar running `#F3F2F0` to `#D8D4CD`
+with 16px controls sitting 9px down.
+
+## Known gaps
+
+- Cursors are the browser defaults, not the Citrouille set.
+- No sound.
+- Minesweeper uses text for the face and mines rather than sprites.
+- Start menu items all share one icon.
+- Inactive browser tabs are a guess. No reference art shows one.

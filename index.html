@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Citrouille Tarte 2000</title>
+<link rel="stylesheet" href="css/fonts.css">
+<link rel="stylesheet" href="css/win2k.css">
+</head>
+<body>
+
+<div id="stage">
+  <div id="screen">
+
+    <!-- boot -->
+    <div id="boot">
+      <div id="bootbar"></div>
+    </div>
+
+    <!-- desktop -->
+    <div id="desktop">
+      <div id="icons"></div>
+      <div id="marquee"></div>
+    </div>
+
+    <!-- windows live here -->
+    <div id="windows"></div>
+
+    <!-- start menu -->
+    <div id="startmenu" class="hidden">
+      <div id="startbanner"><span>Citrouille<b>2000</b></span></div>
+      <div id="startitems"></div>
+    </div>
+
+    <!-- taskbar -->
+    <div id="taskbar">
+      <!-- quick launch buttons are inserted into #tbleft by main.js, and the strip
+           reflows around however many there are -->
+      <div id="tbleft">
+        <button id="startbtn" title="Start"></button>
+        <span class="tbsep"></span>
+      </div>
+      <div id="tasks"></div>
+      <div id="tray">
+        <button id="traykn" title="Keyboard layout: KN"></button>
+        <button id="trayvol" title="Volume"></button>
+        <div id="clock">09:21 PM</div>
+      </div>
+    </div>
+
+    <!-- volume control and clock calendar, built by main.js -->
+    <div id="volpanel" class="hidden"></div>
+    <div id="calendar" class="hidden"></div>
+
+    <!-- context menu -->
+
+    <div id="ctxmenu" class="menu hidden"></div>
+
+  </div>
+</div>
+
+<script src="js/wm.js"></script>
+<script src="js/rundean.js"></script>
+<script src="js/flyout.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/disk.js"></script>
+<script src="js/fs.js"></script>
+<script src="js/drag.js"></script>
+<script src="js/apps.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>

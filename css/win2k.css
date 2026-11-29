@@ -1,0 +1,905 @@
+/* Citrouille Tarte 2000 - chrome
+   Palette sampled directly from citrouille 2000.pdn, not guessed. */
+
+:root{
+  --face:#D4D0C8;
+  --hilite:#FFFFFF;
+  --shadow:#808080;
+  --dark:#404040;
+  --title1:#0B256B;
+  --title2:#A6CAF0;
+  --title-inactive:#6080B4;
+  --check:repeating-conic-gradient(#fff 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
+  --sel:#0A246A;
+  --ui:"Citrouille UI",Tahoma,"DejaVu Sans",Verdana,sans-serif;
+  --caption:"Citrouille Caption","Microsoft Sans Serif",Tahoma,sans-serif;
+}
+
+*{box-sizing:border-box;margin:0;padding:0}
+
+html,body{
+  height:100%;
+  background:#000;
+  overflow:hidden;
+  font-family:var(--ui);
+  font-size:11px;
+  -webkit-font-smoothing:none;
+}
+
+#stage{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+
+#screen{
+  position:relative;
+  width:800px;
+  height:600px;
+  overflow:hidden;
+  background:#3A6EA5;
+  transform-origin:center center;
+  cursor:default;
+  user-select:none;
+  /* inherited, so every background-image and img below scales nearest-neighbour */
+  image-rendering:pixelated;
+}
+
+/* ---------- boot ---------- */
+
+#boot{
+  position:absolute;
+  inset:0;
+  z-index:9000;
+  background:#000 url(../assets/boot.png) no-repeat 0 0;
+}
+#boot.done{display:none}
+
+/* the bar frame in boot.png sits at 324,506 - 546,517.
+   Blocks are inset 3px and are 16x6. */
+#bootbar{
+  position:absolute;
+  left:327px;
+  top:509px;
+  width:217px;
+  height:6px;
+  overflow:hidden;
+}
+#bootbar i{
+  position:absolute;
+  top:0;
+  width:16px;
+  height:6px;
+  background:#FF7921;
+}
+
+/* ---------- desktop ---------- */
+
+#desktop{
+  position:absolute;
+  left:0;top:0;
+  width:800px;
+  height:572px;
+  background:url(../assets/wallpaper.png) no-repeat 0 0;
+}
+
+#icons{position:absolute;inset:0}
+
+.dicon{
+  position:absolute;
+  width:75px;
+  padding-top:2px;
+  text-align:center;
+  cursor:default;
+}
+.dicon .art{
+  height:34px;
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+}
+.dicon .art img{display:block}
+/* labels always sit on a solid plate, not a shadow: #3B6FA5 normally, selection blue
+   when the icon is picked */
+.dicon .cap{
+  display:inline-block;
+  max-width:73px;
+  margin-top:1px;
+  padding:1px 2px;
+  color:#fff;
+  line-height:12px;
+  background:#3B6FA5;
+  word-wrap:break-word;
+}
+.dicon.sel .cap{
+  background:var(--sel);
+}
+.dicon.sel .art img{
+  filter:drop-shadow(0 0 0 var(--sel));
+  opacity:.75;
+}
+
+#marquee{
+  position:absolute;
+  border:1px dotted #fff;
+  display:none;
+  pointer-events:none;
+}
+
+/* ---------- bevels ---------- */
+
+.raised{
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+.pressed{
+  box-shadow:
+    inset  1px  1px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset  2px  2px 0 var(--shadow),
+    inset -2px -2px 0 var(--face);
+}
+.sunken{
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset  2px  2px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset -2px -2px 0 var(--face);
+}
+.groove{
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset -1px -1px 0 var(--hilite);
+}
+
+/* ---------- windows ---------- */
+
+#windows{position:absolute;inset:0;pointer-events:none}
+#windows > *{pointer-events:auto}
+
+.window{
+  position:absolute;
+  background:var(--face);
+  padding:3px;
+  display:flex;
+  flex-direction:column;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--face),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--hilite),
+    inset -3px -3px 0 var(--face),
+    inset  3px  3px 0 var(--face);
+}
+.window.min{display:none}
+.window.max{left:0!important;top:0!important;width:800px!important;height:572px!important}
+
+.titlebar{
+  height:18px;
+  flex:0 0 18px;
+  display:flex;
+  align-items:center;
+  padding:0 2px 0 2px;
+  background:linear-gradient(90deg,var(--title1),var(--title2));
+  color:#fff;
+  font-family:var(--caption);
+  font-weight:bold;
+  cursor:default;
+}
+/* the artwork uses a flat muted blue for inactive captions, not a grey gradient */
+.window.blur .titlebar{
+  background:var(--title-inactive);
+}
+.titlebar .ticon{
+  width:16px;height:16px;
+  margin-right:3px;
+  flex:0 0 16px;
+}
+.titlebar .ttext{
+  flex:1 1 auto;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+  line-height:14px;
+}
+/* buttons are 16x14 sprites sliced from the artwork, so they land on exact pixels */
+.tbtns{display:flex;flex:0 0 auto;align-self:flex-start;margin-top:2px}
+.tbtn{
+  width:16px;height:14px;
+  border:0;padding:0;
+  background:transparent no-repeat 0 0;
+}
+.tbtn.min{background-image:url(../assets/ui/btn-min.png)}
+.tbtn.max{background-image:url(../assets/ui/btn-max.png)}
+/* a window that cannot be maximised keeps the button but greys the glyph, and it
+   does not press in when clicked */
+.tbtn.max.dis{background-image:url(../assets/ui/btn-max-disabled.png)}
+.tbtn.max.dis:active{background-position:0 0;box-shadow:none}
+.tbtn.max.restore{background-image:url(../assets/ui/btn-restore.png)}
+.tbtn.close{background-image:url(../assets/ui/btn-close.png);margin-left:2px}
+.tbtn:active{
+  background-position:1px 1px;
+  box-shadow:
+    inset  1px  1px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset  2px  2px 0 var(--shadow),
+    inset -2px -2px 0 var(--face);
+}
+
+.menubar{
+  flex:0 0 19px;
+  display:flex;
+  align-items:center;
+  padding:2px 0 0 1px;
+}
+.menubar button{
+  background:none;border:0;font:inherit;
+  padding:2px 6px;
+  color:#000;
+}
+.menubar button:hover{background:var(--sel);color:#fff}
+
+.wbody{
+  flex:1 1 auto;
+  min-height:0;
+  position:relative;
+  overflow:hidden;
+}
+
+/* The sizing border. Four edges and four corners, the way a window of this era
+   resizes; the bottom right one is larger because that is where the grip sits. */
+.redge{position:absolute;z-index:5}
+.r-n{left:5px;right:5px;top:0;height:4px;cursor:ns-resize}
+.r-s{left:5px;right:5px;bottom:0;height:4px;cursor:ns-resize}
+.r-w{top:5px;bottom:5px;left:0;width:4px;cursor:ew-resize}
+.r-e{top:5px;bottom:5px;right:0;width:4px;cursor:ew-resize}
+.r-nw{left:0;top:0;width:5px;height:5px;cursor:nwse-resize}
+.r-ne{right:0;top:0;width:5px;height:5px;cursor:nesw-resize}
+.r-sw{left:0;bottom:0;width:5px;height:5px;cursor:nesw-resize}
+.r-se{right:0;bottom:0;width:14px;height:14px;cursor:nwse-resize}
+.window.max .redge{display:none}
+
+/* generic client panel */
+.client{
+  position:absolute;
+  inset:0;
+  background:#fff;
+  overflow:auto;
+}
+
+/* ---------- controls ---------- */
+
+button.w2k{
+  background:var(--face);
+  border:0;
+  font:inherit;
+  padding:3px 10px;
+  min-width:70px;
+  min-height:21px;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+button.w2k:active:not(:disabled){
+  box-shadow:
+    inset  1px  1px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset  2px  2px 0 var(--shadow),
+    inset -2px -2px 0 var(--face);
+}
+button.w2k:disabled{color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
+
+input.w2k,select.w2k{
+  background:#fff;
+  border:0;
+  font:inherit;
+  padding:2px 3px;
+  height:20px;
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset  2px  2px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset -2px -2px 0 var(--face);
+}
+input.w2k:focus{outline:0}
+
+.statusbar{
+  flex:0 0 20px;
+  display:flex;
+  align-items:center;
+  gap:2px;
+  padding:2px 0 0 0;
+}
+.statusbar span{
+  height:18px;
+  line-height:16px;
+  padding:0 4px;
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset -1px -1px 0 var(--hilite);
+  overflow:hidden;
+  white-space:nowrap;
+}
+.statusbar span.grow{flex:1 1 auto}
+
+/* ---------- classic scrollbars ---------- */
+
+*::-webkit-scrollbar{width:16px;height:16px}
+*::-webkit-scrollbar-corner{background:var(--face)}
+*::-webkit-scrollbar-track{
+  background:repeating-conic-gradient(#fff 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
+}
+*::-webkit-scrollbar-thumb{
+  background:var(--face);
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+*::-webkit-scrollbar-button:single-button{
+  display:block;
+  background:var(--face) center/7px 4px no-repeat;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+*::-webkit-scrollbar-button:single-button:vertical:decrement{
+  height:16px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3 0 0 4h7z' fill='%23000'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:vertical:increment{
+  height:16px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:horizontal:decrement{
+  width:16px;background-size:4px 7px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0v7L0 3.5z' fill='%23000'/%3E%3C/svg%3E");
+}
+*::-webkit-scrollbar-button:single-button:horizontal:increment{
+  width:16px;background-size:4px 7px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0v7l4-3.5z' fill='%23000'/%3E%3C/svg%3E");
+}
+
+/* ---------- taskbar ---------- */
+
+/* Every part of the taskbar is its own sprite cut from layer 4 of the .pdn, so the
+   Start button can actually depress. The bar itself is a face strip with a 1px
+   highlight on the second row, which is what the artwork has. */
+/* The bar is a flex row so the window-button strip always begins right after whatever
+   is actually to its left, however many quick launch icons there are. Each part keeps
+   its own top margin so the vertical positions still match the artwork exactly. */
+#taskbar{
+  position:absolute;
+  left:0;bottom:0;
+  width:800px;height:30px;
+  display:flex;
+  align-items:flex-start;
+  padding-left:2px;
+  background:linear-gradient(var(--face) 0 1px,var(--hilite) 1px 2px,var(--face) 2px);
+  z-index:5000;
+}
+#tbleft{display:flex;align-items:flex-start;flex:0 0 auto}
+#startbtn{
+  margin-top:4px;
+  font:inherit;
+  width:55px;height:22px;
+  border:0;padding:0;
+  cursor:default;
+  background:url(../assets/ui/start.png) no-repeat 0 0;
+}
+#startbtn:active,#startbtn.down{
+  background-position:1px 1px;
+  box-shadow:
+    inset  1px  1px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset  2px  2px 0 var(--shadow),
+    inset -2px -2px 0 var(--face);
+}
+/* Everything on the bar occupies rows 4..25 of the 30px strip in the artwork, leaving a
+   4px margin top and bottom. The gaps between elements are measured from it too:
+   start ends at x56, the separator's sprite starts at 59, the first quick launch icon
+   at 74, each one after that 23px on, and the trailing separator 5px past the last. */
+.tbsep{
+  flex:0 0 9px;
+  margin:4px 4px 0 2px;
+  width:9px;height:22px;
+  background:url(../assets/ui/sep.png) no-repeat 0 0;
+}
+/* the second separator is drawn slightly differently in the artwork, so it has its own
+   sprite rather than reusing the first */
+/* The quick launch button is 20px wide with its 16px icon inset 2px, so it already
+   carries 2px of its own trailing space. The trailing separator adds only 1px on top of
+   the button's 3px right margin, which leaves the same 7px of clear space either side of
+   the icon group as the leading separator has. */
+.tbsep.ql{
+  margin-left:1px;
+  background-image:url(../assets/ui/sep2.png);
+}
+/* The sprites are icon art on transparency, not a chunk of the taskbar, so pressing a
+   button sinks the button and nudges the icon rather than moving a patch of the bar. */
+.qlbtn{
+  flex:0 0 auto;
+  margin:5px 3px 0 0;
+  height:20px;
+  border:0;padding:0;
+  background-color:transparent;   /* the UA gives buttons a light grey face */
+  background-repeat:no-repeat;
+  background-position:2px 2px;
+  cursor:default;
+}
+.qlbtn:hover{
+  box-shadow:
+    inset -1px -1px 0 var(--shadow),
+    inset  1px  1px 0 var(--hilite);
+}
+.qlbtn:active{
+  background-position:3px 3px;
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset -1px -1px 0 var(--hilite);
+}
+#tasks{
+  flex:1 1 auto;
+  min-width:0;
+  margin:4px 4px 0 4px;
+  height:22px;
+  display:flex;
+  gap:3px;
+  overflow:hidden;
+}
+.taskbtn{
+  flex:0 1 160px;
+  min-width:40px;
+  height:22px;
+  display:flex;
+  align-items:center;
+  gap:3px;
+  padding:0 4px;
+  background:var(--face);
+  border:0;
+  font:inherit;
+  text-align:left;
+  overflow:hidden;
+  white-space:nowrap;
+  cursor:default;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+.taskbtn img{width:16px;height:16px;flex:0 0 16px}
+.taskbtn span{overflow:hidden;text-overflow:ellipsis}
+/* pressed taskbar buttons in the artwork are filled with the classic 50% dither */
+.taskbtn.active{
+  font-weight:bold;
+  background:var(--check);
+  box-shadow:
+    inset  1px  1px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset  2px  2px 0 var(--shadow),
+    inset -2px -2px 0 var(--face);
+}
+/* Gaps taken from the artwork: the locale icon sits 5px in from the panel edge, the
+   speaker 3px after it, the clock 16px after that, and the panel ends 1px from the
+   right edge of the bar. */
+#tray{
+  position:relative;
+  flex:0 0 auto;
+  margin:4px 1px 0 0;
+  height:22px;
+  min-width:60px;
+  padding-right:13px;
+  display:flex;
+  align-items:center;
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset -1px -1px 0 var(--hilite);
+}
+/* the tray also flows, so icons can be added or removed and the clock stays put */
+#traykn,#trayvol{
+  flex:0 0 16px;
+  margin-left:3px;
+  width:16px;height:16px;
+  border:0;padding:0;cursor:default;
+  background-color:transparent;
+  background-repeat:no-repeat;background-position:0 0;
+}
+#traykn{margin-left:5px}
+#traykn {background-image:url(../assets/ui/tray-kn.png)}
+#trayvol{background-image:url(../assets/ui/tray-vol.png)}
+#clock{
+  cursor:default;
+  flex:0 0 auto;
+  margin-left:16px;
+  height:20px;
+  line-height:20px;
+  text-align:right;
+}
+
+/* ---------- start menu ---------- */
+
+#startmenu{
+  position:absolute;
+  left:2px;
+  bottom:30px;
+  width:216px;
+  background:var(--face);
+  padding:3px;
+  display:flex;
+  z-index:6000;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+#startmenu.hidden{display:none}
+#startbanner{
+  flex:0 0 21px;
+  background:linear-gradient(0deg,#0B256B,#1F4A9E);
+  display:flex;
+  align-items:flex-end;
+  justify-content:center;
+  overflow:hidden;
+}
+#startbanner span{
+  writing-mode:vertical-rl;
+  transform:rotate(180deg);
+  white-space:nowrap;
+  color:#fff;
+  font-size:14px;
+  font-weight:bold;
+  line-height:21px;
+  padding:6px 0;
+}
+#startbanner b{color:#FF7921}
+#startitems{flex:1 1 auto;padding:2px 0}
+
+/* The top level of the Start menu is measured off irl windows 98 reference.png:
+   24px icons. The row is tighter than the 36px of the reference, at this project's
+   preference, so the icons sit closer together. Submenus there use 16px icons on 20px rows, and context
+   menus are tighter again. */
+.mitem{
+  display:flex;
+  align-items:center;
+  gap:6px;
+  height:28px;
+  padding:0 8px 0 6px;
+  cursor:default;
+}
+.mitem img{width:auto;height:auto;max-width:24px;max-height:24px;flex:0 0 auto}
+/* The icon column is a fixed 24px box. object-fit:none draws the picture at its own
+   size inside that box and centres it, so a 16px face keeps its own pixels instead of
+   being stretched up to fill the slot. */
+#startitems .mitem img{
+  flex:0 0 24px;
+  width:24px;height:24px;
+  max-width:none;max-height:none;
+  object-fit:none;
+}
+.mitem:hover{background:var(--sel);color:#fff}
+.msep{height:1px;margin:3px 2px;box-shadow:0 1px 0 var(--hilite);background:var(--shadow)}
+
+/* ---------- context menu ---------- */
+
+.menu{
+  position:absolute;
+  min-width:130px;
+  background:var(--face);
+  padding:2px;
+  z-index:7000;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+.menu.hidden{display:none}
+
+/* ---------- cascading menus ---------- */
+
+/* A flyout is drawn like a context menu, and both fill themselves with .mitem rows, so
+   the Start menu and a right-click menu look and behave the same once they cascade. */
+.flyout{
+  position:absolute;
+  min-width:120px;
+  background:var(--face);
+  padding:2px;
+  z-index:7500;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+/* the context menu is narrower and less padded than the Start menu */
+.menu .mitem,.flyout .mitem{height:18px;padding:0 20px 0 4px}
+.flyout.flyout-start .mitem{height:20px;padding:0 22px 0 4px}
+#startitems .mitem{padding-right:22px}
+.menu .mitem img,.flyout .mitem img{
+  flex:0 0 16px;width:16px;height:16px;
+  max-width:none;max-height:none;object-fit:none;
+}
+
+.mitem .mlabel{flex:1 1 auto;white-space:nowrap}
+.mitem.dis{color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
+.mitem.dis:hover{background:none;color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
+/* the row stays lit while its submenu is open */
+.mitem.open{background:var(--sel);color:#fff}
+/* The arrow sits in the row's right padding rather than in the flex flow, so it lands
+   in the same place whatever the row height or panel width is. */
+.mitem{position:relative}
+.mitem.has-sub::after{
+  content:"";
+  position:absolute;
+  right:5px;
+  top:50%;
+  margin-top:-3px;
+  width:4px;height:7px;
+  background:#000;
+  clip-path:polygon(0 0,100% 50%,0 100%);
+}
+.mitem.has-sub:hover::after,.mitem.has-sub.open::after{background:#fff}
+/* the mark on the entry that is currently in force, such as the chosen view */
+.mitem.checked{padding-left:14px}
+.mitem.checked::before{
+  content:"";
+  position:absolute;
+  left:5px;
+  top:50%;
+  margin-top:-2px;
+  width:4px;height:4px;
+  background:#000;
+}
+.mitem.checked:hover::before{background:#fff}
+.mitem.has-sub.dis::after{background:var(--shadow)}
+
+
+/* ---------- dragging files ---------- */
+
+.dragghost{
+  position:absolute;
+  z-index:8000;
+  display:flex;
+  align-items:center;
+  gap:4px;
+  padding:1px 3px;
+  background:var(--sel);
+  color:#fff;
+  opacity:.75;
+  pointer-events:none;
+  white-space:nowrap;
+}
+.dragghost img{width:auto;height:auto;max-width:16px;max-height:16px}
+
+/* what a drop would land on */
+.droptarget{outline:1px dotted #fff;outline-offset:-1px}
+.ex-item.droptarget{background:var(--sel);color:#fff;outline:0}
+#startbtn.droptarget{outline:1px dotted #000;outline-offset:-3px}
+
+/* ---------- clock calendar ---------- */
+/* Laid out like the Windows month control: caption bar in the active caption colour,
+   a white month body, trailing days from the neighbouring months in grey, today boxed
+   in red and the selected day filled with the selection colour. */
+#calendar{
+  position:absolute;
+  right:2px;
+  bottom:32px;
+  z-index:6500;
+  background:var(--face);
+  padding:2px;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+#calendar.hidden{display:none}
+.cal-head{
+  display:flex;
+  align-items:center;
+  height:16px;
+  padding:0 2px;
+  background:#0A246A;
+  color:#fff;
+}
+.cal-title{flex:1 1 auto;text-align:center}
+.cal-prev,.cal-next{
+  flex:0 0 11px;
+  width:11px;height:14px;
+  border:0;padding:0;margin:0;
+  background-color:transparent;
+  background-repeat:no-repeat;
+  background-position:center center;
+  cursor:default;
+  font:inherit;
+  color:#fff;
+  line-height:14px;
+  text-align:center;
+}
+.cal-prev{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0v7L0 3.5z' fill='%23fff'/%3E%3C/svg%3E")}
+.cal-next{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0v7l4-3.5z' fill='%23fff'/%3E%3C/svg%3E")}
+.cal-body{background:#fff;padding:1px 2px 2px}
+.cal-row{display:flex}
+.cal-cell{
+  width:17px;
+  height:13px;
+  line-height:13px;
+  text-align:center;
+  box-sizing:border-box;
+}
+.cal-row.cal-names{
+  border-bottom:1px solid var(--shadow);
+  margin-bottom:1px;
+}
+.cal-cell.out{color:var(--shadow)}
+.cal-cell.today{box-shadow:inset 0 0 0 1px #FF0000}
+.cal-cell.sel{background:var(--sel);color:#fff}
+.cal-foot{
+  border-top:1px solid var(--shadow);
+  margin-top:1px;
+  padding:2px 2px 0;
+  background:#fff;
+  white-space:nowrap;
+}
+
+/* inline renaming: a field sized to sit where the label was */
+.ex-rename{
+  flex:1 1 auto;
+  min-width:0;
+  height:14px;
+  border:1px solid #000;
+  padding:0 1px;
+  font:inherit;
+  background:#fff;
+  color:#000;
+  outline:0;
+}
+.dicon .cap-edit{
+  display:inline-block;
+  width:71px;
+  border:1px solid #000;
+  padding:0 1px;
+  font:inherit;
+  background:#fff;
+  color:#000;
+  outline:0;
+  text-align:center;
+}
+
+/* ---------- pointers ---------- */
+/* Drawn to match the period rather than borrowed from the host: the arrow is the canon
+   one from cursor sample.png, with an I-beam over text, an hourglass while the machine
+   starts, and a double arrow on each part of the sizing border.
+
+   A browser never scales a custom cursor with the page, so the pointer would be left
+   looking tiny whenever the screen is drawn larger than life. Doubled and tripled sets
+   are swapped in instead, picked by whichever is nearest the screen's own scale. */
+#screen,
+#screen * { cursor: url(../assets/cursors/arrow.png) 0 0, default; }
+
+#screen input,
+#screen textarea,
+#screen .ex-path { cursor: url(../assets/cursors/text.png) 3 8, text; }
+
+#boot, #screen.busy, #screen.busy * { cursor: url(../assets/cursors/wait.png) 5 8, wait; }
+
+#screen .r-n, #screen .r-s { cursor: url(../assets/cursors/size-ns.png) 4 8, ns-resize; }
+#screen .r-e, #screen .r-w { cursor: url(../assets/cursors/size-ew.png) 8 4, ew-resize; }
+#screen .r-nw, #screen .r-se { cursor: url(../assets/cursors/size-nwse.png) 8 8, nwse-resize; }
+#screen .r-ne, #screen .r-sw { cursor: url(../assets/cursors/size-nesw.png) 8 8, nesw-resize; }
+
+.cur2 #screen,
+.cur2 #screen * { cursor: url(../assets/cursors/arrow@2x.png) 0 0, default; }
+.cur2 #screen input,
+.cur2 #screen textarea,
+.cur2 #screen .ex-path { cursor: url(../assets/cursors/text@2x.png) 6 16, text; }
+.cur2 #boot,
+.cur2 #screen.busy,
+.cur2 #screen.busy * { cursor: url(../assets/cursors/wait@2x.png) 10 16, wait; }
+.cur2 #screen .r-n, .cur2 #screen .r-s { cursor: url(../assets/cursors/size-ns@2x.png) 8 16, ns-resize; }
+.cur2 #screen .r-e, .cur2 #screen .r-w { cursor: url(../assets/cursors/size-ew@2x.png) 16 8, ew-resize; }
+.cur2 #screen .r-nw, .cur2 #screen .r-se { cursor: url(../assets/cursors/size-nwse@2x.png) 16 16, nwse-resize; }
+.cur2 #screen .r-ne, .cur2 #screen .r-sw { cursor: url(../assets/cursors/size-nesw@2x.png) 16 16, nesw-resize; }
+
+.cur3 #screen,
+.cur3 #screen * { cursor: url(../assets/cursors/arrow@3x.png) 0 0, default; }
+.cur3 #screen input,
+.cur3 #screen textarea,
+.cur3 #screen .ex-path { cursor: url(../assets/cursors/text@3x.png) 9 24, text; }
+.cur3 #boot,
+.cur3 #screen.busy,
+.cur3 #screen.busy * { cursor: url(../assets/cursors/wait@3x.png) 15 24, wait; }
+.cur3 #screen .r-n, .cur3 #screen .r-s { cursor: url(../assets/cursors/size-ns@3x.png) 12 24, ns-resize; }
+.cur3 #screen .r-e, .cur3 #screen .r-w { cursor: url(../assets/cursors/size-ew@3x.png) 24 12, ew-resize; }
+.cur3 #screen .r-nw, .cur3 #screen .r-se { cursor: url(../assets/cursors/size-nwse@3x.png) 24 24, nwse-resize; }
+.cur3 #screen .r-ne, .cur3 #screen .r-sw { cursor: url(../assets/cursors/size-nesw@3x.png) 24 24, nesw-resize; }
+
+/* ---------- volume control ---------- */
+#volpanel{
+  position:absolute;
+  right:2px;
+  bottom:32px;
+  z-index:6500;
+  width:64px;
+  background:var(--face);
+  padding:4px 3px 3px;
+  text-align:center;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+#volpanel.hidden{display:none}
+.vol-title{margin-bottom:3px}
+/* a trackbar: a sunken channel with a raised thumb riding it */
+.vol-track{
+  position:relative;
+  width:100%;
+  height:84px;
+  margin-bottom:4px;
+  cursor:default;
+}
+.vol-chan{
+  position:absolute;
+  left:50%;
+  margin-left:-2px;
+  top:5px;
+  bottom:5px;
+  width:4px;
+  background:var(--shadow);
+  box-shadow:
+    inset  1px  1px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite);
+}
+.vol-thumb{
+  position:absolute;
+  left:50%;
+  margin-left:-9px;
+  width:18px;height:10px;
+  background:var(--face);
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow),
+    inset  2px  2px 0 var(--face);
+}
+.vol-mute{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  cursor:default;
+}
+/* the period check box: sunken white square, black tick when set */
+.w2kcheck{
+  position:relative;
+  width:12px;height:12px;
+  background:#fff;
+  box-shadow:
+    inset  1px  1px 0 var(--shadow),
+    inset  2px  2px 0 var(--dark),
+    inset -1px -1px 0 var(--hilite),
+    inset -2px -2px 0 var(--face);
+}
+.w2kcheck.on::after{
+  content:"";
+  position:absolute;
+  left:3px;top:2px;
+  width:5px;height:7px;
+  border:solid #000;
+  border-width:0 2px 2px 0;
+  transform:rotate(40deg);
+}

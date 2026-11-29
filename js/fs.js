@@ -1,0 +1,515 @@
+/* Citrouille Tarte 2000 - filesystem
+   The contents come from the drive folder, by way of js/disk.js. To add or change a file,
+   change it in drive\ and run build-disk.bat; nothing here needs touching. */
+
+var FS = (function () {
+
+  function folder(name, children) { return { type: 'folder', name: name, children: children || [] }; }
+  function file(name, kind, size, body) {
+    return { type: 'file', name: name, kind: kind || 'txt', size: size || 1, body: body || '' };
+  }
+
+  /* A wave file that really is one. The key names an entry in the sound module, which
+     is what the player asks for when the file is opened. */
+  function sound(name, size, key) {
+    var f = file(name, 'snd', size);
+    f.sound = key;
+    return f;
+  }
+
+  /* ---------- the disk ---------- */
+
+  /* What is on the machine is whatever is in the drive folder: drive\C is C:, drive\A is
+     A:, and so on. tools\build-disk.ps1 turns that folder into js/disk.js, because a page
+     opened from a file is not allowed to read a folder for itself. */
+  var LABELS = { 'A:': '3\u00BD Floppy (A:)', 'C:': 'Local Disk (C:)', 'D:': 'Compact Disc (D:)' };
+
+  /* a path under drive\, made safe to hand to an <img> or an <audio> */
+  function urlOf(path) {
+    return path.split('/').map(encodeURIComponent).join('/');
+  }
+
+  function fromDisk(list) {
+    return (list || []).map(function (n) {
+      if (n.children) return folder(n.name, fromDisk(n.children));
+      var f = file(n.name, extOf(n.name), n.size, n.text);
+      if (n.src) f.src = urlOf(n.src);
+      return f;
+    });
+  }
+
+  var root = {};
+  var disk = typeof DISK !== 'undefined' ? DISK : null;
+  if (!disk) {
+    /* js/disk.js is missing, so the machine boots with an empty C: rather than not at all */
+    if (window.console) console.warn('js/disk.js not found: run build-disk.bat');
+    disk = { 'C:': [] };
+  }
+  Object.keys(disk).sort().forEach(function (key) {
+    root[key] = folder(LABELS[key] || 'Local Disk (' + key + ')', fromDisk(disk[key]));
+  });
+  if (!root['C:']) root['C:'] = folder(LABELS['C:']);
+
+  /* The shell keeps its desktop, Start menu and the rest as ordinary folders, so it needs
+     them to exist. Any the drive folder leaves out are made empty, rather than the shell
+     breaking because one was deleted. */
+  var SHELL_FOLDERS = [
+    'C:\\Citrouille', 'C:\\Citrouille\\Desktop', 'C:\\Citrouille\\Start Menu',
+    'C:\\Citrouille\\Start Menu\\Programs', 'C:\\Citrouille\\Start Menu\\Favorites',
+    'C:\\Citrouille\\Quick Launch', 'C:\\Program Files', 'C:\\Recycled'
+  ];
+
+  function ensureFolder(path) {
+    var parts = path.split('\\');
+    var node = root[parts[0]];
+    for (var i = 1; i < parts.length; i++) {
+      var next = null;
+      for (var j = 0; j < node.children.length; j++) {
+        var c = node.children[j];
+        if (c.type === 'folder' && c.name.toLowerCase() === parts[i].toLowerCase()) { next = c; break; }
+      }
+      if (!next) { next = folder(parts[i]); node.children.push(next); }
+      node = next;
+    }
+  }
+  SHELL_FOLDERS.forEach(ensureFolder);
+
+  var DESKTOP = 'C:\\Citrouille\\Desktop';
+  var STARTMENU = 'C:\\Citrouille\\Start Menu';
+  var RECYCLED  = 'C:\\Recycled';
+  var QUICKLAUNCH = 'C:\\Citrouille\\Quick Launch';
+
+  /* ---------- moving things about ---------- */
+
+  function indexIn(parent, name) {
+    for (var i = 0; i < parent.children.length; i++) {
+      if (parent.children[i].name.toLowerCase() === name.toLowerCase()) return i;
+    }
+    return -1;
+  }
+
+  function uniqueName(parent, name) {
+    if (indexIn(parent, name) < 0) return name;
+    var dot = name.lastIndexOf('.');
+    var stem = dot > 0 ? name.slice(0, dot) : name;
+    var ext = dot > 0 ? name.slice(dot) : '';
+    for (var n = 2; n < 999; n++) {
+      var t = stem + ' (' + n + ')' + ext;
+      if (indexIn(parent, t) < 0) return t;
+    }
+    return name;
+  }
+
+  function add(destPath, node) {
+    var dest = resolve(destPath);
+    if (!dest || dest.type !== 'folder') return false;
+    node.name = uniqueName(dest, node.name);
+    dest.children.push(node);
+    return true;
+  }
+
+  function removeAt(path) {
+    var parent = resolve(parentPath(path));
+    if (!parent || parent.type !== 'folder') return null;
+    var name = path.split('\\').pop();
+    var i = indexIn(parent, name);
+    if (i < 0) return null;
+    return parent.children.splice(i, 1)[0];
+  }
+
+  /* Moves a node into a folder. Refuses the moves a real shell refuses: onto itself,
+     onto its own parent, and into any folder beneath it. */
+  function move(fromPath, destPath) {
+    if (!fromPath || !destPath) return false;
+    if (fromPath === destPath) return false;
+    if (parentPath(fromPath) === destPath) return false;
+    if ((destPath + '\\').indexOf(fromPath + '\\') === 0) return false;
+    var dest = resolve(destPath);
+    if (!dest || dest.type !== 'folder') return false;
+    var node = removeAt(fromPath);
+    if (!node) return false;
+    node.name = uniqueName(dest, node.name);
+    dest.children.push(node);
+    return true;
+  }
+
+  /* ---------- clipboard ---------- */
+
+  /* One clipboard for the whole shell, holding however many files were picked. A cut is
+     only carried out on paste, so cutting and then changing your mind leaves everything
+     where it was, the same as the real one. */
+  var clip = null;                 /* { paths: [], mode: 'cut' | 'copy' } */
+
+  function setClip(paths, mode) {
+    /* a string has slice too, so test for an array rather than for the method */
+    var list = Array.isArray(paths) ? paths.slice() : (paths ? [paths] : []);
+    list = list.filter(function (p) { return p && resolve(p); });
+    clip = list.length ? { paths: list, mode: mode } : null;
+  }
+  function clipboard() { return clip; }
+
+  function cloneNode(node) {
+    var copy = {};
+    Object.keys(node).forEach(function (k) { copy[k] = node[k]; });
+    if (node.type === 'folder') copy.children = node.children.map(cloneNode);
+    return copy;
+  }
+
+  /* a single entry is pasteable if it still exists and the target is not itself or
+     anything beneath it */
+  function canPasteOne(from, destPath, mode) {
+    if (!resolve(from)) return false;
+    if ((destPath + '\\').indexOf(from + '\\') === 0) return false;
+    if (mode === 'cut' && parentPath(from) === destPath) return false;
+    return true;
+  }
+
+  function canPaste(destPath) {
+    if (!clip || !destPath) return false;
+    var dest = resolve(destPath);
+    if (!dest || dest.type !== 'folder') return false;
+    return clip.paths.some(function (p) { return canPasteOne(p, destPath, clip.mode); });
+  }
+
+  function paste(destPath) {
+    if (!canPaste(destPath)) return 0;
+    var mode = clip.mode, done = 0;
+    clip.paths.forEach(function (from) {
+      if (!canPasteOne(from, destPath, mode)) return;
+      if (mode === 'cut') { if (move(from, destPath)) done++; }
+      else if (add(destPath, cloneNode(resolve(from)))) done++;
+    });
+    if (mode === 'cut') clip = null;
+    return done;
+  }
+
+  /* ---------- renaming ---------- */
+
+  function rename(path, name) {
+    name = String(name || '').trim();
+    if (!name || /[\/:*?"<>|]/.test(name)) return false;
+    if (name.indexOf('\\') >= 0) return false;
+    var node = resolve(path);
+    var parent = resolve(parentPath(path));
+    if (!node || !parent) return false;
+    if (name.toLowerCase() === node.name.toLowerCase()) { node.name = name; return true; }
+    if (indexIn(parent, name) >= 0) return false;
+    node.name = name;
+    return true;
+  }
+
+  /* a new empty item in a folder, named the way the shell names them */
+  function createIn(destPath, kind) {
+    var dest = resolve(destPath);
+    if (!dest || dest.type !== 'folder') return null;
+    var node = kind === 'folder' ? folder('New Folder') : file('New Text Document.txt', 'txt', 0, '');
+    node.name = uniqueName(dest, node.name);
+    dest.children.push(node);
+    return node.name;
+  }
+
+  /* ---------- the Recycle Bin ---------- */
+
+  /* Deleting puts the file in the bin rather than destroying it, the way a real shell
+     does. Deleting something already in the bin is the second, permanent step, which is
+     also how the real one behaves. */
+  /* onRecycle fires when something goes into the bin and again when the bin is
+     emptied, so the shell can make the noise without the filesystem needing to know
+     anything about sound. The second, permanent delete of a single file is silent. */
+  var onRecycle = null;
+
+  function recycleAt(path) {
+    if (!path) return false;
+    if (path.indexOf(RECYCLED + '\\') === 0) return !!removeAt(path);
+    var moved = move(path, RECYCLED);
+    if (moved && onRecycle) onRecycle(path, 'delete');
+    return moved;
+  }
+
+  function emptyRecycle() {
+    var bin = resolve(RECYCLED);
+    if (!bin) return 0;
+    var n = bin.children.length;
+    bin.children = [];
+    if (n && onRecycle) onRecycle(RECYCLED, 'empty');
+    return n;
+  }
+
+  function recycleCount() {
+    var bin = resolve(RECYCLED);
+    return bin ? bin.children.length : 0;
+  }
+
+  function walk(node, fn) {
+    fn(node);
+    if (node.type === 'folder') node.children.forEach(function (c) { walk(c, fn); });
+  }
+
+  /* The bin is drawn full or empty depending on what is in it. Every shortcut to it is
+     updated wherever it happens to be, so moving it into a folder or onto the Start menu
+     cannot leave a stale picture behind. */
+  function updateRecycleIcons(registry) {
+    var app = registry && registry['recycle-bin'];
+    if (!app) return;
+    var full = recycleCount() > 0;
+    var big = full ? app.iconFull : app.icon;
+    var small = full ? app.iconFull16 : app.icon16;
+    var mid = full ? app.iconFull24 : app.icon24;
+    Object.keys(root).forEach(function (k) {
+      walk(root[k], function (node) {
+        if (node.app === 'recycle-bin') {
+          node.icon = small; node.icon32 = big; node.icon24 = mid;
+        }
+      });
+    });
+  }
+
+  /* A shortcut: a file that points at an application. It keeps both icon sizes, so the
+     same shortcut is right whether it is listed in Explorer or drawn on the desktop. */
+  function shortcut(label, appId, icon, icon32, icon24) {
+    return {
+      type: 'file', name: label, kind: 'lnk', size: 1, app: appId,
+      icon: icon, icon32: icon32 || icon, icon24: icon24 || null
+    };
+  }
+
+  function resolve(path) {
+    /* path like "C:\\My Documents\\Homework" */
+    var parts = path.split('\\').filter(function (p) { return p.length; });
+    if (!parts.length) return null;
+    /* the drive letter is matched without regard to case, the same as every other
+       part of the path, so typing c: in the address bar reaches C: */
+    var node = root[parts[0]];
+    if (!node) {
+      var want = parts[0].toLowerCase();
+      var keys = Object.keys(root);
+      for (var d = 0; d < keys.length; d++) {
+        if (keys[d].toLowerCase() === want) { node = root[keys[d]]; break; }
+      }
+    }
+    if (!node) return null;
+    for (var i = 1; i < parts.length; i++) {
+      if (node.type !== 'folder') return null;
+      var next = null;
+      for (var j = 0; j < node.children.length; j++) {
+        if (node.children[j].name.toLowerCase() === parts[i].toLowerCase()) { next = node.children[j]; break; }
+      }
+      if (!next) return null;
+      node = next;
+    }
+    return node;
+  }
+
+  function drives() {
+    return Object.keys(root).map(function (k) {
+      return { key: k, name: root[k].name, node: root[k] };
+    });
+  }
+
+  function parentPath(path) {
+    var parts = path.split('\\').filter(function (p) { return p.length; });
+    parts.pop();
+    return parts.join('\\');
+  }
+
+  /* File associations, keyed on the extension the way an OS actually does it. The old
+     code keyed on a hand-written "kind" field, which let the label and the icon drift
+     apart: .dll, .drv, .sys and .dat were all tagged "sys" and shared one icon, while
+     .ttf, .wav and .bmp had kinds of their own that no icon rule ever looked at, so they
+     silently fell through to the generic file icon. */
+  var I = 'assets/icons/';
+  /* Two sizes per type. Explorer lists at 16, the desktop draws at 32, and neither is
+     ever a resampled copy of the other: both are the real artwork at that size. */
+  var ASSOC = {
+    txt:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Text Document',          open: 'notepad' },
+    doc:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Document',               open: 'notepad', binary: true },
+    bat:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'MS-DOS Batch File',      open: 'notepad' },
+    ini:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Configuration Settings', open: 'notepad' },
+    log:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Text Document',          open: 'notepad' },
+    inf:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Setup Information',      open: 'notepad' },
+    exe:  { icon: I + 'file-exe16.png',   big: I + 'file-exe32.png',   type: 'Application' },
+    dll:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Application Extension' },
+    drv:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Device Driver' },
+    sys:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'System File' },
+    dat:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'DAT File' },
+    ttf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'TrueType Font File' },
+    wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
+    mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'sound' },
+    bmp:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Bitmap Image', open: 'imageview' },
+    png:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'PNG Image',    open: 'imageview' },
+    gif:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'GIF Image',    open: 'imageview' },
+    jpg:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'JPEG Image',   open: 'imageview' },
+    jpeg: { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'JPEG Image',   open: 'imageview' }
+  };
+
+  function extOf(name) {
+    var i = name.lastIndexOf('.');
+    return i < 0 ? '' : name.slice(i + 1).toLowerCase();
+  }
+
+  function assoc(node) {
+    return ASSOC[extOf(node.name)] || { icon: I + 'file16.png', type: 'File' };
+  }
+
+  /* 16px icons, used at 16px. Nothing here is scaled. */
+  function iconFor(node) {
+    if (node.icon) return node.icon;            /* an app's executable uses the app's icon */
+    if (node.type === 'folder') return I + 'folder16.png';
+    return assoc(node).icon;
+  }
+
+  /* 32px icons, for the desktop. A node that carries its own art gives both sizes:
+     icon is the 16px used in lists, icon32 the large one used here. */
+  function largeIconFor(node) {
+    if (node.icon32) return node.icon32;
+    if (node.type === 'folder') return I + 'folder32.png';
+    return assoc(node).big || assoc(node).icon;
+  }
+
+  /* The top level of the Start menu draws at 24px. Very little artwork exists at that
+     size, so an icon only gets one if a <name>24.png was actually made for it; anything
+     else falls back to its 16px face at native size rather than being resampled, which
+     is what made a scaled 32px icon look soft. */
+  function menuIconFor(node) {
+    return node.icon24 || node.icon || iconFor(node);
+  }
+
+  function typeOf(node) {
+    return node.type === 'folder' ? 'File Folder' : assoc(node).type;
+  }
+
+  /* which application opens this file, if any */
+  /* true for formats that are not text, so a text editor shows their bytes as gibberish */
+  function isBinary(node) {
+    return node.type === 'file' && !!assoc(node).binary;
+  }
+
+  function openerFor(node) {
+    return node.type === 'folder' ? null : (assoc(node).open || null);
+  }
+
+  /* The icon for a location: My Computer, a drive, or a folder. Pass big for the 32px
+     face, which is what Explorer's large icons view and the desktop draw. */
+  function iconForPath(path, big) {
+    var z = big ? '32' : '16';
+    if (!path) return I + (big ? 'my-computer.png' : 'my-computer16.png');
+    if (path === RECYCLED) {
+      var bin = recycleCount() ? 'recycle-full' : 'recycle-empty';
+      return I + bin + (big ? '.png' : '16.png');
+    }
+    var parts = path.split('\\').filter(function (p) { return p.length; });
+    if (parts.length === 1) {
+      if (parts[0] === 'A:') return I + 'drive-floppy' + z + '.png';
+      if (parts[0] === 'D:') return I + 'drive-cd' + z + '.png';
+      return I + 'drive-hdd' + z + '.png';
+    }
+    return I + 'folder' + z + '.png';
+  }
+
+  /* folders first, then files, each alphabetically, the way Explorer lists them */
+  function sortChildren(list) {
+    return list.slice().sort(function (a, b) {
+      if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
+      return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+    });
+  }
+
+  function totalSize(list) {
+    return list.reduce(function (n, c) { return n + (c.type === 'file' ? (c.size || 0) : 0); }, 0);
+  }
+
+  /* Puts each registered application where an OS would actually keep it:
+       system:true   part of the shell, so its exe sits in C:\Citrouille, the way
+                     Windows keeps explorer.exe in C:\Windows rather than System
+       exe omitted   not a file at all, like My Computer, which is a namespace
+       otherwise     an installed program, one folder per app under Program Files
+     Explorer reads these like any other folder, so what is installed and what it lists
+     cannot disagree. Call again after installing or removing an app. */
+  /* The Start menu's Programs list is a real folder tree, the way Windows keeps it, so
+     a program group is an ordinary folder and the menu is just a rendering of it.
+       group omitted  the app is not listed under Programs at all (a namespace such as
+                      My Computer, which has no executable)
+       group ''       straight into Programs
+       group 'X'      into Programs\X, created on demand */
+  function programsFolder(sm, group) {
+    var progs = null;
+    for (var i = 0; i < sm.children.length; i++) {
+      if (sm.children[i].name === 'Programs') { progs = sm.children[i]; break; }
+    }
+    if (!progs) { progs = folder('Programs'); progs.auto = true; sm.children.push(progs); }
+    if (!group) return progs;
+    for (var j = 0; j < progs.children.length; j++) {
+      if (progs.children[j].name === group) return progs.children[j];
+    }
+    var g = folder(group);
+    g.auto = true;
+    progs.children.push(g);
+    return g;
+  }
+
+  /* Everything syncApps puts in is marked auto, so a second run can take out exactly that
+     and leave alone whatever came off the disk. */
+  function prune(f) {
+    f.children = f.children.filter(function (c) { return !c.auto; });
+    f.children.forEach(function (c) { if (c.type === 'folder') prune(c); });
+  }
+
+  function autoShortcut(label, id, small, app) {
+    var s = shortcut(label, id, small, app.icon, app.icon24);
+    s.auto = true;
+    return s;
+  }
+
+  function syncApps(registry) {
+    var pf  = resolve('C:\\Program Files');
+    var sys = resolve('C:\\Citrouille');
+    if (!pf || !sys) return;
+
+    var desk = resolve(DESKTOP), sm = resolve(STARTMENU), ql = resolve(QUICKLAUNCH);
+    [pf, sys, desk, sm, ql].forEach(function (f) { if (f) prune(f); });
+
+    Object.keys(registry).forEach(function (id) {
+      var app = registry[id];
+      var small = app.icon16 || app.icon;
+      var label = app.label.replace('\n', ' ');
+
+      if (app.exe) {
+        var exe = file(app.exe, 'exe', app.size || 128);
+        exe.app = id;
+        exe.auto = true;
+        exe.icon = small;                   /* Explorer lists at 16px */
+        exe.icon32 = app.icon;              /* the desktop draws at 32px */
+        if (app.system) sys.children.push(exe);
+        else {
+          var home = folder(label, [exe]);
+          home.auto = true;
+          pf.children.push(home);
+        }
+      }
+
+      /* the desktop, the pinned list and Programs are all just folders of shortcuts */
+      if (app.desktop && desk) desk.children.push(autoShortcut(label, id, small, app));
+      if (app.start && sm) sm.children.push(autoShortcut(label, id, small, app));
+      if (app.quick && ql) ql.children.push(autoShortcut(label, id, small, app));
+      if (sm && app.group !== undefined) {
+        programsFolder(sm, app.group).children.push(autoShortcut(label, id, small, app));
+      }
+    });
+  }
+
+  return {
+    root: root, resolve: resolve, drives: drives,
+    parentPath: parentPath, iconFor: iconFor, largeIconFor: largeIconFor,
+    typeOf: typeOf, openerFor: openerFor, isBinary: isBinary, iconForPath: iconForPath,
+    menuIconFor: menuIconFor,
+    folder: folder, file: file, sound: sound, shortcut: shortcut,
+    sortChildren: sortChildren, totalSize: totalSize,
+    add: add, move: move, removeAt: removeAt, rename: rename, createIn: createIn,
+    setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,
+    recycleAt: recycleAt, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
+    set onRecycle(fn) { onRecycle = fn; },
+    updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED,
+    DESKTOP: DESKTOP, STARTMENU: STARTMENU, QUICKLAUNCH: QUICKLAUNCH,
+    syncApps: syncApps
+  };
+})();
