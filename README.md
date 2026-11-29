@@ -149,6 +149,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/notes16.png` | the Notes icon, lifted out of the quick launch strip |
 | `assets/ui/finder-icon.png` | supplied, the real Finder icon |
 | `assets/ui/btn-*.png` | the title bar buttons, from the Finder window on layer 3 |
+| `assets/ui/tb-*.png` | Explorer's Back, Forward and Up buttons, cut at 1:1 from a Windows 2000 screenshot (Wikipedia, `File:Windows 2000 scaling at 200%.png`), whose fonts are scaled but whose toolbar bitmaps are not |
 | `assets/finder/*.png` | the Finder toolbar icons and the WEBPAPER banner, layer 3 |
 | `assets/browser/nav-*.png`, `addr-drop.png` | the Citrouille Search toolbar, from `Vokando-Buravetian fancy.png` |
 | `assets/browser/tab-*.png` | tab end caps, close and new-tab glyphs, from `search-bar example.png` |
@@ -161,6 +162,12 @@ Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: t
 button, since no maximised window appears in any of the art, and the enabled maximise
 button, because the one on the Finder window is the greyed-out version (Finder cannot be
 maximised). The disabled one is kept as `btn-max-disabled.png`.
+
+The Windows 2000 screenshot shows Forward only greyed and Up only enabled, so the enabled
+Forward is the enabled Back mirrored, and the greyed Up is made from the enabled one the
+way the system greys an icon. The two drop-down arrows are drawn by hand. The real buttons
+change to colour icons when pointed at, but no reference shows the colour versions, so here
+they stay grey and only raise their edge.
 
 The inactive tab caps are the active ones recoloured, so an inactive tab still flares on
 an edge that does not meet another tab.

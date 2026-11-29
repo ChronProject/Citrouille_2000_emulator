@@ -118,9 +118,17 @@ var APPS = (function () {
         injectExplorerCss();
         var el = document.createElement('div');
         el.className = 'ex-wrap';
+        /* The Standard Buttons of the period: flat until pointed at, a small greyscale
+           icon each, a text label on Back only, and a drop-down list of places on Back and
+           Forward. */
         el.innerHTML =
-          '<div class="ex-bar"><button class="ex-back">Back</button>' +
-          '<button class="ex-fwd">Forward</button><button class="ex-up">Up</button>' +
+          '<div class="ex-bar">' +
+          '<div class="tb-split ex-back" title="Back"><button class="tb-btn tb-main">' +
+          '<img alt=""><span>Back</span></button><button class="tb-btn tb-drop"><img alt=""></button></div>' +
+          '<div class="tb-split ex-fwd" title="Forward"><button class="tb-btn tb-main"><img alt="">' +
+          '</button><button class="tb-btn tb-drop"><img alt=""></button></div>' +
+          '<button class="tb-btn tb-solo ex-up" title="Up"><img alt=""></button>' +
+          '<span class="tb-sep"></span>' +
           '<input class="ex-path" spellcheck="false"></div>' +
           '<div class="ex-list"></div>' +
           '<div class="statusbar"><span class="grow ex-count"></span><span class="ex-free">Citrouille</span></div>';
@@ -137,16 +145,57 @@ var APPS = (function () {
           if (!state.path) return;
           go(FS.parentPath(state.path));
         };
-        backBtn.onclick = function () {
-          if (!state.back.length) return;
-          state.fwd.push(state.path);
-          go(state.back.pop(), true);
-        };
-        fwdBtn.onclick = function () {
-          if (!state.fwd.length) return;
-          state.back.push(state.path);
-          go(state.fwd.pop(), true);
-        };
+
+        /* Back or Forward by any number of places, which is what the drop-down lists do */
+        function jump(back, steps) {
+          var from = back ? state.back : state.fwd, to = back ? state.fwd : state.back;
+          var p = state.path;
+          for (var k = 0; k < steps && from.length; k++) { to.push(p); p = from.pop(); }
+          go(p, true);
+        }
+
+        function placeName(p) {
+          if (!p) return 'My Computer';
+          if (p === FS.RECYCLED) return 'Recycle Bin';
+          var n = FS.resolve(p);
+          return n ? n.name : p.split('\\').pop();
+        }
+
+        /* the places a drop-down offers, nearest first, nine at most */
+        function historyMenu(back) {
+          var list = back ? state.back : state.fwd, items = [];
+          for (var i = list.length - 1, n = 1; i >= 0 && n <= 9; i--, n++) {
+            (function (steps, p) {
+              items.push({ label: placeName(p), action: function () { jump(back, steps); } });
+            })(n, list[i]);
+          }
+          return items;
+        }
+
+        function wireSplit(host, back) {
+          host.querySelector('.tb-main').onclick = function () { jump(back, 1); };
+          host.querySelector('.tb-drop').onclick = function (ev) {
+            ev.stopPropagation();
+            var r = host.getBoundingClientRect();
+            var sr = document.getElementById('screen').getBoundingClientRect();
+            var k = sr.width / 800;
+            Menu.show(Math.round((r.left - sr.left) / k), Math.round((r.bottom - sr.top) / k),
+                      historyMenu(back));
+          };
+        }
+        wireSplit(backBtn, true);
+        wireSplit(fwdBtn, false);
+
+        /* each button swaps to its greyed face when there is nowhere for it to go */
+        function setNav(host, on, face) {
+          var btns = host.classList.contains('tb-btn') ? [host] : host.querySelectorAll('.tb-btn');
+          Array.prototype.forEach.call(btns, function (b) {
+            b.disabled = !on;
+            var im = b.querySelector('img');
+            im.src = 'assets/ui/' + (b.classList.contains('tb-drop') ? 'tb-drop' : face) +
+                     (on ? '' : '-dis') + '.png';
+          });
+        }
         /* dropping on Up moves the file up a level, the same as it does in the real shell */
         winDrops.push(DRAG.target(
           upBtn,
@@ -493,9 +542,9 @@ var APPS = (function () {
           list.innerHTML = '';
           /* the pane carries the view, so the layout follows it */
           list.className = 'ex-list ' + state.view;
-          backBtn.disabled = !state.back.length;
-          fwdBtn.disabled = !state.fwd.length;
-          upBtn.disabled = !state.path;
+          setNav(backBtn, state.back.length > 0, 'tb-back');
+          setNav(fwdBtn, state.fwd.length > 0, 'tb-fwd');
+          setNav(upBtn, !!state.path, 'tb-up');
           var items;
           var big = state.view === 'large';
           /* the window icon follows the location, the way Explorer's does, so the same
@@ -788,10 +837,24 @@ var APPS = (function () {
     s.id = 'ex-css';
     s.textContent =
       '.ex-wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:#D4D0C8}' +
-      '.ex-bar{flex:0 0 22px;display:flex;align-items:center;gap:4px;padding:1px 2px}' +
-      '.ex-bar button{height:19px;border:0;background:#D4D0C8;cursor:default;font:inherit;padding:0 8px;' +
-        'box-shadow:inset -1px -1px 0 #404040,inset 1px 1px 0 #fff,' +
-        'inset -2px -2px 0 #808080,inset 2px 2px 0 #D4D0C8}' +
+      '.ex-bar{flex:0 0 26px;display:flex;align-items:center;gap:0;padding:1px 2px}' +
+      /* Standard Buttons: flat at rest, a one pixel raised edge when pointed at, sunken
+         with the face nudged down and right while pressed. A split button raises both
+         its halves together, as the real ones do. */
+      '.tb-split{display:flex;height:22px}' +
+      '.tb-btn{height:22px;border:0;background:transparent;display:flex;align-items:center;' +
+        'padding:0 3px;cursor:default;font:inherit;color:#000}' +
+      '.tb-btn img{display:block;flex:0 0 auto}' +
+      '.tb-btn span{margin-left:3px;line-height:12px}' +
+      '.tb-drop{padding:0 3px}' +
+      '.tb-split:hover .tb-btn:not(:disabled),.tb-solo:hover:not(:disabled){' +
+        'box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080}' +
+      '.tb-split .tb-btn:active:not(:disabled),.tb-solo:active:not(:disabled){' +
+        'box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff}' +
+      '.tb-btn:active:not(:disabled) > *{position:relative;left:1px;top:1px}' +
+      '.tb-btn:disabled span{color:#808080;text-shadow:1px 1px 0 #fff}' +
+      '.tb-sep{flex:0 0 2px;height:20px;margin:0 4px;' +
+        'box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
       /* the address bar is a field, but it keeps the shell's own face and the same
          sunken frame it had as a label */
       '.ex-path{flex:1 1 auto;min-width:0;height:19px;padding:0 4px;background:#fff;' +
@@ -818,9 +881,6 @@ var APPS = (function () {
         'line-height:12px;text-overflow:clip}' +
       '.ex-list.large .ex-item.sel span{background:#0A246A;color:#fff}' +
       '.ex-list.large .ex-item.sel{background:none;color:inherit}' +
-      '.ex-bar button:active:not(:disabled){box-shadow:inset 1px 1px 0 #404040,' +
-        'inset -1px -1px 0 #fff,inset 2px 2px 0 #808080,inset -2px -2px 0 #D4D0C8}' +
-      '.ex-bar button:disabled{color:#808080;text-shadow:1px 1px 0 #fff}' +
       /* List: the same small icons, filling columns top to bottom and scrolling sideways */
       '.ex-list.list{flex-direction:column;flex-wrap:wrap;overflow-x:auto;overflow-y:hidden;' +
         'align-content:flex-start}' +
