@@ -74,9 +74,10 @@ var APPS = (function () {
   }
 
   /* The pop-up description a file gives when the pointer rests on it, worded the way the
-     shell words them: a program's shortcut gives the program's description, a shortcut to
-     anything else gives where that is, a program file its description and maker, and any
-     other file its type and size. Folders have none. */
+     shell words them: a program's shortcut gives the program's description, or the folder
+     the program is in when it has none; a shortcut to anything else gives where that is,
+     a program file its description and maker, and any other file its type and size.
+     Folders have none. */
   function infoTip(node) {
     if (!node || node.type === 'folder') return '';
     var app = node.app && registry[node.app];
@@ -84,7 +85,11 @@ var APPS = (function () {
       return 'Description: ' + app.label + '\nCompany: Citrouille Corporation' +
              '\nSize: ' + (node.size || 0) + ' KB';
     }
-    if (app) return app.comment || '';
+    /* a shortcut with no description of its own gives the folder its program is in */
+    if (app) {
+      if (app.comment) return app.comment;
+      return app.exe ? 'Location: ' + (app.system ? 'Citrouille' : app.label.replace('\n', ' ')) : '';
+    }
     if (node.target) {
       var dir = FS.parentPath(node.target), at = dir && FS.resolve(dir);
       return 'Location: ' + (!dir ? 'My Computer' : at ? at.name : dir.split('\\').pop());
@@ -2246,7 +2251,6 @@ var APPS = (function () {
       icon: ICON + 'file-explorer.png', icon16: ICON + 'file-explorer16.png',
       icon24: ICON + 'file-explorer24.png',
       exe: 'explorer.exe', size: 236, system: true,
-      comment: 'Browses the files and folders on your computer',
       desktop: true, start: true, quick: true, group: '',
       run: function () { return explorer('C:', 'explorer:main', 'Local Disk (C:)', ICON + 'file-explorer16.png'); }
     },

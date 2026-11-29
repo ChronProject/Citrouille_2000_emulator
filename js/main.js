@@ -917,6 +917,7 @@
       return {
         label: node.name,
         icon: node.icon || FS.iconFor(node),
+        tip: APPS.infoTip(node),
         action: function () { openNode(node, p); }
       };
     });
@@ -940,6 +941,7 @@
         items.push({
           label: node.name,
           icon: FS.iconFor(node),
+          tip: APPS.infoTip(node),
           action: function () { openNode(node, path + '\\' + node.name); }
         });
       });
@@ -962,6 +964,7 @@
         return {
           label: node.name,
           icon: FS.menuIconFor(node),
+          tip: APPS.infoTip(node),
           action: function () { openNode(node, path); },
           onRemove: function () { FS.removeAt(path); rebuildStartMenu(); }
         };

@@ -49,6 +49,9 @@ var Flyout = (function () {
 
       var kids = it.items && it.items.length ? it.items : null;
       if (it.items) d.classList.add('has-sub');   /* the arrow, even when it is empty */
+      /* A row that opens something can carry a pop-up description. One that opens a
+         submenu never does, as on the real menu. */
+      if (it.tip && !it.items) d.setAttribute('data-tip', it.tip);
 
       d.addEventListener('mouseenter', function () {
         /* A panel opened from depth d lives at open[d-1], so the children of the rows in
