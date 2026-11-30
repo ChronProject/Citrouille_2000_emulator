@@ -176,5 +176,9 @@ Starting up...                         起動しています...
    country ("Kanish (Kanland)") is kept wherever it appears; a bare language name only
    when it is the whole text. js/lang.js holds the list; regional.js adds the locales.
 
+10. The Menus and dialogs list names each language by its own name, from the wiki's
+    Weltenzyklopädie:Lang, the same in every language: Kanish, Kagansch, Fellnorsk, Avansk,
+    Cunariano, Vosenais, 赤空語, ᛲᚱᛆᚿᛌᛲᛅ (Krenish), ᚸᚢᚢᛆᚱᛅᛆᚸ (Gweraeg).
+
 Gweraeg has no rune for ï or ë, so its dictionary writes Copio, copiau, Polisiau and
 Dilewch without the diaeresis.
