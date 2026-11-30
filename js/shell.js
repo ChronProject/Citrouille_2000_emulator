@@ -1751,12 +1751,12 @@ var SHELL = (function () {
       tabs(d, [{ label: 'General', build: function general(p) {
         var g1 = group('Active Desktop');
         if (!('deskWeb' in o)) o.deskWeb = !!(SHELL.deskWeb && SHELL.deskWeb());
-        radios(g1, 'ad', [[true, 'Enable Web content on my desktop'], [false, 'Use Windows classic desktop']],
+        radios(g1, 'ad', [[true, 'Enable Web content on my desktop'], [false, 'Use Tarte classic desktop']],
                o.deskWeb, function (v) { o.deskWeb = v; });
         p.appendChild(g1);
         /* this machine has no Web view for folders, so only the classic one can be had */
         var g2 = group('Web View');
-        radios(g2, 'wv', [[true, 'Enable Web content in folders', true], [false, 'Use Windows classic folders']],
+        radios(g2, 'wv', [[true, 'Enable Web content in folders', true], [false, 'Use Tarte classic folders']],
                false, function () { });
         p.appendChild(g2);
         var g3 = group('Browse Folders');
