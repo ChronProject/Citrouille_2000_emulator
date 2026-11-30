@@ -1385,6 +1385,8 @@
       { label: '&Documents', icon: I + 'sm-documents.png', items: documentItems() },
       { label: '&Settings',  icon: I + 'sm-settings.png', items: [
         { label: '&Control Panel', icon: I + 'control16.png', action: function () { SHELL.controlPanel(); } },
+        { label: '&Network and Dial-up Connections', icon: I + 'netconn16.png', action: function () { APPS.run('cpl-network'); } },
+        { label: '&Printers', icon: I + 'printers16.png', action: function () { APPS.run('cpl-printers'); } },
         { label: '&Folder Options...', action: function () { SHELL.folderOptions(); } },
         { label: '&Taskbar && Start Menu...', action: taskbarProperties }
       ] },
@@ -1539,6 +1541,8 @@
       WM.disarm();
     }
 
+    /* Windows+Pause is System Properties, if the computer running this lets it through */
+    if (k === 'Pause' && e.metaKey) { swallow(e); CPANEL.systemProperties(); return; }
     if (closing) {
       swallow(e);
       if (w) WM.close(w); else shutdown();

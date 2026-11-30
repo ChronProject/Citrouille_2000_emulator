@@ -78,9 +78,37 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   its own pixel font; a larger size that is not in the list is drawn from the installed
   outline and cut to whole pixels by an SVG filter. Tahoma has no cunaric, so cunaric is
   the browser's slant of the upright pixel font.
-- **Control Panel**: Start > Settings, or My Computer. Date/Time, Display (wallpaper and a
-  Blank screen saver), Folder Options, Fonts, and Sounds and Multimedia. Its applets can be opened and
-  given shortcuts, but not deleted, renamed or added to.
+- **Control Panel**: Start > Settings, or My Computer. The 22 applets Windows 2000
+  Professional had by default, each with all its tabs, OK, Cancel and an Apply that lights
+  when something changes. Every setting is remembered (localStorage `c2k.cpl.*`), and where
+  the machine has nothing to change, that is all a setting does. The applets can be opened
+  and given shortcuts, but not deleted, renamed or added to. What really works:
+  - **System** (also My Computer's Properties, Explorer's Properties in My Computer, and
+    Windows+Pause where the browser lets it through): the owner, Tarlen Ashbrow, the
+    product's name as VER prints it, the memory Task Manager reports; the computer's name
+    and workgroup can be changed. My Computer's Manage opens Computer Management.
+  - **Add/Remove Programs**: the programs under Program Files, with sizes. Remove deletes
+    the program's folder and the shortcuts Setup made, so it no longer starts. Calculator,
+    Citrouille Paint and Sound are Tarte components, removed and put back in the Tarte
+    Components Wizard. The shell, Notepad, Command Prompt and Task Manager are neither.
+  - **Mouse**: the double-click speed is the machine's (the browser's own double-click is
+    set aside), the buttons can be swapped, the Files and Folders choice is Folder Options'
+    single or double click, and Pointers shows the machine's own pointers.
+  - **Keyboard** and **Regional Options**' Input Locales: KN, Kanish (Kanland), the tray's
+    indicator, which they leave as it is.
+  - **Regional Options**: sixteen locales, Kanish (Kanland) first, each with its own numbers,
+    currency, time and dates on the Rundean calendar. The time style is every clock's: the
+    tray, Date/Time, Command Prompt's TIME, Notepad's F5 and Taperlettre's Insert Date and
+    Time, through `RUNDEAN.formatTime`; long dates are the tray's and the calendar's.
+  - **Printers**: Add Printer installs one, after which Print and Page Setup in the programs
+    give their dialogs instead of asking for a printer. Nothing is attached to the port, so
+    every job fails to print, as on a real machine, and waits in the printer's queue.
+  - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.
+  - **Users and Passwords**: the one user Log Off mentions.
+  - **Phone and Modem Options**: locations, with every country and its telephone code from
+    the Weltenzyklopädie (`js/countries.js`).
+  - **Scheduled Tasks**, **Administrative Tools** (Computer Management, Event Viewer,
+    Services and the rest), **Internet Options** and the others keep what is set.
 - **Folder Options**: Start > Settings, Control Panel, or Explorer's Tools menu. Folders
   open in the same window or their own (Ctrl+double-click does the other), by single or
   double click; the full path in the title or address bar; hidden extensions; pop-up
@@ -286,6 +314,9 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
+| `assets/icons/` `access16.png`, `access32.png`, `joystick16.png`, `joystick32.png`, `inetopt16.png`, `inetopt32.png`, `keyboard32.png`, `mouse16.png`, `mouse32.png`, `telephony16.png`, `telephony32.png`, `power16.png`, `power32.png`, `scanner16.png`, `scanner32.png`, `system16.png`, `system32.png`, `users16.png`, `users32.png`, `hardware16.png`, `hardware32.png`, `appwiz16.png`, `appwiz32.png`, `admintools16.png`, `admintools32.png`, `netconn16.png`, `netconn32.png`, `printers16.png`, `printers32.png`, `schedtasks16.png`, `schedtasks32.png`, `regional16.png`, `regional32.png`, `printer32.png`, `addprinter16.png`, `addprinter32.png`, `netwiz16.png`, `netwiz32.png`, `inetconn32.png`, `lan16.png`, `lan32.png`, `lan-unplugged16.png`, `netproto16.png`, `addtask16.png`, `addtask32.png`, `task16.png`, `task32.png`, `components16.png`, `components32.png`, `cdinstall32.png`, `folder-open32.png`, `kbdelay32.png`, `kbrate32.png`, `mousespeed32.png`, `mousesnap32.png`, `settings16.png`, `key16.png`, `compmgmt16.png`, `compmgmt32.png`, `tools16.png`, `eventlog16.png`, `eventlog32.png`, `services16.png`, `services32.png`, `perf16.png`, `perf32.png`, `secpol16.png`, `secpol32.png`, `odbc16.png`, `odbc32.png`, `comsvc16.png`, `comsvc32.png` | the Control Panel applets, their folders' items, wizards and consoles: copied unchanged from the Windows 98 icon pack in `assets/win98_icons`, in the same order (`accessibility-5`, `accessibility-3`, `joystick-1`, `joystick-3`, `internet_options-3`, `internet_options-4`, `keyboard-4`, `mouse-3`, `mouse-1`, `telephony-5`, `telephony-3`, `ac_plug-1`, `ac_plug-0`, `scanner_camera-5`, `scanner_camera-3`, `computer-1`, `computer-3`, `users_key-5`, `users_key-3`, `hardware-1`, `hardware-3`, `appwizard-1`, `appwizard-3`, `directory_admin_tools-1`, `directory_admin_tools-3`, `directory_network_conn-1`, `directory_network_conn-3`, `template_printer-3`, `template_printer-4`, `template_sched_task-2`, `template_sched_task-3`, `globe_map-4`, `globe_map-5`, `printer-5`, `printer_feeding_slot-1`, `printer_feeding_slot-0`, `internet_connection_wiz-5`, `internet_connection_wiz-3`, `internet_connection_wiz-3`, `network_normal_two_pcs-1`, `network_normal_two_pcs-2`, `conn_pcs_no_network`, `network-1`, `template_sched_task-0`, `template_sched_task-1`, `template_sched_task-0`, `sched_tasks`, `package-0`, `package-1`, `installer-2`, `directory_open_cool-5`, `keyboard_delay`, `keyboard_repeat_rate`, `mouse_speed`, `mouse_snap`, `settings_gear-5`, `key_padlock-1`, `computer-1`, `computer_gear`, `tools_gear-1`, `catalog-0`, `event_log`, `gears-1`, `gears-0`, `bar_graph-0`, `bar_graph-1`, `certificate_seal_lock-0`, `certificate_seal_lock-1`, `odbc-1`, `odbc-3`, `gears_3-1`, `gears_3-0`) |
+| `assets/icons/tarte16.png`, `tarte32.png` | the Tarte logo, which System Properties shows: the Start button's 15x14 pumpkin from `assets/ui/start.png` (x 4 to 18, y 3 to 16), every pixel that is not the button face, on a clear 16x16 one row down; the 32px one is it at an exact 2x |
+| `css/script-fonts.css` | written by `tools/build-script-fonts.ps1`, which traces glyphs like `tools/build-fonts.ps1` does (GDI, `NONANTIALIASED_QUALITY`, 11px, through `tools/PixelFont.cs`) and adds them to the Citrouille UI family by `unicode-range`: the Krenish-Gwerinish runes from the installed Segoe UI Historic (`seguihis.ttf`), every rune the user's script converter's `krenogwero` table writes, U+102D0 included; the Japanese of the Akasoran dates from MS UI Gothic (`msgothic.ttc`), the Japanese Windows 2000 UI font, at 11px, where GDI draws its embedded bitmaps; and the Kanish krone, pysau and scilling signs (U+20AD, U+03A8, U+A7A8) from Tahoma, which the Tahoma set in `css/fonts.css` lacks |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise
@@ -344,3 +375,15 @@ with 16px controls sitting 9px down.
   SVG filter, and where two such runs of text meet inside a selection a faint 1-pixel seam
   shows between them.
 - Inactive browser tabs are a guess. No reference art shows one.
+- Control Panel: the wizards' welcome pages have a plain blue strip where Windows had its
+  picture, and Date/Time's Time Zone tab has no map, there being no art of Chron's for
+  either. The Network and Dial-up folder has Explorer's own columns, so "Network cable
+  unplugged" is in the connection's pop-up description, not a Status column. A connection
+  with no cable gives no Status window, as in Windows 2000, so its default is Properties.
+- With the buttons swapped, a press of the left button, now the right one, does not move
+  the caret in a text box. Windows+Pause, like the Windows key, usually never arrives.
+- Scheduled tasks are kept but never run. Display's Appearance, Effects and Settings, the
+  sound devices, power schemes, game controllers, scanners, modems and Internet Options
+  change nothing, the machine having nothing they could change.
+- Users and Passwords will not add a second user, so that Log Off's "only one user" stays
+  true.

@@ -1,0 +1,1532 @@
+/* Citrouille Tarte 2000 - the rest of Control Panel
+   The applets Windows 2000 Professional had that shell.js does not build, laid out as
+   Windows 2000 laid them out. This file holds what they share (remembered settings, the
+   controls, property sheets, wizards, folders inside Control Panel), the machine's own
+   facts (its owner, its name, its hardware), the mouse settings that really change how
+   the pointer works, and the property sheets: Accessibility Options, Game Controllers,
+   Internet Options, Keyboard, Mouse, Phone and Modem Options, Power Options, Scanners
+   and Cameras, System and Users and Passwords, plus the tabs Display, Sounds and
+   Multimedia, Date/Time and Folder Options lacked. js/cpanel2.js has the folders and
+   wizards, js/regional.js Regional Options. */
+
+var CPANEL = (function () {
+
+  var ui = SHELL._ui, dialog = APPS.dialog;
+  var ICON = 'assets/icons/', CUR = 'assets/cursors/';
+  var box = ui.box, button = ui.button, row = ui.row, text = ui.text, btnRow = ui.btnRow;
+  var uid = 0;
+
+  /* ---------- the machine ---------- */
+
+  /* The product's name and maker are the strings VER and the About boxes print. */
+  var OS = { name: 'Citrouille Tarte 2000', maker: 'Citrouille Corporation',
+             copyright: '(C) Copyright 1979-2000 Citrouille Corporation.' };
+  /* The one user, a student in Kanland, and the computer Setup named after him. */
+  var OWNER = 'Tarlen Ashbrow';
+  var PRODUCT_ID = '52417-270-4318066-09231';
+  /* the memory Task Manager reports, and the paging file that makes up its commit limit */
+  var RAM_K = 130544, PAGING_MB = 181;
+
+  /* ---------- remembered settings ---------- */
+
+  /* Each applet's settings are an object of defaults, overlaid with whatever was saved in
+     localStorage (c2k.cpl.<name>). A browser that refuses storage keeps them for the
+     session. */
+  var S = {};
+  function settings(key, defs) {
+    var o = {};
+    Object.keys(defs).forEach(function (k) { o[k] = defs[k]; });
+    try {
+      var s = JSON.parse(localStorage.getItem('c2k.cpl.' + key) || 'null');
+      if (s) Object.keys(s).forEach(function (k) { if (k in defs) o[k] = s[k]; });
+    } catch (e) { }
+    S[key] = o;
+    return o;
+  }
+  function store(key) { try { localStorage.setItem('c2k.cpl.' + key, JSON.stringify(S[key])); } catch (e) { } }
+  function copy(o) { return JSON.parse(JSON.stringify(o)); }
+
+  /* ---------- controls ---------- */
+
+  function el(tag, cls, host) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (host) host.appendChild(e);
+    return e;
+  }
+  function group(title, host) {
+    var g = el('fieldset', 'sh-group', host);
+    el('legend', null, g).textContent = title;
+    return g;
+  }
+  function img(src, cls) { var i = el('img', cls); i.src = src; i.alt = ''; return i; }
+  /* a picture beside a paragraph, the way the sheets introduce a group */
+  function lead(src, words, host) {
+    var r = el('div', 'cp-lead', host);
+    r.appendChild(img(src));
+    r.appendChild(text(words));
+    return r;
+  }
+  function spacer(host) { return el('div', 'sh-grow', host); }
+  function right(host) { var r = row.apply(null, Array.prototype.slice.call(arguments, 1)); r.style.justifyContent = 'flex-end'; host.appendChild(r); return r; }
+
+  /* The controls of a sheet, each bound to a key of the working copy v. changed() lights
+     Apply. */
+  function controls(v, changed) {
+    var c = {};
+    c.check = function (label, key, opt) {
+      opt = opt || {};
+      var l = el('label', 'sh-row');
+      if (opt.indent) l.style.paddingLeft = opt.indent + 'px';
+      var b = el('input', null, l); b.type = 'checkbox';
+      b.checked = key ? !!v[key] : !!opt.value;
+      b.disabled = !!opt.disabled;
+      b.onchange = function () { if (key) v[key] = b.checked; changed(); if (opt.on) opt.on(b.checked); };
+      l.appendChild(document.createTextNode(label));
+      l.box = b;
+      return l;
+    };
+    c.radios = function (key, list, opt) {
+      opt = opt || {};
+      var name = 'cpr' + (++uid);
+      return list.map(function (it) {
+        var l = el('label', 'sh-row');
+        var r = el('input', null, l); r.type = 'radio'; r.name = name;
+        r.checked = v[key] === it[0];
+        r.disabled = !!opt.disabled;
+        r.onchange = function () { if (r.checked) { v[key] = it[0]; changed(); if (opt.on) opt.on(it[0]); } };
+        l.appendChild(document.createTextNode(it[1]));
+        l.box = r;
+        return l;
+      });
+    };
+    c.combo = function (key, list, w, on) {
+      var opts = list.map(function (x) { return typeof x === 'string' ? { value: x, label: x } : { value: x[0], label: x[1] }; });
+      var cb = ui.combo(opts, v[key], function (x) { v[key] = x; changed(); if (on) on(x); });
+      if (w) cb.style.width = w + 'px';
+      return cb;
+    };
+    c.field = function (key, w, on) {
+      var f = ui.field(v[key] == null ? '' : String(v[key]));
+      if (w) f.style.width = w + 'px';
+      f.addEventListener('input', function () { v[key] = f.value; changed(); if (on) on(f.value); });
+      return f;
+    };
+    /* a slider over the whole numbers min to max, its thumb snapping to them */
+    c.slider = function (key, len, min, max, on) {
+      var s = ui.slider('h', len, (v[key] - min) / (max - min), function (f) {
+        var n = Math.round(min + f * (max - min));
+        s.set((n - min) / (max - min));
+        if (n !== v[key]) { v[key] = n; changed(); if (on) on(n); }
+      });
+      return s;
+    };
+    /* a number box with its up and down arrows */
+    c.spin = function (key, min, max, w) {
+      var s = el('div', 'cp-spin');
+      var f = ui.field(String(v[key]));
+      f.style.width = (w || 40) + 'px';
+      s.appendChild(f);
+      var a = el('div', 'cp-arrows', s);
+      function step(d) {
+        var n = Math.max(min, Math.min(max, (parseInt(f.value, 10) || 0) + d));
+        f.value = n; v[key] = n; changed();
+      }
+      var up = el('button', 'cp-up', a), dn = el('button', 'cp-dn', a);
+      up.onmousedown = function (e) { e.preventDefault(); step(1); };
+      dn.onmousedown = function (e) { e.preventDefault(); step(-1); };
+      f.addEventListener('change', function () {
+        var n = parseInt(f.value, 10);
+        if (isNaN(n)) n = v[key];
+        n = Math.max(min, Math.min(max, n));
+        f.value = n; v[key] = n; changed();
+      });
+      s.field = f;
+      return s;
+    };
+    return c;
+  }
+
+  /* a list of rows with columns and a heading row, inside its sunken edge */
+  function table(heads, widths, rows, opts) {
+    var w = el('div', 'cp-table');
+    w.appendChild(ui.colHead(heads, widths));
+    opts = opts || {};
+    opts.widths = widths;
+    var l = ui.listBox(rows, opts);
+    l.classList.add('cp-tlist');
+    w.appendChild(l);
+    w.list = l;
+    return w;
+  }
+
+  /* ---------- property sheets ---------- */
+
+  /* A property sheet: tabs over OK, Cancel and Apply. Each page works on a copy of the
+     applet's settings; Apply, greyed until something changes, keeps the copy and runs the
+     applet's own apply, and OK does that and closes. Cancel throws the copy away. */
+  function sheet(o) {
+    var v = copy(S[o.key] || {});
+    return box(o.id, o.title, o.icon, o.w, o.h, function (d, win) {
+      var applyB;
+      function changed() { if (applyB) applyB.disabled = false; }
+      var c = controls(v, changed);
+      win.cp = { v: v, c: c, changed: changed, win: win };
+      var pages = ui.tabs(d, o.pages.map(function (p) {
+        return { label: p[0], build: function (host) { p[1](host, c, v, win); } };
+      }));
+      function apply() {
+        if (o.check && o.check(v) === false) return false;
+        if (o.key) { S[o.key] = copy(v); store(o.key); }
+        (win.cpExtra || []).forEach(function (f) { f(); });
+        if (o.apply) o.apply(v);
+        applyB.disabled = true;
+        return true;
+      }
+      var ok = button('OK', function () { if (apply() !== false) WM.close(win); });
+      applyB = button('Apply', apply);
+      applyB.disabled = true;
+      d.appendChild(btnRow(ok, button('Cancel', function () { WM.close(win); }), applyB));
+      win.defButton = ok;
+      win.pages = pages;
+      if (o.start) pages.show(o.start);
+    }, { app: o.app });
+  }
+
+  /* A small dialog with OK and Cancel, for the boxes the sheets' buttons open. ok() may
+     return false to keep it open. */
+  function small(id, title, icon, w, h, build, ok, extra) {
+    return box(id, title, icon || ICON + 'msg-info16.png', w, h, function (d, win) {
+      build(d, win);
+      var b = button('OK', function () { if (!ok || ok(win) !== false) WM.close(win); });
+      var r = btnRow(b, button('Cancel', function () { WM.close(win); }));
+      if (extra) extra.forEach(function (x) { r.appendChild(x); });
+      d.appendChild(r);
+      win.defButton = b;
+    });
+  }
+
+  /* ---------- wizards ---------- */
+
+  /* The Windows 2000 wizard: a welcome page and a finishing page with the picture down
+     their left, the pages between them under a white band with the page's title and
+     subtitle, and Back, Next (Finish on the last page) and Cancel along the bottom.
+     pages are { id, outer, title, sub, build(host, st, wiz), next(st) } where next gives
+     the id of the page to go to, or nothing for the next one along, and may return false
+     to stay. finish(st) runs on Finish. */
+  function wizard(o) {
+    var st = o.state || {};
+    return box(o.id, o.title, o.icon, 503, 385, function (d, win) {
+      d.className = 'cp-wiz';
+      var body = el('div', 'cp-wbody', d);
+      el('div', 'cp-wline', d);
+      var bar = el('div', 'cp-wbtns', d);
+      var back = button('< Back', function () { if (hist.length) show(hist.pop(), true); });
+      var next = button('Next >', go);
+      var cancel = button('Cancel', function () { WM.close(win); });
+      bar.appendChild(back); bar.appendChild(next); bar.appendChild(cancel);
+      var hist = [], at = 0;
+      function find(id) { for (var i = 0; i < o.pages.length; i++) if (o.pages[i].id === id) return i; return -1; }
+      function isLast(i) { return i === o.pages.length - 1 || o.pages[i].last; }
+      function show(i, goingBack) {
+        at = i;
+        var p = o.pages[i];
+        body.innerHTML = '';
+        body.className = 'cp-wbody' + (p.outer ? ' outer' : '');
+        var host;
+        if (p.outer) {
+          var side = el('div', 'cp-wside', body);
+          side.appendChild(img(o.art || o.big || ICON + 'control32.png'));
+          host = el('div', 'cp-wouter', body);
+          el('div', 'cp-wtitle', host).textContent = p.title;
+        } else {
+          var head = el('div', 'cp-whead', body);
+          var ht = el('div', 'cp-wht', head);
+          el('div', 'sh-bold', ht).textContent = p.title;
+          el('div', 'cp-wsub', ht).textContent = p.sub || '';
+          head.appendChild(img(o.big || ICON + 'control32.png'));
+          el('div', 'cp-wsep', body);
+          host = el('div', 'cp-winner', body);
+        }
+        p.build(host, st, wiz);
+        back.disabled = !hist.length || !!p.noBack;
+        next.querySelector('span').textContent = isLast(i) ? 'Finish' : 'Next >';
+        next.disabled = false;
+        win.defButton = next;
+      }
+      function go() {
+        var p = o.pages[at];
+        if (isLast(at)) { if (!o.finish || o.finish(st, wiz) !== false) WM.close(win); return; }
+        var to = p.next ? p.next(st, wiz) : undefined;
+        if (to === false) return;
+        var j = to == null ? at + 1 : find(to);
+        hist.push(at);
+        show(j);
+      }
+      var wiz = { win: win, next: next, back: back, show: function (id) { show(find(id)); }, go: go, state: st };
+      show(0);
+    });
+  }
+
+  /* ---------- folders inside Control Panel ---------- */
+
+  /* Printers, Network and Dial-up Connections, Scheduled Tasks and Administrative Tools
+     are folders that Control Panel lists among its applets. Their items are made fresh
+     each time the folder is read: name, icons, what opening does, a menu of their own and
+     the pop-up description. */
+  function item(name, icon16, icon32, open, extra) {
+    var n = { type: 'file', name: name, applet: true, size: 0, icon: icon16, icon32: icon32 || icon16,
+              onOpen: function () { return open(n); } };
+    if (extra) Object.keys(extra).forEach(function (k) { n[k] = extra[k]; });
+    return n;
+  }
+  function openFolder(id) {
+    var a = APPS.registry[id];
+    return APPS.explorer(FS.CONTROL + '\\' + a.label, 'explorer:' + id, a.label, a.icon16, null, { view: 'large' });
+  }
+  function refresh() { EXPLORERS.refreshAll(); }
+
+  /* ---------- the mouse ---------- */
+
+  /* Double-click speed and swapped buttons are the machine's own: the browser's
+     double-click is set aside and a double click is two clicks within the time set here,
+     no more than 4 pixels apart, as Windows counts one. With the buttons swapped, the
+     left button does what the right one does and the other way round. A test can mark an
+     event as a real press with c2kReal. */
+  var M = settings('mouse', { swap: false, dbl: 500, scheme: 'standard', shadow: false, speed: 10, accel: 'medium',
+                             snap: false });
+  function real(e) { return e.isTrusted || e.c2kReal; }
+  var lastClick = null;
+  function scale() { return WM.screenScale ? WM.screenScale() : 1; }
+  window.addEventListener('dblclick', function (e) {
+    if (real(e) && !e.c2kMade) { e.stopImmediatePropagation(); e.preventDefault(); }
+  }, true);
+  window.addEventListener('click', function (e) {
+    if (!real(e) || e.button !== 0) return;
+    var t = e.timeStamp, k = 4 * scale();
+    var near = lastClick && Math.abs(e.clientX - lastClick.x) <= k && Math.abs(e.clientY - lastClick.y) <= k;
+    if (lastClick && near && t - lastClick.t <= M.dbl) {
+      lastClick = null;
+      var at = e.target, x = e.clientX, y = e.clientY, mods = { ctrlKey: e.ctrlKey, shiftKey: e.shiftKey, altKey: e.altKey };
+      setTimeout(function () {
+        var to = at.isConnected ? at : document.elementFromPoint(x, y);
+        if (!to) return;
+        var d = new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y,
+                                             button: 0, buttons: 0, detail: 2, ctrlKey: mods.ctrlKey,
+                                             shiftKey: mods.shiftKey, altKey: mods.altKey });
+        d.c2kMade = true;
+        to.dispatchEvent(d);
+      }, 0);
+    } else lastClick = { t: t, x: e.clientX, y: e.clientY };
+  }, true);
+
+  function remade(type, e, button) {
+    var ev = new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY,
+                                    screenX: e.screenX, screenY: e.screenY, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey,
+                                    altKey: e.altKey, metaKey: e.metaKey, button: button, detail: e.detail,
+                                    buttons: type === 'mousedown' ? (button === 0 ? 1 : 2) : 0 });
+    ev.c2kReal = true;
+    ev.c2kSwapped = true;
+    return ev;
+  }
+  var downAt = null;
+  ['mousedown', 'mouseup', 'click', 'auxclick', 'contextmenu'].forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (!M.swap || e.c2kSwapped || !(e.isTrusted || e.c2kReal)) return;
+      if (e.button !== 0 && e.button !== 2) return;
+      e.stopImmediatePropagation();
+      var logical = e.button === 0 ? 2 : 0, t = e.target;
+      if (type === 'mousedown') {
+        /* the left button, now the right one, neither focuses nor starts a selection */
+        if (e.button === 0) e.preventDefault();
+        downAt = t;
+        t.dispatchEvent(remade('mousedown', e, logical));
+      } else if (type === 'mouseup') {
+        t.dispatchEvent(remade('mouseup', e, logical));
+        if (logical === 2) t.dispatchEvent(remade('contextmenu', e, 2));
+        else {
+          var c = t;
+          while (c && downAt && !c.contains(downAt)) c = c.parentNode;
+          if (c && c.dispatchEvent) c.dispatchEvent(remade('click', e, 0));
+        }
+        downAt = null;
+      } else e.preventDefault();
+    }, true);
+  });
+
+  /* ---------- Accessibility Options ---------- */
+
+  var ACC = settings('access', { sticky: false, filter: false, toggle: false, kbhelp: false, sentry: false, showsnd: false,
+                                hc: false, blink: 5, width: 1, mkeys: false, reset: false, idle: '5', warn: true,
+                                beep: true, serial: false, logon: false, newusers: false });
+  function accessibility() {
+    var A = ICON + 'access16.png';
+    function feature(host, c, title, words, key, label) {
+      var g = group(title, host);
+      g.appendChild(text(words));
+      var set = button('Settings', function () {
+        dialog.quiet('Settings for ' + title, 'This feature has no further settings on this machine.', { icon: A });
+      });
+      var r = row(c.check(label, key), spacer(), set);
+      g.appendChild(r);
+      return g;
+    }
+    return sheet({ id: 'cpl-access', title: 'Accessibility Options', icon: A, w: 367, h: 443, key: 'access', pages: [
+      ['Keyboard', function (p, c) {
+        feature(p, c, 'StickyKeys', 'Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.',
+                'sticky', 'Use StickyKeys');
+        feature(p, c, 'FilterKeys', 'Use FilterKeys if you want Citrouille to ignore brief or repeated keystrokes, or slow the repeat rate.',
+                'filter', 'Use FilterKeys');
+        feature(p, c, 'ToggleKeys', 'Use ToggleKeys if you want to hear tones when pressing Caps Lock, Num Lock, and Scroll Lock.',
+                'toggle', 'Use ToggleKeys');
+        spacer(p);
+        p.appendChild(c.check('Show extra keyboard help in programs', 'kbhelp'));
+      }],
+      ['Sound', function (p, c) {
+        feature(p, c, 'SoundSentry', 'Use SoundSentry if you want Citrouille to generate visual warnings when your system makes a sound.',
+                'sentry', 'Use SoundSentry');
+        var g = group('ShowSounds', p);
+        g.appendChild(text('Use ShowSounds to tell your programs to display captions for the speech and sounds they make.'));
+        g.appendChild(c.check('Use ShowSounds', 'showsnd'));
+      }],
+      ['Display', function (p, c) {
+        feature(p, c, 'High Contrast', 'Use this option if you want Citrouille to use colors and fonts designed for easy reading.',
+                'hc', 'Use High Contrast');
+        var g = group('Cursor Options', p);
+        g.appendChild(text('Move the sliders to change the speed that the cursor blinks (blink rate) and the width of the cursor.'));
+        g.appendChild(text('Blink Rate:'));
+        g.appendChild(row(text('None'), c.slider('blink', 180, 0, 10), text('Fast')));
+        g.appendChild(text('Width:'));
+        g.appendChild(row(text('Narrow'), c.slider('width', 180, 1, 5), text('Wide')));
+      }],
+      ['Mouse', function (p, c) {
+        feature(p, c, 'MouseKeys', 'Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.',
+                'mkeys', 'Use MouseKeys');
+      }],
+      ['General', function (p, c) {
+        var g1 = group('Automatic reset', p);
+        g1.appendChild(row(c.check('Turn off accessibility features after idle for:', 'reset'),
+                           c.combo('idle', [['5', '5 minutes'], ['10', '10 minutes'], ['15', '15 minutes'], ['20', '20 minutes'],
+                                            ['25', '25 minutes'], ['30', '30 minutes']], 90)));
+        var g2 = group('Notification', p);
+        g2.appendChild(c.check('Give warning message when turning a feature on', 'warn'));
+        g2.appendChild(c.check('Make a sound when turning a feature on or off', 'beep'));
+        var g3 = group('SerialKey devices', p);
+        g3.appendChild(text('SerialKey devices allow alternative access to keyboard and mouse features.'));
+        g3.appendChild(row(c.check('Support SerialKey devices', 'serial'), spacer(), button('Settings', function () {
+          dialog.quiet('Settings for SerialKeys', 'No serial port on this machine has a SerialKey device attached.', { icon: A });
+        })));
+        var g4 = group('Administrative options', p);
+        g4.appendChild(c.check('Apply all settings to logon desktop', 'logon'));
+        g4.appendChild(c.check('Apply all settings to defaults for new users', 'newusers'));
+      }]
+    ] });
+  }
+
+  /* ---------- Game Controllers ---------- */
+
+  var GAME = settings('game', { pads: [], poll: false });
+  var PADS = ['2-axis, 2-button joystick', '2-axis, 4-button joystick', '2-button flight yoke', '2-button flight yoke w/throttle',
+              '2-button gamepad', '3-axis, 2-button joystick', '3-axis, 4-button joystick', '4-button flight yoke',
+              '4-button flight yoke w/throttle'];
+  function gameControllers() {
+    var G = ICON + 'joystick16.png';
+    return sheet({ id: 'cpl-game', title: 'Game Controllers', icon: G, w: 366, h: 380, key: 'game', pages: [
+      ['General', function (p, c, v, win) {
+        p.appendChild(text('These settings help you configure the game controllers installed on your computer.'));
+        var g = group('Game Controllers', p);
+        g.style.flex = '1 1 auto';
+        var t = table(['Controller', 'Status'], [200, 104], [], { onPick: pickRow });
+        t.style.flex = '1 1 auto';
+        g.appendChild(t);
+        function draw() {
+          t.list.redraw(v.pads.map(function (n) { return { cols: [n, 'Not connected'] }; }));
+          rem.disabled = props.disabled = true;
+        }
+        function pickRow() { rem.disabled = props.disabled = false; }
+        var add = button('Add...', function () { addPad(function (n) { v.pads.push(n); win.cp.changed(); draw(); }); });
+        var rem = button('Remove', function () {
+          var i = t.list.picked(); if (i < 0) return;
+          dialog('Game Controllers', 'Are you sure you want to delete ' + v.pads[i] + '?', { kind: 'question', buttons: ['Yes', 'No'],
+            onPick: function (a) { if (a === 'Yes') { v.pads.splice(i, 1); win.cp.changed(); draw(); } } });
+        });
+        var props = button('Properties', function () {
+          dialog.error('Game Controllers', 'The game controller is not connected. Make sure it is plugged in to the game port, and then try again.');
+        });
+        p.appendChild(right(p, add, rem, props));
+        draw();
+        p.appendChild(right(p, button('Troubleshoot...', function () { HELP.open(); })));
+      }],
+      ['Advanced', function (p, c, v) {
+        var g = group('Controller IDs', p);
+        g.style.flex = '1 1 auto';
+        var ids = [];
+        for (var i = 1; i <= 16; i++) ids.push({ cols: [String(i), i === 1 && v.pads.length ? v.pads[0] : ''] });
+        var t = table(['Controller ID', 'Game Controller'], [80, 230], ids);
+        t.style.flex = '1 1 auto';
+        g.appendChild(t);
+        var ch = button('Change...', null); ch.disabled = true;
+        g.appendChild(row(spacer(), ch));
+        var pg = group('Port Driver', p);
+        pg.appendChild(row(text('Port Driver:'), (function () { var f = ui.field('(none)'); f.readOnly = true; f.style.width = '160px'; return f; })()));
+        pg.appendChild(c.check('Poll with interrupts enabled', 'poll'));
+      }]
+    ] });
+  }
+  function addPad(done) {
+    var at = 0;
+    small('gameadd', 'Add Game Controller', ICON + 'joystick16.png', 340, 300, function (d) {
+      d.appendChild(text('Select a game controller from the list below, and then click OK. If your controller does not appear in the list, click Add Other.'));
+      d.appendChild(text('Game controllers:'));
+      var l = ui.listBox(PADS.map(function (n) { return { label: n }; }), { picked: 0, onPick: function (i) { at = i; } });
+      l.style.flex = '1 1 auto';
+      d.appendChild(l);
+      var rud = el('label', 'sh-row'); var rb = el('input', null, rud); rb.type = 'checkbox';
+      rud.appendChild(document.createTextNode('Rudder/Pedals'));
+      d.appendChild(row(rud, spacer(), text('Port:'), (function () { var cb = ui.combo([{ value: 'g', label: 'Gameport' }], 'g'); cb.style.width = '90px'; return cb; })()));
+    }, function () { done(PADS[at]); });
+  }
+
+  /* ---------- Internet Options ---------- */
+
+  /* Only remembered: the machine has no way onto the network yet, and its browser is
+     not on this disk. */
+  var INET = settings('inet', { home: 'about:blank', days: 20, level: 2, zone: 0, dial: 'never', advisor: false,
+                               html: '', mail: '', news: '', call: '', cal: '', contacts: '', check: true,
+                               adv: {} });
+  var ADV = [
+    ['Accessibility', ['Always expand ALT text for images', 'Move system caret with focus/selection changes']],
+    ['Browsing', ['Disable script debugging', 'Display a notification about every script error', 'Enable folder view for FTP sites',
+                  'Enable page transitions', 'Notify when downloads complete', 'Reuse windows for launching shortcuts',
+                  'Show friendly HTTP error messages', 'Show friendly URLs', 'Underline links', 'Use inline AutoComplete',
+                  'Use smooth scrolling']],
+    ['HTTP 1.1 settings', ['Use HTTP 1.1', 'Use HTTP 1.1 through proxy connections']],
+    ['Multimedia', ['Play animations', 'Play sounds in web pages', 'Play videos in web pages', 'Show pictures', 'Smart image dithering']],
+    ['Printing', ['Print background colors and images']],
+    ['Search from the Address bar', ['Display results, and go to the most likely site', 'Do not search from the Address bar',
+                                    'Just display the results in the main window', 'Just go to the most likely site']],
+    ['Security', ['Check for publisher\'s certificate revocation', 'Do not save encrypted pages to disk',
+                  'Empty Temporary Internet Files folder when browser is closed', 'Use SSL 2.0', 'Use SSL 3.0',
+                  'Warn about invalid site certificates', 'Warn if changing between secure and not secure mode']]
+  ];
+  var ADV_ON = { 'Display a notification about every script error': false, 'Enable folder view for FTP sites': true,
+                 'Disable script debugging': true, 'Use HTTP 1.1 through proxy connections': false,
+                 'Print background colors and images': false, 'Do not save encrypted pages to disk': false,
+                 'Empty Temporary Internet Files folder when browser is closed': false, 'Use smooth scrolling': true,
+                 'Always expand ALT text for images': false, 'Move system caret with focus/selection changes': false };
+  var SEARCH = ['Display results, and go to the most likely site', 'Do not search from the Address bar',
+                'Just display the results in the main window', 'Just go to the most likely site'];
+  function advOn(v, label) {
+    if (label in v.adv) return v.adv[label];
+    if (SEARCH.indexOf(label) >= 0) return label === 'Just display the results in the main window';
+    return label in ADV_ON ? ADV_ON[label] : true;
+  }
+  var ZONES = [['Internet', 'This zone contains all Web sites you haven\'t placed in other zones'],
+               ['Local intranet', 'This zone contains all Web sites that are on your organization\'s intranet.'],
+               ['Trusted sites', 'This zone contains Web sites that you trust not to damage your computer or data.'],
+               ['Restricted sites', 'This zone contains Web sites that could potentially damage your computer or data.']];
+  var LEVELS = [['Low', '- Minimal safeguards and warning prompts are provided\n- Most content is downloaded and run without prompts\n- All active content can run'],
+                ['Medium-low', '- Same as Medium without prompts\n- Most content will be run without prompts\n- Unsigned ActiveX controls will not be downloaded'],
+                ['Medium', '- Safe browsing and still functional\n- Prompts before downloading potentially unsafe content\n- Unsigned ActiveX controls will not be downloaded'],
+                ['High', '- The safest way to browse but also the least functional\n- Less secure features are disabled']];
+  function internetOptions() {
+    var N = ICON + 'inetopt16.png';
+    return sheet({ id: 'cpl-inet', title: 'Internet Properties', icon: N, w: 406, h: 452, key: 'inet', pages: [
+      ['General', function (p, c, v) {
+        var g = group('Home page', p);
+        var home = c.field('home');
+        home.classList.add('sh-grow');
+        var lr = el('div', 'cp-lead', g); lr.appendChild(img(ICON + 'inetopt32.png'));
+        var col = el('div', 'cp-col', lr);
+        col.appendChild(text('You can change which page to use for your home page.'));
+        col.appendChild(row(text('Address:'), home));
+        function set(s) { home.value = s; v.home = s; p.ownerDocument && home.dispatchEvent(new Event('input')); }
+        var cur = button('Use Current', null); cur.disabled = true;
+        g.appendChild(right(g, cur, button('Use Default', function () { set('about:blank'); }),
+                            button('Use Blank', function () { set('about:blank'); })));
+        var t = group('Temporary Internet files', p);
+        t.appendChild(text('Pages you view on the Internet are stored in a special folder for quick viewing later.'));
+        t.appendChild(right(t, button('Delete Files...', function () {
+          dialog('Delete Files', 'Delete all files in the Temporary Internet Files folder?', { kind: 'question', buttons: ['OK', 'Cancel'] });
+        }), button('Settings...', tempSettings)));
+        var h = group('History', p);
+        h.appendChild(text('The History folder contains links to pages you\'ve visited, for quick access to recently viewed pages.'));
+        h.appendChild(row(text('Days to keep pages in history:'), c.spin('days', 0, 999, 36), spacer(),
+                          button('Clear History', function () {
+                            dialog('Internet Options', 'Are you sure you want to delete all items in your History folder?',
+                                   { kind: 'question', buttons: ['Yes', 'No'] });
+                          })));
+        var r = right(p, button('Colors...', note('Colors')), button('Fonts...', note('Fonts')),
+                      button('Languages...', note('Language Preference')), button('Accessibility...', note('Accessibility')));
+        r.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '0'; });
+      }],
+      ['Security', function (p, c, v) {
+        p.appendChild(text('Select a Web content zone to specify its security settings.'));
+        var z = el('div', 'cp-zones sh-list', p);
+        var desc = text(''), name = el('div', 'sh-bold');
+        ZONES.forEach(function (zn, i) {
+          var b = el('div', 'cp-zone', z);
+          b.appendChild(img(ICON + (i === 3 ? 'msg-error32.png' : i === 2 ? 'msg-info32.png' : 'inetopt32.png'), 'pxm'));
+          var s = el('span', 'pxc', b); s.textContent = zn[0];
+          b.onmousedown = function () { v.zone = i; show(); };
+        });
+        var info = el('div', 'cp-lead', p);
+        info.appendChild(img(ICON + 'inetopt32.png'));
+        var col = el('div', 'cp-col', info); col.appendChild(name); col.appendChild(desc);
+        var g = group('Security level for this zone', p);
+        g.style.flex = '1 1 auto';
+        var lv = el('div', 'cp-level', g);
+        var s = ui.slider('v', 90, v.level / 3, function (f) { v.level = Math.round(f * 3); s.set(v.level / 3); lvl(); win().cp.changed(); });
+        lv.appendChild(s);
+        var lt = el('div', 'cp-col', lv);
+        var ln = el('div', 'sh-bold', lt), ld = text('');
+        lt.appendChild(ld);
+        function win() { return WM.find('cpl-inet'); }
+        function lvl() { ln.textContent = LEVELS[v.level][0]; ld.textContent = LEVELS[v.level][1]; }
+        g.appendChild(right(g, button('Custom Level...', note('Security Settings')),
+                            button('Default Level', function () { v.level = 2; s.set(2 / 3); lvl(); win().cp.changed(); })));
+        function show() {
+          Array.prototype.forEach.call(z.children, function (b, i) { b.classList.toggle('sel', i === v.zone); });
+          name.textContent = ZONES[v.zone][0];
+          desc.textContent = ZONES[v.zone][1];
+        }
+        show(); lvl();
+      }],
+      ['Content', function (p, c) {
+        var g = group('Content Advisor', p);
+        lead(ICON + 'msg-info32.png', 'Ratings help you control the Internet content that can be viewed on this computer.', g);
+        g.appendChild(right(g, button('Enable...', function () {
+          dialog.warning('Content Advisor', 'Content Advisor could not access the ratings file. The file may be missing or corrupted.');
+        }), (function () { var b = button('Settings...', null); b.disabled = true; return b; })()));
+        var g2 = group('Certificates', p);
+        lead(ICON + 'key16.png', 'Use certificates to positively identify yourself, certification authorities, and publishers.', g2);
+        g2.appendChild(right(g2, button('Certificates...', note('Certificate Manager')), button('Publishers...', note('Authenticode(tm) Security Technology'))));
+        var g3 = group('Personal information', p);
+        lead(ICON + 'users16.png', 'AutoComplete stores previous entries and suggests matches for you.', g3);
+        g3.appendChild(right(g3, button('AutoComplete...', note('AutoComplete Settings'))));
+        lead(ICON + 'users16.png', 'CT Profile Assistant stores your personal information.', g3);
+        g3.appendChild(right(g3, button('My Profile...', note('Properties'))));
+      }],
+      ['Connections', function (p, c) {
+        lead(ICON + 'inetconn32.png', 'Use the Internet Connection Wizard to connect your computer to the Internet.', p)
+          .appendChild(button('Setup...', function () { APPS.run('cpl-network'); }));
+        var g = group('Dial-up settings', p);
+        var l = ui.listBox([]); l.style.height = '64px'; l.style.flex = '1 1 auto';
+        var dr = el('div', 'sh-row', g); dr.style.alignItems = 'flex-start'; dr.appendChild(l);
+        var bs = el('div', 'cp-col', dr);
+        bs.appendChild(button('Add...', function () { APPS.run('cpl-network'); }));
+        var rm = button('Remove', null); rm.disabled = true; bs.appendChild(rm);
+        var se = button('Settings', null); se.disabled = true; bs.appendChild(se);
+        c.radios('dial', [['never', 'Never dial a connection'], ['nonet', 'Dial whenever a network connection is not present'],
+                          ['always', 'Always dial my default connection']], { disabled: true }).forEach(function (r) { g.appendChild(r); });
+        var sd = button('Set Default', null); sd.disabled = true;
+        g.appendChild(row(text('Current:  None'), spacer(), sd));
+        var g2 = group('Local Area Network (LAN) settings', p);
+        g2.appendChild(row(spacer(), button('LAN Settings...', lanSettings)));
+      }],
+      ['Programs', function (p, c) {
+        var g = group('Internet programs', p);
+        lead(ICON + 'inetopt32.png', 'You can specify which program Citrouille automatically uses for each Internet service.', g);
+        [['HTML editor:', 'html'], ['E-mail:', 'mail'], ['Newsgroups:', 'news'], ['Internet call:', 'call'],
+         ['Calendar:', 'cal'], ['Contact list:', 'contacts']].forEach(function (x) {
+          var r = row(text(x[0]), c.combo(x[1], [['', '']], 200)); r.firstChild.style.width = '80px';
+          r.style.paddingLeft = '40px';
+          g.appendChild(r);
+        });
+        p.appendChild(row(text('You can reset Internet Explorer defaults for home and search pages.'.replace('Internet Explorer', 'Citrouille Search'))));
+        right(p, button('Reset Web Settings...', function () {
+          dialog('Reset Web Settings', 'You can reset your home and search pages to their defaults.', { kind: 'question', buttons: ['Yes', 'No'] });
+        }));
+        p.appendChild(c.check('Citrouille Search should check to see whether it is the default browser', 'check'));
+      }],
+      ['Advanced', function (p, c, v, w) {
+        p.appendChild(text('Settings:'));
+        var l = el('div', 'sh-list cp-adv', p);
+        function draw() {
+          l.innerHTML = '';
+          ADV.forEach(function (sec) {
+            var h = el('div', 'cp-advh', l);
+            h.appendChild(img(ICON + 'settings16.png')); h.appendChild(document.createTextNode(sec[0]));
+            var radio = sec[0] === 'Search from the Address bar';
+            sec[1].forEach(function (label) {
+              var r = el('label', 'sh-row cp-advi', l);
+              var b = el('input', null, r); b.type = radio ? 'radio' : 'checkbox';
+              if (radio) b.name = 'cpsearch';
+              b.checked = advOn(v, label);
+              b.onchange = function () {
+                if (radio) SEARCH.forEach(function (s) { v.adv[s] = s === label; });
+                else v.adv[label] = b.checked;
+                w.cp.changed();
+              };
+              r.appendChild(document.createTextNode(label));
+            });
+          });
+        }
+        draw();
+        right(p, button('Restore Defaults', function () { v.adv = {}; draw(); w.cp.changed(); }));
+      }]
+    ] });
+  }
+  function note(title) { return function () { small('note:' + title, title, ICON + 'inetopt16.png', 300, 120, function (d) {
+    d.appendChild(text('These settings take effect the next time the browser starts.'));
+    spacer(d);
+  }); }; }
+  function tempSettings() {
+    small('tifset', 'Settings', ICON + 'inetopt16.png', 354, 330, function (d) {
+      d.appendChild(text('Check for newer versions of stored pages:'));
+      var c = controls({ when: 'auto' }, function () { });
+      c.radios('when', [['visit', 'Every visit to the page'], ['start', 'Every time you start the browser'],
+                        ['auto', 'Automatically'], ['never', 'Never']]).forEach(function (r) { r.style.paddingLeft = '16px'; d.appendChild(r); });
+      var g = group('Temporary Internet files folder', d);
+      g.appendChild(text('Current location:\n    C:\\Citrouille\\Web\\Temporary Internet Files\\'));
+      g.appendChild(text('Amount of disk space to use:'));
+      g.appendChild(row(ui.slider('h', 200, 0.03, function () { }), text('16 MB')));
+      g.appendChild(right(g, button('Move Folder...', null), button('View Files...', function () { APPS.explorer('C:\\Citrouille\\Web\\Temporary Internet Files'); }),
+                          button('View Objects...', null)));
+    });
+  }
+  function lanSettings() {
+    var o = { auto: true, script: false, proxy: false };
+    small('lanset', 'Local Area Network (LAN) Settings', ICON + 'inetopt16.png', 384, 329, function (d) {
+      var c = controls(o, function () { });
+      var g = group('Automatic configuration', d);
+      g.appendChild(text('Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration.'));
+      g.appendChild(c.check('Automatically detect settings', 'auto'));
+      g.appendChild(c.check('Use automatic configuration script', 'script'));
+      var af = ui.field(''); af.disabled = true; af.classList.add('sh-grow');
+      g.appendChild(row(text('Address'), af));
+      var g2 = group('Proxy server', d);
+      g2.appendChild(c.check('Use a proxy server', 'proxy'));
+      var pa = ui.field(''), pp = ui.field(''); pa.disabled = pp.disabled = true; pp.style.width = '40px';
+      var adv = button('Advanced...', null); adv.disabled = true;
+      g2.appendChild(row(text('Address:'), pa, text('Port:'), pp, adv));
+    });
+  }
+
+  /* ---------- Keyboard ---------- */
+
+  var KEYS = settings('keyboard', { delay: 2, rate: 31, blink: 6 });
+  function keyboard() {
+    var K = ICON + 'keyboard16.png';
+    return sheet({ id: 'cpl-keyboard', title: 'Keyboard Properties', icon: K, w: 404, h: 448, key: 'keyboard', pages: [
+      ['Speed', function (p, c, v) {
+        var g = group('Character repeat', p);
+        var d = el('div', 'cp-lead', g); d.appendChild(img(ICON + 'kbdelay32.png'));
+        var dc = el('div', 'cp-col', d); dc.appendChild(text('Repeat delay:'));
+        dc.appendChild(row(text('Long'), c.slider('delay', 200, 0, 3), text('Short')));
+        var r = el('div', 'cp-lead', g); r.appendChild(img(ICON + 'kbrate32.png'));
+        var rc = el('div', 'cp-col', r); rc.appendChild(text('Repeat rate:'));
+        rc.appendChild(row(text('Slow'), c.slider('rate', 200, 0, 31), text('Fast')));
+        g.appendChild(text('Click here and hold down a key to test repeat rate:'));
+        var t = ui.field(''); g.appendChild(t);
+        var b = group('Cursor blink rate', p);
+        var caret = el('div', 'cp-caret');
+        var cr = row(caret, text('None'), c.slider('blink', 200, 0, 10, blink), text('Fast'));
+        b.appendChild(cr);
+        var timer = null;
+        function blink() {
+          clearInterval(timer);
+          caret.style.visibility = '';
+          if (!v.blink) return;
+          timer = setInterval(function () {
+            if (!caret.isConnected) { clearInterval(timer); return; }
+            caret.style.visibility = caret.style.visibility ? '' : 'hidden';
+          }, 1200 - v.blink * 100);
+        }
+        blink();
+      }],
+      ['Input Locales', function (p, c, v, win) { REGIONAL.inputLocalesPage(p, win); }],
+      ['Hardware', function (p) {
+        hardwareTab(p, [['Standard 101/102-Key PS/2 Keyboard', 'Keyboards', 'plugged into keyboard port']]);
+      }]
+    ] });
+  }
+
+  /* the Hardware tab several sheets share: the devices of one kind and how each is */
+  function hardwareTab(p, devs) {
+    p.appendChild(text('Devices:'));
+    var t = table(['Name', 'Type'], [230, 120], devs.map(function (d) { return { cols: [d[0], d[1]] }; }),
+                  { picked: 0, onPick: function (i) { info(i); } });
+    t.style.flex = '0 0 90px';
+    p.appendChild(t);
+    var g = group('Device Properties', p);
+    var a = text(''), b = text(''), s = text('');
+    g.appendChild(a); g.appendChild(b); g.appendChild(text('Device status: This device is working properly.')); g.appendChild(s);
+    function info(i) {
+      var d = devs[i];
+      a.textContent = 'Manufacturer: (Standard ' + d[1].toLowerCase().replace(/s$/, '') + ' types)';
+      b.textContent = 'Location: ' + d[2];
+    }
+    info(0);
+    spacer(p);
+    right(p, button('Troubleshoot...', function () { HELP.open(); }), button('Properties', function () { deviceProps(devs[Math.max(0, t.list.picked())]); }));
+  }
+  function deviceProps(d) {
+    box('devprops:' + d[0], d[0] + ' Properties', ICON + 'hardware16.png', 404, 448, function (w, win) {
+      ui.tabs(w, [{ label: 'General', build: function (p) {
+        lead(ICON + 'hardware32.png', d[0], p);
+        p.appendChild(text('Device type:\t' + d[1] + '\nManufacturer:\t(Standard ' + d[1].toLowerCase().replace(/s$/, '') + ' types)\nLocation:\t' + d[2]));
+        var g = group('Device status', p);
+        var f = el('div', 'sh-list cp-status', g);
+        f.textContent = 'This device is working properly.\n\nIf you are having problems with this device, click Troubleshooter to start the troubleshooter.';
+        g.appendChild(right(g, button('Troubleshooter...', function () { HELP.open(); })));
+        p.appendChild(text('Device usage:'));
+        var cb = ui.combo([{ value: 'u', label: 'Use this device (enable)' }], 'u'); p.appendChild(cb);
+      } }, { label: 'Driver', build: function (p) {
+        lead(ICON + 'hardware32.png', d[0], p);
+        p.appendChild(text('Driver Provider:\t' + OS.maker + '\nDriver Date:\tNot available\nDriver Version:\t5.0\nDigital Signer:\t' + OS.maker));
+        spacer(p);
+        right(p, button('Driver Details...', null), button('Uninstall', null), button('Update Driver...', null));
+      } }]);
+      var ok = button('OK', function () { WM.close(win); });
+      w.appendChild(btnRow(ok, button('Cancel', function () { WM.close(win); })));
+    });
+  }
+
+  /* ---------- Mouse ---------- */
+
+  /* the machine's own pointers, each where Windows lists its kind; the kinds the machine
+     has no picture for show none */
+  var POINTERS = [['Normal Select', 'arrow'], ['Help Select', ''], ['Working In Background', ''], ['Busy', 'wait'],
+                  ['Precision Select', ''], ['Text Select', 'text'], ['Handwriting', ''], ['Unavailable', ''],
+                  ['Vertical Resize', 'size-ns'], ['Horizontal Resize', 'size-ew'], ['Diagonal Resize 1', 'size-nwse'],
+                  ['Diagonal Resize 2', 'size-nesw'], ['Move', 'move'], ['Alternate Select', ''], ['Link Select', 'hand']];
+  function mouse() {
+    var I = ICON + 'mouse16.png';
+    var fo = SHELL.folderOpts;
+    var v0 = S.mouse;
+    v0.single = !!fo.singleClick;
+    return sheet({ id: 'cpl-mouse', title: 'Mouse Properties', icon: I, w: 404, h: 448, key: 'mouse', pages: [
+      ['Buttons', function (p, c, v) {
+        var g = group('Button configuration', p);
+        var rs = c.radios('swap', [[false, 'Right-handed'], [true, 'Left-handed']], { on: draw });
+        g.appendChild(row(rs[0], rs[1]));
+        var fig = el('div', 'cp-mousefig', g);
+        var l = text(''), r = text('');
+        fig.appendChild(l); fig.appendChild(img(ICON + 'mouse32.png', 'pxm')); fig.appendChild(r);
+        r.style.textAlign = 'left';
+        function draw() {
+          var a = 'Left Button:\n - Normal Select\n - Normal Drag', b = 'Right Button:\n - Context Menu\n - Special Drag';
+          l.textContent = v.swap ? a.replace('Left', 'Right').replace('Normal Select\n - Normal Drag', 'Context Menu\n - Special Drag') : a;
+          r.textContent = v.swap ? b.replace('Right', 'Left').replace('Context Menu\n - Special Drag', 'Normal Select\n - Normal Drag') : b;
+        }
+        draw();
+        var f = group('Files and Folders', p);
+        var fl = el('div', 'cp-lead', f); fl.appendChild(img(ICON + 'folderopt32.png'));
+        var fc = el('div', 'cp-col', fl);
+        c.radios('single', [[true, 'Single-click to open an item (point to select)'],
+                            [false, 'Double-click to open an item (single-click to select)']]).forEach(function (x) { fc.appendChild(x); });
+        var d = group('Double-click speed', p);
+        var dr = el('div', 'sh-row', d);
+        var dl = el('div', 'cp-col', dr); dl.style.flex = '1 1 auto';
+        dl.appendChild(row(text('Slow'), c.slider('dbl', 150, 900, 200), text('Fast')));
+        var ta = el('div', 'cp-test', dr);
+        el('div', 'cp-testcap', ta).textContent = 'Test area:';
+        var toy = el('div', 'cp-toy', ta);
+        var pic = img(ICON + 'folder32.png', 'pxm'); toy.appendChild(pic);
+        var last = 0, open = false;
+        toy.onclick = function (e) {
+          var t = e.timeStamp;
+          if (t - last <= v.dbl) { open = !open; pic.src = ICON + (open ? 'folder-open32.png' : 'folder32.png'); last = 0; }
+          else last = t;
+        };
+      }],
+      ['Pointers', function (p, c, v) {
+        var g = group('Scheme', p);
+        var sr = el('div', 'sh-row', g);
+        var sc = c.combo('scheme', [['none', '(None)'], ['standard', 'Tarte Standard (system scheme)']], 200, function () { list(); });
+        sr.appendChild(sc);
+        var prev = el('div', 'cp-curprev', sr); var pi = img(CUR + 'arrow.png'); prev.appendChild(pi);
+        g.appendChild(row(button('Save As...', null), (function () { var b = button('Delete', null); b.disabled = true; return b; })()));
+        p.appendChild(text('Customize:'));
+        var l = el('div', 'sh-list cp-curs', p);
+        function list() {
+          l.innerHTML = '';
+          POINTERS.forEach(function (pt, i) {
+            var r = el('div', 'sh-opt' + (i === 0 ? ' sel' : ''), l);
+            el('span', 'sh-grow', r).textContent = pt[0];
+            var cell = el('div', 'cp-curcell', r);
+            if (pt[1] && v.scheme !== 'none') cell.appendChild(img(CUR + pt[1] + '.png'));
+            r.onmousedown = function () {
+              l.querySelectorAll('.sh-opt').forEach(function (x) { x.classList.remove('sel'); });
+              r.classList.add('sel');
+              pi.src = pt[1] ? CUR + pt[1] + '.png' : '';
+              pi.style.visibility = pt[1] && v.scheme !== 'none' ? '' : 'hidden';
+            };
+          });
+        }
+        list();
+        p.appendChild(row(c.check('Enable pointer shadow', 'shadow'), spacer(), button('Use Default', null), button('Browse...', function () {
+          APPS.fileDialog({ mode: 'open', path: 'C:\\Citrouille', exts: ['cur', 'ani'], kind: 'Cursors' });
+        })));
+      }],
+      ['Motion', function (p, c) {
+        var g = group('Speed', p);
+        var a = el('div', 'cp-lead', g); a.appendChild(img(ICON + 'mousespeed32.png'));
+        var ac = el('div', 'cp-col', a); ac.appendChild(text('Adjust how fast your pointer moves'));
+        ac.appendChild(row(text('Slow'), c.slider('speed', 200, 1, 20), text('Fast')));
+        var g2 = group('Acceleration', p);
+        var b = el('div', 'cp-lead', g2); b.appendChild(img(ICON + 'mousespeed32.png'));
+        var bc = el('div', 'cp-col', b); bc.appendChild(text('Adjust how much your pointer accelerates as you move it faster'));
+        var rs = c.radios('accel', [['none', 'None'], ['low', 'Low'], ['medium', 'Medium'], ['high', 'High']]);
+        bc.appendChild(row(rs[0], rs[1], rs[2], rs[3]));
+        var g3 = group('Snap to default', p);
+        var s = el('div', 'cp-lead', g3); s.appendChild(img(ICON + 'mousesnap32.png'));
+        s.appendChild(c.check('Move pointer to the default button in dialog boxes', 'snap'));
+      }],
+      ['Hardware', function (p) {
+        hardwareTab(p, [['PS/2 Compatible Mouse', 'Mice and other pointing devices', 'plugged into PS/2 mouse port']]);
+      }]
+    ], apply: function (v) {
+      M.swap = v.swap; M.dbl = v.dbl;
+      if (!!fo.singleClick !== !!v.single) { fo.singleClick = !!v.single; SHELL.applyFolderLook(); }
+    } });
+  }
+
+  /* ---------- Phone and Modem Options ---------- */
+
+  /* every country and dependency, with its calling code where the wiki gives one (js/countries.js) */
+  var COUNTRIES = window.CPANEL_COUNTRIES || [['Kanland', '19']];
+  var PHONE = settings('phone', { asked: false, country: 'Kanland', area: '', carrier: '', outside: '', tone: true, locs: [], cur: 0 });
+  /* the locations dialed from, each with its own country, codes and dialing */
+  function newLoc(name, from) {
+    return { name: name, country: from.country || 'Kanland', area: from.area || '', carrier: from.carrier || '', outside: from.outside || '',
+             tone: from.tone !== false };
+  }
+  if (PHONE.asked && !PHONE.locs.length) PHONE.locs = [newLoc('My Location', PHONE)];
+  function phoneModem() {
+    if (!S.phone.asked) { locationInfo(); return null; }
+    var P = ICON + 'telephony16.png';
+    return sheet({ id: 'cpl-phone', title: 'Phone And Modem Options', icon: P, w: 404, h: 448, key: 'phone', pages: [
+      ['Dialing Rules', function (p, c, v, win) {
+        p.appendChild(text('The list below shows the locations you have specified. Select the location from which you are dialing.'));
+        p.appendChild(text('Locations:'));
+        var t = table(['Location', 'Area Code'], [240, 110], [], { onPick: function (i) { v.cur = i; win.cp.changed(); here(); } });
+        t.style.flex = '1 1 auto';
+        p.appendChild(t);
+        /* the list and the line under it are drawn again after every New, Edit and Delete */
+        function draw() {
+          v.cur = Math.max(0, Math.min(v.cur, v.locs.length - 1));
+          t.list.redraw(v.locs.map(function (l) { return { cols: [l.name, l.area] }; }), true);
+          t.list.pick(v.cur);
+          del.disabled = v.locs.length < 2;
+          here();
+        }
+        function here() { info.textContent = 'Location from which you are dialing: ' + (v.locs[v.cur] ? v.locs[v.cur].name : ''); }
+        var del = button('Delete', function () {
+          var l = v.locs[v.cur]; if (!l || v.locs.length < 2) return;
+          dialog('Phone and Modem Options', 'Are you sure you want to delete the location "' + l.name + '"?', { kind: 'question', buttons: ['Yes', 'No'],
+            onPick: function (a) { if (a !== 'Yes') return; v.locs.splice(v.cur, 1); v.cur = 0; win.cp.changed(); draw(); } });
+        });
+        right(p, button('New...', function () {
+          editLocation(null, v, function (l) { v.locs.push(l); v.cur = v.locs.length - 1; win.cp.changed(); draw(); });
+        }), button('Edit...', function () {
+          editLocation(v.locs[v.cur], v, function (l) { v.locs[v.cur] = l; win.cp.changed(); draw(); });
+        }), del);
+        var info = text(''); p.appendChild(info);
+        win.cp.drawLocations = draw;
+        draw();
+      }],
+      ['Modems', function (p) {
+        p.appendChild(text('The following modems are installed:'));
+        var t = table(['Modem', 'Attached To'], [240, 110], []);
+        t.style.flex = '1 1 auto';
+        p.appendChild(t);
+        var rm = button('Remove', null), pr = button('Properties', null); rm.disabled = pr.disabled = true;
+        right(p, button('Add...', function () {
+          dialog('Install New Modem', 'Citrouille did not find a modem attached to this computer.', { icon: P });
+        }), rm, pr);
+      }],
+      ['Advanced', function (p) {
+        p.appendChild(text('The following telephony providers are installed on this computer:'));
+        p.appendChild(text('Providers:'));
+        var l = ui.listBox(['CT H.323 Telephony Service Provider', 'NDIS Proxy TAPI Service Provider', 'NDISWAN TAPI Service Provider',
+                            'TAPI Kernel-Mode Service Provider', 'Unimodem 5 Service Provider'].map(function (s) { return { label: s }; }),
+                           { picked: 0 });
+        l.style.flex = '1 1 auto';
+        p.appendChild(l);
+        right(p, button('Add...', null), button('Remove', null), button('Configure...', null));
+      }]
+    ] });
+  }
+  function locationFields(d, v, c) {
+    d.appendChild(text('What country/region are you in now?'));
+    d.appendChild(c.combo('country', COUNTRIES.map(function (x) { return [x[0], x[0] + (x[1] ? ' (' + x[1] + ')' : '')]; })));
+    d.appendChild(text('What area code (or city code) are you in now?'));
+    var a = c.field('area', 80); d.appendChild(a);
+    d.appendChild(text('If you need to specify a carrier code, what is it?'));
+    d.appendChild(c.field('carrier', 80));
+    d.appendChild(text('If you dial a number to access an outside line, what is it?'));
+    d.appendChild(c.field('outside', 80));
+    d.appendChild(text('The phone system at this location uses:'));
+    var rs = c.radios('tone', [[true, 'Tone dialing'], [false, 'Pulse dialing']]);
+    d.appendChild(row(rs[0], rs[1]));
+  }
+  function locationInfo() {
+    var v = copy(S.phone);
+    small('locinfo', 'Location Information', ICON + 'telephony16.png', 404, 360, function (d) {
+      lead(ICON + 'telephony32.png', 'Before you can make any phone or modem connections, Citrouille needs the following information about your current location.', d);
+      locationFields(d, v, controls(v, function () { }));
+    }, function () {
+      v.asked = true;
+      v.locs = [newLoc('My Location', v)]; v.cur = 0;
+      S.phone = v; store('phone');
+      setTimeout(phoneModem, 0);
+    });
+  }
+  function editLocation(loc, v, done) {
+    var o = loc ? copy(loc) : newLoc('New Location', v.locs[v.cur] || S.phone);
+    small('editloc', loc ? 'Edit Location' : 'New Location', ICON + 'telephony16.png', 404, 400, function (d) {
+      var c = controls(o, function () { });
+      ui.tabs(d, [{ label: 'General', build: function (p) {
+        var nf = c.field('name'); nf.classList.add('sh-grow');
+        p.appendChild(row(text('Location name:'), nf));
+        locationFields(p, o, c);
+      } }, { label: 'Area Code Rules', build: function (p) {
+        p.appendChild(text('This location has the area code rules shown below.'));
+        var t = table(['Area Code', 'Prefixes'], [120, 200], []); t.style.flex = '1 1 auto'; p.appendChild(t);
+        right(p, button('New...', null), button('Edit...', null), button('Delete', null));
+      } }, { label: 'Calling Card', build: function (p) {
+        p.appendChild(text('Select the calling card you will use, or click New to add a different card.'));
+        var l = ui.listBox([{ label: 'None (Direct Dial)' }], { picked: 0 }); l.style.flex = '1 1 auto'; p.appendChild(l);
+      } }]);
+    }, function () {
+      o.name = String(o.name || '').trim();
+      if (!o.name) { dialog.error('Phone and Modem Options', 'You must type a name for this location.'); return false; }
+      done(o);
+    });
+  }
+
+  /* ---------- Power Options ---------- */
+
+  var SCHEMES = [['home', 'Home/Office Desk', 20, 0], ['portable', 'Portable/Laptop', 15, 30], ['present', 'Presentation', 0, 0],
+                 ['always', 'Always On', 20, 0], ['minimal', 'Minimal Power Management', 15, 0], ['max', 'Max Battery', 15, 30]];
+  var AFTER = [[1, 'After 1 min'], [2, 'After 2 mins'], [3, 'After 3 mins'], [5, 'After 5 mins'], [10, 'After 10 mins'],
+               [15, 'After 15 mins'], [20, 'After 20 mins'], [25, 'After 25 mins'], [30, 'After 30 mins'], [45, 'After 45 mins'],
+               [60, 'After 1 hour'], [120, 'After 2 hours'], [180, 'After 3 hours'], [240, 'After 4 hours'], [300, 'After 5 hours'],
+               [0, 'Never']];
+  var POWER = settings('power', { scheme: 'home', monitor: 20, disks: 0, icon: false, password: false, hibernate: false, apm: false });
+  function powerOptions() {
+    var P = ICON + 'power16.png';
+    return sheet({ id: 'cpl-power', title: 'Power Options Properties', icon: P, w: 404, h: 448, key: 'power', pages: [
+      ['Power Schemes', function (p, c, v) {
+        lead(ICON + 'power32.png', 'Select the power scheme with the most appropriate settings for this computer. Note that changing the settings below will modify the selected scheme.', p);
+        var g = group('Power schemes', p);
+        var mon, dsk, leg;
+        g.appendChild(c.combo('scheme', SCHEMES.map(function (s) { return [s[0], s[1]]; }), 0, function (x) {
+          var s = SCHEMES.filter(function (y) { return y[0] === x; })[0];
+          v.monitor = s[2]; v.disks = s[3]; mon.set(v.monitor); dsk.set(v.disks); name();
+        }));
+        g.appendChild(right(g, button('Save As...', null), button('Delete', null)));
+        var g2 = group('', p);
+        leg = g2.querySelector('legend');
+        function name() { leg.textContent = 'Settings for ' + SCHEMES.filter(function (y) { return y[0] === v.scheme; })[0][1] + ' power scheme'; }
+        name();
+        mon = c.combo('monitor', AFTER, 140); dsk = c.combo('disks', AFTER, 140);
+        var r1 = row(text('Turn off monitor:'), spacer(), mon), r2 = row(text('Turn off hard disks:'), spacer(), dsk);
+        g2.appendChild(r1); g2.appendChild(r2);
+      }],
+      ['Advanced', function (p, c) {
+        lead(ICON + 'power32.png', 'Select the power-saving settings you want to use.', p);
+        var g = group('Options', p);
+        g.appendChild(c.check('Always show icon on the taskbar', 'icon'));
+        g.appendChild(c.check('Prompt for password when computer goes off standby', 'password'));
+      }],
+      ['Hibernate', function (p, c) {
+        lead(ICON + 'power32.png', 'When your computer hibernates, it stores whatever it has in memory on your hard disk and then shuts down. When your computer comes out of hibernation, it returns to its previous state.', p);
+        var g = group('Hibernate', p);
+        g.appendChild(c.check('Enable hibernate support', 'hibernate'));
+        var g2 = group('Disk space for hibernation', p);
+        g2.appendChild(text('Free disk space:\t\t' + CPANEL.freeMB() + ' MB\nDisk space required to hibernate:\t' + Math.ceil(RAM_K / 1024) + ' MB'));
+      }],
+      ['APM', function (p, c) {
+        lead(ICON + 'power32.png', 'Advanced Power Management (APM) support is available on your computer. APM reduces the power consumption of your computer.', p);
+        var g = group('Advanced Power Management', p);
+        g.appendChild(c.check('Enable Advanced Power Management support', 'apm'));
+      }],
+      ['UPS', function (p) {
+        var g = group('Status', p);
+        var r = el('div', 'cp-lead', g); r.appendChild(img(ICON + 'power32.png'));
+        r.appendChild(text('Current power source:\nEstimated UPS runtime:\nEstimated UPS capacity:\nBattery condition:'));
+        var g2 = group('Details', p);
+        g2.appendChild(text('Manufacturer:\t(None)\nModel:\t\t(None)'));
+        var cfg = button('Configure...', null); cfg.disabled = true;
+        g2.appendChild(row(button('About...', function () { dialog.quiet('About UPS', 'Uninterruptible Power Supply\n' + OS.name + '\n' + OS.copyright); }),
+                           spacer(), cfg, button('Select...', function () {
+                             dialog('UPS Selection', 'There is no uninterruptible power supply connected to a serial port of this computer.', { icon: ICON + 'power16.png' });
+                           })));
+        var g3 = group('Service status', p);
+        g3.appendChild(text('The UPS service is not running.'));
+      }]
+    ] });
+  }
+
+  /* ---------- Scanners and Cameras ---------- */
+
+  var SCAN = settings('scan', { devs: [] });
+  function scanners() {
+    var I = ICON + 'scanner16.png';
+    return sheet({ id: 'cpl-scan', title: 'Scanners and Cameras Properties', icon: I, w: 365, h: 422, key: 'scan', pages: [
+      ['Devices', function (p, c, v, win) {
+        p.appendChild(text('The following scanners or cameras are installed:'));
+        var l = el('div', 'sh-list cp-icons', p);
+        function draw() {
+          l.innerHTML = '';
+          v.devs.forEach(function (n, i) {
+            var b = el('div', 'cp-icon', l);
+            b.appendChild(img(ICON + 'scanner32.png', 'pxm'));
+            el('span', 'pxc', b).textContent = n;
+            b.onmousedown = function () { l.querySelectorAll('.cp-icon').forEach(function (x) { x.classList.remove('sel'); }); b.classList.add('sel'); pick = i; rm.disabled = pr.disabled = false; };
+          });
+          pick = -1; rm.disabled = pr.disabled = true;
+        }
+        var pick = -1;
+        var add = button('Add', function () {
+          scannerWizard(function (n) { v.devs.push(n); win.cp.changed(); draw(); });
+        });
+        var rm = button('Remove', function () { if (pick >= 0) { v.devs.splice(pick, 1); win.cp.changed(); draw(); } });
+        var tr = button('Troubleshoot...', function () { HELP.open(); });
+        var pr = button('Properties', function () {
+          dialog.error('Scanners and Cameras', 'The device is not connected. Make sure it is plugged in and turned on, and then try again.');
+        });
+        right(p, add, rm, tr, pr);
+        draw();
+      }]
+    ] });
+  }
+  function scannerWizard(done) {
+    wizard({ id: 'scanwiz', title: 'Scanner and Camera Installation Wizard', icon: ICON + 'scanner16.png', big: ICON + 'scanner32.png',
+      state: { model: 0, port: 'auto' }, pages: [
+      { outer: true, title: 'Welcome to the Scanner and Camera Installation Wizard', build: function (h) {
+        h.appendChild(text('This wizard helps you install a scanner, digital camera, or other image device.\n\nTo continue, click Next.'));
+      } },
+      { title: 'Scanner and Camera Installation Wizard', sub: 'Select the manufacturer and model of your device.', build: function (h, st) {
+        var r = el('div', 'cp-two', h);
+        var a = el('div', 'cp-col', r), b = el('div', 'cp-col', r);
+        a.appendChild(text('Manufacturer:')); var m = ui.listBox([{ label: 'Generic' }], { picked: 0 }); a.appendChild(m);
+        b.appendChild(text('Model:'));
+        var md = ui.listBox([{ label: 'Generic Scanner' }, { label: 'Generic Digital Camera' }], { picked: st.model, onPick: function (i) { st.model = i; } });
+        b.appendChild(md);
+        right(h, button('Have Disk...', null));
+      } },
+      { title: 'Scanner and Camera Installation Wizard', sub: 'Select the port your device is attached to.', build: function (h, st) {
+        h.appendChild(text('Available ports:'));
+        var l = ui.listBox([{ label: 'Automatic port select' }, { label: 'Communications Port (COM1)' },
+                            { label: 'Communications Port (COM2)' }, { label: 'Printer Port (LPT1)' }], { picked: 0 });
+        l.style.flex = '1 1 auto'; h.appendChild(l);
+      } },
+      { title: 'Scanner and Camera Installation Wizard', sub: 'Type a name for this device.', build: function (h, st) {
+        st.name = st.name || (st.model ? 'Generic Digital Camera' : 'Generic Scanner');
+        var f = ui.field(st.name); f.addEventListener('input', function () { st.name = f.value; });
+        h.appendChild(text('Name:')); h.appendChild(f);
+      } },
+      { outer: true, title: 'Completing the Scanner and Camera Installation Wizard', build: function (h) {
+        h.appendChild(text('You have successfully completed the Scanner and Camera Installation Wizard.\n\nTo close this wizard, click Finish.'));
+      } }
+    ], finish: function (st) { done(st.name || 'Generic Scanner'); } });
+  }
+
+  /* ---------- System ---------- */
+
+  var SYS = settings('system', { name: 'ASHBROW-7Q4K2M', workgroup: 'WORKGROUP', perf: 'apps', listOs: true, osWait: 30,
+                                logEvent: true, alert: true, reboot: true, dump: 'small', sign: 'warn' });
+  function systemProperties(start) {
+    return sheet({ id: 'sysdm', title: 'System Properties', icon: ICON + 'system16.png', w: 410, h: 461, key: 'system',
+      start: start, app: 'cpl-system', pages: [
+      ['General', function (p) {
+        var r = el('div', 'cp-sys', p);
+        var mon = el('div', 'dp-monitor cp-sysmon', r);
+        var scr = el('div', 'dp-screen', mon); scr.appendChild(img(ICON + 'tarte32.png', 'pxm'));
+        r.appendChild(text('System:\n        ' + OS.name + '\n\nRegistered to:\n        ' + OWNER + '\n\n        ' + PRODUCT_ID +
+                           '\n\nComputer:\n        x86 Family 6 Model 8 Stepping 3\n        AT/AT COMPATIBLE\n        ' +
+                           String(RAM_K).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' KB RAM'));
+      }],
+      ['Network Identification', function (p, c, v) {
+        lead(ICON + 'system32.png', 'Citrouille uses the following information to identify your computer on the network.', p);
+        var t = text('');
+        p.appendChild(t);
+        function show() { t.textContent = 'Full computer name:\t' + v.name.toLowerCase() + '.\n\nWorkgroup:\t\t' + v.workgroup; }
+        show();
+        spacer(p);
+        p.appendChild(row(text('To use the Network Identification Wizard to join a domain and create a local user, click Network ID.'), button('Network ID', netIdWizard)));
+        p.appendChild(row(text('To rename this computer or join a domain, click Properties.'), button('Properties', function () { identChanges(v, show); })));
+      }],
+      ['Hardware', function (p) {
+        var g = group('Hardware Wizard', p);
+        lead(ICON + 'hardware32.png', 'The Hardware wizard helps you install hardware.', g);
+        g.appendChild(right(g, button('Hardware Wizard...', function () { APPS.run('cpl-hardware'); })));
+        var g2 = group('Device Manager', p);
+        lead(ICON + 'system32.png', 'The Device Manager lists all the hardware devices installed on your computer. Use the Device Manager to change the properties of any device.', g2);
+        g2.appendChild(right(g2, button('Driver Signing...', driverSigning), button('Device Manager...', function () { CPANEL.deviceManager(); })));
+        var g3 = group('Hardware Profiles', p);
+        lead(ICON + 'hardware32.png', 'Hardware profiles provide a way for you to set up and store different hardware configurations.', g3);
+        g3.appendChild(right(g3, button('Hardware Profiles...', hwProfiles)));
+      }],
+      ['User Profiles', function (p) {
+        lead(ICON + 'users32.png', 'User profiles contain desktop settings and other information related to your logon. A different profile can be created on each computer you use, or you can select a roaming profile that is the same on every computer you use.', p);
+        p.appendChild(text('Profiles stored on this computer:'));
+        var docs = FS.resolve('C:\\My Documents');
+        var kb = 0; (function walk(n) { if (!n) return; if (n.type === 'file') kb += n.size || 0; else (n.children || []).forEach(walk); })(docs);
+        var t = table(['Name', 'Size', 'Type', 'Modified'], [160, 60, 50, 70],
+                      [{ cols: [S.system.name + '\\' + OWNER, (kb / 1024).toFixed(2) + ' MB', 'Local', REGIONAL.shortDate()] }], { picked: 0 });
+        t.style.flex = '1 1 auto';
+        p.appendChild(t);
+        var dl = button('Delete', null); dl.disabled = true;
+        right(p, dl, button('Change Type...', null), button('Copy To...', null));
+      }],
+      ['Advanced', function (p) {
+        var g = group('Performance', p);
+        g.appendChild(text('Performance options control how applications use memory, which affects the speed of your computer.'));
+        g.appendChild(right(g, button('Performance Options...', perfOptions)));
+        var g2 = group('Environment Variables', p);
+        g2.appendChild(text('Environment variables tell your computer where to find certain types of information.'));
+        g2.appendChild(right(g2, button('Environment Variables...', envVars)));
+        var g3 = group('Startup and Recovery', p);
+        g3.appendChild(text('Startup and recovery options tell your computer how to start and what to do if an error causes your computer to stop.'));
+        g3.appendChild(right(g3, button('Startup and Recovery...', startup)));
+      }]
+    ] });
+  }
+  function identChanges(v, show) {
+    var o = { name: v.name, workgroup: v.workgroup, member: 'wg', domain: '' };
+    small('identchg', 'Identification Changes', ICON + 'system16.png', 327, 384, function (d) {
+      var c = controls(o, function () { });
+      d.appendChild(text('You can change the name and the membership of this computer. Changes may affect access to network resources.'));
+      d.appendChild(text('Computer name:'));
+      var nf = c.field('name', 0, function (x) { full.textContent = x.toLowerCase() + '.'; });
+      d.appendChild(nf);
+      d.appendChild(text('Full computer name:'));
+      var full = text(o.name.toLowerCase() + '.'); d.appendChild(full);
+      d.appendChild(right(d, button('More...', null)));
+      var g = group('Member of', d);
+      var rs = c.radios('member', [['dom', 'Domain:'], ['wg', 'Workgroup:']]);
+      g.appendChild(rs[0]); var df = c.field('domain'); g.appendChild(df);
+      g.appendChild(rs[1]); g.appendChild(c.field('workgroup'));
+    }, function () {
+      if (!/^[A-Za-z0-9-]{1,15}$/.test(o.name)) {
+        dialog.error('Identification Changes', 'The new computer name "' + o.name + '" contains characters that are not allowed, or is longer than 15 characters.');
+        return false;
+      }
+      var was = v.name !== o.name.toUpperCase() || v.workgroup !== o.workgroup.toUpperCase();
+      v.name = o.name.toUpperCase(); v.workgroup = o.workgroup.toUpperCase();
+      show();
+      var w = WM.find('sysdm'); if (w) w.cp.changed();
+      if (was) dialog('Network Identification', 'Welcome to the ' + v.workgroup + ' workgroup.', { onPick: function () {
+        dialog('Network Identification', 'You must restart this computer for the changes to take effect.');
+      } });
+    });
+  }
+  function netIdWizard() {
+    wizard({ id: 'netidwiz', title: 'Network Identification Wizard', icon: ICON + 'system16.png', big: ICON + 'system32.png',
+      state: { biz: false }, pages: [
+      { outer: true, title: 'Welcome to the Network Identification Wizard', build: function (h) {
+        h.appendChild(text('This wizard helps you connect your computer to a network.\n\nTo continue, click Next.'));
+      } },
+      { title: 'Connecting to the Network', sub: 'How do you use this computer?', build: function (h, st) {
+        h.appendChild(text('Select the option that best describes your network:'));
+        var c = controls(st, function () { });
+        c.radios('biz', [[true, 'This computer is part of a business network, and I use it to connect to other computers at work'],
+                         [false, 'This computer is for home use and is not part of a business network']]).forEach(function (r) { h.appendChild(r); });
+      }, next: function (st) { if (st.biz) { dialog.error('Network Identification Wizard', 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.'); return false; } } },
+      { outer: true, title: 'Completing the Network Identification Wizard', build: function (h) {
+        h.appendChild(text('You have successfully completed the Network Identification Wizard.\n\nTo close this wizard, click Finish.'));
+      } }
+    ] });
+  }
+  function driverSigning() {
+    var o = { sign: S.system.sign, admin: true };
+    small('drvsign', 'Driver Signing Options', ICON + 'system16.png', 370, 300, function (d) {
+      var c = controls(o, function () { });
+      d.appendChild(text('During hardware installation, Citrouille might detect software that has not passed testing to verify its compatibility with Citrouille Tarte 2000.'));
+      var g = group('File signature verification', d);
+      c.radios('sign', [['ignore', 'Ignore - Install all files, regardless of file signature'],
+                        ['warn', 'Warn - Display a message before installing an unsigned file'],
+                        ['block', 'Block - Prevent installation of unsigned files']]).forEach(function (r) { g.appendChild(r); });
+      var g2 = group('Administrator option', d);
+      g2.appendChild(c.check('Apply setting as system default', 'admin'));
+    }, function () { S.system.sign = o.sign; store('system'); });
+  }
+  function hwProfiles() {
+    small('hwprof', 'Hardware Profiles', ICON + 'hardware16.png', 360, 380, function (d) {
+      lead(ICON + 'hardware32.png', 'You can set up hardware profiles for different hardware configurations. At startup, you can choose the profile you want to use.', d);
+      d.appendChild(text('Available hardware profiles:'));
+      var l = ui.listBox([{ label: 'Profile 1 (Current)' }], { picked: 0 }); l.style.flex = '1 1 auto'; d.appendChild(l);
+      var dl = button('Delete', null); dl.disabled = true;
+      d.appendChild(right(d, button('Properties', null), button('Copy', null), button('Rename', null), dl));
+      var g = group('Hardware profiles selection', d);
+      g.appendChild(text('When Citrouille starts:'));
+      var c = controls({ wait: 'wait' }, function () { });
+      c.radios('wait', [['wait', 'Wait until I select a hardware profile'], ['first', 'Select the first profile listed if I don\'t select a profile in']])
+        .forEach(function (r) { g.appendChild(r); });
+    });
+  }
+  function perfOptions() {
+    var o = { perf: S.system.perf };
+    small('perfopt', 'Performance Options', ICON + 'system16.png', 347, 251, function (d) {
+      var g = group('Application response', d);
+      g.appendChild(text('Optimize performance for:'));
+      var rs = controls(o, function () { }).radios('perf', [['apps', 'Applications'], ['bg', 'Background services']]);
+      g.appendChild(row(rs[0], rs[1]));
+      var g2 = group('Virtual memory', d);
+      g2.appendChild(row(text('Total paging file size for all drive volumes:'), text(PAGING_MB + ' MB'), spacer(), button('Change...', function () {
+        dialog.quiet('Virtual Memory', 'Drive [Volume Label]\tPaging File Size (MB)\nC:\t\t\t' + PAGING_MB + ' - ' + PAGING_MB * 2);
+      })));
+    }, function () { S.system.perf = o.perf; store('system'); });
+  }
+  function envVars() {
+    small('envvars', 'Environment Variables', ICON + 'system16.png', 384, 423, function (d) {
+      var g = group('User variables for ' + OWNER, d); g.style.flex = '1 1 0';
+      var t1 = table(['Variable', 'Value'], [100, 220], [{ cols: ['TEMP', 'C:\\Citrouille\\Temp'] }]);
+      t1.style.flex = '1 1 auto'; g.appendChild(t1);
+      g.appendChild(right(g, button('New...', null), button('Edit...', null), button('Delete', null)));
+      var g2 = group('System variables', d); g2.style.flex = '1 1 0';
+      var t2 = table(['Variable', 'Value'], [100, 220], [{ cols: ['COMSPEC', 'C:\\Citrouille\\System\\cmd.exe'] },
+        { cols: ['PATH', 'C:\\Citrouille;C:\\Citrouille\\System'] }, { cols: ['PROMPT', '$P$G'] }, { cols: ['TARTE', 'C:\\Citrouille'] }]);
+      t2.style.flex = '1 1 auto'; g2.appendChild(t2);
+      g2.appendChild(right(g2, button('New...', null), button('Edit...', null), button('Delete', null)));
+    });
+  }
+  function startup() {
+    var o = copy(S.system);
+    small('startrec', 'Startup and Recovery', ICON + 'system16.png', 384, 400, function (d) {
+      var c = controls(o, function () { });
+      var g = group('System startup', d);
+      g.appendChild(text('Default operating system:'));
+      g.appendChild(ui.combo([{ value: 'ct', label: '"' + OS.name + '" /fastdetect' }], 'ct'));
+      g.appendChild(row(c.check('Display list of operating systems for', 'listOs'), c.spin('osWait', 0, 999, 36), text('seconds')));
+      var g2 = group('System Failure', d);
+      g2.appendChild(c.check('Write an event to the system log', 'logEvent'));
+      g2.appendChild(c.check('Send an administrative alert', 'alert'));
+      g2.appendChild(c.check('Automatically reboot', 'reboot'));
+      var g3 = group('Write Debugging Information', d);
+      g3.appendChild(c.combo('dump', [['none', '(none)'], ['small', 'Small Memory Dump (64 KB)'], ['kernel', 'Kernel Memory Dump'],
+                                      ['full', 'Complete Memory Dump']]));
+      g3.appendChild(text('Small Dump Directory:'));
+      var f = ui.field('%TARTE%\\Minidump'); g3.appendChild(f);
+      var ow = c.check('Overwrite any existing file', null, { disabled: true }); g3.appendChild(ow);
+    }, function () { S.system = o; store('system'); });
+  }
+
+  /* ---------- Users and Passwords ---------- */
+
+  var USERS = settings('users', { must: false, ctrlAltDel: false });
+  function usersPasswords() {
+    var U = ICON + 'users16.png';
+    return sheet({ id: 'cpl-users', title: 'Users and Passwords', icon: U, w: 404, h: 448, key: 'users', pages: [
+      ['Users', function (p, c) {
+        var l = el('div', 'cp-lead', p); l.appendChild(img(ICON + 'users32.png'));
+        l.appendChild(text('Use the list below to grant or deny users access to your computer, and to change passwords and other settings.'));
+        p.appendChild(c.check('Users must enter a user name and password to use this computer.', 'must'));
+        p.appendChild(text('Users for this computer:'));
+        var t = table(['User Name', 'Group'], [190, 150], [{ cols: [OWNER, 'Administrators'], icon: U }], { picked: 0 });
+        t.style.flex = '1 1 auto';
+        p.appendChild(t);
+        right(p, button('Add...', function () {
+          dialog.warning('Users and Passwords', 'This computer is set up for one user only.');
+        }), button('Remove', function () {
+          dialog.error('Users and Passwords', 'You cannot remove the user account you are currently logged on with.');
+        }), button('Properties', userProps));
+        var g = group('Password for ' + OWNER, p);
+        var gl = el('div', 'cp-lead', g); gl.appendChild(img(ICON + 'key16.png'));
+        gl.appendChild(text('To change your password, press Ctrl-Alt-Del and select Change Password.'));
+      }],
+      ['Advanced', function (p, c) {
+        var g = group('Certificate Management', p);
+        lead(ICON + 'key16.png', 'Manage your passwords, certificates, and other identifiers.', g);
+        g.appendChild(right(g, button('Certificates', function () { dialog.quiet('Certificates', 'There are no certificates on this computer.'); })));
+        var g2 = group('Advanced user management', p);
+        lead(ICON + 'users32.png', 'Local Users and Groups can be used to perform advanced user management tasks.', g2);
+        g2.appendChild(right(g2, button('Advanced', function () { CPANEL.localUsers(); })));
+        var g3 = group('Secure Boot Settings', p);
+        g3.appendChild(text('Secure boot ensures that the Citrouille logon prompt appears only when you press Ctrl-Alt-Delete.'));
+        g3.appendChild(c.check('Require users to press Ctrl-Alt-Delete before logging on', 'ctrlAltDel'));
+      }]
+    ] });
+  }
+  function userProps() {
+    box('userprops', OWNER + ' Properties', ICON + 'users16.png', 360, 300, function (d, win) {
+      ui.tabs(d, [{ label: 'General', build: function (p) {
+        [['User name:', OWNER], ['Full name:', OWNER], ['Description:', '']].forEach(function (x) {
+          var f = ui.field(x[1]); f.classList.add('sh-grow');
+          var r = row(text(x[0]), f); r.firstChild.style.width = '70px'; p.appendChild(r);
+        });
+      } }, { label: 'Group Membership', build: function (p) {
+        p.appendChild(text('What level of access do you want to grant this user?'));
+        var c = controls({ g: 'admin' }, function () { });
+        c.radios('g', [['std', 'Standard user (Power Users Group)'], ['res', 'Restricted user (Users Group)'], ['admin', 'Other: Administrators']])
+          .forEach(function (r) { p.appendChild(r); });
+      } }]);
+      d.appendChild(btnRow(button('OK', function () { WM.close(win); }), button('Cancel', function () { WM.close(win); }),
+                           (function () { var b = button('Apply', null); b.disabled = true; return b; })()));
+    });
+  }
+
+  /* ---------- the tabs the older sheets lacked ---------- */
+
+  /* Each sheet in shell.js asks for its missing tabs with more(name); the pages edit a
+     copy of their own settings, which the sheet's own apply keeps. */
+  var DISP = settings('display', { scheme: 'Tarte Standard', item: 'Desktop', web: false, trans: true, transKind: 'fade',
+                                  smooth: false, large: false, colours: true, drag: true, hideKeys: true, depth: '16' });
+  var SOUNDX = settings('sounds', { play: 'dev', rec: 'dev', midi: 'synth', only: false });
+  var TIMEZ = settings('timezone', { zone: 'tst', dst: true });
+  var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10 });
+  var ZONES_T = [['akt', '(CUT-05:30) Akasoran Mean Time : Akasora'],
+                 ['tst', '(CUT) Therundian Standard Time : Cunaria, Fellnor, Kaganland, Kanland, Swanders, Vosennac'],
+                 ['ets', '(CUT+01:00) East Therundian Standard Time : Gwerinlur'],
+                 ['wlt', '(CUT+02:00) West Lusatean Time : Gwerinlur'],
+                 ['elt', '(CUT+03:00) East Lusatean Time : Gwerinlur'],
+                 ['wmt', '(CUT+10:00) Western Meridonal Time : Dimuro'],
+                 ['cmt', '(CUT+11:00) Central Meridon Time : Athanasia, New Cona']];
+  var SCHEMES_D = ['Brick', 'Desert', 'Eggplant', 'High Contrast Black', 'Lilac', 'Maple', 'Marine (high color)', 'Plum (high color)',
+                   'Pumpkin (large)', 'Rainy Day', 'Rose', 'Slate', 'Spruce', 'Storm (VGA)', 'Teal (VGA)', 'Tarte Standard', 'Wheat'];
+  var ITEMS_D = ['3D Objects', 'Active Title Bar', 'Active Window Border', 'Application Background', 'Caption Buttons', 'Desktop',
+                 'Icon', 'Icon Spacing (Horizontal)', 'Icon Spacing (Vertical)', 'Inactive Title Bar', 'Inactive Window Border',
+                 'Menu', 'Message Box', 'Palette Title', 'Scrollbar', 'Selected Items', 'ToolTip', 'Window'];
+  function more(name) {
+    var key = { display: 'display', sounds: 'sounds', datetime: 'timezone', folders: 'offline' }[name];
+    var v = copy(S[key]);
+    var pages = [];
+    function changed() { }
+    var c = controls(v, changed);
+    if (name === 'display') pages = [
+      { label: 'Appearance', build: function (p) {
+        var pv = el('div', 'cp-appear', p);
+        pv.innerHTML = '<div class="cp-aw in"><div class="titlebar"><span class="ttext">Inactive Window</span></div></div>' +
+          '<div class="cp-aw on"><div class="titlebar"><span class="ttext">Active Window</span></div>' +
+          '<div class="cp-amenu"><span>Normal</span><span class="dis">Disabled</span><span class="sel">Selected</span></div>' +
+          '<div class="cp-atext">Window Text</div></div>' +
+          '<div class="cp-aw box"><div class="titlebar"><span class="ttext">Message Box</span></div>' +
+          '<div class="cp-amsg">Message Text</div><button class="w2k"><span>OK</span></button></div>';
+        var r = row(text('Scheme:'), c.combo('scheme', SCHEMES_D, 160), button('Save As...', null), button('Delete', null));
+        p.appendChild(r);
+        var sz = ui.combo([{ value: '', label: '' }], ''); sz.style.width = '44px';
+        p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160), text('Size:'), sz, text('Color:'), button('', null)));
+        var fz = ui.combo([{ value: '', label: '' }], ''); fz.style.width = '44px';
+        var ff = ui.combo([{ value: '', label: '' }], ''); ff.style.width = '160px';
+        p.appendChild(row(text('Font:'), ff, text('Size:'), fz, text('Color:'), button('', null)));
+        p.querySelectorAll('.sh-row button.w2k').forEach(function (b) { if (!b.textContent) { b.style.minWidth = '24px'; b.disabled = true; } });
+      } },
+      { label: 'Web', build: function (p) {
+        p.appendChild(c.check('Show Web content on my Active Desktop', 'web'));
+        var l = ui.listBox([{ label: 'My Current Home Page' }], { picked: 0 }); l.style.flex = '1 1 auto';
+        var r = el('div', 'sh-row', p); r.style.alignItems = 'flex-start'; r.style.flex = '1 1 auto';
+        r.appendChild(l); var bs = el('div', 'cp-col', r);
+        ['New...', 'Delete', 'Properties', 'Synchronize'].forEach(function (b) { var x = button(b, null); x.disabled = b !== 'New...'; bs.appendChild(x); });
+        bs.firstChild.onclick = function () { dialog('New Active Desktop Item', 'There is no way onto the Internet from this machine yet.', { kind: 'warning' }); };
+        p.appendChild(text('To make changes to desktop items, click Show Web content on my Active Desktop.'));
+      } },
+      { label: 'Effects', build: function (p) {
+        var g = group('Desktop icons', p);
+        var l = el('div', 'sh-list cp-icons', g);
+        [['my-computer.png', 'My Computer'], ['folder32.png', 'My Documents'], ['recycle-full.png', 'Recycle Bin (full)'],
+         ['recycle-empty.png', 'Recycle Bin (empty)']].forEach(function (x, i) {
+          var b = el('div', 'cp-icon' + (i === 0 ? ' sel' : ''), l);
+          b.appendChild(img(ICON + x[0], 'pxm')); el('span', 'pxc', b).textContent = x[1];
+        });
+        g.appendChild(right(g, button('Change Icon...', null), button('Default Icon', null)));
+        var g2 = group('Visual effects', p);
+        g2.appendChild(row(c.check('Use transition effects for menus and tooltips', 'trans'),
+                           c.combo('transKind', [['fade', 'Fade effect'], ['scroll', 'Scroll effect']], 100)));
+        g2.appendChild(c.check('Smooth edges of screen fonts', 'smooth'));
+        g2.appendChild(c.check('Use large icons', 'large'));
+        g2.appendChild(c.check('Show icons using all possible colors', 'colours'));
+        g2.appendChild(c.check('Show window contents while dragging', 'drag'));
+        g2.appendChild(c.check('Hide keyboard navigation indicators until I use the Alt key', 'hideKeys'));
+      } },
+      { label: 'Settings', build: function (p) {
+        var scr = el('div', 'dp-monitor', p); var s2 = el('div', 'dp-screen', scr);
+        var w = SHELL.wallpaper(); if (w && w.src) { s2.style.backgroundImage = 'url("' + w.src + '")'; s2.style.backgroundSize = '100% 100%'; }
+        p.appendChild(text('Display:\nDefault Monitor on Citrouille Video Adapter'));
+        var r = el('div', 'cp-two', p);
+        var g = group('Colors', r);
+        g.appendChild(c.combo('depth', [['8', '256 Colors'], ['16', 'High Color (16 bit)'], ['24', 'True Color (24 bit)']]));
+        el('div', 'cp-colorbar', g);
+        var g2 = group('Screen area', r);
+        var sl = ui.slider('h', 130, 0.5, function () { sl.set(0.5); });
+        g2.appendChild(row(text('Less'), sl, text('More')));
+        var t = text('800 by 600 pixels'); t.classList.add('pxc'); g2.appendChild(t);
+        p.appendChild(right(p, button('Troubleshoot...', function () { HELP.open(); }), button('Advanced...', function () {
+          deviceProps(['Citrouille Video Adapter', 'Display adapters', 'PCI bus 1, device 0, function 0']);
+        })));
+      } }
+    ];
+    if (name === 'sounds') pages = [
+      { label: 'Audio', build: function (p) {
+        [['Sound Playback', 'play', ICON + 'mmsys32.png'], ['Sound Recording', 'rec', ICON + 'mmsys32.png'], ['MIDI Music Playback', 'midi', ICON + 'mmsys32.png']]
+          .forEach(function (x) {
+            var g = group(x[0], p);
+            var r = el('div', 'cp-lead', g); r.appendChild(img(x[2]));
+            var col = el('div', 'cp-col', r); col.style.flex = '1 1 auto';
+            col.appendChild(text('Preferred device:'));
+            col.appendChild(c.combo(x[1], x[1] === 'midi' ? [['synth', 'CT GS Wavetable SW Synth']] : [['dev', 'Citrouille Sound Device']]));
+            col.appendChild(right(col, button('Volume...', function () { SHELL.volumeControl(); }),
+                                  (function () { var b = button(x[1] === 'midi' ? 'About...' : 'Advanced...', null); b.disabled = x[1] !== 'midi'; b.onclick = function () { dialog.quiet('About', 'CT GS Wavetable SW Synth\n' + OS.copyright); }; return b; })()));
+          });
+        p.appendChild(c.check('Use only preferred devices', 'only'));
+      } },
+      { label: 'Hardware', build: function (p) {
+        hardwareTab(p, [['Audio Codecs', 'Sound, video and game controllers', 'on Media Control Devices'],
+                        ['Citrouille Sound Device', 'Sound, video and game controllers', 'PCI bus 0, device 11, function 0'],
+                        ['Legacy Audio Drivers', 'Sound, video and game controllers', 'on Media Control Devices'],
+                        ['Legacy Video Capture Devices', 'Sound, video and game controllers', 'on Media Control Devices'],
+                        ['Media Control Devices', 'Sound, video and game controllers', 'on Media Control Devices'],
+                        ['Video Codecs', 'Sound, video and game controllers', 'on Media Control Devices']]);
+      } }
+    ];
+    if (name === 'datetime') pages = [
+      { label: 'Time Zone', build: function (p) {
+        p.appendChild(c.combo('zone', ZONES_T));
+        var map = el('div', 'cp-map', p);
+        map.appendChild(text(''));
+        p.appendChild(c.check('Automatically adjust clock for daylight saving changes', 'dst'));
+      } }
+    ];
+    if (name === 'folders') pages = [
+      { label: 'Offline Files', build: function (p) {
+        lead(ICON + 'folderopt32.png', 'Offline files let you work with network files when you are not connected to the network.', p);
+        var en = c.check('Enable Offline Files', 'on');
+        p.appendChild(en);
+        p.appendChild(c.check('Synchronize all offline files before logging off', 'sync', { indent: 18 }));
+        p.appendChild(c.check('Enable reminders', 'remind', { indent: 18 }));
+        p.appendChild(row(text('Display reminder balloons every'), c.spin('every', 1, 999, 36), text('minutes.')));
+        p.appendChild(c.check('Place shortcut to Offline Files folder on the desktop', 'shortcut', { indent: 18 }));
+        p.appendChild(text('Amount of disk space to use for temporary offline files:'));
+        p.appendChild(row(c.slider('space', 200, 1, 100), text(v.space + '% of drive')));
+        spacer(p);
+        right(p, button('Delete Files...', null), button('View Files...', function () { dialog.quiet('Offline Files', 'There are no offline files.'); }),
+              button('Advanced...', null));
+      } }
+    ];
+    return { pages: pages, apply: function () { S[key] = copy(v); store(key); } };
+  }
+
+  /* ---------- the applets ---------- */
+
+  function cpl(id, label, icon, comment, run, extra) {
+    var a = { label: label, icon: ICON + icon + '32.png', icon16: ICON + icon + '16.png', cpl: true, comment: comment, run: run };
+    if (extra) Object.keys(extra).forEach(function (k) { a[k] = extra[k]; });
+    APPS.registry[id] = a;
+  }
+  cpl('cpl-access', 'Accessibility Options', 'access', 'Customizes accessibility features for your computer.', accessibility);
+  cpl('cpl-game', 'Game Controllers', 'joystick', 'Adds, removes, and configures game controllers, such as joysticks and gamepads.', gameControllers);
+  cpl('cpl-inet', 'Internet Options', 'inetopt', 'Configures your Internet display and connection settings.', internetOptions);
+  cpl('cpl-keyboard', 'Keyboard', 'keyboard', 'Customizes your keyboard settings, such as the cursor blink rate and the character repeat rate.', keyboard,
+      { icon16: ICON + 'keyboard16.png' });
+  cpl('cpl-mouse', 'Mouse', 'mouse', 'Customizes your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.', mouse);
+  cpl('cpl-phone', 'Phone and Modem Options', 'telephony', 'Configures your telephone dialing rules and modems.', phoneModem);
+  cpl('cpl-power', 'Power Options', 'power', 'Configures energy-saving settings for your computer.', powerOptions);
+  cpl('cpl-scan', 'Scanners and Cameras', 'scanner', 'Configures installed scanners and cameras.', scanners);
+  cpl('cpl-system', 'System', 'system', 'Provides system information and changes environment settings.', function () { return systemProperties(); });
+  cpl('cpl-users', 'Users and Passwords', 'users', 'Manages users and passwords on this computer.', usersPasswords);
+
+  return {
+    OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
+    el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
+    sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
+    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more,
+    systemProperties: systemProperties, mouse: M,
+    computerName: function () { return S.system.name; },
+    /* set by js/cpanel2.js */
+    deviceManager: null, localUsers: null
+  };
+})();
