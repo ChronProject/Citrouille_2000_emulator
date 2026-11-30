@@ -909,8 +909,11 @@
   function wireTaskbar() {
     wireQuickLaunch();
 
-    document.getElementById('traykn').onclick = function () {
-      APPS.dialog.quiet('Keyboard', 'Input locale: KN', { icon: 'assets/icons/keyboard16.png' });
+    /* the input locale indicator drops the installed locales (see js/regional.js) */
+    document.getElementById('traykn').onclick = function (e) {
+      e.stopPropagation();
+      var p = toScreen(e);
+      Menu.show(p.x, p.y, REGIONAL.inputMenu());
     };
     var vol = document.getElementById('trayvol');
     vol.onclick = function (e) {

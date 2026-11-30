@@ -156,7 +156,14 @@ var REGIONAL = (function () {
 
   function inputLocalesPage(p, win) {
     var v = C.copy(C.S.inputloc);
-    (win.cpExtra = win.cpExtra || []).push(function () { C.S.inputloc = C.copy(v); C.store('inputloc'); });
+    (win.cpExtra = win.cpExtra || []).push(function () {
+      var was = C.S.inputloc.def;
+      C.S.inputloc = C.copy(v); C.store('inputloc');
+      /* a new default is the current input locale too, and a removed current one gives
+         way to the default */
+      if (v.def !== was || v.list.indexOf(cur) < 0) cur = v.def;
+      indicator();
+    });
     var g = group('Installed input locales', p);
     g.style.flex = '1 1 auto';
     var t = C.table(['Input language', 'Keyboard layout/IME'], [190, 140], [], { picked: 0 });
@@ -198,6 +205,42 @@ var REGIONAL = (function () {
     p.appendChild(C.controls(v, function () { win.cp.changed(); }).check('Enable indicator on taskbar', 'indicator'));
     draw();
   }
+  /* ---------- the input locale indicator ----------
+
+     The machine has one current input locale, the default when it starts. The tray's
+     indicator shows its code; a click on it drops the installed locales, the current one
+     ticked, and Show the Indicator; Left Alt+Shift, the hot key Input Locales shows, steps
+     to the next one. Enable indicator on taskbar shows or hides it. */
+  var cur = IL.list.indexOf(IL.def) >= 0 ? IL.def : IL.list[0];
+  function indicator() {
+    var b = document.getElementById('traykn'), s = C.S.inputloc;
+    if (!b) return;
+    var l = LOC[cur];
+    b.style.backgroundImage = 'url(assets/ui/tray-' + l.kb.toLowerCase() + '.png)';
+    b.setAttribute('data-tip', 'Keyboard layout: ' + l.kb);
+    b.style.display = s.indicator ? '' : 'none';
+  }
+  function setInput(id) { if (C.S.inputloc.list.indexOf(id) >= 0) { cur = id; indicator(); } }
+  function nextInput() {
+    var L = C.S.inputloc.list;
+    setInput(L[(L.indexOf(cur) + 1) % L.length]);
+  }
+  function inputMenu() {
+    return C.S.inputloc.list.map(function (id) {
+      var l = LOC[id];
+      return { label: l.kb + '  ' + l.name, checked: id === cur, action: function () { setInput(id); } };
+    }).concat(['-', { label: '&Show the Indicator', checked: !!C.S.inputloc.indicator, action: function () {
+      C.S.inputloc.indicator = !C.S.inputloc.indicator; C.store('inputloc'); indicator();
+    } }]);
+  }
+  var altLeft = false;
+  document.addEventListener('keydown', function (e) {
+    if (e.code === 'AltLeft') altLeft = true;
+    if ((e.code === 'AltLeft' && e.shiftKey) || ((e.code === 'ShiftLeft' || e.code === 'ShiftRight') && e.altKey && altLeft)) nextInput();
+  }, true);
+  document.addEventListener('keyup', function (e) { if (e.code === 'AltLeft') altLeft = false; }, true);
+  indicator();
+
   function addLocale(v, done) {
     var pick = 'kn-KN';
     C.small('addloc', 'Add Input Locale', ICON + 'keyboard16.png', 330, 150, function (d) {
@@ -366,6 +409,7 @@ var REGIONAL = (function () {
     LOCALES: LOC, current: current, shortDate: function () { return shortDate(); }, longDate: longDate, applyLocale: applyLocale,
     time: function (d) { return RUNDEAN.formatTime(d, true); }, number: function (n) { return number(n, current()); },
     money: function (n) { return money(n, current()); }, date: function (fmt, y, m, d, id) { return date(fmt, y, m, d, id ? LOC[id] : current()); },
-    runes: runes, inputLocalesPage: inputLocalesPage
+    runes: runes, inputLocalesPage: inputLocalesPage,
+    inputLocale: function () { return cur; }, setInputLocale: setInput, inputMenu: inputMenu
   };
 })();

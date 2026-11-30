@@ -104,8 +104,11 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     so the clock is the wiki's CUT clock. Daylight saving can be ticked only for a zone the
     wiki gives a summer time; the wiki gives no dates for it, so the machine's rule is its
     own: an hour ahead from the last Protadag of Ungertre to the last Protadag of Mithalgull.
-  - **Keyboard** and **Regional Options**' Input Locales: KN, Kanish (Kanland), the tray's
-    indicator, which they leave as it is.
+  - **Keyboard** and **Regional Options**' Input Locales: the installed input locales,
+    Kanish (Kanland) the default. The tray's indicator shows the current one's code; a
+    click on it lists them to switch, and Left Alt+Shift steps through them. Set as
+    Default makes the default the current one too, and Enable indicator on taskbar hides
+    or shows it.
   - **Regional Options**: sixteen locales, Kanish (Kanland) first, each with its own numbers,
     currency, time and dates on the Rundean calendar. The time style is every clock's: the
     tray, Date/Time, Command Prompt's TIME, Notepad's F5 and Taperlettre's Insert Date and
@@ -327,6 +330,8 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/cursors/hand*.png` | the hand shown over Help's links and, with single-click opening, over icons: not drawn but copied pixel for pixel from Windows' own, cursor resource 108 in `comctl32.dll` version 5.82 (kept in `C:\Windows\WinSxS`), written out by the same script |
 | `assets/ui/tzmap.png` | Date/Time's world map, 356 by 184 like Windows 2000's: the user's `Maps/Chron_Timezones.png` with its land and sea told apart by their fill colours, reduced to 356 pixels wide by area averaging and put in Windows' two colours, navy sea and green land, by `tools/build-tz-map.py` |
+| `assets/ui/tray-kn.png` | the user's own input locale indicator, kept as drawn |
+| `assets/ui/tray-ak.png`, `-av`, `-cu`, `-fl`, `-gw`, `-kg`, `-kr`, `-sw`, `-vn` | the other codes, drawn to match it by `tools/build-tray-locales.py`: its box and colours, the letters in the machine's 11px UI font (`assets/fonts/CitrouilleUI-Regular.ttf`) on KN's top row, centred by their ink. The script draws KN the same way first and stops unless it matches `tray-kn.png` pixel for pixel |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
