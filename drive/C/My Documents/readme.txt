@@ -1,4 +1,5 @@
 Citrouille Tarte 2000
 
-This is a reconstruction of the Citrouille desktop from the Chron setting.
-The shell is real. Most of the contents are placeholder.
+Hey! This is a reconstruction/emulation of the Citrouille Tarte 2000 operating system.
+
+Unfortunately, I haven't been able to get you access to the chronic internet yet. Still working on that, but no promises. Maybe some limited access is possible.
