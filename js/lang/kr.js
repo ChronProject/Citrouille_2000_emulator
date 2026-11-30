@@ -2093,7 +2093,7 @@ LANG.add('kr', {
   "Limit": "Gräns",
   "Peak": "Högsta",
   "Processes: {0}": "Processer: {0}",
-  "CPU Usage: {0}%": "Processoranvändning: {0} %",
+  "CPU Usage: {0}%": "Processor: {0} %",
   "Mem Usage: {0}K / {1}K": "Minnesanvändning: {0} kB / {1} kB",
   "Unable to Terminate Process": "Det går inte att avsluta processen",
   "This is a critical system process. Task Manager cannot end this process.": "Det här är en kritisk systemprocess. Aktivitetshanteraren kan inte avsluta den.",

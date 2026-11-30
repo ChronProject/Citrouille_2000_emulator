@@ -2060,7 +2060,7 @@ LANG.add('cu', {
   "Enter your search criteria to begin.": "Immettere i criteri di ricerca per iniziare.",
   "Search Results{0}": "Risultati ricerca{0}",
   "{0} file(s) found": "{0} file trovati",
-  "System Idle Process": "Processo inattivo del sistema",
+  "System Idle Process": "Processo inattivo di sistema",
   "&New Task (Run...)": "&Nuova attività (Esegui...)",
   "E&xit Task Manager": "Esc&i da Gestione attività",
   "&Refresh Now": "&Aggiorna ora",
