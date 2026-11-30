@@ -2143,7 +2143,7 @@ var APPS = (function () {
       id: id,
       app: 'imageview',
       title: (node ? node.name : 'Untitled') + ' - Image Viewer',
-      icon: ICON + 'file-image16.png',
+      icon: ICON + 'imgview16.png',
       width: 420, height: 320,
       menu: [
         { label: '&File', items: function () { return imgFile(id); } },
@@ -2344,17 +2344,22 @@ var APPS = (function () {
      large one in the body. opts.buttons is a list of labels; whichever is pressed is
      handed to opts.onPick, and closing by the title bar counts as the last one, which is
      Cancel in a three way prompt. opts.width widens it for longer lines.
-     opts.kind is the kind of box, which decides the sound it opens with, as the symbol
-     Windows gives a message box does: 'info' (the default) is Asterisk, 'warning' is
-     Exclamation, 'error' is Critical Stop, and 'question' and 'quiet' make none. Quiet
-     is for the windows drawn here as boxes that were not message boxes in Windows, such
-     as About boxes, Properties and Confirm File Delete. dialog.warning, dialog.error and
-     dialog.quiet are the same call with the kind filled in. */
+     opts.kind is the kind of box, which decides its symbol and the sound it opens with,
+     as it does in Windows: 'info' (the default) shows the i and plays Asterisk,
+     'warning' the ! and Exclamation, 'error' the X and Critical Stop, and 'question'
+     the ? and no sound. 'quiet' is for the windows drawn here as boxes that were not
+     message boxes in Windows, such as About boxes, Properties and Confirm File Delete:
+     the i and no sound. opts.symbol and opts.icon still set the symbols outright.
+     dialog.warning, dialog.error and dialog.quiet are the same call with the kind filled
+     in. */
   var dlgCount = 0;
   var DLG_SOUND = { info: 'asterisk', warning: 'exclamation', error: 'critical' };
+  var DLG_SYMBOL = { info: 'msg-info', warning: 'msg-warning', error: 'msg-error', question: 'msg-question',
+                     quiet: 'msg-info' };
   function dialog(title, text, opts) {
     opts = opts || {};
-    var sound = DLG_SOUND[opts.kind || 'info'];
+    var kind = DLG_SYMBOL[opts.kind] ? opts.kind : 'info';
+    var sound = DLG_SOUND[kind];
     if (sound) SND.play(sound);
     dlgCount++;
     var id = 'dlg' + dlgCount;
@@ -2372,7 +2377,7 @@ var APPS = (function () {
     return WM.open({
       id: id,
       title: title,
-      icon: opts.icon || ICON + 'msg-info16.png',
+      icon: opts.icon || ICON + DLG_SYMBOL[kind] + '16.png',
       width: opts.width || Math.max(340, 90 + labels.length * 84), height: 148,
       resizable: false, dialog: true,
       onClose: function () {
@@ -2389,7 +2394,7 @@ var APPS = (function () {
         var row = document.createElement('div');
         row.style.cssText = 'flex:1 1 auto;display:flex;align-items:flex-start;gap:12px';
         var sym = document.createElement('img');
-        sym.src = opts.symbol || (ICON + 'msg-info32.png');
+        sym.src = opts.symbol || (ICON + DLG_SYMBOL[kind] + '32.png');
         sym.style.cssText = 'flex:0 0 32px;width:auto;height:auto';
         var p = document.createElement('div');
         p.style.cssText = 'flex:1 1 auto;white-space:pre-wrap;padding-top:2px';
@@ -2757,7 +2762,7 @@ var APPS = (function () {
     /* the handler for pictures: .bmp, .png, .gif and .jpg */
     'imageview': {
       label: 'Image Viewer',
-      icon: ICON + 'file-image32.png', icon16: ICON + 'file-image16.png',
+      icon: ICON + 'imgview32.png', icon16: ICON + 'imgview16.png',
       exe: 'imgview.exe', size: 96, group: 'Accessories',
       comment: 'Displays pictures',
       run: function (node, path) { return imageViewer(node, path); }
