@@ -1,0 +1,1568 @@
+/* Citrouille Tarte 2000 - the accessories: Calculator, Command Prompt, Citrouille Paint
+   and Taperlettre. Each registers itself with the programs list, so it gets its file in
+   C:\Citrouille (or Program Files, for Taperlettre), its Start menu entry under
+   Accessories, and its place in Open With, exactly as the built-in programs do. */
+
+var ACCESSORIES = (function () {
+
+  var I = 'assets/icons/', GL = 'assets/ui/glyphs/';
+  function ui() { return SHELL._ui; }
+  function dialog(t, m, o) { return APPS.dialog(t, m, o); }
+  function el(tag, cls, parent, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    if (parent) parent.appendChild(e);
+    return e;
+  }
+  function group3(n) { return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+
+  /* ================= Calculator ================= */
+
+  /* The standard calculator: immediate execution, the way the real one works, so 2 + 3 x 4
+     is 20. Pressing = again repeats the last operation. The display always ends in a
+     point when the number is whole, as the real display does. */
+  var calcCount = 0;
+  function calculator() {
+    calcCount++;
+    var id = 'calc:' + calcCount;
+    var s = { shown: '0', acc: null, op: null, fresh: true, lastOp: null, lastArg: null,
+              mem: 0, err: false, group: false };
+    var disp, memBox;
+
+    function val() { return s.err ? 0 : (parseFloat(s.shown) || 0); }
+    function setNum(v) {
+      if (!isFinite(v)) { fail('Cannot divide by zero.'); return; }
+      var t = String(+v.toPrecision(15));
+      s.shown = t;
+      s.err = false;
+      paint();
+    }
+    function fail(msg) { s.shown = msg; s.err = true; s.acc = null; s.op = null; s.fresh = true; paint(); }
+    function paint() {
+      var t = s.shown;
+      if (!s.err) {
+        if (t.indexOf('.') < 0 && t.indexOf('e') < 0) t += '.';
+        if (s.group) {
+          var neg = t.charAt(0) === '-', body = neg ? t.slice(1) : t;
+          var dot = body.indexOf('.');
+          body = group3(body.slice(0, dot)) + body.slice(dot);
+          t = (neg ? '-' : '') + body;
+        }
+      }
+      disp.textContent = t;
+      memBox.textContent = s.mem !== 0 ? 'M' : '';
+    }
+    function compute(a, op, b) {
+      if (op === '+') return a + b;
+      if (op === '-') return a - b;
+      if (op === '*') return a * b;
+      if (op === '/') return b === 0 ? Infinity : a / b;
+      return b;
+    }
+    function digit(d) {
+      if (s.err) { s.err = false; s.shown = '0'; s.fresh = true; }
+      if (s.fresh) { s.shown = d === '.' ? '0.' : d; s.fresh = false; }
+      else if (d === '.') { if (s.shown.indexOf('.') < 0) s.shown += '.'; }
+      else if (s.shown === '0') s.shown = d;
+      else if (s.shown.replace(/[-.]/g, '').length < 32) s.shown += d;
+      paint();
+    }
+    function operator(o) {
+      if (s.err) return;
+      var v = val();
+      if (s.op && !s.fresh) {
+        v = compute(s.acc, s.op, v);
+        if (!isFinite(v)) { fail('Cannot divide by zero.'); return; }
+        setNum(v);
+      }
+      s.acc = v; s.op = o; s.fresh = true; s.lastOp = null;
+    }
+    function equals() {
+      if (s.err) return;
+      var r;
+      if (s.op) {
+        var b = val();
+        r = compute(s.acc, s.op, b);
+        s.lastOp = s.op; s.lastArg = b; s.op = null;
+      } else if (s.lastOp) {
+        r = compute(val(), s.lastOp, s.lastArg);
+      } else { s.fresh = true; return; }
+      if (!isFinite(r)) { fail('Cannot divide by zero.'); return; }
+      s.acc = r; setNum(r); s.fresh = true;
+    }
+    function unary(kind) {
+      if (s.err) return;
+      var v = val();
+      if (kind === 'sqrt') { if (v < 0) { fail('Invalid input for function.'); return; } setNum(Math.sqrt(v)); }
+      else if (kind === 'inv') { if (v === 0) { fail('Cannot divide by zero.'); return; } setNum(1 / v); }
+      else if (kind === 'pct') { setNum(s.acc != null ? s.acc * v / 100 : 0); }
+      s.fresh = true;
+    }
+    function negate() {
+      if (s.err || s.shown === '0') return;
+      s.shown = s.shown.charAt(0) === '-' ? s.shown.slice(1) : '-' + s.shown;
+      paint();
+    }
+    function back() {
+      if (s.err || s.fresh) return;
+      s.shown = s.shown.slice(0, -1);
+      if (s.shown === '' || s.shown === '-') s.shown = '0';
+      paint();
+    }
+    function clearEntry() { s.err = false; s.shown = '0'; s.fresh = true; paint(); }
+    function clearAll() { s.acc = null; s.op = null; s.lastOp = null; clearEntry(); }
+    function memory(k) {
+      if (k === 'MC') s.mem = 0;
+      else if (k === 'MR') { setNum(s.mem); s.fresh = true; }
+      else if (k === 'MS') s.mem = val();
+      else if (k === 'M+') s.mem += val();
+      paint();
+    }
+    function press(k) {
+      if (/^[0-9.]$/.test(k)) digit(k);
+      else if ('+-*/'.indexOf(k) >= 0) operator(k);
+      else if (k === '=') equals();
+      else if (k === 'sqrt' || k === 'inv' || k === 'pct') unary(k);
+      else if (k === '+/-') negate();
+      else if (k === 'Backspace') back();
+      else if (k === 'CE') clearEntry();
+      else if (k === 'C') clearAll();
+      else if (/^M/.test(k)) memory(k);
+    }
+
+    return WM.open({
+      id: id, app: 'calculator', title: 'Calculator', icon: I + 'calc16.png',
+      width: 268, height: 252, resizable: false,
+      menu: [
+        { label: 'Edit', items: [
+          { label: 'Copy', action: function () { APPS.setClip(s.err ? '' : s.shown); } },
+          { label: 'Paste', disabled: !APPS.getClip(), action: function () {
+            var v = parseFloat(String(APPS.getClip()).replace(/,/g, ''));
+            if (!isNaN(v)) { setNum(v); s.fresh = true; }
+          } }
+        ] },
+        { label: 'View', items: function () { return [
+          { label: 'Standard', checked: true },
+          '-',
+          { label: 'Digit grouping', checked: s.group, action: function () { s.group = !s.group; paint(); } }
+        ]; } },
+        { label: 'Help', items: [
+          { label: 'Help Topics', action: APPS.helpTopics },
+          '-',
+          { label: 'About Calculator', action: function () {
+            dialog('About Calculator', 'Citrouille Calculator' + '\n' + 'Citrouille Tarte 2000'); } }
+        ] }
+      ],
+      build: function (body, win) {
+        injectCss();
+        var w = el('div', 'calc-wrap', body);
+        w.tabIndex = 0;
+        disp = el('div', 'calc-disp', w);
+        var top = el('div', 'calc-row', w);
+        memBox = el('div', 'calc-mem', top);
+        var wide = el('div', 'calc-wide', top);
+        [['Backspace', 'Backspace'], ['CE', 'CE'], ['C', 'C']].forEach(function (b) {
+          var x = el('button', 'w2k calc-btn red', wide, b[0]);
+          x.onclick = function () { press(b[1]); };
+        });
+        var rows = [
+          ['MC', '7', '8', '9', '/', 'sqrt'],
+          ['MR', '4', '5', '6', '*', '%'],
+          ['MS', '1', '2', '3', '-', '1/x'],
+          ['M+', '0', '+/-', '.', '+', '=']
+        ];
+        var keyOf = { 'sqrt': 'sqrt', '%': 'pct', '1/x': 'inv' };
+        rows.forEach(function (r) {
+          var row = el('div', 'calc-row', w);
+          r.forEach(function (label, i) {
+            var blue = /^[0-9.]$/.test(label) || label === '+/-' || label === 'sqrt' || label === '%' || label === '1/x';
+            var b = el('button', 'w2k calc-btn ' + (blue ? 'blue' : 'red') + (i === 0 ? ' calc-m' : ''), row, label);
+            b.onclick = function () { press(keyOf[label] || label); w.focus(); };
+          });
+        });
+        /* the keyboard works too: digits, the operators, Enter, Escape and the rest */
+        w.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          var k = e.key;
+          if (e.ctrlKey && (k === 'c' || k === 'C')) { APPS.setClip(s.err ? '' : s.shown); return; }
+          if (e.ctrlKey && (k === 'v' || k === 'V')) {
+            var v = parseFloat(String(APPS.getClip()).replace(/,/g, ''));
+            if (!isNaN(v)) { setNum(v); s.fresh = true; }
+            return;
+          }
+          if (/^[0-9]$/.test(k) || k === '.' || k === ',') press(k === ',' ? '.' : k);
+          else if ('+-*/'.indexOf(k) >= 0 && k.length === 1) press(k);
+          else if (k === 'Enter' || k === '=') { e.preventDefault(); press('='); }
+          else if (k === 'Escape') press('C');
+          else if (k === 'Delete') press('CE');
+          else if (k === 'Backspace') { e.preventDefault(); press('Backspace'); }
+          else if (k === '%') press('pct');
+          else if (k === 'r' || k === 'R') press('inv');
+          else if (k === '@') press('sqrt');
+          else if (k === 'F9') { e.preventDefault(); press('+/-'); }
+        });
+        w.addEventListener('mousedown', function () { setTimeout(function () { w.focus(); }, 0); });
+        paint();
+        setTimeout(function () { w.focus(); }, 20);
+      }
+    });
+  }
+
+  /* ================= Command Prompt ================= */
+
+  /* A console on the machine's own disks. The commands are the everyday ones; a program's
+     name starts the program, a document's name opens it, and a batch file is run line by
+     line. Anything else is not recognised, in the real wording. */
+  var cmdCount = 0;
+  var SERIALS = { 'A:': '0B21-14F3', 'C:': '1C5E-3A07', 'D:': '3F0A-9C42' };
+  var TOTAL = { 'A:': 1457664, 'C:': 4293918720 };
+  function used(list) {
+    return (list || []).reduce(function (n, c) {
+      return n + (c.type === 'folder' ? used(c.children) : (c.wave ? c.wave.bytes : (c.size || 0) * 1024));
+    }, 0);
+  }
+
+  var HELP = [
+    'For more information on a specific command, type HELP command-name',
+    'CD       Displays the name of or changes the current directory.',
+    'CLS      Clears the screen.',
+    'COPY     Copies one or more files to another location.',
+    'DATE     Displays the date.',
+    'DEL      Deletes one or more files.',
+    'DIR      Displays a list of files and subdirectories in a directory.',
+    'ECHO     Displays messages, or turns command echoing on or off.',
+    'EXIT     Quits the command interpreter.',
+    'HELP     Provides help information for commands.',
+    'MD       Creates a directory.',
+    'MOVE     Moves files from one directory to another directory.',
+    'PATH     Displays or sets a search path for executable files.',
+    'RD       Removes a directory.',
+    'REN      Renames a file or files.',
+    'SET      Displays or sets environment variables.',
+    'START    Starts a program or opens a file in a separate window.',
+    'TIME     Displays the time.',
+    'TITLE    Sets the window title for this window.',
+    'TYPE     Displays the contents of a text file.',
+    'VER      Displays the version.',
+    'VOL      Displays a disk volume label and serial number.'
+  ];
+
+  function cmdPrompt(node, path) {
+    cmdCount++;
+    var id = 'cmd:' + cmdCount;
+    var lines = ['Citrouille Tarte 2000', '(C) Copyright 1979-2000 Citrouille Corporation.', ''];
+    var drive = 'C:', dirs = { 'A:': 'A:', 'C:': 'C:', 'D:': 'D:' };
+    var input = '', hist = [], hpos = -1, echo = true;
+    var env = { COMSPEC: 'C:\\Citrouille\\cmd.exe', PATH: 'C:\\Citrouille;C:\\Citrouille\\System',
+                PROMPT: '$P$G', TEMP: 'C:\\Citrouille\\Temp', TARTE: 'C:\\Citrouille' };
+    var screenEl, win;
+
+    function cwd() { return dirs[drive]; }
+    function show(p) { return /^[A-Za-z]:$/.test(p) ? p + '\\' : p; }
+    function prompt() { return show(cwd()) + '>'; }
+    function out(s) { String(s).split('\n').forEach(function (l) { lines.push(l); }); }
+    function paint() {
+      if (lines.length > 400) lines = lines.slice(lines.length - 400);
+      screenEl.textContent = '';
+      el('span', null, screenEl, lines.join('\n') + '\n' + (echo ? prompt() : '') + input);
+      el('span', 'cmd-caret', screenEl, '_');
+      screenEl.scrollTop = screenEl.scrollHeight;
+    }
+
+    /* a path as typed, made whole against the current drive and folder, with . and ..
+       worked out, and spelled the way the disk spells it */
+    function abs(p) {
+      p = String(p || '').replace(/\//g, '\\').replace(/^"|"$/g, '');
+      var base;
+      if (/^[A-Za-z]:/.test(p)) { base = p.slice(0, 2).toUpperCase(); p = p.slice(2); if (p.charAt(0) !== '\\' && p) base = dirs[base] || base; }
+      else if (p.charAt(0) === '\\') base = drive;
+      else base = cwd();
+      var parts = base.split('\\');
+      p.split('\\').forEach(function (seg) {
+        if (!seg || seg === '.') return;
+        if (seg === '..') { if (parts.length > 1) parts.pop(); return; }
+        parts.push(seg);
+      });
+      return canon(parts.join('\\'));
+    }
+    function canon(p) {
+      var parts = p.split('\\'), at = parts[0].toUpperCase(), node = FS.resolve(at);
+      for (var i = 1; i < parts.length && node; i++) {
+        var nx = null;
+        (node.children || []).forEach(function (c) { if (c.name.toLowerCase() === parts[i].toLowerCase()) nx = c; });
+        if (!nx) return at + '\\' + parts.slice(i).join('\\');
+        at += '\\' + nx.name; node = nx;
+      }
+      return at;
+    }
+    function args(line) {
+      var outA = [], m, re = /"([^"]*)"|(\S+)/g;
+      while ((m = re.exec(line))) outA.push(m[1] != null ? m[1] : m[2]);
+      return outA;
+    }
+    function notReady(p) {
+      var k = FS.notReady(p);
+      if (k) { out('The device is not ready.'); return true; }
+      return false;
+    }
+    function bytesOf(n) { return n.wave ? n.wave.bytes : (n.size || 0) * 1024; }
+    function wild(name) { return /[*?]/.test(name); }
+    function matcher(pat) {
+      var re = new RegExp('^' + pat.replace(/[.+^${}()|[\]\\]/g, '\\$&').replace(/\*/g, '.*').replace(/\?/g, '.') + '$', 'i');
+      return function (s) { return re.test(s); };
+    }
+    /* the files a name stands for: one, or every match of a pattern in its folder */
+    function expand(arg) {
+      var full = abs(arg), dir = FS.parentPath(full), leaf = full.split('\\').pop();
+      if (wild(leaf)) {
+        var f = FS.resolve(dir), test = matcher(leaf);
+        return (f && f.children ? f.children : []).filter(function (c) { return c.type === 'file' && test(c.name); })
+          .map(function (c) { return dir + '\\' + c.name; });
+      }
+      return FS.resolve(full) ? [full] : [];
+    }
+
+    var CMDS = {
+      cd: function (a, raw) {
+        if (!a.length) { out(show(cwd())); return; }
+        var target = abs(raw.trim());
+        if (notReady(target)) return;
+        var n = FS.resolve(target);
+        if (!n || n.type !== 'folder') { out('The system cannot find the path specified.'); return; }
+        dirs[target.split('\\')[0]] = target;
+      },
+      cls: function () { lines = []; },
+      copy: function (a) {
+        if (a.length < 1) { out('The syntax of the command is incorrect.'); return; }
+        var src = expand(a[0]);
+        if (!src.length) { out('The system cannot find the file specified.'); return; }
+        var dst = abs(a[1] || '.'), dn = FS.resolve(dst), done = 0;
+        /* copying onto a file that is already there replaces it */
+        function into(dir, name, sp) {
+          if (sp.toLowerCase() === (dir + '\\' + name).toLowerCase()) {
+            out('The file cannot be copied onto itself.'); return;
+          }
+          var old = FS.resolve(dir + '\\' + name);
+          if (old && old.type === 'folder') { out('Access is denied.'); return; }
+          if (old) FS.removeAt(dir + '\\' + name);
+          if (!FS.copyTo(sp, dir)) return;
+          var d = FS.resolve(dir), made = d.children[d.children.length - 1];
+          if (made.name !== name) made.name = name;
+          done++;
+        }
+        src.forEach(function (sp) {
+          var leaf = sp.split('\\').pop();
+          if (dn && dn.type === 'folder') { if (src.length > 1) out(leaf); into(dst, leaf, sp); }
+          else into(FS.parentPath(dst), dst.split('\\').pop(), sp);
+        });
+        out('        ' + done + ' file(s) copied.');
+      },
+      date: function () {
+        out('The current date is: ' + RUNDEAN.formatLong(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day));
+      },
+      del: function (a) {
+        if (!a.length) { out('The syntax of the command is incorrect.'); return; }
+        var list = expand(a[0]);
+        if (!list.length) { out('Could Not Find ' + show(abs(a[0]))); return; }
+        list.forEach(function (p) { var n = FS.resolve(p); if (n && n.type === 'file') FS.removeAt(p); });
+      },
+      dir: function (a) {
+        /* /W lists the names across the screen and /B lists the bare names; the other
+           switches change nothing here */
+        var sw = a.filter(function (x) { return x.charAt(0) === '/'; }).join('').toLowerCase();
+        a = a.filter(function (x) { return x.charAt(0) !== '/'; });
+        var wide = sw.indexOf('w') >= 0, bare = sw.indexOf('b') >= 0;
+        var target = abs(a[0] || '.');
+        if (notReady(target)) return;
+        var n = FS.resolve(target), pat = null;
+        if (!n || n.type !== 'folder') {
+          var leaf = target.split('\\').pop();
+          if (wild(leaf) || (n && n.type === 'file')) { pat = matcher(leaf); target = FS.parentPath(target); n = FS.resolve(target); }
+        }
+        if (!n || n.type !== 'folder') { out('File Not Found'); return; }
+        var list = FS.sortChildren(n.children).filter(function (c) { return !pat || pat(c.name); });
+        if (bare) {
+          if (!list.length) out('File Not Found');
+          list.forEach(function (c) { out(c.name); });
+          return;
+        }
+        var dk = target.split('\\')[0];
+        out(' Volume in drive ' + dk.charAt(0) + ' has no label.');
+        out(' Volume Serial Number is ' + (SERIALS[dk] || '0000-0000'));
+        out('');
+        out(' Directory of ' + show(target));
+        out('');
+        var files = 0, dirsN = 0, total = 0, names = [];
+        if (target.indexOf('\\') >= 0 && !pat) {
+          if (wide) names.push('[.]', '[..]');
+          else { out('               <DIR>          .'); out('               <DIR>          ..'); }
+          dirsN += 2;
+        }
+        list.forEach(function (c) {
+          if (c.type === 'folder') {
+            dirsN++;
+            if (wide) names.push('[' + c.name + ']'); else out('               <DIR>          ' + c.name);
+          } else {
+            var b = bytesOf(c); total += b; files++;
+            if (wide) { names.push(c.name); return; }
+            var sz = group3(b);
+            out(new Array(Math.max(1, 30 - sz.length)).join(' ') + sz + ' ' + c.name);
+          }
+        });
+        if (wide && names.length) {
+          var colw = names.reduce(function (m, s) { return Math.max(m, s.length); }, 0) + 3;
+          var per = Math.max(1, Math.floor(79 / colw));
+          for (var i = 0; i < names.length; i += per) {
+            out(names.slice(i, i + per).map(function (s, j, row) {
+              return j === row.length - 1 ? s : s + new Array(colw - s.length + 1).join(' ');
+            }).join(''));
+          }
+        }
+        var free = Math.max(0, (TOTAL[dk] || 0) - used(FS.resolve(dk).children));
+        out(pad(files, 16) + ' File(s) ' + pad(group3(total), 14) + ' bytes');
+        out(pad(dirsN, 16) + ' Dir(s) ' + pad(group3(free), 15) + ' bytes free');
+      },
+      echo: function (a, raw) {
+        var t = raw.trim();
+        if (!t) { out('ECHO is ' + (echo ? 'on' : 'off') + '.'); return; }
+        if (/^off$/i.test(t)) { echo = false; return; }
+        if (/^on$/i.test(t)) { echo = true; return; }
+        out(raw.replace(/^\s/, ''));
+      },
+      exit: function () { WM.close(win); },
+      help: function () { HELP.forEach(out); },
+      md: function (a) {
+        if (!a.length) { out('The syntax of the command is incorrect.'); return; }
+        var p = abs(a[0]);
+        if (FS.resolve(p)) { out('A subdirectory or file ' + a[0] + ' already exists.'); return; }
+        if (!FS.add(FS.parentPath(p), FS.folder(p.split('\\').pop()))) out('The system cannot find the path specified.');
+      },
+      move: function (a) {
+        if (a.length < 2) { out('The syntax of the command is incorrect.'); return; }
+        var src = expand(a[0]);
+        if (!src.length) { out('The system cannot find the file specified.'); return; }
+        var dst = abs(a[1]), dn = FS.resolve(dst);
+        src.forEach(function (sp) {
+          if (dn && dn.type === 'folder') FS.move(sp, dst);
+          else if (FS.parentPath(sp).toLowerCase() === FS.parentPath(dst).toLowerCase()) FS.rename(sp, dst.split('\\').pop());
+          else if (FS.move(sp, FS.parentPath(dst))) FS.rename(FS.parentPath(dst) + '\\' + sp.split('\\').pop(), dst.split('\\').pop());
+        });
+      },
+      path: function (a, raw) {
+        var t = raw.trim();
+        if (!t) { out('PATH=' + (env.PATH || '')); return; }
+        env.PATH = t === ';' ? '' : t;
+      },
+      rd: function (a) {
+        if (!a.length) { out('The syntax of the command is incorrect.'); return; }
+        var p = abs(a[0]), n = FS.resolve(p);
+        if (!n || n.type !== 'folder') { out('The system cannot find the file specified.'); return; }
+        if (n.children.length) { out('The directory is not empty.'); return; }
+        if (p.toLowerCase() === cwd().toLowerCase()) { out('The process cannot access the file because it is being used by another process.'); return; }
+        FS.removeAt(p);
+      },
+      ren: function (a) {
+        if (a.length < 2) { out('The syntax of the command is incorrect.'); return; }
+        var p = abs(a[0]);
+        if (!FS.resolve(p)) { out('The system cannot find the file specified.'); return; }
+        if (!FS.rename(p, a[1])) out('A duplicate file name exists, or the file cannot be found.');
+      },
+      set: function (a, raw) {
+        var t = raw.trim();
+        if (!t || t.indexOf('=') < 0) {
+          var keys = Object.keys(env).sort().filter(function (k) { return !t || k.toLowerCase().indexOf(t.toLowerCase()) === 0; });
+          if (!keys.length) { out('Environment variable ' + t + ' not defined'); return; }
+          keys.forEach(function (k) { out(k + '=' + env[k]); });
+          return;
+        }
+        var k = t.slice(0, t.indexOf('=')).trim().toUpperCase(), v = t.slice(t.indexOf('=') + 1);
+        if (v) env[k] = v; else delete env[k];
+      },
+      start: function (a) { if (a.length) launch(a[0], true); else cmdPrompt(); },
+      time: function () { out('The current time is: ' + clockText(RUNDEAN.now())); },
+      title: function (a, raw) { WM.setTitle(win, raw.trim() || 'Command Prompt'); },
+      type: function (a) {
+        if (!a.length) { out('The syntax of the command is incorrect.'); return; }
+        var list = expand(a[0]);
+        if (!list.length) { out('The system cannot find the file specified.'); return; }
+        list.forEach(function (p) {
+          var n = FS.resolve(p);
+          if (n.type === 'folder') { out('Access is denied.'); return; }
+          if (list.length > 1) { out(''); out(p.split('\\').pop()); out(''); }
+          out(String(APPS.fileText(n)).replace(/\r/g, ''));
+        });
+      },
+      ver: function () { out(''); out('Citrouille Tarte 2000'); },
+      vol: function (a) {
+        var dk = (a[0] || drive).slice(0, 2).toUpperCase();
+        if (notReady(dk)) return;
+        out(' Volume in drive ' + dk.charAt(0) + ' has no label.');
+        out(' Volume Serial Number is ' + (SERIALS[dk] || '0000-0000'));
+      }
+    };
+    CMDS.chdir = CMDS.cd; CMDS.erase = CMDS.del; CMDS.mkdir = CMDS.md; CMDS.rmdir = CMDS.rd; CMDS.rename = CMDS.ren;
+
+    function pad(v, w) { v = String(v); return new Array(Math.max(1, w - v.length + 1)).join(' ') + v; }
+
+    /* a name that is not a command: a program, a batch file, or a document */
+    function launch(name, viaStart) {
+      var low = name.toLowerCase().replace(/^"|"$/g, '');
+      var ids = Object.keys(APPS.registry);
+      for (var i = 0; i < ids.length; i++) {
+        var app = APPS.registry[ids[i]];
+        if (app.exe && (app.exe.toLowerCase() === low || app.exe.toLowerCase().replace(/\.exe$/, '') === low)) {
+          if (ids[i] === 'cmd' && !viaStart) { out(''); out('Citrouille Tarte 2000'); out('(C) Copyright 1979-2000 Citrouille Corporation.'); return true; }
+          APPS.run(ids[i]);
+          return true;
+        }
+      }
+      /* the folders on the PATH are searched as well as the current one */
+      var tries = [abs(name)];
+      (env.PATH || '').split(';').forEach(function (d) { if (d) tries.push(canon(d.replace(/\\$/, '') + '\\' + name)); });
+      var found = null;
+      tries.some(function (p) {
+        var n = FS.resolve(p) || FS.resolve(p + '.bat') || FS.resolve(p + '.exe');
+        if (n && n.type === 'file') { found = { n: n, p: FS.resolve(p) ? p : (FS.resolve(p + '.bat') ? p + '.bat' : p + '.exe') }; return true; }
+        return false;
+      });
+      if (!found) return false;
+      if (FS.extOf(found.n.name) === 'bat' && !viaStart) { runBatch(found.n); return true; }
+      APPS.openNode(found.n, found.p);
+      return true;
+    }
+
+    function runBatch(n) {
+      var keepEcho = echo;
+      String(n.body || '').replace(/\r/g, '').split('\n').forEach(function (l) {
+        var line = l.trim(), quiet = false;
+        if (!line || /^(rem\b|::)/i.test(line)) return;
+        if (line.charAt(0) === '@') { quiet = true; line = line.slice(1).trim(); }
+        if (echo && !quiet) out(prompt() + line);
+        exec(line);
+      });
+      echo = keepEcho;
+    }
+
+    function exec(line) {
+      line = line.trim();
+      if (!line) return;
+      var m = /^([A-Za-z]:)$/.exec(line);
+      if (m) {
+        var dk = m[1].toUpperCase();
+        if (!FS.resolve(dk)) { out('The system cannot find the drive specified.'); return; }
+        if (notReady(dk)) return;
+        drive = dk;
+        return;
+      }
+      /* cd.. and cd\ work without a space, as they do in the real one */
+      var c = /^(cd|chdir)(\.\.|\\.*|\..*)$/i.exec(line);
+      if (c) { CMDS.cd(['x'], c[2]); return; }
+      var name = line.split(/\s+/)[0], raw = line.slice(name.length);
+      var key = name.toLowerCase();
+      if (key === 'echo.') { out(''); return; }
+      if (CMDS.hasOwnProperty(key)) { CMDS[key](args(raw), raw); return; }
+      if (!launch(name)) {
+        out('\'' + name + '\' is not recognized as an internal or external command,');
+        out('operable program or batch file.');
+      }
+    }
+
+    function submit() {
+      var line = input;
+      out((echo ? prompt() : '') + line);
+      if (line.trim()) { hist.push(line); hpos = hist.length; }
+      input = '';
+      exec(line);
+      if (WM.find(id)) { out(''); paint(); }
+    }
+
+    /* Tab finishes the name being typed from what is in the current folder */
+    function complete() {
+      var m = /(^|\s)("?)([^\s"]*)$/.exec(input);
+      var stem = m ? m[3] : '';
+      var full = abs(stem || '.'), dir = stem && !/\\$/.test(stem) ? FS.parentPath(full) : full;
+      var leaf = stem && !/\\$/.test(stem) ? full.split('\\').pop().toLowerCase() : '';
+      var f = FS.resolve(dir);
+      if (!f || !f.children) return;
+      var hit = FS.sortChildren(f.children).filter(function (c) { return c.name.toLowerCase().indexOf(leaf) === 0; })[0];
+      if (!hit) return;
+      var prefix = stem.lastIndexOf('\\') >= 0 ? stem.slice(0, stem.lastIndexOf('\\') + 1) : '';
+      var word = prefix + hit.name;
+      if (/\s/.test(word)) word = '"' + word + '"';
+      input = input.slice(0, input.length - (m ? m[2].length + m[3].length : 0)) + word;
+    }
+
+    win = WM.open({
+      id: id, app: 'cmd', title: 'Command Prompt', icon: I + 'cmd16.png',
+      width: 600, height: 360, minWidth: 240, minHeight: 120,
+      build: function (body) {
+        injectCss();
+        screenEl = el('div', 'cmd-body', body);
+        screenEl.tabIndex = 0;
+        screenEl.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          var k = e.key;
+          if (e.ctrlKey && (k === 'v' || k === 'V')) { input += String(APPS.getClip() || '').replace(/\r?\n/g, ' '); paint(); e.preventDefault(); return; }
+          if (e.ctrlKey || e.altKey || e.metaKey) return;
+          if (k === 'Enter') { e.preventDefault(); submit(); return; }
+          if (k === 'Backspace') { e.preventDefault(); input = input.slice(0, -1); }
+          else if (k === 'Escape') input = '';
+          else if (k === 'ArrowUp') { e.preventDefault(); if (hpos > 0) { hpos--; input = hist[hpos]; } }
+          else if (k === 'ArrowDown') { e.preventDefault(); if (hpos < hist.length - 1) { hpos++; input = hist[hpos]; } else { hpos = hist.length; input = ''; } }
+          else if (k === 'Tab') { e.preventDefault(); complete(); }
+          else if (k.length === 1) { e.preventDefault(); input += k; }
+          else return;
+          paint();
+        });
+        screenEl.addEventListener('mousedown', function () { setTimeout(function () { screenEl.focus(); }, 0); });
+        paint();
+        setTimeout(function () { screenEl.focus(); }, 20);
+      }
+    });
+    /* opened on a batch file: it runs, and the window stays for its output */
+    if (node && FS.extOf(node.name) === 'bat') {
+      var dir = FS.parentPath(path || '');
+      if (dir) { drive = dir.split('\\')[0].toUpperCase(); dirs[drive] = dir; }
+      runBatch(node);
+      out('');
+      paint();
+    }
+    /* types a line and presses Enter, for anything that drives the window from outside */
+    win.run = function (line) { input = line; submit(); };
+    return win;
+  }
+
+  function two(n) { return ('0' + n).slice(-2); }
+  function clockText(date) {
+    var h = date.getHours(), half = h >= 12 ? 'MM' : 'PM';
+    h = h % 12; if (h === 0) h = 12;
+    return two(h) + ':' + two(date.getMinutes()) + ':' + two(date.getSeconds()) + ' ' + half;
+  }
+
+  /* ================= Citrouille Paint ================= */
+
+  /* A canvas, the tools on the left, the colours along the bottom. Every mark is set
+     pixel by pixel, with no smoothing, so lines and shapes come out hard-edged the way the
+     period's paint program drew them. The left button paints in the foreground colour and
+     the right button in the background colour. */
+  var PALETTE = [
+    '#000000', '#808080', '#800000', '#808000', '#008000', '#008080', '#000080', '#800080',
+    '#808040', '#004040', '#0080FF', '#004080', '#8000FF', '#804000',
+    '#FFFFFF', '#C0C0C0', '#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF',
+    '#FFFF80', '#00FF80', '#80FFFF', '#8080FF', '#FF0080', '#FF8040'
+  ];
+  var TOOLS = [
+    ['eraser', 'Eraser/Color Eraser'], ['fill', 'Fill With Color'],
+    ['pick', 'Pick Color'], ['zoom', 'Magnifier'],
+    ['pencil', 'Pencil'], ['brush', 'Brush'],
+    ['airbrush', 'Airbrush'], ['line', 'Line'],
+    ['rect', 'Rectangle'], ['ellipse', 'Ellipse']
+  ];
+  var SIZES = {
+    eraser: [4, 6, 8, 10], brush: [1, 2, 3, 4], airbrush: [4, 8, 12],
+    line: [1, 2, 3, 4, 5], rect: [1, 2, 3, 4, 5], ellipse: [1, 2, 3, 4, 5]
+  };
+  var paintCount = 0;
+  var PICTURES = ['bmp', 'png', 'gif', 'jpg', 'jpeg'];
+
+  function paint(node, path) {
+    paintCount++;
+    var id = 'paint:' + paintCount;
+    var st = { tool: 'pencil', prev: 'pencil', fg: '#000000', bg: '#FFFFFF', zoom: 1,
+               size: { eraser: 8, brush: 2, airbrush: 8, line: 1, rect: 1, ellipse: 1 },
+               file: null, path: null, dirty: false, undo: [], redo: [] };
+    var cv, ov, ctx, octx, area, wrap, statusXY, curBox, toolEls = {}, optsEl, win;
+
+    function W() { return cv.width; } function H() { return cv.height; }
+    function title() { WM.setTitle(win, (st.file ? st.file.name : 'untitled') + ' - Citrouille Paint'); }
+    function snap() {
+      st.undo.push(ctx.getImageData(0, 0, W(), H()));
+      if (st.undo.length > 3) st.undo.shift();
+      st.redo = [];
+    }
+    function undo() {
+      if (!st.undo.length) return;
+      st.redo.push(ctx.getImageData(0, 0, W(), H()));
+      var d = st.undo.pop();
+      if (d.width !== W() || d.height !== H()) setSize(d.width, d.height, true);
+      ctx.putImageData(d, 0, 0);
+      st.dirty = true;
+    }
+    function repeat() {
+      if (!st.redo.length) return;
+      st.undo.push(ctx.getImageData(0, 0, W(), H()));
+      var d = st.redo.pop();
+      if (d.width !== W() || d.height !== H()) setSize(d.width, d.height, true);
+      ctx.putImageData(d, 0, 0);
+    }
+    function setSize(w, h, keep) {
+      var old = keep ? null : ctx.getImageData(0, 0, Math.min(w, W()), Math.min(h, H()));
+      cv.width = ov.width = w; cv.height = ov.height = h;
+      ctx.fillStyle = st.bg; ctx.fillRect(0, 0, w, h);
+      if (old) ctx.putImageData(old, 0, 0);
+      layout();
+    }
+    function layout() {
+      var z = st.zoom;
+      [cv, ov].forEach(function (c) { c.style.width = c.width * z + 'px'; c.style.height = c.height * z + 'px'; });
+      wrap.style.width = cv.width * z + 'px';
+      wrap.style.height = cv.height * z + 'px';
+    }
+    function dot(c, x, y, color, s) {
+      c.fillStyle = color;
+      var o = Math.floor((s - 1) / 2);
+      c.fillRect(x - o, y - o, s, s);
+    }
+    /* Bresenham's line, stamped with a square of the given size */
+    function line(c, x0, y0, x1, y1, color, s) {
+      var dx = Math.abs(x1 - x0), dy = -Math.abs(y1 - y0), sx = x0 < x1 ? 1 : -1, sy = y0 < y1 ? 1 : -1, err = dx + dy;
+      for (;;) {
+        dot(c, x0, y0, color, s);
+        if (x0 === x1 && y0 === y1) break;
+        var e2 = 2 * err;
+        if (e2 >= dy) { err += dy; x0 += sx; }
+        if (e2 <= dx) { err += dx; y0 += sy; }
+      }
+    }
+    function rect(c, x0, y0, x1, y1, color, s) {
+      line(c, x0, y0, x1, y0, color, s); line(c, x1, y0, x1, y1, color, s);
+      line(c, x1, y1, x0, y1, color, s); line(c, x0, y1, x0, y0, color, s);
+    }
+    /* the midpoint ellipse inside the box the two corners make */
+    function ellipse(c, x0, y0, x1, y1, color, s) {
+      var l = Math.min(x0, x1), r = Math.max(x0, x1), t = Math.min(y0, y1), b = Math.max(y0, y1);
+      var a = (r - l) / 2, bb = (b - t) / 2, cx = (l + r) / 2, cy = (t + b) / 2;
+      if (a < 0.5 || bb < 0.5) { line(c, l, t, r, b, color, s); return; }
+      var steps = Math.max(16, Math.ceil(Math.PI * (a + bb) * 2));
+      var px = null, py = null;
+      for (var i = 0; i <= steps; i++) {
+        var th = i / steps * Math.PI * 2;
+        var x = Math.round(cx + a * Math.cos(th)), y = Math.round(cy + bb * Math.sin(th));
+        if (px !== null) line(c, px, py, x, y, color, s); else dot(c, x, y, color, s);
+        px = x; py = y;
+      }
+    }
+    function hex(r, g, b) { return '#' + [r, g, b].map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('').toUpperCase(); }
+    function flood(x, y, color) {
+      var img = ctx.getImageData(0, 0, W(), H()), d = img.data, w = W(), h = H();
+      var i0 = (y * w + x) * 4, tr = d[i0], tg = d[i0 + 1], tb = d[i0 + 2];
+      var fr = parseInt(color.slice(1, 3), 16), fg = parseInt(color.slice(3, 5), 16), fb = parseInt(color.slice(5, 7), 16);
+      if (tr === fr && tg === fg && tb === fb) return;
+      var stack = [[x, y]];
+      function same(i) { return d[i] === tr && d[i + 1] === tg && d[i + 2] === tb; }
+      while (stack.length) {
+        var p = stack.pop(), px = p[0], py = p[1];
+        var i = (py * w + px) * 4;
+        while (px >= 0 && same(i)) { px--; i -= 4; }
+        px++; i += 4;
+        var up = false, down = false;
+        while (px < w && same(i)) {
+          d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
+          if (py > 0) { var u = i - w * 4; if (same(u)) { if (!up) { stack.push([px, py - 1]); up = true; } } else up = false; }
+          if (py < h - 1) { var dn = i + w * 4; if (same(dn)) { if (!down) { stack.push([px, py + 1]); down = true; } } else down = false; }
+          px++; i += 4;
+        }
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+    function pointOf(e) {
+      var r = cv.getBoundingClientRect();
+      return { x: Math.floor((e.clientX - r.left) / r.width * W()), y: Math.floor((e.clientY - r.top) / r.height * H()) };
+    }
+    function setTool(t) {
+      if (t !== 'pick') st.prev = t;
+      st.tool = t;
+      Object.keys(toolEls).forEach(function (k) { toolEls[k].classList.toggle('on', k === t); });
+      drawOpts();
+    }
+    function drawOpts() {
+      optsEl.innerHTML = '';
+      var list = SIZES[st.tool];
+      if (!list) return;
+      list.forEach(function (sz) {
+        var o = el('div', 'pt-opt' + (st.size[st.tool] === sz ? ' on' : ''), optsEl);
+        var bar = el('i', null, o);
+        bar.style.height = Math.min(sz, 10) + 'px';
+        bar.style.width = st.tool === 'eraser' ? Math.min(sz, 10) + 'px' : '26px';
+        o.onmousedown = function (ev) { ev.preventDefault(); st.size[st.tool] = sz; drawOpts(); };
+      });
+    }
+    function paintColors() {
+      curBox.querySelector('.pt-fg').style.background = st.fg;
+      curBox.querySelector('.pt-bg').style.background = st.bg;
+    }
+
+    /* the strokes: pressing starts one, moving draws, releasing ends it */
+    function down(e) {
+      if (e.button !== 0 && e.button !== 2) return;
+      e.preventDefault();
+      var right = e.button === 2, col = right ? st.bg : st.fg;
+      var p = pointOf(e), last = p, t = st.tool, spray = null;
+      if (t === 'zoom') { st.zoom = st.zoom === 1 ? 4 : 1; layout(); return; }
+      if (t === 'pick') {
+        var px = ctx.getImageData(Math.max(0, Math.min(W() - 1, p.x)), Math.max(0, Math.min(H() - 1, p.y)), 1, 1).data;
+        if (right) st.bg = hex(px[0], px[1], px[2]); else st.fg = hex(px[0], px[1], px[2]);
+        paintColors(); setTool(st.prev); return;
+      }
+      snap();
+      st.dirty = true;
+      if (t === 'fill') { if (p.x >= 0 && p.y >= 0 && p.x < W() && p.y < H()) flood(p.x, p.y, col); return; }
+      if (t === 'pencil') dot(ctx, p.x, p.y, col, 1);
+      if (t === 'brush') dot(ctx, p.x, p.y, col, st.size.brush + 1);
+      if (t === 'eraser') dot(ctx, p.x, p.y, st.bg, st.size.eraser);
+      if (t === 'airbrush') {
+        var sprayAt = p;
+        spray = setInterval(function () {
+          var r = st.size.airbrush;
+          for (var k = 0; k < r * 2; k++) {
+            var ang = Math.random() * Math.PI * 2, dist = Math.random() * r;
+            dot(ctx, Math.round(sprayAt.x + Math.cos(ang) * dist), Math.round(sprayAt.y + Math.sin(ang) * dist), col, 1);
+          }
+        }, 30);
+        down.setSpray = function (q) { sprayAt = q; };
+      }
+      function move(e2) {
+        var q = pointOf(e2);
+        statusXY.textContent = q.x + ',' + q.y;
+        if (t === 'pencil') line(ctx, last.x, last.y, q.x, q.y, col, 1);
+        else if (t === 'brush') line(ctx, last.x, last.y, q.x, q.y, col, st.size.brush + 1);
+        else if (t === 'eraser') line(ctx, last.x, last.y, q.x, q.y, st.bg, st.size.eraser);
+        else if (t === 'airbrush') down.setSpray(q);
+        else if (t === 'line' || t === 'rect' || t === 'ellipse') {
+          octx.clearRect(0, 0, W(), H());
+          var s = st.size[t];
+          if (t === 'line') line(octx, p.x, p.y, q.x, q.y, col, s);
+          if (t === 'rect') rect(octx, p.x, p.y, q.x, q.y, col, s);
+          if (t === 'ellipse') ellipse(octx, p.x, p.y, q.x, q.y, col, s);
+        }
+        last = q;
+      }
+      function up(e3) {
+        document.removeEventListener('mousemove', move);
+        document.removeEventListener('mouseup', up);
+        if (spray) clearInterval(spray);
+        var q = pointOf(e3), s = st.size[t];
+        octx.clearRect(0, 0, W(), H());
+        if (t === 'line') line(ctx, p.x, p.y, q.x, q.y, col, s);
+        if (t === 'rect') rect(ctx, p.x, p.y, q.x, q.y, col, s);
+        if (t === 'ellipse') ellipse(ctx, p.x, p.y, q.x, q.y, col, s);
+      }
+      document.addEventListener('mousemove', move);
+      document.addEventListener('mouseup', up);
+    }
+
+    /* ---- files ---- */
+    function load(n, p) {
+      st.file = n; st.path = p; st.undo = []; st.redo = []; st.dirty = false;
+      if (!n || n.empty) { setSize(400, 300, true); title(); return; }
+      if (!n.src) {
+        dialog('Citrouille Paint', 'Citrouille Paint cannot read this file.' + '\n' +
+               'This is not a valid bitmap file, or its format is not currently supported.');
+        st.file = null; st.path = null; setSize(400, 300, true); title(); return;
+      }
+      var img = new Image();
+      img.onload = function () {
+        cv.width = ov.width = img.naturalWidth; cv.height = ov.height = img.naturalHeight;
+        ctx.drawImage(img, 0, 0);
+        layout(); title();
+      };
+      img.onerror = function () { dialog('Citrouille Paint', 'Citrouille Paint cannot read this file.'); };
+      img.src = n.src;
+      title();
+    }
+    function picture() {
+      try { return cv.toDataURL('image/png'); }
+      catch (e) { return null; }      /* a picture opened straight off disk may not be readable back */
+    }
+    function save(after) {
+      if (!st.file || !st.path || !FS.resolve(st.path)) { saveAs(after); return; }
+      var url = picture();
+      if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
+      st.file.src = url;
+      st.file.size = Math.max(1, Math.ceil((W() * H() * 3 + 54) / 1024));
+      delete st.file.empty;
+      st.dirty = false;
+      EXPLORERS.refreshAll();
+      if (after) after();
+    }
+    function saveAs(after) {
+      APPS.fileDialog({
+        mode: 'save', path: st.path ? FS.parentPath(st.path) : 'C:\\My Documents\\My Pictures',
+        name: st.file ? st.file.name : 'untitled.bmp', exts: ['bmp'], kind: '24-bit Bitmap', defExt: 'bmp',
+        onPick: function (existing, full) {
+          var name = full.split('\\').pop(), dir = FS.parentPath(full), target = existing;
+          if (!target) {
+            target = FS.file(name, FS.extOf(name) || 'bmp', 1);
+            if (!FS.add(dir, target)) { dialog('Save As', 'Cannot write to ' + dir + '.'); return; }
+          }
+          st.file = target; st.path = dir + '\\' + target.name;
+          save(after);
+          title();
+        }
+      });
+    }
+    function guard(go) {
+      if (!st.dirty) { go(); return; }
+      dialog('Citrouille Paint', 'Save changes to ' + (st.file ? st.file.name : 'untitled') + '?',
+             { buttons: ['Yes', 'No', 'Cancel'], onPick: function (a) {
+               if (a === 'Cancel') return;
+               if (a === 'No') { go(); return; }
+               save(go);
+             } });
+    }
+    function wallpaper(mode) {
+      var url = picture();
+      if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot set this picture as the wallpaper.'); return; }
+      var d = document.getElementById('desktop');
+      d.style.backgroundImage = 'url("' + url + '")';
+      d.style.backgroundRepeat = mode === 'tile' ? 'repeat' : 'no-repeat';
+      d.style.backgroundPosition = mode === 'tile' ? '0 0' : 'center';
+      d.style.backgroundSize = 'auto';
+    }
+
+    /* ---- the Image and Colors menus ---- */
+    function transform(kind) {
+      snap(); st.dirty = true;
+      var t = document.createElement('canvas'), w = W(), h = H(), g;
+      t.width = w; t.height = h; t.getContext('2d').drawImage(cv, 0, 0);
+      if (kind === 'flipH' || kind === 'flipV' || kind === 'rot180') {
+        ctx.save();
+        ctx.translate(kind !== 'flipV' ? w : 0, kind !== 'flipH' ? h : 0);
+        ctx.scale(kind !== 'flipV' ? -1 : 1, kind !== 'flipH' ? -1 : 1);
+        ctx.drawImage(t, 0, 0); ctx.restore();
+        return;
+      }
+      cv.width = ov.width = h; cv.height = ov.height = w;
+      g = ctx;
+      g.save();
+      if (kind === 'rot90') { g.translate(h, 0); g.rotate(Math.PI / 2); }
+      else { g.translate(0, w); g.rotate(-Math.PI / 2); }
+      g.drawImage(t, 0, 0); g.restore();
+      layout();
+    }
+    function flipDialog() {
+      var u = ui();
+      u.box('ptflip:' + id, 'Flip and Rotate', I + 'paint16.png', 260, 200, function (d, w) {
+        var g = el('fieldset', 'sh-group', d); el('legend', null, g, 'Flip or rotate');
+        var choice = 'flipH';
+        [['flipH', 'Flip horizontal'], ['flipV', 'Flip vertical'], ['rot90', 'Rotate by angle 90\u00B0'],
+         ['rot180', 'Rotate by angle 180\u00B0'], ['rot270', 'Rotate by angle 270\u00B0']].forEach(function (o, i) {
+          var l = el('label', 'sh-row', g), r = el('input', null, l);
+          r.type = 'radio'; r.name = 'flip' + id; r.checked = i === 0;
+          r.onchange = function () { choice = o[0]; };
+          l.appendChild(document.createTextNode(o[1]));
+        });
+        d.appendChild(u.btnRow(u.button('OK', function () { WM.close(w); transform(choice); }),
+                               u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+    function attributes() {
+      var u = ui();
+      u.box('ptattr:' + id, 'Attributes', I + 'paint16.png', 250, 150, function (d, w) {
+        var fw = u.field(String(W())), fh = u.field(String(H()));
+        fw.style.width = fh.style.width = '60px';
+        d.appendChild(u.row(u.text('Width:'), fw, u.text('Height:'), fh));
+        d.appendChild(u.text('Units: Pixels'));
+        d.appendChild(u.btnRow(u.button('OK', function () {
+          var nw = parseInt(fw.value, 10), nh = parseInt(fh.value, 10);
+          if (!(nw > 0 && nh > 0 && nw <= 2000 && nh <= 2000)) {
+            dialog('Citrouille Paint', 'Please enter a whole number between 1 and 2000.');
+            return;
+          }
+          WM.close(w); snap(); st.dirty = true; setSize(nw, nh);
+        }), u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+    function clearImage() { snap(); st.dirty = true; ctx.fillStyle = st.bg; ctx.fillRect(0, 0, W(), H()); }
+    function newPic() { guard(function () { load(null, null); }); }
+    function openPic() {
+      guard(function () {
+        APPS.fileDialog({ mode: 'open', path: st.path ? FS.parentPath(st.path) : 'C:\\My Documents\\My Pictures',
+          exts: PICTURES, kind: 'Pictures', onPick: function (n, full) { load(n, full); } });
+      });
+    }
+    /* the keys the menus list work from anywhere in the window */
+    function keys(e) {
+      if (!e.ctrlKey || e.altKey) return;
+      var k = e.key.toLowerCase(), fn = null;
+      if (e.shiftKey) { if (k === 'n') fn = clearImage; }
+      else fn = { n: newPic, o: openPic, s: function () { save(); }, p: function () { APPS.noPrinter('Citrouille Paint'); },
+                  z: undo, y: repeat, r: flipDialog, i: invert, e: attributes }[k];
+      if (!fn) return;
+      e.preventDefault(); e.stopPropagation();
+      fn();
+    }
+    function invert() {
+      snap(); st.dirty = true;
+      var img = ctx.getImageData(0, 0, W(), H()), d = img.data;
+      for (var i = 0; i < d.length; i += 4) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; }
+      ctx.putImageData(img, 0, 0);
+    }
+    function editColors() {
+      var u = ui();
+      var basic = [];
+      [0, 128, 192, 255].forEach(function (r) { [0, 128, 255].forEach(function (g) { [0, 128, 255].forEach(function (b) {
+        basic.push(hex(r, g, b)); }); }); });
+      u.box('ptcol:' + id, 'Edit Colors', I + 'paint16.png', 250, 190, function (d, w) {
+        d.appendChild(u.text('Basic colors:'));
+        var grid = el('div', 'pt-basic', d);
+        basic.forEach(function (c) {
+          var sw = el('div', 'pt-sw', grid);
+          sw.style.background = c;
+          sw.onmousedown = function () { st.fg = c; paintColors(); WM.close(w); };
+        });
+        d.appendChild(u.btnRow(u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+
+    win = WM.open({
+      id: id, app: 'paint', title: 'untitled - Citrouille Paint', icon: I + 'paint16.png',
+      width: 600, height: 440, minWidth: 320, minHeight: 240,
+      menu: [
+        { label: 'File', items: function () { return [
+          { label: 'New', key: 'Ctrl+N', action: newPic },
+          { label: 'Open...', key: 'Ctrl+O', action: openPic },
+          { label: 'Save', key: 'Ctrl+S', action: function () { save(); } },
+          { label: 'Save As...', action: function () { saveAs(); } },
+          '-',
+          { label: 'Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
+          '-',
+          { label: 'Set As Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
+          { label: 'Set As Wallpaper (Centered)', action: function () { wallpaper('center'); } },
+          '-',
+          { label: 'Exit', key: 'Alt+F4', action: function () { WM.close(win); } }
+        ]; } },
+        { label: 'Edit', items: function () { return [
+          { label: 'Undo', key: 'Ctrl+Z', disabled: !st.undo.length, action: undo },
+          { label: 'Repeat', key: 'Ctrl+Y', disabled: !st.redo.length, action: repeat }
+        ]; } },
+        { label: 'View', items: function () { return [
+          { label: 'Tool Box', checked: !win.el.classList.contains('pt-notools'), action: function () { win.el.classList.toggle('pt-notools'); } },
+          { label: 'Color Box', checked: !win.el.classList.contains('pt-nocolors'), action: function () { win.el.classList.toggle('pt-nocolors'); } },
+          { label: 'Status Bar', checked: !win.el.classList.contains('pt-nostatus'), action: function () { win.el.classList.toggle('pt-nostatus'); } },
+          '-',
+          { label: 'Zoom', items: [
+            { label: 'Normal Size', checked: st.zoom === 1, action: function () { st.zoom = 1; layout(); } },
+            { label: 'Large Size', checked: st.zoom === 4, action: function () { st.zoom = 4; layout(); } }
+          ] }
+        ]; } },
+        { label: 'Image', items: [
+          { label: 'Flip/Rotate...', key: 'Ctrl+R', action: flipDialog },
+          { label: 'Invert Colors', key: 'Ctrl+I', action: invert },
+          { label: 'Attributes...', key: 'Ctrl+E', action: attributes },
+          { label: 'Clear Image', key: 'Ctrl+Shft+N', action: clearImage }
+        ] },
+        { label: 'Colors', items: [{ label: 'Edit Colors...', action: editColors }] },
+        { label: 'Help', items: [
+          { label: 'Help Topics', action: APPS.helpTopics },
+          '-',
+          { label: 'About Citrouille Paint', action: function () {
+            dialog('About Citrouille Paint', 'Citrouille Paint' + '\n' + 'Citrouille Tarte 2000'); } }
+        ] }
+      ],
+      onClose: function (w) {
+        if (!st.dirty || w.closing) return;
+        w.closing = true;
+        guard(function () { st.dirty = false; WM.close(w); });
+        setTimeout(function () { w.closing = false; }, 0);
+        return false;
+      },
+      build: function (body) {
+        injectCss();
+        var wrapAll = el('div', 'pt-wrap', body);
+        wrapAll.tabIndex = 0;
+        wrapAll.addEventListener('keydown', keys);
+        wrapAll.addEventListener('mousedown', function () { setTimeout(function () { wrapAll.focus(); }, 0); });
+        var main = el('div', 'pt-main', wrapAll);
+        var tools = el('div', 'pt-tools', main);
+        var grid = el('div', 'pt-grid', tools);
+        TOOLS.forEach(function (t) {
+          var b = el('button', 'pt-tool', grid);
+          b.style.backgroundImage = 'url(' + GL + 'tool-' + t[0] + '.png)';
+          b.setAttribute('data-tip', t[1]);
+          b.onmousedown = function (e) { e.preventDefault(); setTool(t[0]); };
+          toolEls[t[0]] = b;
+        });
+        optsEl = el('div', 'pt-opts', tools);
+        area = el('div', 'pt-area', main);
+        wrap = el('div', 'pt-canvas', area);
+        cv = el('canvas', null, wrap); ov = el('canvas', 'pt-over', wrap);
+        cv.width = ov.width = 400; cv.height = ov.height = 300;
+        ctx = cv.getContext('2d', { willReadFrequently: true }); octx = ov.getContext('2d');
+        ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 400, 300);
+        ov.addEventListener('mousedown', down);
+        ov.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); });
+        ov.addEventListener('mousemove', function (e) { var q = pointOf(e); statusXY.textContent = q.x + ',' + q.y; });
+        ov.addEventListener('mouseleave', function () { statusXY.textContent = ''; });
+        var colors = el('div', 'pt-colors', wrapAll);
+        curBox = el('div', 'pt-cur', colors);
+        el('div', 'pt-bg', curBox); el('div', 'pt-fg', curBox);
+        var sws = el('div', 'pt-swatches', colors);
+        PALETTE.forEach(function (c) {
+          var sw = el('div', 'pt-sw', sws);
+          sw.style.background = c;
+          sw.onmousedown = function (e) { e.preventDefault(); if (e.button === 2) st.bg = c; else st.fg = c; paintColors(); };
+          sw.oncontextmenu = function (e) { e.preventDefault(); e.stopPropagation(); };
+        });
+        var sb = el('div', 'statusbar pt-status', wrapAll);
+        el('span', 'grow', sb, 'For Help, click Help Topics on the Help Menu.');
+        statusXY = el('span', 'pt-xy', sb, '');
+        setTool('pencil');
+        paintColors();
+        layout();
+      }
+    });
+    if (node) load(node, path);
+    return win;
+  }
+
+  /* ================= Taperlettre ================= */
+
+  /* Citrouille's word processor, in the cut-down form that comes with the system: a
+     toolbar, a format bar, a ruler, and a page that keeps fonts, bold, italic, underline,
+     alignment and bullets. Its documents are .doc files. */
+  var taperCount = 0;
+  var FONTS = [
+    { name: 'Tahoma', css: 'Citrouille UI', pt: 8 },
+    { name: 'Citrouille Mono', css: 'Citrouille Mono', pt: 9 }
+  ];
+
+  function taperlettre(node, path) {
+    taperCount++;
+    var id = 'taper:' + taperCount;
+    var st = { file: null, path: null, dirty: false, find: '' };
+    var ed, win, fontCombo, sizeCombo, saved = null;
+
+    function name() { return st.file ? st.file.name : 'Document'; }
+    function title() { WM.setTitle(win, name() + ' - Taperlettre'); }
+    function focusEd() { ed.focus(); if (saved) { var s = window.getSelection(); s.removeAllRanges(); s.addRange(saved); } }
+    function keepSel() {
+      var s = window.getSelection();
+      if (s.rangeCount && ed.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange();
+    }
+    function cmd(c, v) { focusEd(); document.execCommand(c, false, v == null ? null : v); st.dirty = true; keepSel(); }
+    function selectedText() { var s = window.getSelection(); return s.rangeCount && ed.contains(s.anchorNode) ? s.toString() : ''; }
+    function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
+    function clean(html) { return String(html).replace(/<\s*\/?\s*(script|iframe|object|embed|style)[^>]*>/gi, '').replace(/\son\w+="[^"]*"/gi, ''); }
+
+    function load(n, p) {
+      st.file = n; st.path = p; st.dirty = false;
+      var body = n && typeof n.body === 'string' ? n.body : '';
+      function lines(t) { return t.split(/\r?\n/).map(function (l) { return '<p>' + (esc(l) || '<br>') + '</p>'; }).join(''); }
+      /* a document of its own keeps its formatting; anything else opens as the text a
+         text editor would show, gibberish included */
+      if (!n) ed.innerHTML = '<p><br></p>';
+      else if (FS.extOf(n.name) !== 'doc') ed.innerHTML = lines(String(APPS.fileText(n))) || '<p><br></p>';
+      else if (n.rich) ed.innerHTML = clean(body) || '<p><br></p>';
+      else ed.innerHTML = body ? lines(body) : '<p><br></p>';
+      title();
+      ed.focus();
+    }
+    function save(after) {
+      if (!st.file || !st.path || !FS.resolve(st.path)) { saveAs(after); return; }
+      var plain = FS.extOf(st.file.name) !== 'doc';
+      st.file.body = plain ? ed.innerText.replace(/\n$/, '') : ed.innerHTML;
+      if (plain) delete st.file.rich; else st.file.rich = true;
+      st.file.size = Math.max(1, Math.ceil(st.file.body.length / 1024));
+      delete st.file.empty;
+      st.dirty = false;
+      EXPLORERS.refreshAll();
+      if (after) after();
+    }
+    function saveAs(after) {
+      APPS.fileDialog({
+        mode: 'save', path: st.path ? FS.parentPath(st.path) : null,
+        name: st.file ? st.file.name : 'Document.doc', exts: ['doc'], kind: 'Taperlettre Documents', defExt: 'doc',
+        onPick: function (existing, full) {
+          var nm = full.split('\\').pop(), dir = FS.parentPath(full), target = existing;
+          if (!target) {
+            target = FS.file(nm, FS.extOf(nm) || 'doc', 1, '');
+            if (!FS.add(dir, target)) { dialog('Save As', 'Cannot write to ' + dir + '.'); return; }
+          }
+          st.file = target; st.path = dir + '\\' + target.name;
+          save(after);
+          title();
+        }
+      });
+    }
+    function guard(go) {
+      if (!st.dirty) { go(); return; }
+      dialog('Taperlettre', 'Save changes to ' + name() + '?',
+             { buttons: ['Yes', 'No', 'Cancel'], onPick: function (a) {
+               if (a === 'Cancel') return;
+               if (a === 'No') { go(); return; }
+               save(go);
+             } });
+    }
+
+    function newDoc() { guard(function () { load(null, null); }); }
+    function openDoc() {
+      guard(function () {
+        APPS.fileDialog({ mode: 'open', path: st.path ? FS.parentPath(st.path) : null, exts: ['doc'],
+          kind: 'Taperlettre Documents', onPick: function (n, full) { load(n, full); } });
+      });
+    }
+    /* the machine's clipboard holds text, so what is cut or copied here pastes into
+       Notepad and back, and pasting brings in no formatting from elsewhere */
+    function cut() { var t = selectedText(); if (!t) return; APPS.setClip(t); cmd('delete'); }
+    function paste() { if (APPS.getClip()) cmd('insertText', APPS.getClip()); }
+
+    /* Find looks through the page's text from the caret on, and picks what it finds */
+    function findNext() {
+      if (!st.find) { findDialog(); return; }
+      var walker = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), nodes = [], t;
+      while ((t = walker.nextNode())) nodes.push(t);
+      var text = nodes.map(function (n) { return n.nodeValue; }).join('');
+      var s = window.getSelection(), from = 0;
+      if (s.rangeCount && ed.contains(s.focusNode)) {
+        var r = document.createRange(); r.setStart(ed, 0); r.setEnd(s.getRangeAt(0).endContainer, s.getRangeAt(0).endOffset);
+        from = r.toString().length;
+      }
+      var at = text.toLowerCase().indexOf(st.find.toLowerCase(), from);
+      if (at < 0) { dialog('Taperlettre', 'Taperlettre has finished searching the document.'); return; }
+      function locate(pos) {
+        for (var i = 0, acc = 0; i < nodes.length; i++) {
+          var len = nodes[i].nodeValue.length;
+          if (pos <= acc + len) return { n: nodes[i], o: pos - acc };
+          acc += len;
+        }
+        return { n: nodes[nodes.length - 1], o: nodes[nodes.length - 1].nodeValue.length };
+      }
+      var a = locate(at), b = locate(at + st.find.length), range = document.createRange();
+      range.setStart(a.n, a.o); range.setEnd(b.n, b.o);
+      ed.focus(); s.removeAllRanges(); s.addRange(range); keepSel();
+      if (a.n.parentNode && a.n.parentNode.scrollIntoView) a.n.parentNode.scrollIntoView({ block: 'nearest' });
+    }
+    function findDialog() {
+      var u = ui();
+      u.box('tlfind:' + id, 'Find', I + 'taper16.png', 330, 110, function (d, w) {
+        var f = u.field(selectedText() || st.find);
+        f.classList.add('sh-grow');
+        var go = u.button('Find Next', function () { st.find = f.value; findNext(); });
+        d.appendChild(u.row(u.text('Find what:'), f, go));
+        d.appendChild(u.btnRow(u.button('Cancel', function () { WM.close(w); })));
+        f.addEventListener('keydown', function (e) { if (e.key === 'Enter') go.click(); });
+        setTimeout(function () { f.focus(); f.select(); }, 20);
+      });
+    }
+    function dateDialog() {
+      var u = ui(), T = RUNDEAN.TODAY, now = RUNDEAN.now();
+      var forms = [RUNDEAN.format(T.year, T.month, T.day), RUNDEAN.formatLong(T.year, T.month, T.day),
+                   T.day + '/' + T.month + '/' + T.year, RUNDEAN.clock(now), clockText(now)];
+      u.box('tldate:' + id, 'Date and Time', I + 'clock16.png', 260, 220, function (d, w) {
+        var pick = 0;
+        d.appendChild(u.text('Available formats:'));
+        var l = u.listBox(forms.map(function (f) { return { label: f }; }), {
+          picked: 0, onPick: function (i) { pick = i; }, onOpen: function () { go(); } });
+        l.style.flex = '1 1 auto';
+        d.appendChild(l);
+        function go() { WM.close(w); cmd('insertText', forms[pick]); }
+        d.appendChild(u.btnRow(u.button('OK', go), u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+    function fontDialog() {
+      var u = ui();
+      u.box('tlfont:' + id, 'Font', I + 'taper16.png', 300, 230, function (d, w) {
+        var font = 0, style = 0, under = false;
+        var styles = ['Regular', 'Italic', 'Bold', 'Bold Italic'];
+        var cols = el('div', 'sh-row', d); cols.style.alignItems = 'flex-start';
+        var c1 = el('div', 'sh-grow', cols), c2 = el('div', 'sh-grow', cols);
+        c1.appendChild(u.text('Font:'));
+        var fl = u.listBox(FONTS.map(function (f) { return { label: f.name }; }), { picked: 0, onPick: function (i) { font = i; } });
+        fl.style.height = '80px'; c1.appendChild(fl);
+        c2.appendChild(u.text('Font style:'));
+        var sl = u.listBox(styles.map(function (s) { return { label: s }; }), { picked: 0, onPick: function (i) { style = i; } });
+        sl.style.height = '80px'; c2.appendChild(sl);
+        var ul = el('label', 'sh-row', d), cb = el('input', null, ul); cb.type = 'checkbox';
+        cb.onchange = function () { under = cb.checked; };
+        ul.appendChild(document.createTextNode('Underline'));
+        d.appendChild(u.btnRow(u.button('OK', function () {
+          WM.close(w);
+          cmd('fontName', FONTS[font].css);
+          var isB = document.queryCommandState('bold'), isI = document.queryCommandState('italic'), isU = document.queryCommandState('underline');
+          if (isB !== (style >= 2)) cmd('bold');
+          if (isI !== (style === 1 || style === 3)) cmd('italic');
+          if (isU !== under) cmd('underline');
+          syncBar();
+        }), u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+    function paragraphDialog() {
+      var u = ui();
+      u.box('tlpara:' + id, 'Paragraph', I + 'taper16.png', 260, 120, function (d, w) {
+        var al = u.combo([{ value: 'justifyLeft', label: 'Left' }, { value: 'justifyRight', label: 'Right' },
+                          { value: 'justifyCenter', label: 'Center' }], 'justifyLeft');
+        al.style.width = '120px';
+        d.appendChild(u.row(u.text('Alignment:'), al));
+        d.appendChild(u.btnRow(u.button('OK', function () { WM.close(w); cmd(al.value()); }),
+                               u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+    /* the format bar shows the font, size and styles where the caret is */
+    function syncBar() {
+      if (!fontCombo) return;
+      var f = String(document.queryCommandValue('fontName') || '').replace(/["']/g, '');
+      var hit = FONTS.filter(function (x) { return f.indexOf(x.css) >= 0; })[0] || FONTS[0];
+      fontCombo.set(hit.name);
+      sizeCombo.setOptions([{ value: hit.pt, label: String(hit.pt) }], hit.pt);
+      ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'insertUnorderedList'].forEach(function (c) {
+        var b = win.el.querySelector('[data-cmd="' + c + '"]');
+        if (b) b.classList.toggle('on', document.queryCommandState(c));
+      });
+    }
+
+    win = WM.open({
+      id: id, app: 'taperlettre', title: 'Document - Taperlettre', icon: I + 'taper16.png',
+      width: 580, height: 420, minWidth: 320, minHeight: 220,
+      menu: [
+        { label: 'File', items: [
+          { label: 'New', key: 'Ctrl+N', action: newDoc },
+          { label: 'Open...', key: 'Ctrl+O', action: openDoc },
+          { label: 'Save', key: 'Ctrl+S', action: function () { save(); } },
+          { label: 'Save As...', action: function () { saveAs(); } },
+          '-',
+          { label: 'Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Taperlettre'); } },
+          { label: 'Page Setup...', action: function () { APPS.noPrinter('Taperlettre'); } },
+          '-',
+          { label: 'Exit', action: function () { WM.close(win); } }
+        ] },
+        { label: 'Edit', items: function () { var some = !!selectedText(); return [
+          { label: 'Undo', key: 'Ctrl+Z', action: function () { cmd('undo'); } },
+          '-',
+          { label: 'Cut', key: 'Ctrl+X', disabled: !some, action: cut },
+          { label: 'Copy', key: 'Ctrl+C', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
+          { label: 'Paste', key: 'Ctrl+V', disabled: !APPS.getClip(), action: paste },
+          { label: 'Clear', key: 'Del', disabled: !some, action: function () { cmd('delete'); } },
+          { label: 'Select All', key: 'Ctrl+A', action: function () { cmd('selectAll'); } },
+          '-',
+          { label: 'Find...', key: 'Ctrl+F', action: findDialog },
+          { label: 'Find Next', key: 'F3', action: findNext }
+        ]; } },
+        { label: 'View', items: function () {
+          function bar(cls, label) {
+            return { label: label, checked: !win.el.classList.contains(cls), action: function () { win.el.classList.toggle(cls); } };
+          }
+          return [bar('tl-notool', 'Toolbar'), bar('tl-nofmt', 'Format Bar'), bar('tl-noruler', 'Ruler'), bar('tl-nostatus', 'Status Bar')];
+        } },
+        { label: 'Insert', items: [{ label: 'Date and Time...', action: dateDialog }] },
+        { label: 'Format', items: function () { return [
+          { label: 'Font...', action: fontDialog },
+          { label: 'Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
+            action: function () { cmd('insertUnorderedList'); syncBar(); } },
+          { label: 'Paragraph...', action: paragraphDialog }
+        ]; } },
+        { label: 'Help', items: [
+          { label: 'Help Topics', action: APPS.helpTopics },
+          '-',
+          { label: 'About Taperlettre', action: function () {
+            dialog('About Taperlettre', 'Taperlettre' + '\n' + 'Citrouille Corporation'); } }
+        ] }
+      ],
+      onClose: function (w) {
+        if (!st.dirty || w.closing) return;
+        w.closing = true;
+        guard(function () { st.dirty = false; WM.close(w); });
+        setTimeout(function () { w.closing = false; }, 0);
+        return false;
+      },
+      build: function (body, w0) {
+        injectCss();
+        var wrap = el('div', 'tl-wrap', body);
+        function tbar(cls) { return el('div', 'tl-bar ' + cls, wrap); }
+        function btn(host, icon, tip, fn, cmdName) {
+          var b = el('button', 'tl-btn', host);
+          b.style.backgroundImage = 'url(' + icon + ')';
+          b.setAttribute('data-tip', tip);
+          if (cmdName) b.setAttribute('data-cmd', cmdName);
+          b.onmousedown = function (e) { e.preventDefault(); };
+          b.onclick = fn;
+          return b;
+        }
+        function sep(host) { el('span', 'tl-sep', host); }
+        var tb = tbar('tl-tools');
+        btn(tb, I + 'file16.png', 'New', newDoc);
+        btn(tb, I + 'folder-open16.png', 'Open', openDoc);
+        btn(tb, GL + 'tp-save.png', 'Save', function () { save(); });
+        sep(tb);
+        btn(tb, I + 'printer16.png', 'Print', function () { APPS.noPrinter('Taperlettre'); });
+        btn(tb, I + 'search16.png', 'Find', findDialog);
+        sep(tb);
+        btn(tb, GL + 'tp-cut.png', 'Cut', cut);
+        btn(tb, GL + 'tp-copy.png', 'Copy', function () { APPS.setClip(selectedText()); });
+        btn(tb, GL + 'tp-paste.png', 'Paste', paste);
+        btn(tb, GL + 'tp-undo.png', 'Undo', function () { cmd('undo'); });
+        sep(tb);
+        btn(tb, I + 'clock16.png', 'Date/Time', dateDialog);
+
+        var fb = tbar('tl-fmt');
+        fontCombo = ui().combo(FONTS.map(function (f) { return { value: f.name, label: f.name }; }), 'Tahoma', function (v) {
+          var f = FONTS.filter(function (x) { return x.name === v; })[0];
+          cmd('fontName', f.css); syncBar();
+        });
+        fontCombo.classList.add('tl-font');
+        fb.appendChild(fontCombo);
+        sizeCombo = ui().combo([{ value: 8, label: '8' }], 8);
+        sizeCombo.classList.add('tl-size');
+        fb.appendChild(sizeCombo);
+        sep(fb);
+        btn(fb, GL + 'tp-bold.png', 'Bold', function () { cmd('bold'); syncBar(); }, 'bold');
+        btn(fb, GL + 'tp-italic.png', 'Italic', function () { cmd('italic'); syncBar(); }, 'italic');
+        btn(fb, GL + 'tp-underline.png', 'Underline', function () { cmd('underline'); syncBar(); }, 'underline');
+        sep(fb);
+        btn(fb, GL + 'tp-left.png', 'Align Left', function () { cmd('justifyLeft'); syncBar(); }, 'justifyLeft');
+        btn(fb, GL + 'tp-center.png', 'Center', function () { cmd('justifyCenter'); syncBar(); }, 'justifyCenter');
+        btn(fb, GL + 'tp-right.png', 'Align Right', function () { cmd('justifyRight'); syncBar(); }, 'justifyRight');
+        btn(fb, GL + 'tp-bullets.png', 'Bullets', function () { cmd('insertUnorderedList'); syncBar(); }, 'insertUnorderedList');
+
+        var ruler = el('div', 'tl-ruler', wrap);
+        var marks = el('div', 'tl-marks', ruler);
+        for (var n = 1; n <= 7; n++) { var m = el('span', null, marks, String(n)); m.style.left = (n * 72 - 3) + 'px'; }
+
+        var page = el('div', 'tl-page', wrap);
+        ed = el('div', 'tl-edit', page);
+        ed.contentEditable = 'true';
+        ed.spellcheck = false;
+        ed.innerHTML = '<p><br></p>';
+        document.execCommand('defaultParagraphSeparator', false, 'p');
+        ed.addEventListener('input', function () { st.dirty = true; });
+        ed.addEventListener('keydown', function (e) {
+          e.stopPropagation();
+          var k = e.key;
+          if (k === 'F1') { e.preventDefault(); APPS.helpTopics(); return; }
+          if (k === 'F3') { e.preventDefault(); findNext(); return; }
+          if (!e.ctrlKey || e.altKey || e.shiftKey) return;
+          var fn = { n: newDoc, o: openDoc, s: function () { save(); }, p: function () { APPS.noPrinter('Taperlettre'); },
+                     f: findDialog, x: cut, c: function () { APPS.setClip(selectedText()); }, v: paste }[k.toLowerCase()];
+          if (!fn) return;
+          e.preventDefault();
+          keepSel();
+          fn();
+        });
+        ['keyup', 'mouseup'].forEach(function (ev) { ed.addEventListener(ev, function () { keepSel(); syncBar(); }); });
+        /* right-clicking the page gives the page's own menu */
+        ed.addEventListener('contextmenu', function (e) {
+          e.preventDefault(); e.stopPropagation();
+          keepSel();
+          var some = !!selectedText();
+          var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
+          Menu.show(Math.round((e.clientX - sr.left) / k), Math.round((e.clientY - sr.top) / k), [
+            { label: 'Cut', disabled: !some, action: cut },
+            { label: 'Copy', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
+            { label: 'Paste', disabled: !APPS.getClip(), action: paste },
+            '-',
+            { label: 'Font...', action: fontDialog },
+            { label: 'Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
+              action: function () { cmd('insertUnorderedList'); syncBar(); } },
+            { label: 'Paragraph...', action: paragraphDialog }
+          ]);
+        });
+        var sb = el('div', 'statusbar tl-status', wrap);
+        el('span', 'grow', sb, 'For Help, press F1');
+        setTimeout(function () { ed.focus(); }, 20);
+      }
+    });
+    if (node) load(node, path);
+    return win;
+  }
+
+  /* ================= the look ================= */
+
+  function injectCss() {
+    if (document.getElementById('acc-css')) return;
+    var s = document.createElement('style');
+    s.id = 'acc-css';
+    var sunken = 'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8;';
+    var raised = 'box-shadow:inset -1px -1px 0 #404040,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080;';
+    s.textContent =
+      /* Calculator */
+      '.calc-wrap{position:absolute;inset:0;padding:6px 8px;background:#D4D0C8;display:flex;flex-direction:column;gap:5px;outline:none}' +
+      '.calc-disp{height:21px;line-height:17px;padding:2px 6px;text-align:right;background:#fff;white-space:nowrap;overflow:hidden;' + sunken + '}' +
+      '.calc-row{display:flex;gap:4px;align-items:stretch}' +
+      '.calc-mem{flex:0 0 36px;height:29px;margin-right:5px;text-align:center;line-height:27px;' + sunken + '}' +
+      '.calc-wide{flex:1 1 auto;display:flex;gap:4px}' +
+      'button.w2k.calc-btn{min-width:0;flex:0 0 36px;height:29px;padding:0}' +
+      '.calc-wide button.w2k.calc-btn{flex:1 1 0}' +
+      'button.w2k.calc-btn.calc-m{margin-right:5px}' +
+      '.calc-btn.red{color:#FF0000}.calc-btn.blue{color:#0000FF}' +
+      /* Command Prompt */
+      '.cmd-body{position:absolute;inset:0;background:#000;color:#C0C0C0;font-family:"Citrouille Mono",monospace;' +
+        'font-size:12px;line-height:14px;padding:0 2px;white-space:pre-wrap;word-break:break-all;overflow-y:scroll;outline:none;cursor:default}' +
+      '.cmd-caret{animation:cmdblink 1.06s steps(1) infinite}' +
+      '@keyframes cmdblink{50%{visibility:hidden}}' +
+      /* Citrouille Paint */
+      '.pt-wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:#D4D0C8;outline:none}' +
+      '.pt-main{flex:1 1 auto;min-height:0;display:flex}' +
+      '.pt-tools{flex:0 0 56px;display:flex;flex-direction:column;align-items:center;padding:2px 0}' +
+      '.pt-grid{display:grid;grid-template-columns:25px 25px}' +
+      '.pt-tool{width:25px;height:25px;border:0;padding:0;cursor:default;background:#D4D0C8 no-repeat 4px 4px;' + raised + '}' +
+      '.pt-tool.on{background-color:#E8E8E8;background-position:5px 5px;box-shadow:inset 1px 1px 0 #404040,inset 2px 2px 0 #808080,inset -1px -1px 0 #fff}' +
+      '.pt-opts{width:42px;height:66px;margin-top:6px;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:3px 0;' + sunken + '}' +
+      '.pt-opt{width:34px;height:12px;display:flex;align-items:center;justify-content:center;cursor:default}' +
+      '.pt-opt i{background:#000;display:block}' +
+      '.pt-opt.on{background:#0A246A}.pt-opt.on i{background:#fff}' +
+      '.pt-area{flex:1 1 auto;min-width:0;position:relative;overflow:auto;background:#808080;' + sunken + '}' +
+      '.pt-canvas{position:absolute;left:4px;top:4px}' +
+      '.pt-canvas canvas{position:absolute;left:0;top:0;image-rendering:pixelated}' +
+      '.pt-colors{flex:0 0 auto;display:flex;gap:6px;padding:4px 4px 2px}' +
+      '.pt-cur{position:relative;width:32px;height:32px;background:#fff;' + sunken + '}' +
+      '.pt-cur div{position:absolute;width:13px;height:13px;box-shadow:0 0 0 1px #808080,1px 1px 0 1px #fff}' +
+      '.pt-fg{left:6px;top:6px}.pt-bg{left:13px;top:13px}' +
+      '.pt-swatches{display:grid;grid-template-columns:repeat(14,16px)}' +
+      '.pt-sw{width:16px;height:16px;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff,inset 2px 2px 0 #404040;cursor:default}' +
+      '.pt-basic{display:grid;grid-template-columns:repeat(9,18px);gap:2px}' +
+      '.pt-basic .pt-sw{width:18px;height:14px}' +
+      '.pt-xy{width:90px}' +
+      '.pt-notools .pt-tools,.pt-nocolors .pt-colors,.pt-nostatus .pt-status{display:none}' +
+      /* Taperlettre */
+      '.tl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:#D4D0C8}' +
+      '.tl-bar{flex:0 0 26px;display:flex;align-items:center;gap:0;padding:0 2px;border-bottom:1px solid #808080;box-shadow:0 1px 0 #fff}' +
+      '.tl-btn{width:23px;height:22px;border:0;padding:0;cursor:default;background:transparent no-repeat 3px 3px}' +
+      '.tl-btn:hover{box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080}' +
+      '.tl-btn:active,.tl-btn.on{box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff;background-position:4px 4px}' +
+      '.tl-btn.on{background-color:#E8E8E8}' +
+      '.tl-sep{flex:0 0 2px;height:20px;margin:0 4px;box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
+      '.tl-fmt .sh-combo{margin-right:4px}' +
+      '.tl-font{width:140px}.tl-size{width:44px}' +
+      '.tl-ruler{flex:0 0 20px;position:relative;margin:2px 2px 0;background:#fff;' + sunken + '}' +
+      '.tl-marks{position:absolute;left:8px;right:4px;top:3px;bottom:3px;' +
+        'background:repeating-linear-gradient(to right,#000 0 1px,transparent 1px 9px) 0 100%/100% 3px no-repeat}' +
+      '.tl-marks span{position:absolute;top:-1px;line-height:12px}' +
+      '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;' + sunken + '}' +
+      '.tl-edit{min-height:100%;padding:4px 8px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
+      '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding-left:24px}' +
+      '.tl-notool .tl-tools,.tl-nofmt .tl-fmt,.tl-noruler .tl-ruler,.tl-nostatus .tl-status{display:none}';
+    document.head.appendChild(s);
+  }
+
+  /* ================= the programs list ================= */
+
+  var R = APPS.registry;
+  R.calculator = {
+    label: 'Calculator', icon: I + 'calc32.png', icon16: I + 'calc16.png',
+    exe: 'calc.exe', size: 92, system: true, group: 'Accessories',
+    comment: 'Performs basic arithmetic tasks with an on-screen calculator',
+    run: function () { return calculator(); }
+  };
+  R.cmd = {
+    label: 'Command Prompt', icon: I + 'cmd32.png', icon16: I + 'cmd16.png',
+    exe: 'cmd.exe', size: 232, system: true, group: 'Accessories',
+    comment: 'Performs text-based (command-line) functions',
+    run: function (node, path) { return cmdPrompt(node, path); }
+  };
+  R.paint = {
+    label: 'Citrouille Paint', icon: I + 'paint32.png', icon16: I + 'paint16.png',
+    exe: 'citpaint.exe', size: 340, system: true, group: 'Accessories',
+    comment: 'Creates and edits drawings',
+    run: function (node, path) { return paint(node, path); }
+  };
+  /* not part of the shell, so it is installed under Program Files like any program */
+  R.taperlettre = {
+    label: 'Taperlettre', icon: I + 'taper32.png', icon16: I + 'taper16.png',
+    exe: 'taperlettre.exe', size: 196, group: 'Accessories',
+    comment: 'Creates and edits text documents with complex formatting',
+    run: function (node, path) { return taperlettre(node, path); }
+  };
+
+  return { calculator: calculator, cmdPrompt: cmdPrompt, paint: paint, taperlettre: taperlettre };
+})();

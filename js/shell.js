@@ -41,10 +41,11 @@ var SHELL = (function () {
   function programsFor(node) {
     var ext = FS.extOf(node.name), out = [];
     var own = FS.openerFor(node);
-    if (own) out.push(own);
-    if (TEXT.indexOf(ext) >= 0 && out.indexOf('notepad') < 0) out.push('notepad');
-    if (PICTURES.indexOf(ext) >= 0 && out.indexOf('imageview') < 0) out.push('imageview');
-    if (SOUNDS.indexOf(ext) >= 0 && out.indexOf('sound') < 0) out.push('sound');
+    if (own && own !== 'cmd') out.push(own);
+    function offer(id) { if (APPS.registry[id] && out.indexOf(id) < 0) out.push(id); }
+    if (TEXT.indexOf(ext) >= 0) { offer('notepad'); offer('taperlettre'); }
+    if (PICTURES.indexOf(ext) >= 0) { offer('imageview'); offer('paint'); }
+    if (SOUNDS.indexOf(ext) >= 0) offer('sound');
     return out;
   }
 
@@ -145,6 +146,14 @@ var SHELL = (function () {
           APPS.run('sound', node, path, { noPlay: true }); } });
       } else if (FS.openerFor(node)) {
         add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+        /* Edit opens a picture in Paint and a batch file in Notepad, where Open shows the
+           picture or runs the batch file */
+        if (PICTURES.indexOf(ext) >= 0 && APPS.registry.paint) {
+          add({ label: 'Edit', disabled: !one, action: function () { APPS.run('paint', node, path); } });
+        }
+        if (ext === 'bat') {
+          add({ label: 'Edit', disabled: !one, action: function () { APPS.run('notepad', node, path); } });
+        }
       } else {
         /* a type nothing is set to open: the default is to ask */
         add({ label: 'Open With...', bold: true, disabled: !one,
@@ -570,7 +579,8 @@ var SHELL = (function () {
   /* The Open With box: every program that opens documents, the ones that suit the type
      first, and whether to make the choice stick. */
   function chooseProgram(node, path) {
-    var ids = ['notepad', 'imageview', 'sound'].filter(function (id) { return APPS.registry[id]; });
+    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound'].filter(function (id) {
+      return APPS.registry[id]; });
     var ext = FS.extOf(node.name);
     var pick = Math.max(0, ids.indexOf(programsFor(node)[0]));
     box('openwith', 'Open With', ICON + 'file16.png', 300, 300, function (d, win) {

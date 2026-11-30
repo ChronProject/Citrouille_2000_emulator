@@ -36,6 +36,16 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   satisfied number to chord. Three difficulties.
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad.
+- **Calculator**: the standard calculator, with memory, percent, square root, reciprocal
+  and keyboard entry.
+- **Command Prompt**: DIR, CD, COPY, MOVE, DEL, REN, MD, RD, TYPE, ECHO, SET, PATH, START
+  and the other everyday commands, on the machine's own disks. Typing the name of a
+  program or a document opens it, and a `.bat` file runs line by line.
+- **Citrouille Paint**: pencil, brush, airbrush, eraser, fill, pick colour, magnifier,
+  line, rectangle and ellipse, all drawn without smoothing; flip, rotate, invert and
+  resize; saves `.bmp` files and sets the wallpaper.
+- **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, italic,
+  underline, alignment, bullets, Find and Insert Date and Time.
 - **Good Mail**: three-message inbox.
 - **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.
 
@@ -66,6 +76,7 @@ rewritten on every build.
 | What you put in | What the machine does with it |
 | --- | --- |
 | a text file: `.txt` `.ini` `.bat` `.log` `.inf` | copies the text in, so Notepad opens it |
+| a `.doc` written as text, plain or with tags such as `<b>` and `<p>` | copies it in, so Taperlettre opens it with its formatting |
 | a picture: `.bmp` `.png` `.gif` `.jpg` | opens it in Image Viewer, straight from `drive\` |
 | a sound: `.wav` `.mp3` | plays it in Sound, straight from `drive\` |
 | a non-text file containing only a line like `size: 88 KB` | a placeholder: it is listed as an 88 KB file and opens the way a real one would (gibberish in Notepad for a `.doc`, "No preview available" for a picture) |
@@ -159,6 +170,8 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/finder32.png` | the supplied 16px Finder icon at an exact 2x, which is lossless for pixel art |
 | `assets/icons/desktop16.png`, `taskmgr16.png`, `taskmgr32.png`, `clock16.png`, `volctl16.png`, `multimedia16.png`, `multimedia32.png`, `search16.png`, `search32.png`, `folder-open16.png`, `sm-run16.png` | copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`desktop-4`, `computer_taskmgr-1` and `-0`, `clock-0`, `mixer_sound-1`, `multimedia-5` and `-0`, `search_file-2` and `-1`, `directory_open_cool-4`, `application_hourglass_small-5`) |
 | `assets/ui/check.png`, `check-dis.png`, `radio.png`, `radio-on.png` | the check mark and option button faces, drawn pixel by pixel so no browser control shows inside the machine |
+| `assets/icons/calc16.png`, `calc32.png`, `cmd16.png`, `cmd32.png`, `paint16.png`, `paint32.png`, `taper16.png`, `taper32.png`, `file-doc16.png`, `file-doc32.png`, `printer16.png` | copied unchanged from the same Windows 98 icon pack (`calculator-1` and `-0`, `console_prompt-1` and `-0`, `paint_old-1` and `-0`, `write_wordpad-1` and `-0`, `write_file-1` and `-0`, `printer-4`) |
+| `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons and the glyphs on Taperlettre's toolbar and format bar, drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 

@@ -14,6 +14,8 @@
 #   any other file                          listed at its real size; pictures and sounds
 #                                           are opened straight from drive\
 #   a .wav or .mp3                          also has its format read, for Sound's Properties
+#   a .doc that is text, plain or with simple tags like <b> and <p>
+#                                           its text is copied in, so Taperlettre opens it
 # desktop.ini, Thumbs.db, .gitkeep and hidden or system files are skipped. Google Drive puts a
 # desktop.ini in every folder, so they would otherwise turn up everywhere.
 
@@ -113,7 +115,18 @@ function Read-Folder($dir, $rel) {
 
         $ext = Get-Ext $item.Name
         $node = [ordered]@{ name = $item.Name; size = (Get-Kb $item.Length) }
-        if ($TEXT -contains $ext) {
+        $isDocText = $false
+        if ($ext -eq 'doc' -and $item.Length -lt 1048576) {
+            # A Taperlettre document can be written as text: plain, or marked up with simple
+            # tags such as <b> and <p>. A placeholder line or real binary bytes are not.
+            $bytes = [IO.File]::ReadAllBytes($item.FullName)
+            $raw = [IO.File]::ReadAllText($item.FullName, $utf8)
+            if (($bytes -notcontains 0) -and ($raw -notmatch $PLACEHOLDER)) { $isDocText = $true }
+        }
+        if ($isDocText) {
+            $node.text = $raw
+            if ($raw -match '<[a-zA-Z]') { $node.rich = $true }
+        } elseif ($TEXT -contains $ext) {
             $node.text = [IO.File]::ReadAllText($item.FullName, $utf8)
         } else {
             $fake = $null

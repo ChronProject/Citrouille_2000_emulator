@@ -339,6 +339,8 @@ var APPS = (function () {
             '-',
             { label: 'Bitmap Image', icon: ICON + 'file-image16.png',
               action: function () { newItem('bmp'); } },
+            { label: 'Taperlettre Document', icon: ICON + 'file-doc16.png',
+              action: function () { newItem('doc'); } },
             { label: 'Text Document', icon: ICON + 'file-text16.png',
               action: function () { newItem('txt'); } },
             { label: 'Wave Sound', icon: ICON + 'file-sound16.png',
@@ -1151,11 +1153,13 @@ var APPS = (function () {
     return out.join('\r\n');
   }
 
-  /* the text a file shows when it is opened as text */
+  /* The text a file shows when it is opened as text. A document saved by a word
+     processor is still bytes rather than text, even with words in it, so Notepad shows
+     it as gibberish either way. */
   function fileText(node) {
     if (!node) return '';
-    if (typeof node.body === 'string' && node.body.length) return node.body;
     if (FS.isBinary(node)) return mojibake(node);
+    if (typeof node.body === 'string' && node.body.length) return node.body;
     return '';
   }
 
@@ -2511,7 +2515,7 @@ var APPS = (function () {
   return {
     registry: registry, run: run, listBy: listBy,
     dialog: dialog, explorer: explorer, explore: explore, openNode: openNode, infoTip: infoTip,
-    fileDialog: fileDialog, noPrinter: noPrinter, helpTopics: helpTopics,
+    fileDialog: fileDialog, noPrinter: noPrinter, helpTopics: helpTopics, fileText: fileText,
     /* the machine's own clipboard for text, shared by Notepad and every text box */
     getClip: function () { return padClip; },
     setClip: function (s) { padClip = String(s || ''); }

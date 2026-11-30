@@ -35,6 +35,7 @@ var FS = (function () {
       var f = file(n.name, extOf(n.name), n.size, n.text);
       if (n.src) f.src = urlOf(n.src);
       if (n.wave) f.wave = n.wave;          /* a sound's format, for Sound's Properties */
+      if (n.rich) f.rich = true;            /* a document whose text is marked up, for Taperlettre */
       return f;
     });
   }
@@ -267,6 +268,7 @@ var FS = (function () {
   var NEW_KINDS = {
     folder: function () { return folder('New Folder'); },
     txt: function () { return file('New Text Document.txt', 'txt', 0, ''); },
+    doc: function () { var f = file('New Taperlettre Document.doc', 'doc', 1, ''); f.rich = true; return f; },
     bmp: function () { var f = file('New Bitmap Image.bmp', 'bmp', 0); f.empty = true; return f; },
     wav: function () { var f = file('New Wave Sound.wav', 'wav', 1); f.empty = true; return f; }
   };
@@ -526,8 +528,9 @@ var FS = (function () {
      ever a resampled copy of the other: both are the real artwork at that size. */
   var ASSOC = {
     txt:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Text Document',          open: 'notepad' },
-    doc:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Document',               open: 'notepad', binary: true },
-    bat:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'MS-DOS Batch File',      open: 'notepad' },
+    doc:  { icon: I + 'file-doc16.png',   big: I + 'file-doc32.png',   type: 'Taperlettre Document',   open: 'taperlettre', binary: true },
+    /* a batch file runs when opened, in Command Prompt; Edit opens it in Notepad */
+    bat:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'MS-DOS Batch File',      open: 'cmd' },
     ini:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Configuration Settings', open: 'notepad' },
     log:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Text Document',          open: 'notepad' },
     inf:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Setup Information',      open: 'notepad' },

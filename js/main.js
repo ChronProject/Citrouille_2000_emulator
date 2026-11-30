@@ -467,6 +467,7 @@
             SHELL.newShortcut(FS.DESKTOP); } },
           '-',
           { label: 'Bitmap Image', icon: ICON16 + 'file-image16.png', action: newOne('bmp') },
+          { label: 'Taperlettre Document', icon: ICON16 + 'file-doc16.png', action: newOne('doc') },
           { label: 'Text Document', icon: ICON16 + 'file-text16.png', action: newOne('txt') },
           { label: 'Wave Sound', icon: ICON16 + 'file-sound16.png', action: newOne('wav') }
         ] },
