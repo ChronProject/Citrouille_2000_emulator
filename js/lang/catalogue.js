@@ -114,7 +114,7 @@ var LANG_CATALOGUE = [
   "Rotate by angle 180°", // accessories.js:1166
   "Rotate by angle 270°", // accessories.js:1166
   "Attributes", // accessories.js:1178
-  "Width:", // accessories.js:1181 cpanel.js:487
+  "Width:", // accessories.js:1181 cpanel.js:503
   "Height:", // accessories.js:1181
   "Units: Pixels", // accessories.js:1182
   "Please enter a whole number between 1 and 2000.", // accessories.js:1186
@@ -185,7 +185,7 @@ var LANG_CATALOGUE = [
   "Create from File", // accessories.js:1568
   "Object Type:", // accessories.js:1572
   "File:", // accessories.js:1578
-  "Browse...", // accessories.js:1582 cpanel.js:947 cpanel2.js:242
+  "Browse...", // accessories.js:1582 cpanel.js:963 cpanel2.js:242
   "Link", // accessories.js:1590
   "Display As Icon", // accessories.js:1599
   "Result", // accessories.js:1603
@@ -212,16 +212,16 @@ var LANG_CATALOGUE = [
   "Cunaric", // accessories.js:1977 accessories.js:2167
   "Bold", // accessories.js:1977 accessories.js:2166 apps.js:1792
   "Bold Cunaric", // accessories.js:1977
-  "Font:", // accessories.js:2007 apps.js:1830 cpanel.js:1576
+  "Font:", // accessories.js:2007 apps.js:1830 cpanel.js:1592
   "Font style:", // accessories.js:2010 apps.js:1830
-  "Size:", // accessories.js:2011 apps.js:1830 cpanel.js:1573
+  "Size:", // accessories.js:2011 apps.js:1830 cpanel.js:1589
   "Underline", // accessories.js:2016 accessories.js:2168
   "Size must be a number.", // accessories.js:2020
   "Size must be between 1 and 1638 points.", // accessories.js:2020
   "Paragraph", // accessories.js:2038
-  "Left", // accessories.js:2039 cpanel.js:899
-  "Right", // accessories.js:2039 cpanel.js:898
-  "Centre", // accessories.js:2040 accessories.js:2171 shell.js:1693
+  "Left", // accessories.js:2039 cpanel.js:915
+  "Right", // accessories.js:2039 cpanel.js:914
+  "Centre", // accessories.js:2040 accessories.js:2171 shell.js:1740
   "Alignment:", // accessories.js:2042
   "Document - Taperlettre", // accessories.js:2064
   "Page Set&up...", // accessories.js:2074
@@ -252,10 +252,10 @@ var LANG_CATALOGUE = [
   "Save", // accessories.js:2137 apps.js:2590 wm.js:450
   "Print", // accessories.js:2139 cpanel2.js:909 cpanel2.js:942
   "Cut", // accessories.js:2142
-  "Copy", // accessories.js:2143 cpanel.js:1343 fs.js:417
+  "Copy", // accessories.js:2143 cpanel.js:1359 fs.js:417
   "Paste", // accessories.js:2144
   "Undo", // accessories.js:2145
-  "Date/Time", // accessories.js:2147 shell.js:1929
+  "Date/Time", // accessories.js:2147 shell.js:1976
   "Align Left", // accessories.js:2170
   "Align Right", // accessories.js:2172
   "Bullets", // accessories.js:2173
@@ -266,8 +266,8 @@ var LANG_CATALOGUE = [
   "Creates and edits drawings", // accessories.js:2385
   "Creates and edits text documents with complex formatting", // accessories.js:2392
   "Before you can set up a page or print a document, you need to install a printer.", // apps.js:39
-  "Problem with Shortcut", // apps.js:63 apps.js:85 shell.js:734
-  "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:86 shell.js:734
+  "Problem with Shortcut", // apps.js:63 apps.js:85 shell.js:781
+  "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:86 shell.js:781
   "Citrouille", // apps.js:94 apps.js:115 apps.js:190
   "No program is associated with \"{0}\".", // apps.js:94
   "Description: {0}", // apps.js:109
@@ -275,7 +275,7 @@ var LANG_CATALOGUE = [
   "Size: {0} KB", // apps.js:109 apps.js:121 apps.js:683
   "Location: {0}", // apps.js:115 apps.js:119 apps.js:683
   "My Computer", // apps.js:119 apps.js:159 apps.js:235
-  "Type: {0}", // apps.js:121 shell.js:590
+  "Type: {0}", // apps.js:121 shell.js:637
   "3½-Inch Floppy Disk", // apps.js:126 cpanel2.js:494
   "Compact Disc", // apps.js:127
   "Local Disk", // apps.js:128 cpanel2.js:494
@@ -315,12 +315,12 @@ var LANG_CATALOGUE = [
   "Create &Shortcut", // apps.js:403 cpanel2.js:683 cpanel2.js:989
   "Rena&me", // apps.js:407 cpanel2.js:991 shell.js:118
   "P&roperties", // apps.js:411 apps.js:727 apps.js:1190
-  "&Close", // apps.js:413 shell.js:990 wm.js:310
-  "Select &All", // apps.js:429 apps.js:1957 shell.js:790
+  "&Close", // apps.js:413 shell.js:1037 wm.js:310
+  "Select &All", // apps.js:429 apps.js:1957 shell.js:837
   "&Invert Selection", // apps.js:430
   "&About Citrouille Explorer", // apps.js:438
   "About Citrouille Explorer", // apps.js:439
-  "Citrouille Explorer", // apps.js:440 shell.js:1408
+  "Citrouille Explorer", // apps.js:440 shell.js:1455
   "This product is licensed to:", // apps.js:440
   "Confirm File Delete", // apps.js:512 apps.js:571 cpanel2.js:1117
   "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:539
@@ -335,22 +335,22 @@ var LANG_CATALOGUE = [
   "Origin: {0}", // apps.js:692
   "{0} Properties", // apps.js:694 apps.js:703 apps.js:2192
   "Type: {0}{1}{2}{3}", // apps.js:695
-  "Target: {0}", // apps.js:697 shell.js:593
+  "Target: {0}", // apps.js:697 shell.js:640
   "Type: File Folder", // apps.js:705
   "Contains: {0} item(s)", // apps.js:705 main.js:310
-  "My Documents", // apps.js:762 cpanel.js:1591 shell.js:242
+  "My Documents", // apps.js:762 cpanel.js:1607 shell.js:242
   "Control Panel", // apps.js:769 apps.js:911 fs.js:95
-  "Desktop", // apps.js:816 cpanel.js:1456 cpanel.js:1552
+  "Desktop", // apps.js:816 cpanel.js:1472 cpanel.js:1568
   "System Folder", // apps.js:912 fs.js:837
   "{0} object(s){1}", // apps.js:1047
-  "Name", // apps.js:1056 cpanel.js:836 cpanel.js:1258
-  "Size", // apps.js:1056 cpanel.js:1258 cpanel2.js:175
-  "Type", // apps.js:1056 cpanel.js:836 cpanel.js:1258
+  "Name", // apps.js:1056 cpanel.js:852 cpanel.js:1274
+  "Size", // apps.js:1056 cpanel.js:1274 cpanel2.js:175
+  "Type", // apps.js:1056 cpanel.js:852 cpanel.js:1274
   "R&efresh", // apps.js:1181 apps.js:1204 main.js:633
   "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:638
   "&Customise This Folder...", // apps.js:1214
-  "Rename", // apps.js:1256 cpanel.js:1343 cpanel2.js:997
-  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:461 shell.js:755
+  "Rename", // apps.js:1256 cpanel.js:1359 cpanel2.js:997
+  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:461 shell.js:802
   "Untitled", // apps.js:1460 apps.js:1568 apps.js:1598
   "{0} - Notepad", // apps.js:1460 apps.js:1571
   "&About Notepad", // apps.js:1471
@@ -384,7 +384,7 @@ var LANG_CATALOGUE = [
   "Position:  {0}", // apps.js:2090
   "Length:  {0}", // apps.js:2091
   "&Revert...", // apps.js:2104
-  "Sounds", // apps.js:2127 apps.js:2147 shell.js:1417
+  "Sounds", // apps.js:2127 apps.js:2147 shell.js:1464
   "Cannot open {0}.", // apps.js:2130 apps.js:2374
   "It is not a sound file.", // apps.js:2130
   "Untitled.{0}", // apps.js:2146
@@ -408,7 +408,7 @@ var LANG_CATALOGUE = [
   "&About Image Viewer", // apps.js:2251
   "Image Viewer", // apps.js:2252 apps.js:2342 apps.js:2374
   "Citrouille Image Viewer", // apps.js:2252
-  "Add", // apps.js:2269 cpanel.js:1172
+  "Add", // apps.js:2269 cpanel.js:1188
   "No preview available.", // apps.js:2291
   "Drawing failed.", // apps.js:2298
   "Zoom &In", // apps.js:2355
@@ -425,7 +425,7 @@ var LANG_CATALOGUE = [
   "File name:", // apps.js:2574
   "Files of type:", // apps.js:2574
   "Save in:", // apps.js:2589
-  "Look in:", // apps.js:2589 shell.js:1010
+  "Look in:", // apps.js:2589 shell.js:1057
   "Cannot find the file \"{0}\".", // apps.js:2725
   "Check the file name and try again.", // apps.js:2725
   "{0} already exists.", // apps.js:2735
@@ -437,789 +437,789 @@ var LANG_CATALOGUE = [
   "Plays sound files", // apps.js:2857
   "Displays pictures", // apps.js:2866
   "Creates and edits text files using basic text formatting", // apps.js:2880
-  "Task Manager", // apps.js:2886 shell.js:1130
+  "Task Manager", // apps.js:2886 shell.js:1177
   "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2902
   "Tarlen Ashbrow", // cpanel.js:25
-  "Apply", // cpanel.js:187 cpanel.js:1448 cpanel2.js:900
-  "< Back", // cpanel.js:224 shell.js:825 shell.js:844
-  "Next >", // cpanel.js:225 cpanel.js:253 shell.js:825
-  "Finish", // cpanel.js:253 shell.js:845 shell.js:929
-  "Settings", // cpanel.js:455 cpanel.js:504 cpanel.js:707
-  "Settings for {0}", // cpanel.js:456
-  "This feature has no further settings on this machine.", // cpanel.js:456
-  "Accessibility Options", // cpanel.js:462 cpanel.js:1697
-  "Keyboard", // cpanel.js:463 cpanel.js:1700
-  "StickyKeys", // cpanel.js:464
-  "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:464
-  "Use StickyKeys", // cpanel.js:465
-  "FilterKeys", // cpanel.js:466
-  "Use FilterKeys if you want Citrouille to ignore brief or repeated keystrokes, or slow the repeat rate.", // cpanel.js:466
-  "Use FilterKeys", // cpanel.js:467
-  "ToggleKeys", // cpanel.js:468
-  "Use ToggleKeys if you want to hear tones when pressing Caps Lock, Num Lock, and Scroll Lock.", // cpanel.js:468
-  "Use ToggleKeys", // cpanel.js:469
-  "Show extra keyboard help in programs", // cpanel.js:471
-  "SoundSentry", // cpanel.js:474
-  "Use SoundSentry if you want Citrouille to generate visual warnings when your system makes a sound.", // cpanel.js:474
-  "Use SoundSentry", // cpanel.js:475
-  "ShowSounds", // cpanel.js:476
-  "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:477
-  "Use ShowSounds", // cpanel.js:478
-  "Display", // cpanel.js:480 help.js:443 help.js:481
-  "High Contrast", // cpanel.js:481
-  "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:481
-  "Use High Contrast", // cpanel.js:482
-  "Cursor Options", // cpanel.js:483
-  "Move the sliders to change the speed that the cursor blinks (blink rate) and the width of the cursor.", // cpanel.js:484
-  "Blink Rate:", // cpanel.js:485
-  "None", // cpanel.js:486 cpanel.js:812 cpanel.js:959
-  "Fast", // cpanel.js:486 cpanel.js:807 cpanel.js:812
-  "Narrow", // cpanel.js:488
-  "Wide", // cpanel.js:488
-  "Mouse", // cpanel.js:490 cpanel.js:1702
-  "MouseKeys", // cpanel.js:491
-  "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:491
-  "Use MouseKeys", // cpanel.js:492
-  "General", // cpanel.js:494 cpanel.js:523 cpanel.js:623
-  "Automatic reset", // cpanel.js:495
-  "Turn off accessibility features after idle for:", // cpanel.js:496
-  "Notification", // cpanel.js:499
-  "Give warning message when turning a feature on", // cpanel.js:500
-  "Make a sound when turning a feature on or off", // cpanel.js:501
-  "SerialKey devices", // cpanel.js:502
-  "SerialKey devices allow alternative access to keyboard and mouse features.", // cpanel.js:503
-  "Support SerialKey devices", // cpanel.js:504
-  "Settings for SerialKeys", // cpanel.js:505
-  "No serial port on this machine has a SerialKey device attached.", // cpanel.js:505
-  "Administrative options", // cpanel.js:507
-  "Apply all settings to logon desktop", // cpanel.js:508
-  "Apply all settings to defaults for new users", // cpanel.js:509
-  "2-axis, 2-button joystick", // cpanel.js:517
-  "2-axis, 4-button joystick", // cpanel.js:517
-  "2-button flight yoke w/throttle", // cpanel.js:517
-  "3-axis, 2-button joystick", // cpanel.js:518
-  "3-axis, 4-button joystick", // cpanel.js:518
-  "4-button flight yoke w/throttle", // cpanel.js:519
-  "Game Controllers", // cpanel.js:522 cpanel.js:525 cpanel.js:538
-  "These settings help you configure the game controllers installed on your computer.", // cpanel.js:524
-  "Status", // cpanel.js:527 cpanel.js:1136 cpanel2.js:477
-  "Not connected", // cpanel.js:531
-  "Add...", // cpanel.js:535 cpanel.js:705 cpanel.js:1024
-  "Remove", // cpanel.js:536 cpanel.js:706 cpanel.js:1023
-  "Are you sure you want to delete {0}?", // cpanel.js:538
-  "Properties", // cpanel.js:541 cpanel.js:696 cpanel.js:850
-  "The game controller is not connected. Make sure it is plugged in to the game port, and then try again.", // cpanel.js:542
-  "Troubleshoot...", // cpanel.js:546 cpanel.js:850 cpanel.js:1176
-  "Advanced", // cpanel.js:548 cpanel.js:730 cpanel.js:1028
-  "Controller IDs", // cpanel.js:549
-  "Controller ID", // cpanel.js:553
-  "Game Controller", // cpanel.js:553
-  "Change...", // cpanel.js:556 cpanel.js:1359 shell.js:1880
-  "Port Driver", // cpanel.js:558
-  "Port Driver:", // cpanel.js:559
-  "(none)", // cpanel.js:559 cpanel.js:1390 shell.js:1890
-  "Poll with interrupts enabled", // cpanel.js:560
-  "Add Game Controller", // cpanel.js:566
-  "Select a game controller from the list below, and then click OK. If your controller does not appear in the list, click Add Other.", // cpanel.js:567
-  "Game controllers:", // cpanel.js:568
-  "Rudder/Pedals", // cpanel.js:573
-  "Port:", // cpanel.js:574 cpanel.js:790
-  "Gameport", // cpanel.js:574
-  "Accessibility", // cpanel.js:586 cpanel.js:648
-  "Always expand ALT text for images", // cpanel.js:586 cpanel.js:604
-  "Move system caret with focus/selection changes", // cpanel.js:586 cpanel.js:604
-  "Browsing", // cpanel.js:587
-  "Disable script debugging", // cpanel.js:587 cpanel.js:601
-  "Display a notification about every script error", // cpanel.js:587 cpanel.js:600
-  "Enable folder view for FTP sites", // cpanel.js:587 cpanel.js:600
-  "Enable page transitions", // cpanel.js:588
-  "Notify when downloads complete", // cpanel.js:588
-  "Reuse windows for launching shortcuts", // cpanel.js:588
-  "Show friendly HTTP error messages", // cpanel.js:589
-  "Show friendly URLs", // cpanel.js:589
-  "Underline links", // cpanel.js:589
-  "Use inline AutoComplete", // cpanel.js:589
-  "Use smooth scrolling", // cpanel.js:590 cpanel.js:603
-  "HTTP 1.1 settings", // cpanel.js:591
-  "Use HTTP 1.1", // cpanel.js:591
-  "Use HTTP 1.1 through proxy connections", // cpanel.js:591 cpanel.js:601
-  "Multimedia", // cpanel.js:592
-  "Play animations", // cpanel.js:592
-  "Play sounds in web pages", // cpanel.js:592
-  "Play videos in web pages", // cpanel.js:592
-  "Show pictures", // cpanel.js:592
-  "Smart image dithering", // cpanel.js:592
-  "Printing", // cpanel.js:593
-  "Print background colours and images", // cpanel.js:593 cpanel.js:602
-  "Search from the Address bar", // cpanel.js:594 cpanel.js:738
-  "Display results, and go to the most likely site", // cpanel.js:594 cpanel.js:605
-  "Do not search from the Address bar", // cpanel.js:594 cpanel.js:605
-  "Just display the results in the main window", // cpanel.js:595 cpanel.js:606 cpanel.js:609
-  "Just go to the most likely site", // cpanel.js:595 cpanel.js:606
-  "Security", // cpanel.js:596 cpanel.js:651
-  "Check for publisher's certificate revocation", // cpanel.js:596
-  "Do not save encrypted pages to disk", // cpanel.js:596 cpanel.js:602
-  "Empty Temporary Internet Files folder when browser is closed", // cpanel.js:597 cpanel.js:603
-  "Use SSL 2.0", // cpanel.js:597
-  "Use SSL 3.0", // cpanel.js:597
-  "Warn about invalid site certificates", // cpanel.js:598
-  "Warn if changing between secure and not secure mode", // cpanel.js:598
-  "Internet", // cpanel.js:612
-  "This zone contains all Web sites you haven't placed in other zones", // cpanel.js:612
-  "Local intranet", // cpanel.js:613
-  "This zone contains all Web sites that are on your organisation's intranet.", // cpanel.js:613
-  "Trusted sites", // cpanel.js:614
-  "This zone contains Web sites that you trust not to damage your computer or data.", // cpanel.js:614
-  "Restricted sites", // cpanel.js:615
-  "This zone contains Web sites that could potentially damage your computer or data.", // cpanel.js:615
-  "Low", // cpanel.js:616 cpanel.js:959 shell.js:1439
-  "- Minimal safeguards and warning prompts are provided", // cpanel.js:616
-  "- Most content is downloaded and run without prompts", // cpanel.js:616
-  "- All active content can run", // cpanel.js:616
-  "Medium-low", // cpanel.js:617
-  "- Same as Medium without prompts", // cpanel.js:617
-  "- Most content will be run without prompts", // cpanel.js:617
-  "- Unsigned ActiveX controls will not be downloaded", // cpanel.js:617 cpanel.js:618
-  "Medium", // cpanel.js:618 cpanel.js:959
-  "- Safe browsing and still functional", // cpanel.js:618
-  "- Prompts before downloading potentially unsafe content", // cpanel.js:618
-  "High", // cpanel.js:619 cpanel.js:959 shell.js:1439
-  "- The safest way to browse but also the least functional", // cpanel.js:619
-  "- Less secure features are disabled", // cpanel.js:619
-  "Internet Properties", // cpanel.js:622
-  "Home page", // cpanel.js:624
-  "You can change which page to use for your home page.", // cpanel.js:629
-  "Address:", // cpanel.js:630 cpanel.js:790
-  "Use Current", // cpanel.js:632
-  "Use Default", // cpanel.js:633 cpanel.js:947
-  "Use Blank", // cpanel.js:634
-  "Temporary Internet files", // cpanel.js:635
-  "Pages you view on the Internet are stored in a special folder for quick viewing later.", // cpanel.js:636
-  "Delete Files...", // cpanel.js:637 cpanel.js:1683
-  "Delete Files", // cpanel.js:638
-  "Delete all files in the Temporary Internet Files folder?", // cpanel.js:638
-  "Settings...", // cpanel.js:639 cpanel.js:688
-  "History", // cpanel.js:640
-  "The History folder contains links to pages you've visited, for quick access to recently viewed pages.", // cpanel.js:641
-  "Days to keep pages in history:", // cpanel.js:642
-  "Clear History", // cpanel.js:643
-  "Internet Options", // cpanel.js:644 cpanel.js:1699
-  "Are you sure you want to delete all items in your History folder?", // cpanel.js:644
-  "Colours...", // cpanel.js:647
-  "Colours", // cpanel.js:647 cpanel.js:1611
-  "Fonts...", // cpanel.js:647
-  "Fonts", // cpanel.js:647 shell.js:1936
-  "Languages...", // cpanel.js:648
-  "Language Preference", // cpanel.js:648
-  "Accessibility...", // cpanel.js:648
-  "Select a Web content zone to specify its security settings.", // cpanel.js:652
-  "Security level for this zone", // cpanel.js:664
-  "Custom Level...", // cpanel.js:674
-  "Security Settings", // cpanel.js:674 cpanel2.js:534
-  "Default Level", // cpanel.js:675
-  "Content", // cpanel.js:683
-  "Content Advisor", // cpanel.js:684 cpanel.js:687
-  "Ratings help you control the Internet content that can be viewed on this computer.", // cpanel.js:685
-  "Enable...", // cpanel.js:686
-  "Content Advisor could not access the ratings file. The file may be missing or corrupted.", // cpanel.js:687
-  "Certificates", // cpanel.js:689 cpanel.js:1424 cpanel.js:1424
-  "Use certificates to positively identify yourself, certification authorities, and publishers.", // cpanel.js:690
-  "Certificates...", // cpanel.js:691
-  "Certificate Manager", // cpanel.js:691
-  "Publishers...", // cpanel.js:691
-  "Authenticode(tm) Security Technology", // cpanel.js:691
-  "Personal information", // cpanel.js:692
-  "AutoComplete stores previous entries and suggests matches for you.", // cpanel.js:693
-  "AutoComplete...", // cpanel.js:694
-  "AutoComplete Settings", // cpanel.js:694
-  "CT Profile Assistant stores your personal information.", // cpanel.js:695
-  "My Profile...", // cpanel.js:696
-  "Connections", // cpanel.js:698
-  "Use the Internet Connection Wizard to connect your computer to the Internet.", // cpanel.js:699
-  "Setup...", // cpanel.js:700
-  "Dial-up settings", // cpanel.js:701
-  "Never dial a connection", // cpanel.js:708
-  "Dial whenever a network connection is not present", // cpanel.js:708
-  "Always dial my default connection", // cpanel.js:709
-  "Set Default", // cpanel.js:710
-  "Current:  None", // cpanel.js:711
-  "Local Area Network (LAN) settings", // cpanel.js:712
-  "LAN Settings...", // cpanel.js:713
-  "Programs", // cpanel.js:715 cpanel2.js:141 cpanel2.js:243
-  "Internet programs", // cpanel.js:716
-  "You can specify which program Citrouille automatically uses for each Internet service.", // cpanel.js:717
-  "HTML editor:", // cpanel.js:718
-  "E-mail:", // cpanel.js:718
-  "Newsgroups:", // cpanel.js:718
-  "Internet call:", // cpanel.js:718
-  "Calendar:", // cpanel.js:719
-  "Contact list:", // cpanel.js:719
-  "You can reset Citrouille Search defaults for home and search pages.", // cpanel.js:724
-  "Reset Web Settings...", // cpanel.js:725
-  "Reset Web Settings", // cpanel.js:726
-  "You can reset your home and search pages to their defaults.", // cpanel.js:726
-  "Citrouille Search should check to see whether it is the default browser", // cpanel.js:728
-  "Settings:", // cpanel.js:731
-  "Restore Defaults", // cpanel.js:754 shell.js:1839
-  "These settings take effect the next time the browser starts.", // cpanel.js:759
-  "Check for newer versions of stored pages:", // cpanel.js:764
-  "Every visit to the page", // cpanel.js:766
-  "Every time you start the browser", // cpanel.js:766
-  "Automatically", // cpanel.js:767
-  "Never", // cpanel.js:767 cpanel.js:1095 cpanel2.js:1176
-  "Temporary Internet files folder", // cpanel.js:768
-  "Current location:", // cpanel.js:769
-  "Amount of disk space to use:", // cpanel.js:770
-  "16 MB", // cpanel.js:771
-  "Move Folder...", // cpanel.js:772
-  "View Files...", // cpanel.js:772 cpanel.js:1683
-  "View Objects...", // cpanel.js:773
-  "Local Area Network (LAN) Settings", // cpanel.js:778
-  "Automatic configuration", // cpanel.js:780
-  "Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration.", // cpanel.js:781
-  "Automatically detect settings", // cpanel.js:782
-  "Use automatic configuration script", // cpanel.js:783
-  "Address", // cpanel.js:785 main.js:840
-  "Proxy server", // cpanel.js:786
-  "Use a proxy server", // cpanel.js:787
-  "Advanced...", // cpanel.js:789 cpanel.js:1618 cpanel.js:1633
-  "Keyboard Properties", // cpanel.js:799
-  "Speed", // cpanel.js:800 cpanel.js:952
-  "Character repeat", // cpanel.js:801
-  "Repeat delay:", // cpanel.js:803
-  "Long", // cpanel.js:804
-  "Short", // cpanel.js:804
-  "Repeat rate:", // cpanel.js:806
-  "Slow", // cpanel.js:807 cpanel.js:910 cpanel.js:955
-  "Click here and hold down a key to test repeat rate:", // cpanel.js:808
-  "Cursor blink rate", // cpanel.js:810
-  "Input Locales", // cpanel.js:826 regional.js:178 regional.js:299
-  "Hardware", // cpanel.js:827 cpanel.js:965 cpanel.js:1242
-  "Standard 101/102-Key PS/2 Keyboard", // cpanel.js:828 cpanel2.js:59
-  "Keyboards", // cpanel.js:828 cpanel2.js:59
-  "plugged into keyboard port", // cpanel.js:828
-  "Devices:", // cpanel.js:835
-  "Device Properties", // cpanel.js:840
-  "Device status: This device is working properly.", // cpanel.js:842
-  "Manufacturer: (Standard {0} types)", // cpanel.js:845
-  "Device type:\t{0}", // cpanel.js:856
-  "Manufacturer:\t(Standard {0} types)", // cpanel.js:856
-  "Location:\t{0}", // cpanel.js:856 cpanel2.js:924
-  "Device status", // cpanel.js:857
-  "This device is working properly.", // cpanel.js:859 cpanel2.js:363
-  "If you are having problems with this device, click Troubleshooter to start the troubleshooter.", // cpanel.js:859
-  "Troubleshooter...", // cpanel.js:860
-  "Device usage:", // cpanel.js:861
-  "Use this device (enable)", // cpanel.js:862
-  "Driver", // cpanel.js:863 cpanel2.js:565
-  "Driver Provider:\t{0}", // cpanel.js:865
-  "Driver Date:\tNot available", // cpanel.js:865
-  "Driver Version:\t5.0", // cpanel.js:865
-  "Digital Signer:\t{0}", // cpanel.js:865
-  "Driver Details...", // cpanel.js:867
-  "Uninstall", // cpanel.js:867 cpanel2.js:1029
-  "Update Driver...", // cpanel.js:867
-  "Normal Select", // cpanel.js:878 cpanel.js:899
-  "Help Select", // cpanel.js:878
-  "Working In Background", // cpanel.js:878
-  "Busy", // cpanel.js:878
-  "Precision Select", // cpanel.js:879
-  "Text Select", // cpanel.js:879
-  "Handwriting", // cpanel.js:879
-  "Unavailable", // cpanel.js:879
-  "Vertical Resize", // cpanel.js:880
-  "Horizontal Resize", // cpanel.js:880
-  "Diagonal Resize 1", // cpanel.js:880
-  "Diagonal Resize 2", // cpanel.js:881
-  "Move", // cpanel.js:881 fs.js:350 fs.js:417
-  "Alternate Select", // cpanel.js:881
-  "Link Select", // cpanel.js:881
-  "Mouse Properties", // cpanel.js:887
-  "Buttons", // cpanel.js:888
-  "Button configuration", // cpanel.js:889
-  "Right-handed", // cpanel.js:890
-  "Left-handed", // cpanel.js:890
-  "Left Button:", // cpanel.js:897
-  "- Normal Select", // cpanel.js:897
-  "- Normal Drag", // cpanel.js:897 cpanel.js:899
-  "Right Button:", // cpanel.js:897
-  "- Context Menu", // cpanel.js:897
-  "- Special Drag", // cpanel.js:897 cpanel.js:898
-  "Context Menu", // cpanel.js:898
-  "Files and Folders", // cpanel.js:902
-  "Single-click to open an item (point to select)", // cpanel.js:905 shell.js:1827
-  "Double-click to open an item (single-click to select)", // cpanel.js:906 shell.js:1833
-  "Double-click speed", // cpanel.js:907
-  "Test area:", // cpanel.js:912
-  "Pointers", // cpanel.js:922
-  "Scheme", // cpanel.js:923
-  "(None)", // cpanel.js:925 shell.js:907 shell.js:1614
-  "Tarte Standard (system scheme)", // cpanel.js:925
-  "Save As...", // cpanel.js:928 cpanel.js:1108 cpanel.js:1570
-  "Customise:", // cpanel.js:929
-  "Enable pointer shadow", // cpanel.js:947
-  "Cursors", // cpanel.js:948
-  "Motion", // cpanel.js:951
-  "Adjust how fast your pointer moves", // cpanel.js:954
-  "Acceleration", // cpanel.js:956
-  "Adjust how much your pointer accelerates as you move it faster", // cpanel.js:958
-  "Snap to default", // cpanel.js:961
-  "Move pointer to the default button in dialog boxes", // cpanel.js:963
-  "PS/2 Compatible Mouse", // cpanel.js:966 cpanel2.js:60
-  "Mice and other pointing devices", // cpanel.js:966 cpanel2.js:60
-  "plugged into PS/2 mouse port", // cpanel.js:966
-  "Kanland", // cpanel.js:977 cpanel.js:978 cpanel.js:981
-  "My Location", // cpanel.js:984 cpanel.js:1060
-  "Phone And Modem Options", // cpanel.js:988
-  "Dialling Rules", // cpanel.js:989
-  "The list below shows the locations you have specified. Select the location from which you are dialling.", // cpanel.js:990
-  "Locations:", // cpanel.js:991
-  "Location", // cpanel.js:992
-  "Area Code", // cpanel.js:992 cpanel.js:1075
-  "Location from which you are dialling: {0}", // cpanel.js:1003
-  "Phone and Modem Options", // cpanel.js:1006 cpanel.js:1083 cpanel.js:1703
-  "Are you sure you want to delete the location \"{0}\"?", // cpanel.js:1006
-  "New...", // cpanel.js:1009 cpanel.js:1076 cpanel.js:1369
-  "Edit...", // cpanel.js:1011 cpanel.js:1076 cpanel.js:1369
-  "Modems", // cpanel.js:1018
-  "The following modems are installed:", // cpanel.js:1019
-  "Modem", // cpanel.js:1020
-  "Attached To", // cpanel.js:1020
-  "Install New Modem", // cpanel.js:1025
-  "Citrouille did not find a modem attached to this computer.", // cpanel.js:1025
-  "The following telephony providers are installed on this computer:", // cpanel.js:1029
-  "Providers:", // cpanel.js:1030
-  "CT H.323 Telephony Service Provider", // cpanel.js:1031
-  "NDIS Proxy TAPI Service Provider", // cpanel.js:1031
-  "NDISWAN TAPI Service Provider", // cpanel.js:1031
-  "TAPI Kernel-Mode Service Provider", // cpanel.js:1032
-  "Unimodem 5 Service Provider", // cpanel.js:1032
-  "Configure...", // cpanel.js:1036 cpanel.js:1141 cpanel2.js:570
-  "What country/region are you in now?", // cpanel.js:1041
-  "What area code (or city code) are you in now?", // cpanel.js:1043
-  "If you need to specify a carrier code, what is it?", // cpanel.js:1045
-  "If you dial a number to access an outside line, what is it?", // cpanel.js:1047
-  "The phone system at this location uses:", // cpanel.js:1049
-  "Tone dialling", // cpanel.js:1050
-  "Pulse dialling", // cpanel.js:1050
-  "Location Information", // cpanel.js:1055
-  "Before you can make any phone or modem connections, Citrouille needs the following information about your current location.", // cpanel.js:1056
-  "New Location", // cpanel.js:1066 cpanel.js:1067
-  "Edit Location", // cpanel.js:1067
-  "Location name:", // cpanel.js:1071
-  "Area Code Rules", // cpanel.js:1073
-  "This location has the area code rules shown below.", // cpanel.js:1074
-  "Prefixes", // cpanel.js:1075
-  "Calling Card", // cpanel.js:1077
-  "Select the calling card you will use, or click New to add a different card.", // cpanel.js:1078
-  "None (Direct Dial)", // cpanel.js:1079
-  "You must type a name for this location.", // cpanel.js:1083
-  "Home/Office Desk", // cpanel.js:1090
-  "Portable/Laptop", // cpanel.js:1090
-  "Presentation", // cpanel.js:1090
-  "Always On", // cpanel.js:1091
-  "Minimal Power Management", // cpanel.js:1091
-  "Max Battery", // cpanel.js:1091
-  "After 1 min", // cpanel.js:1092
-  "After 2 mins", // cpanel.js:1092
-  "After 3 mins", // cpanel.js:1092
-  "After 5 mins", // cpanel.js:1092
-  "After 10 mins", // cpanel.js:1092
-  "After 15 mins", // cpanel.js:1093
-  "After 20 mins", // cpanel.js:1093
-  "After 25 mins", // cpanel.js:1093
-  "After 30 mins", // cpanel.js:1093
-  "After 45 mins", // cpanel.js:1093
-  "After 1 hour", // cpanel.js:1094
-  "After 2 hours", // cpanel.js:1094
-  "After 3 hours", // cpanel.js:1094
-  "After 4 hours", // cpanel.js:1094
-  "After 5 hours", // cpanel.js:1094
-  "Power Options Properties", // cpanel.js:1099
-  "Power Schemes", // cpanel.js:1100
-  "Select the power scheme with the most appropriate settings for this computer. Note that changing the settings below will modify the selected scheme.", // cpanel.js:1101
-  "Power schemes", // cpanel.js:1102
-  "Settings for {0} power scheme", // cpanel.js:1111
-  "Turn off monitor:", // cpanel.js:1114
-  "Turn off hard disks:", // cpanel.js:1114
-  "Select the power-saving settings you want to use.", // cpanel.js:1118
-  "Options", // cpanel.js:1119 help.js:366
-  "Always show icon on the taskbar", // cpanel.js:1120
-  "Prompt for password when computer goes off standby", // cpanel.js:1121
-  "Hibernate", // cpanel.js:1123 cpanel.js:1125
-  "When your computer hibernates, it stores whatever it has in memory on your hard disk and then shuts down. When your computer comes out of hibernation, it returns to its previous state.", // cpanel.js:1124
-  "Enable hibernate support", // cpanel.js:1126
-  "Disk space for hibernation", // cpanel.js:1127
-  "Free disk space:\t\t{0} MB", // cpanel.js:1128
-  "Disk space required to hibernate:\t{0} MB", // cpanel.js:1128
-  "Advanced Power Management (APM) support is available on your computer. APM reduces the power consumption of your computer.", // cpanel.js:1131
-  "Advanced Power Management", // cpanel.js:1132
-  "Enable Advanced Power Management support", // cpanel.js:1133
-  "Current power source:", // cpanel.js:1138
-  "Estimated UPS runtime:", // cpanel.js:1138
-  "Estimated UPS capacity:", // cpanel.js:1138
-  "Battery condition:", // cpanel.js:1138
-  "Details", // cpanel.js:1139
-  "Manufacturer:\t(None)", // cpanel.js:1140
-  "Model:\t\t(None)", // cpanel.js:1140
-  "About...", // cpanel.js:1142 cpanel.js:1633
-  "About UPS", // cpanel.js:1142
-  "Uninterruptible Power Supply", // cpanel.js:1142 cpanel2.js:474
-  "Select...", // cpanel.js:1143
-  "UPS Selection", // cpanel.js:1144
-  "There is no uninterruptible power supply connected to a serial port of this computer.", // cpanel.js:1144
-  "Service status", // cpanel.js:1146
-  "The UPS service is not running.", // cpanel.js:1147
-  "Scanners and Cameras Properties", // cpanel.js:1157
-  "Devices", // cpanel.js:1158 cpanel2.js:343
-  "The following scanners or cameras are installed:", // cpanel.js:1159
-  "Scanners and Cameras", // cpanel.js:1178 cpanel.js:1705
-  "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1178
-  "Scanner and Camera Installation Wizard", // cpanel.js:1186 cpanel.js:1191 cpanel.js:1200
-  "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1188
-  "This wizard helps you install a scanner, digital camera, or other image device.", // cpanel.js:1189
-  "To continue, click Next.", // cpanel.js:1189 cpanel.js:1311 cpanel2.js:330
-  "Select the manufacturer and model of your device.", // cpanel.js:1191
-  "Manufacturer:", // cpanel.js:1194
-  "Generic", // cpanel.js:1194 cpanel2.js:739
-  "Model:", // cpanel.js:1195
-  "Generic Scanner", // cpanel.js:1196 cpanel.js:1207 cpanel.js:1214
-  "Generic Digital Camera", // cpanel.js:1196 cpanel.js:1207
-  "Have Disk...", // cpanel.js:1198 cpanel2.js:741
-  "Select the port your device is attached to.", // cpanel.js:1200
-  "Available ports:", // cpanel.js:1201
-  "Automatic port select", // cpanel.js:1202
-  "Communications Port (COM1)", // cpanel.js:1202 cpanel2.js:63
-  "Communications Port (COM2)", // cpanel.js:1203 cpanel2.js:63
-  "Printer Port (LPT1)", // cpanel.js:1203 cpanel2.js:63
-  "Type a name for this device.", // cpanel.js:1206
-  "Name:", // cpanel.js:1209 shell.js:1436
-  "Completing the Scanner and Camera Installation Wizard", // cpanel.js:1211
-  "You have successfully completed the Scanner and Camera Installation Wizard.", // cpanel.js:1212
-  "To close this wizard, click Finish.", // cpanel.js:1212 cpanel.js:1320 cpanel2.js:299
-  "ASHBROW-7Q4K2M", // cpanel.js:1219
-  "System Properties", // cpanel.js:1222
-  "System:", // cpanel.js:1228
-  "Registered to:", // cpanel.js:1228
-  "Computer:", // cpanel.js:1228
-  "x86 Family 6 Model 8 Stepping 3", // cpanel.js:1228 cpanel2.js:500
-  "AT/AT COMPATIBLE", // cpanel.js:1228
-  "{0} KB RAM", // cpanel.js:1228
-  "Network Identification", // cpanel.js:1232 cpanel.js:1302 cpanel.js:1303
-  "Citrouille uses the following information to identify your computer on the network.", // cpanel.js:1233
-  "Full computer name:\t{0}.", // cpanel.js:1236
-  "Workgroup:\t\t{0}", // cpanel.js:1236
-  "To use the Network Identification Wizard to join a domain and create a local user, click Network ID.", // cpanel.js:1239
-  "Network ID", // cpanel.js:1239
-  "To rename this computer or join a domain, click Properties.", // cpanel.js:1240
-  "Hardware Wizard", // cpanel.js:1243
-  "The Hardware wizard helps you install hardware.", // cpanel.js:1244
-  "Hardware Wizard...", // cpanel.js:1245
-  "Device Manager", // cpanel.js:1246 cpanel2.js:449 cpanel2.js:528
-  "The Device Manager lists all the hardware devices installed on your computer. Use the Device Manager to change the properties of any device.", // cpanel.js:1247
-  "Driver Signing...", // cpanel.js:1248
-  "Device Manager...", // cpanel.js:1248
-  "Hardware Profiles", // cpanel.js:1249 cpanel.js:1338
-  "Hardware profiles provide a way for you to set up and store different hardware configurations.", // cpanel.js:1250
-  "Hardware Profiles...", // cpanel.js:1251
-  "User Profiles", // cpanel.js:1253
-  "User profiles contain desktop settings and other information related to your logon. A different profile can be created on each computer you use, or you can select a roaming profile that is the same on every computer you use.", // cpanel.js:1254
-  "Profiles stored on this computer:", // cpanel.js:1255
-  "Modified", // cpanel.js:1258
-  "Local", // cpanel.js:1259
-  "Change Type...", // cpanel.js:1263
-  "Copy To...", // cpanel.js:1263
-  "Performance", // cpanel.js:1266 cpanel2.js:645 cpanel2.js:646
-  "Performance options control how applications use memory, which affects the speed of your computer.", // cpanel.js:1267
-  "Performance Options...", // cpanel.js:1268
-  "Environment Variables", // cpanel.js:1269 cpanel.js:1365
-  "Environment variables tell your computer where to find certain types of information.", // cpanel.js:1270
-  "Environment Variables...", // cpanel.js:1271
-  "Startup and Recovery", // cpanel.js:1272 cpanel.js:1379
-  "Startup and recovery options tell your computer how to start and what to do if an error causes your computer to stop.", // cpanel.js:1273
-  "Startup and Recovery...", // cpanel.js:1274
-  "Identification Changes", // cpanel.js:1280 cpanel.js:1295
-  "You can change the name and the membership of this computer. Changes may affect access to network resources.", // cpanel.js:1282
-  "Computer name:", // cpanel.js:1283
-  "Full computer name:", // cpanel.js:1286
-  "More...", // cpanel.js:1288
-  "Member of", // cpanel.js:1289
-  "Domain:", // cpanel.js:1290
-  "Workgroup:", // cpanel.js:1290
-  "The new computer name \"{0}\" contains characters that are not allowed, or is longer than 15 characters.", // cpanel.js:1295
-  "Welcome to the {0} workgroup.", // cpanel.js:1302
-  "You must restart this computer for the changes to take effect.", // cpanel.js:1303
-  "Network Identification Wizard", // cpanel.js:1308 cpanel.js:1318
-  "Welcome to the Network Identification Wizard", // cpanel.js:1310
-  "This wizard helps you connect your computer to a network.", // cpanel.js:1311
-  "Connecting to the Network", // cpanel.js:1313
-  "How do you use this computer?", // cpanel.js:1313
-  "Select the option that best describes your network:", // cpanel.js:1314
-  "This computer is part of a business network, and I use it to connect to other computers at work", // cpanel.js:1316
-  "This computer is for home use and is not part of a business network", // cpanel.js:1317
-  "The computer is not connected to a network. Check that the network cable is plugged in, and then try again.", // cpanel.js:1318 cpanel2.js:716 cpanel2.js:1085
-  "Completing the Network Identification Wizard", // cpanel.js:1319
-  "You have successfully completed the Network Identification Wizard.", // cpanel.js:1320
-  "Driver Signing Options", // cpanel.js:1326
-  "During hardware installation, Citrouille might detect software that has not passed testing to verify its compatibility with Citrouille Tarte 2000.", // cpanel.js:1328
-  "File signature verification", // cpanel.js:1329
-  "Ignore - Install all files, regardless of file signature", // cpanel.js:1330
-  "Warn - Display a message before installing an unsigned file", // cpanel.js:1331
-  "Block - Prevent installation of unsigned files", // cpanel.js:1332
-  "Administrator option", // cpanel.js:1333
-  "Apply setting as system default", // cpanel.js:1334
-  "You can set up hardware profiles for different hardware configurations. At startup, you can choose the profile you want to use.", // cpanel.js:1339
-  "Available hardware profiles:", // cpanel.js:1340
-  "Profile 1 (Current)", // cpanel.js:1341
-  "Hardware profiles selection", // cpanel.js:1344
-  "When Citrouille starts:", // cpanel.js:1345
-  "Wait until I select a hardware profile", // cpanel.js:1347
-  "Select the first profile listed if I don't select a profile in", // cpanel.js:1347
-  "Performance Options", // cpanel.js:1353
-  "Application response", // cpanel.js:1354
-  "Optimise performance for:", // cpanel.js:1355
-  "Applications", // cpanel.js:1356 shell.js:1161
-  "Background services", // cpanel.js:1356
-  "Virtual memory", // cpanel.js:1358
-  "Total paging file size for all drive volumes:", // cpanel.js:1359
-  "Virtual Memory", // cpanel.js:1360
-  "Drive [Volume Label]\tPaging File Size (MB)", // cpanel.js:1360
-  "User variables for {0}", // cpanel.js:1366
-  "Variable", // cpanel.js:1367 cpanel.js:1371
-  "Value", // cpanel.js:1367 cpanel.js:1371 cpanel2.js:498
-  "System variables", // cpanel.js:1370
-  "System startup", // cpanel.js:1381
-  "Default operating system:", // cpanel.js:1382
-  "\"{0}\" /fastdetect", // cpanel.js:1383
-  "Display list of operating systems for", // cpanel.js:1384
-  "System Failure", // cpanel.js:1385
-  "Write an event to the system log", // cpanel.js:1386
-  "Send an administrative alert", // cpanel.js:1387
-  "Automatically reboot", // cpanel.js:1388
-  "Write Debugging Information", // cpanel.js:1389
-  "Small Memory Dump (64 KB)", // cpanel.js:1390
-  "Kernel Memory Dump", // cpanel.js:1390
-  "Complete Memory Dump", // cpanel.js:1391
-  "Small Dump Directory:", // cpanel.js:1392
-  "%TARTE%\\Minidump", // cpanel.js:1393
-  "Overwrite any existing file", // cpanel.js:1394
-  "Users and Passwords", // cpanel.js:1403 cpanel.js:1413 cpanel.js:1415
-  "Users", // cpanel.js:1404 cpanel2.js:483 cpanel2.js:491
-  "Use the list below to grant or deny users access to your computer, and to change passwords and other settings.", // cpanel.js:1406
-  "Users must enter a user name and password to use this computer.", // cpanel.js:1407
-  "Users for this computer:", // cpanel.js:1408
-  "User Name", // cpanel.js:1409 cpanel2.js:502
-  "Group", // cpanel.js:1409
-  "Administrators", // cpanel.js:1409 cpanel2.js:486 cpanel2.js:550
-  "This computer is set up for one user only.", // cpanel.js:1413
-  "You cannot remove the user account you are currently logged on with.", // cpanel.js:1415
-  "Password for {0}", // cpanel.js:1417
-  "To change your password, press Ctrl-Alt-Del and select Change Password.", // cpanel.js:1419
-  "Certificate Management", // cpanel.js:1422
-  "Manage your passwords, certificates, and other identifiers.", // cpanel.js:1423
-  "There are no certificates on this computer.", // cpanel.js:1424
-  "Advanced user management", // cpanel.js:1425
-  "Local Users and Groups can be used to perform advanced user management tasks.", // cpanel.js:1426
-  "Secure Boot Settings", // cpanel.js:1428
-  "Secure boot ensures that the Citrouille logon prompt appears only when you press Ctrl-Alt-Delete.", // cpanel.js:1429
-  "Require users to press Ctrl-Alt-Delete before logging on", // cpanel.js:1430
-  "User name:", // cpanel.js:1437
-  "Full name:", // cpanel.js:1437
-  "Description:", // cpanel.js:1437 cpanel2.js:277
-  "Group Membership", // cpanel.js:1441
-  "What level of access do you want to grant this user?", // cpanel.js:1442
-  "Standard user (Power Users Group)", // cpanel.js:1444
-  "Restricted user (Users Group)", // cpanel.js:1444
-  "Other: Administrators", // cpanel.js:1444
-  "Tarte Standard", // cpanel.js:1456 cpanel.js:1551
-  "(CUT-13:00) Ainahanau Time : Ainahanau", // cpanel.js:1467
-  "(CUT-12:00) Ainahanau Outpost Time : Ainahanau", // cpanel.js:1468
-  "(CUT-11:00) Abaland Standard Time : Abaland", // cpanel.js:1469
-  "(CUT-10:00) West Ditokian Time : Hokan Islands, Powles' Island, Tefania, Tetaari, Vosennac", // cpanel.js:1470
-  "(CUT-09:00) Arany Islands Time : Nuteamryn", // cpanel.js:1471
-  "(CUT-09:00) West Central Ditokian Time : Isesifoa, Marzon Islands, Nodavanua", // cpanel.js:1472
-  "(CUT-08:00) East Central Ditokian Time : Fellnoro-Avantan Chiliadnesia, Karatan", // cpanel.js:1473
-  "(CUT-08:00) Far Western Sakanese Time : Hunmea, Nuteamryn, Sirsenritkuni", // cpanel.js:1474
-  "(CUT-07:00) Central Amryn Time : Nuteamryn", // cpanel.js:1475
-  "(CUT-07:00) East Ditokian Time : Karatan, Tanahosi", // cpanel.js:1476
-  "(CUT-07:00) West Mosiran Time : Mosira", // cpanel.js:1477
-  "(CUT-06:00) Dagisland Mean Time : Dagisland", // cpanel.js:1478
-  "(CUT-06:00) East Mosiran Time : Mosira", // cpanel.js:1479
-  "(CUT-06:00) Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1480
-  "(CUT-06:00) Soalangi Standard Time : Soalang", // cpanel.js:1481
-  "(CUT-05:30) Akasoran Mean Time : Akasora, Nanpowan", // cpanel.js:1482
-  "(CUT-05:00) Andakland Mean Time : Andakland, Continental Confederation", // cpanel.js:1483
-  "(CUT-05:00) Angese Civil Time : Great Quan, Weilian", // cpanel.js:1484
-  "(CUT-05:00) Chaidenlek Economic Time : Prathesmiksu", // cpanel.js:1485
-  "(CUT-05:00) East Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1486
-  "(CUT-05:00) Newkingsland Mean Time : Newkingsland", // cpanel.js:1487
-  "(CUT-04:00) Manganian Standard Time : Mangania", // cpanel.js:1488
-  "(CUT-04:00) Southwestern Sakanese Time : Fuinam, Henuland, Kaltaina, Prathesmiksu, Ukhiava", // cpanel.js:1489
-  "(CUT-04:00) Vortopagan Standard Time : Asaria, Brunland, Cooldanning, Lanyde, Latoma, Looluen, Nova Lopan, Odelago, Steensen, Terrimine, Trallwng", // cpanel.js:1490
-  "(CUT-03:45) Trans-Tsenkher Time : Fuinam, Zuungazar", // cpanel.js:1491
-  "(CUT-03:00) Attraverso Standard Time : Attraverso Islands", // cpanel.js:1492
-  "(CUT-03:00) Central Sakanese Standard Time : Bakatt, Marimaa, Salwav, Sava, Tangmon, Tanmoia, Thidanook, Ukhiava, Zuungazar", // cpanel.js:1493
-  "(CUT-03:00) East Atinpan Time : Atinpania, Bachdan Islands, Quoccao, Trenia", // cpanel.js:1494
-  "(CUT-03:00) West Kenyon Time : Kenyon Islands, South Kenyon Islands", // cpanel.js:1495
-  "(CUT-02:30) Afanese Mean Time : Afanagi", // cpanel.js:1496
-  "(CUT-02:00) Eastern Sakanese Standard Time : Apastara, Buravetia, Gotzmenistan, Gozetkara, Kansilnatu, Karanfold, Karudesa, Lanizemin, Majamina, Marimaa, Mattidesh, Nadhina, Nekotistan, Qorgastan, Saamarria, Vokanda, Zania", // cpanel.js:1497
-  "(CUT-02:00) Wrightsland Mean Time : Wrightsland", // cpanel.js:1498
-  "(CUT-01:00) Alittar Central Time : Gozetkara, Ilitaria, Jashastan, Mijinzeh, Six Sisters, Timakana", // cpanel.js:1499
-  "(CUT-01:00) West Keronsari Mean Time : Cribuchel, Gioimoi, Owerchisia, Six Sisters, Visiwa", // cpanel.js:1500
-  "(CUT-01:00) West Kontarian Standard Time : Fellnor-Avanta, Urumangan Kontaria", // cpanel.js:1501
-  "(CUT-01:00) West Therundian Standard Time : Azaluria, Curonia, Jenensavez, Krenland, Krevocoll, Omarbat, Rystokia", // cpanel.js:1502
-  "(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana", // cpanel.js:1503
-  "(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa", // cpanel.js:1504
-  "(CUT) East Kontarian Standard Time : Urumangan Kontaria", // cpanel.js:1505
-  "(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Subeny, Swanders, Vosennac", // cpanel.js:1506
-  "(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia", // cpanel.js:1507
-  "(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda", // cpanel.js:1508
-  "(CUT+01:30) Kupenyan Central Time : Kupenya", // cpanel.js:1509
-  "(CUT+02:00) Central Panathran Standard Time : Abahodia, Abantokuomu, Agalur, Akhan, Azansiland, Blaland, Bonderland, Cidiama, Costa Acero, East Mubbanga, Ekuti Union, Eniya, Hather, Kantu, Lacaludo, Lavosuma, Moradzar, Mubbanga, Nahabatho, New Duncreig, Nuova Campania, Senga Island, Thaphakwe, Werikia", // cpanel.js:1510
-  "(CUT+02:00) West Lusatean Time : Gwerinlur", // cpanel.js:1511
-  "(CUT+03:00) East Lusatean Time : Gwerinlur", // cpanel.js:1512
-  "(CUT+03:00) East Panathran Standard Time : Aldiocha, Gwerinlur, Hangoia, Voseni Hangoa", // cpanel.js:1513
-  "(CUT+03:00) Saint Richard Island Time : Nunattiavak", // cpanel.js:1514
-  "(CUT+03:00) Torre de Coina Time : Torre de Coina", // cpanel.js:1515
-  "(CUT+04:00) Central Anatanic Time : Nunattiavak, Vaughan Islands", // cpanel.js:1516
-  "(CUT+05:00) Narhammer Time : Nunattiavak", // cpanel.js:1517
-  "(CUT+05:00) Vasetan Standard Time : Casalina, Dobranada, Hullet, Mellumren, New Levamart, Palatia", // cpanel.js:1518
-  "(CUT+06:00) God Vind Mean Time : God Vind", // cpanel.js:1519
-  "(CUT+06:00) Nye-Nord Fellnor Time : Nye Nord-Fellnor", // cpanel.js:1520
-  "(CUT+07:00) Chevaho Time : Chevaho", // cpanel.js:1521
-  "(CUT+07:00) Skogen Mean Time : Skogen Island", // cpanel.js:1522
-  "(CUT+07:00) Skramstad Time : Nunattiavak", // cpanel.js:1523
-  "(CUT+08:00) Hetland Island Time : Hetland Island", // cpanel.js:1524
-  "(CUT+08:00) Los Pican Time : Los Picos", // cpanel.js:1525
-  "(CUT+08:00) West Nunattiavaki Time : Nunattiavak", // cpanel.js:1526
-  "(CUT+08:30) Arveland Standard Time : Arveland", // cpanel.js:1527
-  "(CUT+09:00) Central Nunattiavaki Time : Nunattiavak", // cpanel.js:1528
-  "(CUT+09:00) Mytosi Central Time : Mantrear, Rosombe, Saint Anne, Vackero", // cpanel.js:1529
-  "(CUT+10:00) East Nunattiavaki Time : Nunattiavak", // cpanel.js:1530
-  "(CUT+10:00) West Meridon Time : Agnarland, Dimuro, Nova Aheria, Tavociel, Yunkallpa", // cpanel.js:1531
-  "(CUT+11:00) Central Meridon Time : Aoiwa, Athanasia, New Cona, Sukuishima", // cpanel.js:1532
-  "(CUT+11:00) West Meridon Time : Giorgia, Shinchi", // cpanel.js:1533
-  "(CUT+12:00) East Meridon Time : Tirgoyan", // cpanel.js:1534
-  "(CUT+13:00) Ringanese Standard Time : Ringa", // cpanel.js:1535
-  "Brick", // cpanel.js:1550
-  "Desert", // cpanel.js:1550
-  "Eggplant", // cpanel.js:1550
-  "High Contrast Black", // cpanel.js:1550
-  "Lilac", // cpanel.js:1550
-  "Maple", // cpanel.js:1550
-  "Marine (high colour)", // cpanel.js:1550
-  "Plum (high colour)", // cpanel.js:1550
-  "Pumpkin (large)", // cpanel.js:1551
-  "Rainy Day", // cpanel.js:1551
-  "Rose", // cpanel.js:1551
-  "Slate", // cpanel.js:1551
-  "Spruce", // cpanel.js:1551
-  "Storm (VGA)", // cpanel.js:1551
-  "Teal (VGA)", // cpanel.js:1551
-  "Wheat", // cpanel.js:1551
-  "3D Objects", // cpanel.js:1552
-  "Active Title Bar", // cpanel.js:1552
-  "Active Window Border", // cpanel.js:1552
-  "Application Background", // cpanel.js:1552
-  "Caption Buttons", // cpanel.js:1552
-  "Icon", // cpanel.js:1553
-  "Icon Spacing (Horizontal)", // cpanel.js:1553
-  "Icon Spacing (Vertical)", // cpanel.js:1553
-  "Inactive Title Bar", // cpanel.js:1553
-  "Inactive Window Border", // cpanel.js:1553
-  "Menu", // cpanel.js:1554
-  "Message Box", // cpanel.js:1554 cpanel.js:1564
-  "Palette Title", // cpanel.js:1554
-  "Scrollbar", // cpanel.js:1554
-  "Selected Items", // cpanel.js:1554
-  "ToolTip", // cpanel.js:1554
-  "Window", // cpanel.js:1554
-  "Appearance", // cpanel.js:1562
-  "Inactive Window", // cpanel.js:1564
-  "Active Window", // cpanel.js:1564
-  "Normal", // cpanel.js:1564
-  "Disabled", // cpanel.js:1564 cpanel2.js:539 cpanel2.js:539
-  "Selected", // cpanel.js:1564
-  "Window Text", // cpanel.js:1564
-  "Message Text", // cpanel.js:1564
-  "Scheme:", // cpanel.js:1570
-  "Item:", // cpanel.js:1573
-  "Colour:", // cpanel.js:1573 cpanel.js:1576
-  "Web", // cpanel.js:1579
-  "Show Web content on my Active Desktop", // cpanel.js:1580
-  "My Current Home Page", // cpanel.js:1581
-  "Synchronise", // cpanel.js:1584
-  "New Active Desktop Item", // cpanel.js:1585 main.js:616
-  "There is no way onto the Internet from this machine yet.", // cpanel.js:1585
-  "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:1586
-  "Effects", // cpanel.js:1588
-  "Desktop icons", // cpanel.js:1589
-  "Recycle Bin (full)", // cpanel.js:1591
-  "Recycle Bin (empty)", // cpanel.js:1592
-  "Change Icon...", // cpanel.js:1596
-  "Default Icon", // cpanel.js:1596
-  "Visual effects", // cpanel.js:1597
-  "Use transition effects for menus and tooltips", // cpanel.js:1598
-  "Fade effect", // cpanel.js:1599
-  "Scroll effect", // cpanel.js:1599
-  "Smooth edges of screen fonts", // cpanel.js:1600
-  "Use large icons", // cpanel.js:1601
-  "Show icons using all possible colours", // cpanel.js:1602
-  "Show window contents while dragging", // cpanel.js:1603
-  "Hide keyboard navigation indicators until I use the Alt key", // cpanel.js:1604
-  "Display:", // cpanel.js:1609
-  "Default Monitor on Citrouille Video Adapter", // cpanel.js:1609
-  "256 Colours", // cpanel.js:1612
-  "High Colour (16 bit)", // cpanel.js:1612
-  "True Colour (24 bit)", // cpanel.js:1612
-  "Screen area", // cpanel.js:1614
-  "Less", // cpanel.js:1616
-  "More", // cpanel.js:1616
-  "Citrouille Video Adapter", // cpanel.js:1619 cpanel2.js:54
-  "Display adapters", // cpanel.js:1619 cpanel2.js:54
-  "PCI bus 1, device 0, function 0", // cpanel.js:1619
-  "Audio", // cpanel.js:1624
-  "Sound Playback", // cpanel.js:1625
-  "Sound Recording", // cpanel.js:1625
-  "MIDI Music Playback", // cpanel.js:1625
-  "Preferred device:", // cpanel.js:1630
-  "CT GS Wavetable SW Synth", // cpanel.js:1631 cpanel.js:1633
-  "Citrouille Sound Device", // cpanel.js:1631 cpanel.js:1639 cpanel2.js:64
-  "Volume...", // cpanel.js:1632
-  "About", // cpanel.js:1633 cpanel2.js:593
-  "Use only preferred devices", // cpanel.js:1635
-  "Audio Codecs", // cpanel.js:1638 cpanel2.js:64
-  "Sound, video and game controllers", // cpanel.js:1638 cpanel.js:1639 cpanel.js:1640
-  "on Media Control Devices", // cpanel.js:1638 cpanel.js:1640 cpanel.js:1641
-  "PCI bus 0, device 11, function 0", // cpanel.js:1639
-  "Legacy Audio Drivers", // cpanel.js:1640 cpanel2.js:64
-  "Legacy Video Capture Devices", // cpanel.js:1641 cpanel2.js:65
-  "Media Control Devices", // cpanel.js:1642 cpanel2.js:65
-  "Video Codecs", // cpanel.js:1643 cpanel2.js:65
-  "Time Zone", // cpanel.js:1647
-  "Automatically adjust clock for daylight saving changes", // cpanel.js:1666
-  "Offline Files", // cpanel.js:1672 cpanel.js:1683
-  "Offline files let you work with network files when you are not connected to the network.", // cpanel.js:1673
-  "Enable Offline Files", // cpanel.js:1674
-  "Synchronise all offline files before logging off", // cpanel.js:1676
-  "Enable reminders", // cpanel.js:1677
-  "Display reminder balloons every", // cpanel.js:1678
-  "Place shortcut to Offline Files folder on the desktop", // cpanel.js:1679
-  "Amount of disk space to use for temporary offline files:", // cpanel.js:1680
-  "{0}% of drive", // cpanel.js:1681
-  "There are no offline files.", // cpanel.js:1683
-  "Customises accessibility features for your computer.", // cpanel.js:1697
-  "Adds, removes, and configures game controllers, such as joysticks and gamepads.", // cpanel.js:1698
-  "Configures your Internet display and connection settings.", // cpanel.js:1699
-  "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:1700
-  "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:1702
-  "Configures your telephone dialling rules and modems.", // cpanel.js:1703
-  "Power Options", // cpanel.js:1704
-  "Configures energy-saving settings for your computer.", // cpanel.js:1704
-  "Configures installed scanners and cameras.", // cpanel.js:1705
-  "System", // cpanel.js:1706 cpanel2.js:576 shell.js:1108
-  "Provides system information and changes environment settings.", // cpanel.js:1706
-  "Manages users and passwords on this computer.", // cpanel.js:1707
+  "Apply", // cpanel.js:203 cpanel.js:1464 cpanel2.js:900
+  "< Back", // cpanel.js:240 shell.js:872 shell.js:891
+  "Next >", // cpanel.js:241 cpanel.js:269 shell.js:872
+  "Finish", // cpanel.js:269 shell.js:892 shell.js:976
+  "Settings", // cpanel.js:471 cpanel.js:520 cpanel.js:723
+  "Settings for {0}", // cpanel.js:472
+  "This feature has no further settings on this machine.", // cpanel.js:472
+  "Accessibility Options", // cpanel.js:478 cpanel.js:1713
+  "Keyboard", // cpanel.js:479 cpanel.js:1716
+  "StickyKeys", // cpanel.js:480
+  "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:480
+  "Use StickyKeys", // cpanel.js:481
+  "FilterKeys", // cpanel.js:482
+  "Use FilterKeys if you want Citrouille to ignore brief or repeated keystrokes, or slow the repeat rate.", // cpanel.js:482
+  "Use FilterKeys", // cpanel.js:483
+  "ToggleKeys", // cpanel.js:484
+  "Use ToggleKeys if you want to hear tones when pressing Caps Lock, Num Lock, and Scroll Lock.", // cpanel.js:484
+  "Use ToggleKeys", // cpanel.js:485
+  "Show extra keyboard help in programs", // cpanel.js:487
+  "SoundSentry", // cpanel.js:490
+  "Use SoundSentry if you want Citrouille to generate visual warnings when your system makes a sound.", // cpanel.js:490
+  "Use SoundSentry", // cpanel.js:491
+  "ShowSounds", // cpanel.js:492
+  "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:493
+  "Use ShowSounds", // cpanel.js:494
+  "Display", // cpanel.js:496 help.js:443 help.js:481
+  "High Contrast", // cpanel.js:497
+  "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:497
+  "Use High Contrast", // cpanel.js:498
+  "Cursor Options", // cpanel.js:499
+  "Move the sliders to change the speed that the cursor blinks (blink rate) and the width of the cursor.", // cpanel.js:500
+  "Blink Rate:", // cpanel.js:501
+  "None", // cpanel.js:502 cpanel.js:828 cpanel.js:975
+  "Fast", // cpanel.js:502 cpanel.js:823 cpanel.js:828
+  "Narrow", // cpanel.js:504
+  "Wide", // cpanel.js:504
+  "Mouse", // cpanel.js:506 cpanel.js:1718
+  "MouseKeys", // cpanel.js:507
+  "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:507
+  "Use MouseKeys", // cpanel.js:508
+  "General", // cpanel.js:510 cpanel.js:539 cpanel.js:639
+  "Automatic reset", // cpanel.js:511
+  "Turn off accessibility features after idle for:", // cpanel.js:512
+  "Notification", // cpanel.js:515
+  "Give warning message when turning a feature on", // cpanel.js:516
+  "Make a sound when turning a feature on or off", // cpanel.js:517
+  "SerialKey devices", // cpanel.js:518
+  "SerialKey devices allow alternative access to keyboard and mouse features.", // cpanel.js:519
+  "Support SerialKey devices", // cpanel.js:520
+  "Settings for SerialKeys", // cpanel.js:521
+  "No serial port on this machine has a SerialKey device attached.", // cpanel.js:521
+  "Administrative options", // cpanel.js:523
+  "Apply all settings to logon desktop", // cpanel.js:524
+  "Apply all settings to defaults for new users", // cpanel.js:525
+  "2-axis, 2-button joystick", // cpanel.js:533
+  "2-axis, 4-button joystick", // cpanel.js:533
+  "2-button flight yoke w/throttle", // cpanel.js:533
+  "3-axis, 2-button joystick", // cpanel.js:534
+  "3-axis, 4-button joystick", // cpanel.js:534
+  "4-button flight yoke w/throttle", // cpanel.js:535
+  "Game Controllers", // cpanel.js:538 cpanel.js:541 cpanel.js:554
+  "These settings help you configure the game controllers installed on your computer.", // cpanel.js:540
+  "Status", // cpanel.js:543 cpanel.js:1152 cpanel2.js:477
+  "Not connected", // cpanel.js:547
+  "Add...", // cpanel.js:551 cpanel.js:721 cpanel.js:1040
+  "Remove", // cpanel.js:552 cpanel.js:722 cpanel.js:1039
+  "Are you sure you want to delete {0}?", // cpanel.js:554
+  "Properties", // cpanel.js:557 cpanel.js:712 cpanel.js:866
+  "The game controller is not connected. Make sure it is plugged in to the game port, and then try again.", // cpanel.js:558
+  "Troubleshoot...", // cpanel.js:562 cpanel.js:866 cpanel.js:1192
+  "Advanced", // cpanel.js:564 cpanel.js:746 cpanel.js:1044
+  "Controller IDs", // cpanel.js:565
+  "Controller ID", // cpanel.js:569
+  "Game Controller", // cpanel.js:569
+  "Change...", // cpanel.js:572 cpanel.js:1375 shell.js:1927
+  "Port Driver", // cpanel.js:574
+  "Port Driver:", // cpanel.js:575
+  "(none)", // cpanel.js:575 cpanel.js:1406 shell.js:1937
+  "Poll with interrupts enabled", // cpanel.js:576
+  "Add Game Controller", // cpanel.js:582
+  "Select a game controller from the list below, and then click OK. If your controller does not appear in the list, click Add Other.", // cpanel.js:583
+  "Game controllers:", // cpanel.js:584
+  "Rudder/Pedals", // cpanel.js:589
+  "Port:", // cpanel.js:590 cpanel.js:806
+  "Gameport", // cpanel.js:590
+  "Accessibility", // cpanel.js:602 cpanel.js:664
+  "Always expand ALT text for images", // cpanel.js:602 cpanel.js:620
+  "Move system caret with focus/selection changes", // cpanel.js:602 cpanel.js:620
+  "Browsing", // cpanel.js:603
+  "Disable script debugging", // cpanel.js:603 cpanel.js:617
+  "Display a notification about every script error", // cpanel.js:603 cpanel.js:616
+  "Enable folder view for FTP sites", // cpanel.js:603 cpanel.js:616
+  "Enable page transitions", // cpanel.js:604
+  "Notify when downloads complete", // cpanel.js:604
+  "Reuse windows for launching shortcuts", // cpanel.js:604
+  "Show friendly HTTP error messages", // cpanel.js:605
+  "Show friendly URLs", // cpanel.js:605
+  "Underline links", // cpanel.js:605
+  "Use inline AutoComplete", // cpanel.js:605
+  "Use smooth scrolling", // cpanel.js:606 cpanel.js:619
+  "HTTP 1.1 settings", // cpanel.js:607
+  "Use HTTP 1.1", // cpanel.js:607
+  "Use HTTP 1.1 through proxy connections", // cpanel.js:607 cpanel.js:617
+  "Multimedia", // cpanel.js:608
+  "Play animations", // cpanel.js:608
+  "Play sounds in web pages", // cpanel.js:608
+  "Play videos in web pages", // cpanel.js:608
+  "Show pictures", // cpanel.js:608
+  "Smart image dithering", // cpanel.js:608
+  "Printing", // cpanel.js:609
+  "Print background colours and images", // cpanel.js:609 cpanel.js:618
+  "Search from the Address bar", // cpanel.js:610 cpanel.js:754
+  "Display results, and go to the most likely site", // cpanel.js:610 cpanel.js:621
+  "Do not search from the Address bar", // cpanel.js:610 cpanel.js:621
+  "Just display the results in the main window", // cpanel.js:611 cpanel.js:622 cpanel.js:625
+  "Just go to the most likely site", // cpanel.js:611 cpanel.js:622
+  "Security", // cpanel.js:612 cpanel.js:667
+  "Check for publisher's certificate revocation", // cpanel.js:612
+  "Do not save encrypted pages to disk", // cpanel.js:612 cpanel.js:618
+  "Empty Temporary Internet Files folder when browser is closed", // cpanel.js:613 cpanel.js:619
+  "Use SSL 2.0", // cpanel.js:613
+  "Use SSL 3.0", // cpanel.js:613
+  "Warn about invalid site certificates", // cpanel.js:614
+  "Warn if changing between secure and not secure mode", // cpanel.js:614
+  "Internet", // cpanel.js:628
+  "This zone contains all Web sites you haven't placed in other zones", // cpanel.js:628
+  "Local intranet", // cpanel.js:629
+  "This zone contains all Web sites that are on your organisation's intranet.", // cpanel.js:629
+  "Trusted sites", // cpanel.js:630
+  "This zone contains Web sites that you trust not to damage your computer or data.", // cpanel.js:630
+  "Restricted sites", // cpanel.js:631
+  "This zone contains Web sites that could potentially damage your computer or data.", // cpanel.js:631
+  "Low", // cpanel.js:632 cpanel.js:975 shell.js:1486
+  "- Minimal safeguards and warning prompts are provided", // cpanel.js:632
+  "- Most content is downloaded and run without prompts", // cpanel.js:632
+  "- All active content can run", // cpanel.js:632
+  "Medium-low", // cpanel.js:633
+  "- Same as Medium without prompts", // cpanel.js:633
+  "- Most content will be run without prompts", // cpanel.js:633
+  "- Unsigned ActiveX controls will not be downloaded", // cpanel.js:633 cpanel.js:634
+  "Medium", // cpanel.js:634 cpanel.js:975
+  "- Safe browsing and still functional", // cpanel.js:634
+  "- Prompts before downloading potentially unsafe content", // cpanel.js:634
+  "High", // cpanel.js:635 cpanel.js:975 shell.js:1486
+  "- The safest way to browse but also the least functional", // cpanel.js:635
+  "- Less secure features are disabled", // cpanel.js:635
+  "Internet Properties", // cpanel.js:638
+  "Home page", // cpanel.js:640
+  "You can change which page to use for your home page.", // cpanel.js:645
+  "Address:", // cpanel.js:646 cpanel.js:806
+  "Use Current", // cpanel.js:648
+  "Use Default", // cpanel.js:649 cpanel.js:963
+  "Use Blank", // cpanel.js:650
+  "Temporary Internet files", // cpanel.js:651
+  "Pages you view on the Internet are stored in a special folder for quick viewing later.", // cpanel.js:652
+  "Delete Files...", // cpanel.js:653 cpanel.js:1699
+  "Delete Files", // cpanel.js:654
+  "Delete all files in the Temporary Internet Files folder?", // cpanel.js:654
+  "Settings...", // cpanel.js:655 cpanel.js:704
+  "History", // cpanel.js:656
+  "The History folder contains links to pages you've visited, for quick access to recently viewed pages.", // cpanel.js:657
+  "Days to keep pages in history:", // cpanel.js:658
+  "Clear History", // cpanel.js:659
+  "Internet Options", // cpanel.js:660 cpanel.js:1715
+  "Are you sure you want to delete all items in your History folder?", // cpanel.js:660
+  "Colours...", // cpanel.js:663
+  "Colours", // cpanel.js:663 cpanel.js:1627
+  "Fonts...", // cpanel.js:663
+  "Fonts", // cpanel.js:663 shell.js:1983
+  "Languages...", // cpanel.js:664
+  "Language Preference", // cpanel.js:664
+  "Accessibility...", // cpanel.js:664
+  "Select a Web content zone to specify its security settings.", // cpanel.js:668
+  "Security level for this zone", // cpanel.js:680
+  "Custom Level...", // cpanel.js:690
+  "Security Settings", // cpanel.js:690 cpanel2.js:534
+  "Default Level", // cpanel.js:691
+  "Content", // cpanel.js:699
+  "Content Advisor", // cpanel.js:700 cpanel.js:703
+  "Ratings help you control the Internet content that can be viewed on this computer.", // cpanel.js:701
+  "Enable...", // cpanel.js:702
+  "Content Advisor could not access the ratings file. The file may be missing or corrupted.", // cpanel.js:703
+  "Certificates", // cpanel.js:705 cpanel.js:1440 cpanel.js:1440
+  "Use certificates to positively identify yourself, certification authorities, and publishers.", // cpanel.js:706
+  "Certificates...", // cpanel.js:707
+  "Certificate Manager", // cpanel.js:707
+  "Publishers...", // cpanel.js:707
+  "Authenticode(tm) Security Technology", // cpanel.js:707
+  "Personal information", // cpanel.js:708
+  "AutoComplete stores previous entries and suggests matches for you.", // cpanel.js:709
+  "AutoComplete...", // cpanel.js:710
+  "AutoComplete Settings", // cpanel.js:710
+  "CT Profile Assistant stores your personal information.", // cpanel.js:711
+  "My Profile...", // cpanel.js:712
+  "Connections", // cpanel.js:714
+  "Use the Internet Connection Wizard to connect your computer to the Internet.", // cpanel.js:715
+  "Setup...", // cpanel.js:716
+  "Dial-up settings", // cpanel.js:717
+  "Never dial a connection", // cpanel.js:724
+  "Dial whenever a network connection is not present", // cpanel.js:724
+  "Always dial my default connection", // cpanel.js:725
+  "Set Default", // cpanel.js:726
+  "Current:  None", // cpanel.js:727
+  "Local Area Network (LAN) settings", // cpanel.js:728
+  "LAN Settings...", // cpanel.js:729
+  "Programs", // cpanel.js:731 cpanel2.js:141 cpanel2.js:243
+  "Internet programs", // cpanel.js:732
+  "You can specify which program Citrouille automatically uses for each Internet service.", // cpanel.js:733
+  "HTML editor:", // cpanel.js:734
+  "E-mail:", // cpanel.js:734
+  "Newsgroups:", // cpanel.js:734
+  "Internet call:", // cpanel.js:734
+  "Calendar:", // cpanel.js:735
+  "Contact list:", // cpanel.js:735
+  "You can reset Citrouille Search defaults for home and search pages.", // cpanel.js:740
+  "Reset Web Settings...", // cpanel.js:741
+  "Reset Web Settings", // cpanel.js:742
+  "You can reset your home and search pages to their defaults.", // cpanel.js:742
+  "Citrouille Search should check to see whether it is the default browser", // cpanel.js:744
+  "Settings:", // cpanel.js:747
+  "Restore Defaults", // cpanel.js:770 shell.js:1886
+  "These settings take effect the next time the browser starts.", // cpanel.js:775
+  "Check for newer versions of stored pages:", // cpanel.js:780
+  "Every visit to the page", // cpanel.js:782
+  "Every time you start the browser", // cpanel.js:782
+  "Automatically", // cpanel.js:783
+  "Never", // cpanel.js:783 cpanel.js:1111 cpanel2.js:1176
+  "Temporary Internet files folder", // cpanel.js:784
+  "Current location:", // cpanel.js:785
+  "Amount of disk space to use:", // cpanel.js:786
+  "16 MB", // cpanel.js:787
+  "Move Folder...", // cpanel.js:788
+  "View Files...", // cpanel.js:788 cpanel.js:1699
+  "View Objects...", // cpanel.js:789
+  "Local Area Network (LAN) Settings", // cpanel.js:794
+  "Automatic configuration", // cpanel.js:796
+  "Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration.", // cpanel.js:797
+  "Automatically detect settings", // cpanel.js:798
+  "Use automatic configuration script", // cpanel.js:799
+  "Address", // cpanel.js:801 main.js:840
+  "Proxy server", // cpanel.js:802
+  "Use a proxy server", // cpanel.js:803
+  "Advanced...", // cpanel.js:805 cpanel.js:1634 cpanel.js:1649
+  "Keyboard Properties", // cpanel.js:815
+  "Speed", // cpanel.js:816 cpanel.js:968
+  "Character repeat", // cpanel.js:817
+  "Repeat delay:", // cpanel.js:819
+  "Long", // cpanel.js:820
+  "Short", // cpanel.js:820
+  "Repeat rate:", // cpanel.js:822
+  "Slow", // cpanel.js:823 cpanel.js:926 cpanel.js:971
+  "Click here and hold down a key to test repeat rate:", // cpanel.js:824
+  "Cursor blink rate", // cpanel.js:826
+  "Input Locales", // cpanel.js:842 regional.js:178 regional.js:299
+  "Hardware", // cpanel.js:843 cpanel.js:981 cpanel.js:1258
+  "Standard 101/102-Key PS/2 Keyboard", // cpanel.js:844 cpanel2.js:59
+  "Keyboards", // cpanel.js:844 cpanel2.js:59
+  "plugged into keyboard port", // cpanel.js:844
+  "Devices:", // cpanel.js:851
+  "Device Properties", // cpanel.js:856
+  "Device status: This device is working properly.", // cpanel.js:858
+  "Manufacturer: (Standard {0} types)", // cpanel.js:861
+  "Device type:\t{0}", // cpanel.js:872
+  "Manufacturer:\t(Standard {0} types)", // cpanel.js:872
+  "Location:\t{0}", // cpanel.js:872 cpanel2.js:924
+  "Device status", // cpanel.js:873
+  "This device is working properly.", // cpanel.js:875 cpanel2.js:363
+  "If you are having problems with this device, click Troubleshooter to start the troubleshooter.", // cpanel.js:875
+  "Troubleshooter...", // cpanel.js:876
+  "Device usage:", // cpanel.js:877
+  "Use this device (enable)", // cpanel.js:878
+  "Driver", // cpanel.js:879 cpanel2.js:565
+  "Driver Provider:\t{0}", // cpanel.js:881
+  "Driver Date:\tNot available", // cpanel.js:881
+  "Driver Version:\t5.0", // cpanel.js:881
+  "Digital Signer:\t{0}", // cpanel.js:881
+  "Driver Details...", // cpanel.js:883
+  "Uninstall", // cpanel.js:883 cpanel2.js:1029
+  "Update Driver...", // cpanel.js:883
+  "Normal Select", // cpanel.js:894 cpanel.js:915
+  "Help Select", // cpanel.js:894
+  "Working In Background", // cpanel.js:894
+  "Busy", // cpanel.js:894
+  "Precision Select", // cpanel.js:895
+  "Text Select", // cpanel.js:895
+  "Handwriting", // cpanel.js:895
+  "Unavailable", // cpanel.js:895
+  "Vertical Resize", // cpanel.js:896
+  "Horizontal Resize", // cpanel.js:896
+  "Diagonal Resize 1", // cpanel.js:896
+  "Diagonal Resize 2", // cpanel.js:897
+  "Move", // cpanel.js:897 fs.js:350 fs.js:417
+  "Alternate Select", // cpanel.js:897
+  "Link Select", // cpanel.js:897
+  "Mouse Properties", // cpanel.js:903
+  "Buttons", // cpanel.js:904
+  "Button configuration", // cpanel.js:905
+  "Right-handed", // cpanel.js:906
+  "Left-handed", // cpanel.js:906
+  "Left Button:", // cpanel.js:913
+  "- Normal Select", // cpanel.js:913
+  "- Normal Drag", // cpanel.js:913 cpanel.js:915
+  "Right Button:", // cpanel.js:913
+  "- Context Menu", // cpanel.js:913
+  "- Special Drag", // cpanel.js:913 cpanel.js:914
+  "Context Menu", // cpanel.js:914
+  "Files and Folders", // cpanel.js:918
+  "Single-click to open an item (point to select)", // cpanel.js:921 shell.js:1874
+  "Double-click to open an item (single-click to select)", // cpanel.js:922 shell.js:1880
+  "Double-click speed", // cpanel.js:923
+  "Test area:", // cpanel.js:928
+  "Pointers", // cpanel.js:938
+  "Scheme", // cpanel.js:939
+  "(None)", // cpanel.js:941 shell.js:954 shell.js:1661
+  "Tarte Standard (system scheme)", // cpanel.js:941
+  "Save As...", // cpanel.js:944 cpanel.js:1124 cpanel.js:1586
+  "Customise:", // cpanel.js:945
+  "Enable pointer shadow", // cpanel.js:963
+  "Cursors", // cpanel.js:964
+  "Motion", // cpanel.js:967
+  "Adjust how fast your pointer moves", // cpanel.js:970
+  "Acceleration", // cpanel.js:972
+  "Adjust how much your pointer accelerates as you move it faster", // cpanel.js:974
+  "Snap to default", // cpanel.js:977
+  "Move pointer to the default button in dialog boxes", // cpanel.js:979
+  "PS/2 Compatible Mouse", // cpanel.js:982 cpanel2.js:60
+  "Mice and other pointing devices", // cpanel.js:982 cpanel2.js:60
+  "plugged into PS/2 mouse port", // cpanel.js:982
+  "Kanland", // cpanel.js:993 cpanel.js:994 cpanel.js:997
+  "My Location", // cpanel.js:1000 cpanel.js:1076
+  "Phone And Modem Options", // cpanel.js:1004
+  "Dialling Rules", // cpanel.js:1005
+  "The list below shows the locations you have specified. Select the location from which you are dialling.", // cpanel.js:1006
+  "Locations:", // cpanel.js:1007
+  "Location", // cpanel.js:1008
+  "Area Code", // cpanel.js:1008 cpanel.js:1091
+  "Location from which you are dialling: {0}", // cpanel.js:1019
+  "Phone and Modem Options", // cpanel.js:1022 cpanel.js:1099 cpanel.js:1719
+  "Are you sure you want to delete the location \"{0}\"?", // cpanel.js:1022
+  "New...", // cpanel.js:1025 cpanel.js:1092 cpanel.js:1385
+  "Edit...", // cpanel.js:1027 cpanel.js:1092 cpanel.js:1385
+  "Modems", // cpanel.js:1034
+  "The following modems are installed:", // cpanel.js:1035
+  "Modem", // cpanel.js:1036
+  "Attached To", // cpanel.js:1036
+  "Install New Modem", // cpanel.js:1041
+  "Citrouille did not find a modem attached to this computer.", // cpanel.js:1041
+  "The following telephony providers are installed on this computer:", // cpanel.js:1045
+  "Providers:", // cpanel.js:1046
+  "CT H.323 Telephony Service Provider", // cpanel.js:1047
+  "NDIS Proxy TAPI Service Provider", // cpanel.js:1047
+  "NDISWAN TAPI Service Provider", // cpanel.js:1047
+  "TAPI Kernel-Mode Service Provider", // cpanel.js:1048
+  "Unimodem 5 Service Provider", // cpanel.js:1048
+  "Configure...", // cpanel.js:1052 cpanel.js:1157 cpanel2.js:570
+  "What country/region are you in now?", // cpanel.js:1057
+  "What area code (or city code) are you in now?", // cpanel.js:1059
+  "If you need to specify a carrier code, what is it?", // cpanel.js:1061
+  "If you dial a number to access an outside line, what is it?", // cpanel.js:1063
+  "The phone system at this location uses:", // cpanel.js:1065
+  "Tone dialling", // cpanel.js:1066
+  "Pulse dialling", // cpanel.js:1066
+  "Location Information", // cpanel.js:1071
+  "Before you can make any phone or modem connections, Citrouille needs the following information about your current location.", // cpanel.js:1072
+  "New Location", // cpanel.js:1082 cpanel.js:1083
+  "Edit Location", // cpanel.js:1083
+  "Location name:", // cpanel.js:1087
+  "Area Code Rules", // cpanel.js:1089
+  "This location has the area code rules shown below.", // cpanel.js:1090
+  "Prefixes", // cpanel.js:1091
+  "Calling Card", // cpanel.js:1093
+  "Select the calling card you will use, or click New to add a different card.", // cpanel.js:1094
+  "None (Direct Dial)", // cpanel.js:1095
+  "You must type a name for this location.", // cpanel.js:1099
+  "Home/Office Desk", // cpanel.js:1106
+  "Portable/Laptop", // cpanel.js:1106
+  "Presentation", // cpanel.js:1106
+  "Always On", // cpanel.js:1107
+  "Minimal Power Management", // cpanel.js:1107
+  "Max Battery", // cpanel.js:1107
+  "After 1 min", // cpanel.js:1108
+  "After 2 mins", // cpanel.js:1108
+  "After 3 mins", // cpanel.js:1108
+  "After 5 mins", // cpanel.js:1108
+  "After 10 mins", // cpanel.js:1108
+  "After 15 mins", // cpanel.js:1109
+  "After 20 mins", // cpanel.js:1109
+  "After 25 mins", // cpanel.js:1109
+  "After 30 mins", // cpanel.js:1109
+  "After 45 mins", // cpanel.js:1109
+  "After 1 hour", // cpanel.js:1110
+  "After 2 hours", // cpanel.js:1110
+  "After 3 hours", // cpanel.js:1110
+  "After 4 hours", // cpanel.js:1110
+  "After 5 hours", // cpanel.js:1110
+  "Power Options Properties", // cpanel.js:1115
+  "Power Schemes", // cpanel.js:1116
+  "Select the power scheme with the most appropriate settings for this computer. Note that changing the settings below will modify the selected scheme.", // cpanel.js:1117
+  "Power schemes", // cpanel.js:1118
+  "Settings for {0} power scheme", // cpanel.js:1127
+  "Turn off monitor:", // cpanel.js:1130
+  "Turn off hard disks:", // cpanel.js:1130
+  "Select the power-saving settings you want to use.", // cpanel.js:1134
+  "Options", // cpanel.js:1135 help.js:366
+  "Always show icon on the taskbar", // cpanel.js:1136
+  "Prompt for password when computer goes off standby", // cpanel.js:1137
+  "Hibernate", // cpanel.js:1139 cpanel.js:1141
+  "When your computer hibernates, it stores whatever it has in memory on your hard disk and then shuts down. When your computer comes out of hibernation, it returns to its previous state.", // cpanel.js:1140
+  "Enable hibernate support", // cpanel.js:1142
+  "Disk space for hibernation", // cpanel.js:1143
+  "Free disk space:\t\t{0} MB", // cpanel.js:1144
+  "Disk space required to hibernate:\t{0} MB", // cpanel.js:1144
+  "Advanced Power Management (APM) support is available on your computer. APM reduces the power consumption of your computer.", // cpanel.js:1147
+  "Advanced Power Management", // cpanel.js:1148
+  "Enable Advanced Power Management support", // cpanel.js:1149
+  "Current power source:", // cpanel.js:1154
+  "Estimated UPS runtime:", // cpanel.js:1154
+  "Estimated UPS capacity:", // cpanel.js:1154
+  "Battery condition:", // cpanel.js:1154
+  "Details", // cpanel.js:1155
+  "Manufacturer:\t(None)", // cpanel.js:1156
+  "Model:\t\t(None)", // cpanel.js:1156
+  "About...", // cpanel.js:1158 cpanel.js:1649
+  "About UPS", // cpanel.js:1158
+  "Uninterruptible Power Supply", // cpanel.js:1158 cpanel2.js:474
+  "Select...", // cpanel.js:1159
+  "UPS Selection", // cpanel.js:1160
+  "There is no uninterruptible power supply connected to a serial port of this computer.", // cpanel.js:1160
+  "Service status", // cpanel.js:1162
+  "The UPS service is not running.", // cpanel.js:1163
+  "Scanners and Cameras Properties", // cpanel.js:1173
+  "Devices", // cpanel.js:1174 cpanel2.js:343
+  "The following scanners or cameras are installed:", // cpanel.js:1175
+  "Scanners and Cameras", // cpanel.js:1194 cpanel.js:1721
+  "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1194
+  "Scanner and Camera Installation Wizard", // cpanel.js:1202 cpanel.js:1207 cpanel.js:1216
+  "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1204
+  "This wizard helps you install a scanner, digital camera, or other image device.", // cpanel.js:1205
+  "To continue, click Next.", // cpanel.js:1205 cpanel.js:1327 cpanel2.js:330
+  "Select the manufacturer and model of your device.", // cpanel.js:1207
+  "Manufacturer:", // cpanel.js:1210
+  "Generic", // cpanel.js:1210 cpanel2.js:739
+  "Model:", // cpanel.js:1211
+  "Generic Scanner", // cpanel.js:1212 cpanel.js:1223 cpanel.js:1230
+  "Generic Digital Camera", // cpanel.js:1212 cpanel.js:1223
+  "Have Disk...", // cpanel.js:1214 cpanel2.js:741
+  "Select the port your device is attached to.", // cpanel.js:1216
+  "Available ports:", // cpanel.js:1217
+  "Automatic port select", // cpanel.js:1218
+  "Communications Port (COM1)", // cpanel.js:1218 cpanel2.js:63
+  "Communications Port (COM2)", // cpanel.js:1219 cpanel2.js:63
+  "Printer Port (LPT1)", // cpanel.js:1219 cpanel2.js:63
+  "Type a name for this device.", // cpanel.js:1222
+  "Name:", // cpanel.js:1225 shell.js:1483
+  "Completing the Scanner and Camera Installation Wizard", // cpanel.js:1227
+  "You have successfully completed the Scanner and Camera Installation Wizard.", // cpanel.js:1228
+  "To close this wizard, click Finish.", // cpanel.js:1228 cpanel.js:1336 cpanel2.js:299
+  "ASHBROW-7Q4K2M", // cpanel.js:1235
+  "System Properties", // cpanel.js:1238
+  "System:", // cpanel.js:1244
+  "Registered to:", // cpanel.js:1244
+  "Computer:", // cpanel.js:1244
+  "x86 Family 6 Model 8 Stepping 3", // cpanel.js:1244 cpanel2.js:500
+  "AT/AT COMPATIBLE", // cpanel.js:1244
+  "{0} KB RAM", // cpanel.js:1244
+  "Network Identification", // cpanel.js:1248 cpanel.js:1318 cpanel.js:1319
+  "Citrouille uses the following information to identify your computer on the network.", // cpanel.js:1249
+  "Full computer name:\t{0}.", // cpanel.js:1252
+  "Workgroup:\t\t{0}", // cpanel.js:1252
+  "To use the Network Identification Wizard to join a domain and create a local user, click Network ID.", // cpanel.js:1255
+  "Network ID", // cpanel.js:1255
+  "To rename this computer or join a domain, click Properties.", // cpanel.js:1256
+  "Hardware Wizard", // cpanel.js:1259
+  "The Hardware wizard helps you install hardware.", // cpanel.js:1260
+  "Hardware Wizard...", // cpanel.js:1261
+  "Device Manager", // cpanel.js:1262 cpanel2.js:449 cpanel2.js:528
+  "The Device Manager lists all the hardware devices installed on your computer. Use the Device Manager to change the properties of any device.", // cpanel.js:1263
+  "Driver Signing...", // cpanel.js:1264
+  "Device Manager...", // cpanel.js:1264
+  "Hardware Profiles", // cpanel.js:1265 cpanel.js:1354
+  "Hardware profiles provide a way for you to set up and store different hardware configurations.", // cpanel.js:1266
+  "Hardware Profiles...", // cpanel.js:1267
+  "User Profiles", // cpanel.js:1269
+  "User profiles contain desktop settings and other information related to your logon. A different profile can be created on each computer you use, or you can select a roaming profile that is the same on every computer you use.", // cpanel.js:1270
+  "Profiles stored on this computer:", // cpanel.js:1271
+  "Modified", // cpanel.js:1274
+  "Local", // cpanel.js:1275
+  "Change Type...", // cpanel.js:1279
+  "Copy To...", // cpanel.js:1279
+  "Performance", // cpanel.js:1282 cpanel2.js:645 cpanel2.js:646
+  "Performance options control how applications use memory, which affects the speed of your computer.", // cpanel.js:1283
+  "Performance Options...", // cpanel.js:1284
+  "Environment Variables", // cpanel.js:1285 cpanel.js:1381
+  "Environment variables tell your computer where to find certain types of information.", // cpanel.js:1286
+  "Environment Variables...", // cpanel.js:1287
+  "Startup and Recovery", // cpanel.js:1288 cpanel.js:1395
+  "Startup and recovery options tell your computer how to start and what to do if an error causes your computer to stop.", // cpanel.js:1289
+  "Startup and Recovery...", // cpanel.js:1290
+  "Identification Changes", // cpanel.js:1296 cpanel.js:1311
+  "You can change the name and the membership of this computer. Changes may affect access to network resources.", // cpanel.js:1298
+  "Computer name:", // cpanel.js:1299
+  "Full computer name:", // cpanel.js:1302
+  "More...", // cpanel.js:1304
+  "Member of", // cpanel.js:1305
+  "Domain:", // cpanel.js:1306
+  "Workgroup:", // cpanel.js:1306
+  "The new computer name \"{0}\" contains characters that are not allowed, or is longer than 15 characters.", // cpanel.js:1311
+  "Welcome to the {0} workgroup.", // cpanel.js:1318
+  "You must restart this computer for the changes to take effect.", // cpanel.js:1319
+  "Network Identification Wizard", // cpanel.js:1324 cpanel.js:1334
+  "Welcome to the Network Identification Wizard", // cpanel.js:1326
+  "This wizard helps you connect your computer to a network.", // cpanel.js:1327
+  "Connecting to the Network", // cpanel.js:1329
+  "How do you use this computer?", // cpanel.js:1329
+  "Select the option that best describes your network:", // cpanel.js:1330
+  "This computer is part of a business network, and I use it to connect to other computers at work", // cpanel.js:1332
+  "This computer is for home use and is not part of a business network", // cpanel.js:1333
+  "The computer is not connected to a network. Check that the network cable is plugged in, and then try again.", // cpanel.js:1334 cpanel2.js:716 cpanel2.js:1085
+  "Completing the Network Identification Wizard", // cpanel.js:1335
+  "You have successfully completed the Network Identification Wizard.", // cpanel.js:1336
+  "Driver Signing Options", // cpanel.js:1342
+  "During hardware installation, Citrouille might detect software that has not passed testing to verify its compatibility with Citrouille Tarte 2000.", // cpanel.js:1344
+  "File signature verification", // cpanel.js:1345
+  "Ignore - Install all files, regardless of file signature", // cpanel.js:1346
+  "Warn - Display a message before installing an unsigned file", // cpanel.js:1347
+  "Block - Prevent installation of unsigned files", // cpanel.js:1348
+  "Administrator option", // cpanel.js:1349
+  "Apply setting as system default", // cpanel.js:1350
+  "You can set up hardware profiles for different hardware configurations. At startup, you can choose the profile you want to use.", // cpanel.js:1355
+  "Available hardware profiles:", // cpanel.js:1356
+  "Profile 1 (Current)", // cpanel.js:1357
+  "Hardware profiles selection", // cpanel.js:1360
+  "When Citrouille starts:", // cpanel.js:1361
+  "Wait until I select a hardware profile", // cpanel.js:1363
+  "Select the first profile listed if I don't select a profile in", // cpanel.js:1363
+  "Performance Options", // cpanel.js:1369
+  "Application response", // cpanel.js:1370
+  "Optimise performance for:", // cpanel.js:1371
+  "Applications", // cpanel.js:1372 shell.js:1208
+  "Background services", // cpanel.js:1372
+  "Virtual memory", // cpanel.js:1374
+  "Total paging file size for all drive volumes:", // cpanel.js:1375
+  "Virtual Memory", // cpanel.js:1376
+  "Drive [Volume Label]\tPaging File Size (MB)", // cpanel.js:1376
+  "User variables for {0}", // cpanel.js:1382
+  "Variable", // cpanel.js:1383 cpanel.js:1387
+  "Value", // cpanel.js:1383 cpanel.js:1387 cpanel2.js:498
+  "System variables", // cpanel.js:1386
+  "System startup", // cpanel.js:1397
+  "Default operating system:", // cpanel.js:1398
+  "\"{0}\" /fastdetect", // cpanel.js:1399
+  "Display list of operating systems for", // cpanel.js:1400
+  "System Failure", // cpanel.js:1401
+  "Write an event to the system log", // cpanel.js:1402
+  "Send an administrative alert", // cpanel.js:1403
+  "Automatically reboot", // cpanel.js:1404
+  "Write Debugging Information", // cpanel.js:1405
+  "Small Memory Dump (64 KB)", // cpanel.js:1406
+  "Kernel Memory Dump", // cpanel.js:1406
+  "Complete Memory Dump", // cpanel.js:1407
+  "Small Dump Directory:", // cpanel.js:1408
+  "%TARTE%\\Minidump", // cpanel.js:1409
+  "Overwrite any existing file", // cpanel.js:1410
+  "Users and Passwords", // cpanel.js:1419 cpanel.js:1429 cpanel.js:1431
+  "Users", // cpanel.js:1420 cpanel2.js:483 cpanel2.js:491
+  "Use the list below to grant or deny users access to your computer, and to change passwords and other settings.", // cpanel.js:1422
+  "Users must enter a user name and password to use this computer.", // cpanel.js:1423
+  "Users for this computer:", // cpanel.js:1424
+  "User Name", // cpanel.js:1425 cpanel2.js:502
+  "Group", // cpanel.js:1425
+  "Administrators", // cpanel.js:1425 cpanel2.js:486 cpanel2.js:550
+  "This computer is set up for one user only.", // cpanel.js:1429
+  "You cannot remove the user account you are currently logged on with.", // cpanel.js:1431
+  "Password for {0}", // cpanel.js:1433
+  "To change your password, press Ctrl-Alt-Del and select Change Password.", // cpanel.js:1435
+  "Certificate Management", // cpanel.js:1438
+  "Manage your passwords, certificates, and other identifiers.", // cpanel.js:1439
+  "There are no certificates on this computer.", // cpanel.js:1440
+  "Advanced user management", // cpanel.js:1441
+  "Local Users and Groups can be used to perform advanced user management tasks.", // cpanel.js:1442
+  "Secure Boot Settings", // cpanel.js:1444
+  "Secure boot ensures that the Citrouille logon prompt appears only when you press Ctrl-Alt-Delete.", // cpanel.js:1445
+  "Require users to press Ctrl-Alt-Delete before logging on", // cpanel.js:1446
+  "User name:", // cpanel.js:1453
+  "Full name:", // cpanel.js:1453
+  "Description:", // cpanel.js:1453 cpanel2.js:277
+  "Group Membership", // cpanel.js:1457
+  "What level of access do you want to grant this user?", // cpanel.js:1458
+  "Standard user (Power Users Group)", // cpanel.js:1460
+  "Restricted user (Users Group)", // cpanel.js:1460
+  "Other: Administrators", // cpanel.js:1460
+  "Tarte Standard", // cpanel.js:1472 cpanel.js:1567
+  "(CUT-13:00) Ainahanau Time : Ainahanau", // cpanel.js:1483
+  "(CUT-12:00) Ainahanau Outpost Time : Ainahanau", // cpanel.js:1484
+  "(CUT-11:00) Abaland Standard Time : Abaland", // cpanel.js:1485
+  "(CUT-10:00) West Ditokian Time : Hokan Islands, Powles' Island, Tefania, Tetaari, Vosennac", // cpanel.js:1486
+  "(CUT-09:00) Arany Islands Time : Nuteamryn", // cpanel.js:1487
+  "(CUT-09:00) West Central Ditokian Time : Isesifoa, Marzon Islands, Nodavanua", // cpanel.js:1488
+  "(CUT-08:00) East Central Ditokian Time : Fellnoro-Avantan Chiliadnesia, Karatan", // cpanel.js:1489
+  "(CUT-08:00) Far Western Sakanese Time : Hunmea, Nuteamryn, Sirsenritkuni", // cpanel.js:1490
+  "(CUT-07:00) Central Amryn Time : Nuteamryn", // cpanel.js:1491
+  "(CUT-07:00) East Ditokian Time : Karatan, Tanahosi", // cpanel.js:1492
+  "(CUT-07:00) West Mosiran Time : Mosira", // cpanel.js:1493
+  "(CUT-06:00) Dagisland Mean Time : Dagisland", // cpanel.js:1494
+  "(CUT-06:00) East Mosiran Time : Mosira", // cpanel.js:1495
+  "(CUT-06:00) Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1496
+  "(CUT-06:00) Soalangi Standard Time : Soalang", // cpanel.js:1497
+  "(CUT-05:30) Akasoran Mean Time : Akasora, Nanpowan", // cpanel.js:1498
+  "(CUT-05:00) Andakland Mean Time : Andakland, Continental Confederation", // cpanel.js:1499
+  "(CUT-05:00) Angese Civil Time : Great Quan, Weilian", // cpanel.js:1500
+  "(CUT-05:00) Chaidenlek Economic Time : Prathesmiksu", // cpanel.js:1501
+  "(CUT-05:00) East Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1502
+  "(CUT-05:00) Newkingsland Mean Time : Newkingsland", // cpanel.js:1503
+  "(CUT-04:00) Manganian Standard Time : Mangania", // cpanel.js:1504
+  "(CUT-04:00) Southwestern Sakanese Time : Fuinam, Henuland, Kaltaina, Prathesmiksu, Ukhiava", // cpanel.js:1505
+  "(CUT-04:00) Vortopagan Standard Time : Asaria, Brunland, Cooldanning, Lanyde, Latoma, Looluen, Nova Lopan, Odelago, Steensen, Terrimine, Trallwng", // cpanel.js:1506
+  "(CUT-03:45) Trans-Tsenkher Time : Fuinam, Zuungazar", // cpanel.js:1507
+  "(CUT-03:00) Attraverso Standard Time : Attraverso Islands", // cpanel.js:1508
+  "(CUT-03:00) Central Sakanese Standard Time : Bakatt, Marimaa, Salwav, Sava, Tangmon, Tanmoia, Thidanook, Ukhiava, Zuungazar", // cpanel.js:1509
+  "(CUT-03:00) East Atinpan Time : Atinpania, Bachdan Islands, Quoccao, Trenia", // cpanel.js:1510
+  "(CUT-03:00) West Kenyon Time : Kenyon Islands, South Kenyon Islands", // cpanel.js:1511
+  "(CUT-02:30) Afanese Mean Time : Afanagi", // cpanel.js:1512
+  "(CUT-02:00) Eastern Sakanese Standard Time : Apastara, Buravetia, Gotzmenistan, Gozetkara, Kansilnatu, Karanfold, Karudesa, Lanizemin, Majamina, Marimaa, Mattidesh, Nadhina, Nekotistan, Qorgastan, Saamarria, Vokanda, Zania", // cpanel.js:1513
+  "(CUT-02:00) Wrightsland Mean Time : Wrightsland", // cpanel.js:1514
+  "(CUT-01:00) Alittar Central Time : Gozetkara, Ilitaria, Jashastan, Mijinzeh, Six Sisters, Timakana", // cpanel.js:1515
+  "(CUT-01:00) West Keronsari Mean Time : Cribuchel, Gioimoi, Owerchisia, Six Sisters, Visiwa", // cpanel.js:1516
+  "(CUT-01:00) West Kontarian Standard Time : Fellnor-Avanta, Urumangan Kontaria", // cpanel.js:1517
+  "(CUT-01:00) West Therundian Standard Time : Azaluria, Curonia, Jenensavez, Krenland, Krevocoll, Omarbat, Rystokia", // cpanel.js:1518
+  "(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana", // cpanel.js:1519
+  "(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa", // cpanel.js:1520
+  "(CUT) East Kontarian Standard Time : Urumangan Kontaria", // cpanel.js:1521
+  "(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Subeny, Swanders, Vosennac", // cpanel.js:1522
+  "(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia", // cpanel.js:1523
+  "(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda", // cpanel.js:1524
+  "(CUT+01:30) Kupenyan Central Time : Kupenya", // cpanel.js:1525
+  "(CUT+02:00) Central Panathran Standard Time : Abahodia, Abantokuomu, Agalur, Akhan, Azansiland, Blaland, Bonderland, Cidiama, Costa Acero, East Mubbanga, Ekuti Union, Eniya, Hather, Kantu, Lacaludo, Lavosuma, Moradzar, Mubbanga, Nahabatho, New Duncreig, Nuova Campania, Senga Island, Thaphakwe, Werikia", // cpanel.js:1526
+  "(CUT+02:00) West Lusatean Time : Gwerinlur", // cpanel.js:1527
+  "(CUT+03:00) East Lusatean Time : Gwerinlur", // cpanel.js:1528
+  "(CUT+03:00) East Panathran Standard Time : Aldiocha, Gwerinlur, Hangoia, Voseni Hangoa", // cpanel.js:1529
+  "(CUT+03:00) Saint Richard Island Time : Nunattiavak", // cpanel.js:1530
+  "(CUT+03:00) Torre de Coina Time : Torre de Coina", // cpanel.js:1531
+  "(CUT+04:00) Central Anatanic Time : Nunattiavak, Vaughan Islands", // cpanel.js:1532
+  "(CUT+05:00) Narhammer Time : Nunattiavak", // cpanel.js:1533
+  "(CUT+05:00) Vasetan Standard Time : Casalina, Dobranada, Hullet, Mellumren, New Levamart, Palatia", // cpanel.js:1534
+  "(CUT+06:00) God Vind Mean Time : God Vind", // cpanel.js:1535
+  "(CUT+06:00) Nye-Nord Fellnor Time : Nye Nord-Fellnor", // cpanel.js:1536
+  "(CUT+07:00) Chevaho Time : Chevaho", // cpanel.js:1537
+  "(CUT+07:00) Skogen Mean Time : Skogen Island", // cpanel.js:1538
+  "(CUT+07:00) Skramstad Time : Nunattiavak", // cpanel.js:1539
+  "(CUT+08:00) Hetland Island Time : Hetland Island", // cpanel.js:1540
+  "(CUT+08:00) Los Pican Time : Los Picos", // cpanel.js:1541
+  "(CUT+08:00) West Nunattiavaki Time : Nunattiavak", // cpanel.js:1542
+  "(CUT+08:30) Arveland Standard Time : Arveland", // cpanel.js:1543
+  "(CUT+09:00) Central Nunattiavaki Time : Nunattiavak", // cpanel.js:1544
+  "(CUT+09:00) Mytosi Central Time : Mantrear, Rosombe, Saint Anne, Vackero", // cpanel.js:1545
+  "(CUT+10:00) East Nunattiavaki Time : Nunattiavak", // cpanel.js:1546
+  "(CUT+10:00) West Meridon Time : Agnarland, Dimuro, Nova Aheria, Tavociel, Yunkallpa", // cpanel.js:1547
+  "(CUT+11:00) Central Meridon Time : Aoiwa, Athanasia, New Cona, Sukuishima", // cpanel.js:1548
+  "(CUT+11:00) West Meridon Time : Giorgia, Shinchi", // cpanel.js:1549
+  "(CUT+12:00) East Meridon Time : Tirgoyan", // cpanel.js:1550
+  "(CUT+13:00) Ringanese Standard Time : Ringa", // cpanel.js:1551
+  "Brick", // cpanel.js:1566
+  "Desert", // cpanel.js:1566
+  "Eggplant", // cpanel.js:1566
+  "High Contrast Black", // cpanel.js:1566
+  "Lilac", // cpanel.js:1566
+  "Maple", // cpanel.js:1566
+  "Marine (high colour)", // cpanel.js:1566
+  "Plum (high colour)", // cpanel.js:1566
+  "Pumpkin (large)", // cpanel.js:1567
+  "Rainy Day", // cpanel.js:1567
+  "Rose", // cpanel.js:1567
+  "Slate", // cpanel.js:1567
+  "Spruce", // cpanel.js:1567
+  "Storm (VGA)", // cpanel.js:1567
+  "Teal (VGA)", // cpanel.js:1567
+  "Wheat", // cpanel.js:1567
+  "3D Objects", // cpanel.js:1568
+  "Active Title Bar", // cpanel.js:1568
+  "Active Window Border", // cpanel.js:1568
+  "Application Background", // cpanel.js:1568
+  "Caption Buttons", // cpanel.js:1568
+  "Icon", // cpanel.js:1569
+  "Icon Spacing (Horizontal)", // cpanel.js:1569
+  "Icon Spacing (Vertical)", // cpanel.js:1569
+  "Inactive Title Bar", // cpanel.js:1569
+  "Inactive Window Border", // cpanel.js:1569
+  "Menu", // cpanel.js:1570
+  "Message Box", // cpanel.js:1570 cpanel.js:1580
+  "Palette Title", // cpanel.js:1570
+  "Scrollbar", // cpanel.js:1570
+  "Selected Items", // cpanel.js:1570
+  "ToolTip", // cpanel.js:1570
+  "Window", // cpanel.js:1570
+  "Appearance", // cpanel.js:1578
+  "Inactive Window", // cpanel.js:1580
+  "Active Window", // cpanel.js:1580
+  "Normal", // cpanel.js:1580
+  "Disabled", // cpanel.js:1580 cpanel2.js:539 cpanel2.js:539
+  "Selected", // cpanel.js:1580
+  "Window Text", // cpanel.js:1580
+  "Message Text", // cpanel.js:1580
+  "Scheme:", // cpanel.js:1586
+  "Item:", // cpanel.js:1589
+  "Colour:", // cpanel.js:1589 cpanel.js:1592
+  "Web", // cpanel.js:1595
+  "Show Web content on my Active Desktop", // cpanel.js:1596
+  "My Current Home Page", // cpanel.js:1597
+  "Synchronise", // cpanel.js:1600
+  "New Active Desktop Item", // cpanel.js:1601 main.js:616
+  "There is no way onto the Internet from this machine yet.", // cpanel.js:1601
+  "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:1602
+  "Effects", // cpanel.js:1604
+  "Desktop icons", // cpanel.js:1605
+  "Recycle Bin (full)", // cpanel.js:1607
+  "Recycle Bin (empty)", // cpanel.js:1608
+  "Change Icon...", // cpanel.js:1612
+  "Default Icon", // cpanel.js:1612
+  "Visual effects", // cpanel.js:1613
+  "Use transition effects for menus and tooltips", // cpanel.js:1614
+  "Fade effect", // cpanel.js:1615
+  "Scroll effect", // cpanel.js:1615
+  "Smooth edges of screen fonts", // cpanel.js:1616
+  "Use large icons", // cpanel.js:1617
+  "Show icons using all possible colours", // cpanel.js:1618
+  "Show window contents while dragging", // cpanel.js:1619
+  "Hide keyboard navigation indicators until I use the Alt key", // cpanel.js:1620
+  "Display:", // cpanel.js:1625
+  "Default Monitor on Citrouille Video Adapter", // cpanel.js:1625
+  "256 Colours", // cpanel.js:1628
+  "High Colour (16 bit)", // cpanel.js:1628
+  "True Colour (24 bit)", // cpanel.js:1628
+  "Screen area", // cpanel.js:1630
+  "Less", // cpanel.js:1632
+  "More", // cpanel.js:1632
+  "Citrouille Video Adapter", // cpanel.js:1635 cpanel2.js:54
+  "Display adapters", // cpanel.js:1635 cpanel2.js:54
+  "PCI bus 1, device 0, function 0", // cpanel.js:1635
+  "Audio", // cpanel.js:1640
+  "Sound Playback", // cpanel.js:1641
+  "Sound Recording", // cpanel.js:1641
+  "MIDI Music Playback", // cpanel.js:1641
+  "Preferred device:", // cpanel.js:1646
+  "CT GS Wavetable SW Synth", // cpanel.js:1647 cpanel.js:1649
+  "Citrouille Sound Device", // cpanel.js:1647 cpanel.js:1655 cpanel2.js:64
+  "Volume...", // cpanel.js:1648
+  "About", // cpanel.js:1649 cpanel2.js:593
+  "Use only preferred devices", // cpanel.js:1651
+  "Audio Codecs", // cpanel.js:1654 cpanel2.js:64
+  "Sound, video and game controllers", // cpanel.js:1654 cpanel.js:1655 cpanel.js:1656
+  "on Media Control Devices", // cpanel.js:1654 cpanel.js:1656 cpanel.js:1657
+  "PCI bus 0, device 11, function 0", // cpanel.js:1655
+  "Legacy Audio Drivers", // cpanel.js:1656 cpanel2.js:64
+  "Legacy Video Capture Devices", // cpanel.js:1657 cpanel2.js:65
+  "Media Control Devices", // cpanel.js:1658 cpanel2.js:65
+  "Video Codecs", // cpanel.js:1659 cpanel2.js:65
+  "Time Zone", // cpanel.js:1663
+  "Automatically adjust clock for daylight saving changes", // cpanel.js:1682
+  "Offline Files", // cpanel.js:1688 cpanel.js:1699
+  "Offline files let you work with network files when you are not connected to the network.", // cpanel.js:1689
+  "Enable Offline Files", // cpanel.js:1690
+  "Synchronise all offline files before logging off", // cpanel.js:1692
+  "Enable reminders", // cpanel.js:1693
+  "Display reminder balloons every", // cpanel.js:1694
+  "Place shortcut to Offline Files folder on the desktop", // cpanel.js:1695
+  "Amount of disk space to use for temporary offline files:", // cpanel.js:1696
+  "{0}% of drive", // cpanel.js:1697
+  "There are no offline files.", // cpanel.js:1699
+  "Customises accessibility features for your computer.", // cpanel.js:1713
+  "Adds, removes, and configures game controllers, such as joysticks and gamepads.", // cpanel.js:1714
+  "Configures your Internet display and connection settings.", // cpanel.js:1715
+  "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:1716
+  "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:1718
+  "Configures your telephone dialling rules and modems.", // cpanel.js:1719
+  "Power Options", // cpanel.js:1720
+  "Configures energy-saving settings for your computer.", // cpanel.js:1720
+  "Configures installed scanners and cameras.", // cpanel.js:1721
+  "System", // cpanel.js:1722 cpanel2.js:576 shell.js:1155
+  "Provides system information and changes environment settings.", // cpanel.js:1722
+  "Manages users and passwords on this computer.", // cpanel.js:1723
   "The page cannot be displayed", // cpanel2.js:24
   "The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.", // cpanel2.js:25
   "Please try the following:", // cpanel2.js:26
@@ -1366,7 +1366,7 @@ var LANG_CATALOGUE = [
   "C&ustomise...", // cpanel2.js:399
   "There are no items to show in this view.", // cpanel2.js:431 cpanel2.js:434
   "Date", // cpanel2.js:452 regional.js:298 rundean.js:128
-  "Time", // cpanel2.js:452 regional.js:297 shell.js:1489
+  "Time", // cpanel2.js:452 regional.js:297 shell.js:1536
   "Source", // cpanel2.js:452
   "Category", // cpanel2.js:452
   "Event", // cpanel2.js:452
@@ -1671,7 +1671,7 @@ var LANG_CATALOGUE = [
   "Printers Folder", // cpanel2.js:799
   "There was an error writing to {0} for the document {1}: The device is not connected.", // cpanel2.js:799
   "Do you want to retry or cancel the job?", // cpanel2.js:799
-  "Retry", // cpanel2.js:800 shell.js:603 shell.js:604
+  "Retry", // cpanel2.js:800 shell.js:650 shell.js:651
   "&Printer", // cpanel2.js:811
   "&Document", // cpanel2.js:812
   "&Pause", // cpanel2.js:812
@@ -1858,7 +1858,7 @@ var LANG_CATALOGUE = [
   "You have successfully scheduled the following task:", // cpanel2.js:1255
   "Open advanced properties for this task when I click Finish.", // cpanel2.js:1258
   "Click Finish to add this task to your Tarte schedule.", // cpanel2.js:1259
-  "Task", // cpanel2.js:1272 shell.js:1162
+  "Task", // cpanel2.js:1272 shell.js:1209
   "Run:", // cpanel2.js:1274
   "Start in:", // cpanel2.js:1276
   "Comments:", // cpanel2.js:1277
@@ -1883,7 +1883,7 @@ var LANG_CATALOGUE = [
   "Adds, removes, and changes settings for printers.", // cpanel2.js:1316
   "Scheduled Tasks", // cpanel2.js:1318
   "Schedules computer tasks to run automatically.", // cpanel2.js:1318
-  "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:664
+  "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:711
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:53
   "Error Deleting File or Folder", // fs.js:199
@@ -2185,176 +2185,176 @@ var LANG_CATALOGUE = [
   "Se&nd To", // shell.js:198
   "Sort &by Name", // shell.js:209
   "Desktop (create shortcut)", // shell.js:238
-  "Location: {0}{1}{2}", // shell.js:590
-  "{0}\\ is not accessible.", // shell.js:602
-  "Format {0}", // shell.js:624 shell.js:629 shell.js:647
-  "Citrouille cannot format this drive. Quit any disk utilities or other programs that are using this drive, and make sure that no window is displaying the contents of the drive. Then try formatting again.", // shell.js:624
-  "3.5\", 1.44MB, 512 bytes/sector", // shell.js:630
-  "Default allocation size", // shell.js:632
-  "Capacity:", // shell.js:635
-  "File system", // shell.js:636
-  "Allocation unit size", // shell.js:637
-  "Volume label", // shell.js:638
-  "Format options", // shell.js:640
-  "Quick Format", // shell.js:642
-  "Start", // shell.js:646 shell.js:676 wm.js:450
-  "WARNING: Formatting will erase ALL data on this disk.", // shell.js:647
-  "To format the disk, click OK. To quit, click CANCEL.", // shell.js:647
-  "Formatting {0}", // shell.js:653
-  "Format Complete.", // shell.js:653
-  "Close", // shell.js:656 shell.js:682 wm.js:96
-  "Copy Disk", // shell.js:663
-  "Copy from:", // shell.js:670
-  "Copy to:", // shell.js:671
-  "Reading source disk...", // shell.js:677
-  "Writing to destination disk...", // shell.js:679
-  "Copy completed successfully.", // shell.js:680
-  "Open With", // shell.js:695 shell.js:1910
-  "Click the program you want to use to open the file '{0}'.", // shell.js:696
-  "Choose the program you want to use:", // shell.js:700
-  "Always use this program to open these files", // shell.js:705
-  "Find Target", // shell.js:727
-  "This shortcut does not point to a file.", // shell.js:727
-  "New name:", // shell.js:749
-  "Create Shortcut", // shell.js:800 shell.js:828
-  "This wizard helps you to create shortcuts to local or network programs, files, folders, computers, or Internet addresses.", // shell.js:815
-  "Type the location of the item:", // shell.js:817
-  "The file {0} cannot be found.", // shell.js:828
-  "Check the spelling and try again.", // shell.js:828
-  "Type a name for this shortcut:", // shell.js:840
-  "Customise This Folder", // shell.js:877
-  "Welcome to the Customise This Folder Wizard", // shell.js:887
-  "This wizard helps you change how the folder \"{0}\" looks when you open it.", // shell.js:888
-  "Choose what you want to change:", // shell.js:893
-  "Modify background picture", // shell.js:897
-  "Add folder comment", // shell.js:899
-  "Select a background picture for this folder:", // shell.js:906
-  "Type the comment you want to appear when the pointer rests on this folder:", // shell.js:917
-  "You have successfully completed the Customise This Folder Wizard.", // shell.js:927
-  "Local Hard Drives (C:)", // shell.js:977
-  "Search Results", // shell.js:987
-  "Search for Files and Folders", // shell.js:1002
-  "Search for files or folders named:", // shell.js:1006
-  "Containing text:", // shell.js:1008
-  "Search Now", // shell.js:1012 wm.js:451
-  "In Folder", // shell.js:1018
-  "Open Containing &Folder", // shell.js:1030
-  "Enter your search criteria to begin.", // shell.js:1052
-  "Search Results{0}", // shell.js:1065
-  "{0} file(s) found", // shell.js:1074
-  "System Idle Process", // shell.js:1107
-  "&New Task (Run...)", // shell.js:1134
-  "E&xit Task Manager", // shell.js:1136
-  "&Refresh Now", // shell.js:1138
-  "Task Manager &Help Topics", // shell.js:1141
-  "&About Task Manager", // shell.js:1143
-  "About Task Manager", // shell.js:1144
-  "Citrouille Task Manager", // shell.js:1144
-  "End Task", // shell.js:1166
-  "Switch To", // shell.js:1166
-  "New Task...", // shell.js:1167
-  "Processes", // shell.js:1170 shell.js:1294
-  "Image Name", // shell.js:1171
-  "Mem Usage", // shell.js:1171
-  "End Process", // shell.js:1175
-  "CPU Usage", // shell.js:1202
-  "CPU Usage History", // shell.js:1202
-  "MEM Usage", // shell.js:1203
-  "Memory Usage History", // shell.js:1203
-  "Totals", // shell.js:1207
-  "Physical Memory (K)", // shell.js:1207
-  "Commit Charge (K)", // shell.js:1207
-  "Running", // shell.js:1221
-  "Handles", // shell.js:1293
-  "Threads", // shell.js:1293
-  "Total", // shell.js:1295 shell.js:1297
-  "Available", // shell.js:1295
-  "System Cache", // shell.js:1296
-  "Limit", // shell.js:1297
-  "Peak", // shell.js:1297
-  "Processes: {0}", // shell.js:1307
-  "CPU Usage: {0}%", // shell.js:1308
-  "Mem Usage: {0}K / {1}K", // shell.js:1309
-  "Unable to Terminate Process", // shell.js:1332
-  "This is a critical system process. Task Manager cannot end this process.", // shell.js:1332
-  "Task Manager Warning", // shell.js:1336
-  "WARNING: Terminating a process can cause undesired results including loss of data and system instability. The process will not be given the chance to save its state or data before it is terminated. Are you sure you want to terminate the process?", // shell.js:1336
-  "Volume Control", // shell.js:1358 shell.js:1378
-  "&Options", // shell.js:1361
-  "&Advanced Controls", // shell.js:1362
-  "&About Volume Control", // shell.js:1369
-  "About Volume Control", // shell.js:1370
-  "Citrouille Volume Control", // shell.js:1370
-  "Volume:", // shell.js:1379
-  "Mute all", // shell.js:1388
-  "Asterisk", // shell.js:1401
-  "Critical Stop", // shell.js:1402
-  "Default sound", // shell.js:1403
-  "Exclamation", // shell.js:1404
-  "Exit Citrouille", // shell.js:1405
-  "New Mail Notification", // shell.js:1406
-  "Start Citrouille", // shell.js:1407
-  "Empty Recycle Bin", // shell.js:1409
-  "Start Navigation", // shell.js:1410
-  "Sounds and Multimedia Properties", // shell.js:1415
-  "Sound Events", // shell.js:1421
-  "Sound Volume", // shell.js:1437
-  "Show volume control on the taskbar", // shell.js:1443
-  "Date/Time Properties", // shell.js:1466
-  "Date & Time", // shell.js:1469
-  "Blank", // shell.js:1614
-  "Display Properties", // shell.js:1647 shell.js:1687
-  "Background", // shell.js:1649
-  "Select a background picture as Wallpaper:", // shell.js:1651
-  "This picture cannot be used as wallpaper.", // shell.js:1687
-  "Tile", // shell.js:1693
-  "Stretch", // shell.js:1693
-  "Picture Display:", // shell.js:1697
-  "Screen Saver", // shell.js:1702 shell.js:1705
-  "Preview", // shell.js:1708
-  "Wait:", // shell.js:1719
-  "Energy saving features of monitor", // shell.js:1721
-  "Power...", // shell.js:1722
-  "To adjust the power settings for your monitor, click Power.", // shell.js:1723
-  "Folder Options", // shell.js:1788 shell.js:1933
-  "Active Desktop", // shell.js:1811
-  "Enable Web content on my desktop", // shell.js:1813
-  "Use Tarte classic desktop", // shell.js:1813
-  "Web View", // shell.js:1817
-  "Enable Web content in folders", // shell.js:1818
-  "Use Tarte classic folders", // shell.js:1818
-  "Browse Folders", // shell.js:1821
-  "Open each folder in the same window", // shell.js:1822
-  "Open each folder in its own window", // shell.js:1822
-  "Click items as follows", // shell.js:1825
-  "Underline icon titles consistent with my browser", // shell.js:1829
-  "Underline icon titles only when I point at them", // shell.js:1830
-  "View", // shell.js:1846
-  "Folder views", // shell.js:1847
-  "You can set all of your folders to the same view.", // shell.js:1848
-  "Like Current Folder", // shell.js:1850
-  "Reset All Folders", // shell.js:1852
-  "Advanced settings:", // shell.js:1854
-  "Display the full path in the address bar", // shell.js:1858
-  "Display the full path in title bar", // shell.js:1859
-  "Hidden files and folders", // shell.js:1860
-  "Do not show hidden files and folders", // shell.js:1863
-  "Show hidden files and folders", // shell.js:1863
-  "Hide file extensions for known file types", // shell.js:1865
-  "Hide protected operating system files (Recommended)", // shell.js:1866
-  "Show pop-up description for folder and desktop items", // shell.js:1867
-  "File Types", // shell.js:1868 shell.js:1871
-  "Registered file types:", // shell.js:1869
-  "Extensions", // shell.js:1871
-  "Details for '{0}' extension", // shell.js:1877 shell.js:1889
-  "Opens with:  {0}", // shell.js:1890
-  "Choose the program you want to use to open this file type:", // shell.js:1911
-  "Sets the date and time on your computer.", // shell.js:1930
-  "Changes the desktop background and the screen saver.", // shell.js:1932
-  "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:1934
-  "Displays and manages the fonts on your computer.", // shell.js:1937
-  "Sounds and Multimedia", // shell.js:1939
-  "Assigns sounds to events and sets the sound volume.", // shell.js:1940
+  "Location: {0}{1}{2}", // shell.js:637
+  "{0}\\ is not accessible.", // shell.js:649
+  "Format {0}", // shell.js:671 shell.js:676 shell.js:694
+  "Citrouille cannot format this drive. Quit any disk utilities or other programs that are using this drive, and make sure that no window is displaying the contents of the drive. Then try formatting again.", // shell.js:671
+  "3.5\", 1.44MB, 512 bytes/sector", // shell.js:677
+  "Default allocation size", // shell.js:679
+  "Capacity:", // shell.js:682
+  "File system", // shell.js:683
+  "Allocation unit size", // shell.js:684
+  "Volume label", // shell.js:685
+  "Format options", // shell.js:687
+  "Quick Format", // shell.js:689
+  "Start", // shell.js:693 shell.js:723 wm.js:450
+  "WARNING: Formatting will erase ALL data on this disk.", // shell.js:694
+  "To format the disk, click OK. To quit, click CANCEL.", // shell.js:694
+  "Formatting {0}", // shell.js:700
+  "Format Complete.", // shell.js:700
+  "Close", // shell.js:703 shell.js:729 wm.js:96
+  "Copy Disk", // shell.js:710
+  "Copy from:", // shell.js:717
+  "Copy to:", // shell.js:718
+  "Reading source disk...", // shell.js:724
+  "Writing to destination disk...", // shell.js:726
+  "Copy completed successfully.", // shell.js:727
+  "Open With", // shell.js:742 shell.js:1957
+  "Click the program you want to use to open the file '{0}'.", // shell.js:743
+  "Choose the program you want to use:", // shell.js:747
+  "Always use this program to open these files", // shell.js:752
+  "Find Target", // shell.js:774
+  "This shortcut does not point to a file.", // shell.js:774
+  "New name:", // shell.js:796
+  "Create Shortcut", // shell.js:847 shell.js:875
+  "This wizard helps you to create shortcuts to local or network programs, files, folders, computers, or Internet addresses.", // shell.js:862
+  "Type the location of the item:", // shell.js:864
+  "The file {0} cannot be found.", // shell.js:875
+  "Check the spelling and try again.", // shell.js:875
+  "Type a name for this shortcut:", // shell.js:887
+  "Customise This Folder", // shell.js:924
+  "Welcome to the Customise This Folder Wizard", // shell.js:934
+  "This wizard helps you change how the folder \"{0}\" looks when you open it.", // shell.js:935
+  "Choose what you want to change:", // shell.js:940
+  "Modify background picture", // shell.js:944
+  "Add folder comment", // shell.js:946
+  "Select a background picture for this folder:", // shell.js:953
+  "Type the comment you want to appear when the pointer rests on this folder:", // shell.js:964
+  "You have successfully completed the Customise This Folder Wizard.", // shell.js:974
+  "Local Hard Drives (C:)", // shell.js:1024
+  "Search Results", // shell.js:1034
+  "Search for Files and Folders", // shell.js:1049
+  "Search for files or folders named:", // shell.js:1053
+  "Containing text:", // shell.js:1055
+  "Search Now", // shell.js:1059 wm.js:451
+  "In Folder", // shell.js:1065
+  "Open Containing &Folder", // shell.js:1077
+  "Enter your search criteria to begin.", // shell.js:1099
+  "Search Results{0}", // shell.js:1112
+  "{0} file(s) found", // shell.js:1121
+  "System Idle Process", // shell.js:1154
+  "&New Task (Run...)", // shell.js:1181
+  "E&xit Task Manager", // shell.js:1183
+  "&Refresh Now", // shell.js:1185
+  "Task Manager &Help Topics", // shell.js:1188
+  "&About Task Manager", // shell.js:1190
+  "About Task Manager", // shell.js:1191
+  "Citrouille Task Manager", // shell.js:1191
+  "End Task", // shell.js:1213
+  "Switch To", // shell.js:1213
+  "New Task...", // shell.js:1214
+  "Processes", // shell.js:1217 shell.js:1341
+  "Image Name", // shell.js:1218
+  "Mem Usage", // shell.js:1218
+  "End Process", // shell.js:1222
+  "CPU Usage", // shell.js:1249
+  "CPU Usage History", // shell.js:1249
+  "MEM Usage", // shell.js:1250
+  "Memory Usage History", // shell.js:1250
+  "Totals", // shell.js:1254
+  "Physical Memory (K)", // shell.js:1254
+  "Commit Charge (K)", // shell.js:1254
+  "Running", // shell.js:1268
+  "Handles", // shell.js:1340
+  "Threads", // shell.js:1340
+  "Total", // shell.js:1342 shell.js:1344
+  "Available", // shell.js:1342
+  "System Cache", // shell.js:1343
+  "Limit", // shell.js:1344
+  "Peak", // shell.js:1344
+  "Processes: {0}", // shell.js:1354
+  "CPU Usage: {0}%", // shell.js:1355
+  "Mem Usage: {0}K / {1}K", // shell.js:1356
+  "Unable to Terminate Process", // shell.js:1379
+  "This is a critical system process. Task Manager cannot end this process.", // shell.js:1379
+  "Task Manager Warning", // shell.js:1383
+  "WARNING: Terminating a process can cause undesired results including loss of data and system instability. The process will not be given the chance to save its state or data before it is terminated. Are you sure you want to terminate the process?", // shell.js:1383
+  "Volume Control", // shell.js:1405 shell.js:1425
+  "&Options", // shell.js:1408
+  "&Advanced Controls", // shell.js:1409
+  "&About Volume Control", // shell.js:1416
+  "About Volume Control", // shell.js:1417
+  "Citrouille Volume Control", // shell.js:1417
+  "Volume:", // shell.js:1426
+  "Mute all", // shell.js:1435
+  "Asterisk", // shell.js:1448
+  "Critical Stop", // shell.js:1449
+  "Default sound", // shell.js:1450
+  "Exclamation", // shell.js:1451
+  "Exit Citrouille", // shell.js:1452
+  "New Mail Notification", // shell.js:1453
+  "Start Citrouille", // shell.js:1454
+  "Empty Recycle Bin", // shell.js:1456
+  "Start Navigation", // shell.js:1457
+  "Sounds and Multimedia Properties", // shell.js:1462
+  "Sound Events", // shell.js:1468
+  "Sound Volume", // shell.js:1484
+  "Show volume control on the taskbar", // shell.js:1490
+  "Date/Time Properties", // shell.js:1513
+  "Date & Time", // shell.js:1516
+  "Blank", // shell.js:1661
+  "Display Properties", // shell.js:1694 shell.js:1734
+  "Background", // shell.js:1696
+  "Select a background picture as Wallpaper:", // shell.js:1698
+  "This picture cannot be used as wallpaper.", // shell.js:1734
+  "Tile", // shell.js:1740
+  "Stretch", // shell.js:1740
+  "Picture Display:", // shell.js:1744
+  "Screen Saver", // shell.js:1749 shell.js:1752
+  "Preview", // shell.js:1755
+  "Wait:", // shell.js:1766
+  "Energy saving features of monitor", // shell.js:1768
+  "Power...", // shell.js:1769
+  "To adjust the power settings for your monitor, click Power.", // shell.js:1770
+  "Folder Options", // shell.js:1835 shell.js:1980
+  "Active Desktop", // shell.js:1858
+  "Enable Web content on my desktop", // shell.js:1860
+  "Use Tarte classic desktop", // shell.js:1860
+  "Web View", // shell.js:1864
+  "Enable Web content in folders", // shell.js:1865
+  "Use Tarte classic folders", // shell.js:1865
+  "Browse Folders", // shell.js:1868
+  "Open each folder in the same window", // shell.js:1869
+  "Open each folder in its own window", // shell.js:1869
+  "Click items as follows", // shell.js:1872
+  "Underline icon titles consistent with my browser", // shell.js:1876
+  "Underline icon titles only when I point at them", // shell.js:1877
+  "View", // shell.js:1893
+  "Folder views", // shell.js:1894
+  "You can set all of your folders to the same view.", // shell.js:1895
+  "Like Current Folder", // shell.js:1897
+  "Reset All Folders", // shell.js:1899
+  "Advanced settings:", // shell.js:1901
+  "Display the full path in the address bar", // shell.js:1905
+  "Display the full path in title bar", // shell.js:1906
+  "Hidden files and folders", // shell.js:1907
+  "Do not show hidden files and folders", // shell.js:1910
+  "Show hidden files and folders", // shell.js:1910
+  "Hide file extensions for known file types", // shell.js:1912
+  "Hide protected operating system files (Recommended)", // shell.js:1913
+  "Show pop-up description for folder and desktop items", // shell.js:1914
+  "File Types", // shell.js:1915 shell.js:1918
+  "Registered file types:", // shell.js:1916
+  "Extensions", // shell.js:1918
+  "Details for '{0}' extension", // shell.js:1924 shell.js:1936
+  "Opens with:  {0}", // shell.js:1937
+  "Choose the program you want to use to open this file type:", // shell.js:1958
+  "Sets the date and time on your computer.", // shell.js:1977
+  "Changes the desktop background and the screen saver.", // shell.js:1979
+  "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:1981
+  "Displays and manages the fonts on your computer.", // shell.js:1984
+  "Sounds and Multimedia", // shell.js:1986
+  "Assigns sounds to events and sets the sound volume.", // shell.js:1987
   "Register Now", // welcome.js:25
   "Register your copy of Citrouille Tarte 2000 with Citrouille Corporation for product support and news of updates.", // welcome.js:26
   "Discover Tarte", // welcome.js:28

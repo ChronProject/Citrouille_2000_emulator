@@ -150,13 +150,29 @@ var CPANEL = (function () {
   /* a list of rows with columns and a heading row, inside its sunken edge */
   function table(heads, widths, rows, opts) {
     var w = el('div', 'cp-table');
-    w.appendChild(ui.colHead(heads, widths));
+    widths = widths.slice();
+    var h = ui.colHead(heads, widths);
+    w.appendChild(h);
     opts = opts || {};
     opts.widths = widths;
     var l = ui.listBox(rows, opts);
     l.classList.add('cp-tlist');
     w.appendChild(l);
     w.list = l;
+    /* A column whose translated heading is wider than it grows by as much, rows and
+       all; the shell runs this on a sheet's page in any language but Kanish (Kanland) */
+    w.fit = function () {
+      Array.prototype.forEach.call(h.children, function (d, i) {
+        var need = d.scrollWidth - d.clientWidth;
+        if (need <= 0) return;
+        widths[i] += need;
+        d.style.width = widths[i] + 'px';
+        Array.prototype.forEach.call(l.children, function (r) {
+          var c = r.querySelectorAll('.c')[i];
+          if (c) c.style.width = parseInt(c.style.width, 10) + need + 'px';
+        });
+      });
+    };
     return w;
   }
 

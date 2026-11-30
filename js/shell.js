@@ -443,6 +443,21 @@ var SHELL = (function () {
     c.set = function (v) { current = v; show(); };
     c.setOptions = function (o, v) { options = o; current = v; show(); };
     c.close = close;
+    /* For a translation too long for the width chosen for Kanish (see fitPage()): a list
+       given a width whose choices do not all fit in it as laid out stops giving up any
+       of that width to its row, and grows by as much as its longest choice needs. */
+    c.fit = function () {
+      if (!c.style.width || t.parentNode !== c) return;
+      function need() {
+        var n = 0;
+        options.forEach(function (o) { t.textContent = o.label; n = Math.max(n, t.scrollWidth - t.clientWidth); });
+        show();
+        return n;
+      }
+      if (need() <= 0) return;
+      c.style.minWidth = c.style.width;
+      c.style.width = c.style.minWidth = parseInt(c.style.width, 10) + Math.max(0, need()) + 'px';
+    };
     return c;
   }
 
@@ -545,6 +560,36 @@ var SHELL = (function () {
     return s;
   }
 
+  /* A translation can make a sheet's tabs wider than the sheet. The localised Windows
+     2000 widened such a dialog, so the window grows until its tabs fit, with the 2px the
+     tab in front stands out by, and moves left by half as much to stay centred where it
+     was. The pages are built after this, at the new width. Kanish (Kanland) never needs
+     it and is left alone. */
+  function fitTabs(strip) {
+    if (!window.LANG || LANG.id() === 'kn') return;
+    var over = strip.scrollWidth + 2 - strip.clientWidth;
+    var w = strip.closest('.window');
+    if (over <= 0 || !w) return;
+    var wide = parseInt(w.style.width, 10) + over;
+    var x = parseInt(w.style.left, 10) - Math.floor(over / 2);
+    w.style.width = wide + 'px';
+    w.style.left = Math.max(0, Math.min(x, 800 - wide)) + 'px';
+  }
+
+  /* The drop-down lists and the lists with columns on a sheet's page, made wide enough
+     for their translated choices and headings once the page is built (see combo() and
+     the Control Panel's table()). A button squeezed narrower than its translated label
+     by the text beside it keeps its width, and the text wraps instead. Kanish (Kanland)
+     is left alone. */
+  function fitPage(p) {
+    if (!window.LANG || LANG.id() === 'kn') return;
+    p.querySelectorAll('.sh-combo, .cp-table').forEach(function (c) { if (c.fit) c.fit(); });
+    p.querySelectorAll('button.w2k').forEach(function (b) {
+      var s = b.firstChild;
+      if (s && s.nodeName === 'SPAN' && s.offsetWidth > b.clientWidth - 20) b.style.flexShrink = '0';
+    });
+  }
+
   /* Property sheet tabs; each page is built the first time it is shown. The returned
      page has show(i) and current(), for a window that switches tabs from the keyboard. */
   function tabs(host, pages) {
@@ -564,6 +609,7 @@ var SHELL = (function () {
         p.style.cssText = 'display:flex;flex-direction:column;gap:8px;flex:1 1 auto;min-height:0';
         page.appendChild(p);
         pages[i].build(p);
+        fitPage(p);
         built[i] = p;
       }
       built[i].style.display = 'flex';
@@ -575,6 +621,7 @@ var SHELL = (function () {
       t.onmousedown = function () { show(i); };
       strip.appendChild(t);
     });
+    fitTabs(strip);
     show(0);
     page.show = show;
     page.current = function () { return cur; };
