@@ -805,7 +805,7 @@
         disabled: !open.length,
         action: function () { open.forEach(function (w) { WM.minimize(w); }); } },
       '-',
-      { label: 'Task Manager...', action: function () { SHELL.taskManager(); } },
+      { label: 'Task Manager...', action: function () { APPS.run('taskmgr'); } },
       '-',
       { label: 'Properties', action: taskbarProperties }
     ];
@@ -1212,7 +1212,7 @@
           SHELL.search('C:'); } },
         { label: 'Computer...', disabled: true }
       ] },
-      { label: 'Help', icon: I + 'sm-help.png', action: function () { HELP.open(); } },
+      { label: 'Help', icon: I + 'sm-help.png', action: function () { APPS.run('help'); } },
       { label: 'Run...', icon: I + 'sm-run.png', action: runDialog },
       '-',
       { label: 'Log Off Citrouille...', icon: I + 'sm-logoff.png', action: function () {

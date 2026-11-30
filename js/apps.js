@@ -72,7 +72,17 @@ var APPS = (function () {
       if (inFolder) { inFolder(path); return null; }
       return explorer(path);
     }
-    if (node.app) return run(node.app);
+    if (node.app) {
+      /* A program's own file runs wherever it is. A shortcut to a program needs the
+         file where the program was installed, the same as a shortcut to anything else. */
+      if (node.kind === 'lnk' && !installed(node.app)) {
+        dialog('Problem with Shortcut',
+               'The item "' + registry[node.app].exe + '" that this shortcut refers ' +
+               'to has been changed or moved, so this shortcut will no longer work properly.');
+        return null;
+      }
+      return run(node.app, null, null, { direct: node.kind !== 'lnk' });
+    }
     var opener = FS.openerFor(node);
     if (opener) return run(opener, node, path);
     dialog('Citrouille', 'No program is associated with "' + node.name + '".');
@@ -2518,7 +2528,34 @@ var APPS = (function () {
      wishes, such as Open on a sound, which loads it without playing it. */
   function run(id, node, path, opts) {
     var a = registry[id];
-    return a ? a.run(node, path, opts) : null;
+    if (!a) return null;
+    /* Opening a document, a shortcut or a name in the Run box finds the program by where
+       it was installed. If its file has been deleted, renamed or moved, it cannot start. */
+    if (!(opts && opts.direct) && !installed(id)) {
+      dialog(node ? node.name : a.exe,
+             'Cannot find the file \'' + exePath(id) + '\' (or one of its components). Make sure ' +
+             'the path and file name are correct and that all required libraries are available.',
+             { width: 420 });
+      return null;
+    }
+    return a.run(node, path, opts);
+  }
+
+  /* Where a program's file belongs: C:\Citrouille for the system's own programs and a
+     folder under Program Files for the rest, which is where syncApps puts them. A program
+     with no file, such as My Computer, is always there. */
+  function exePath(id) {
+    var a = registry[id];
+    if (!a || !a.exe) return null;
+    return a.system ? 'C:\\Citrouille\\' + a.exe
+                    : 'C:\\Program Files\\' + a.label.replace('\n', ' ') + '\\' + a.exe;
+  }
+  function installed(id) {
+    if (!registry[id]) return false;
+    var p = exePath(id);
+    if (!p) return true;
+    var n = FS.resolve(p);
+    return !!(n && n.app === id);
   }
 
   /* ids in registry order, filtered by one of the flags above */
@@ -2527,7 +2564,7 @@ var APPS = (function () {
   }
 
   return {
-    registry: registry, run: run, listBy: listBy,
+    registry: registry, run: run, listBy: listBy, installed: installed, exePath: exePath,
     dialog: dialog, explorer: explorer, explore: explore, openNode: openNode, infoTip: infoTip,
     fileDialog: fileDialog, noPrinter: noPrinter, helpTopics: helpTopics, fileText: fileText,
     /* the machine's own clipboard for text, shared by Notepad and every text box */

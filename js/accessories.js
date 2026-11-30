@@ -511,7 +511,8 @@ var ACCESSORIES = (function () {
       var ids = Object.keys(APPS.registry);
       for (var i = 0; i < ids.length; i++) {
         var app = APPS.registry[ids[i]];
-        if (app.exe && (app.exe.toLowerCase() === low || app.exe.toLowerCase().replace(/\.exe$/, '') === low)) {
+        if (app.exe && APPS.installed(ids[i]) &&
+            (app.exe.toLowerCase() === low || app.exe.toLowerCase().replace(/\.exe$/, '') === low)) {
           if (ids[i] === 'cmd' && !viaStart) { out(''); out('Citrouille Tarte 2000'); out('(C) Copyright 1979-2000 Citrouille Corporation.'); return true; }
           APPS.run(ids[i]);
           return true;
@@ -1393,7 +1394,7 @@ var ACCESSORIES = (function () {
       var key = o.getAttribute('data-obj');
       if (!key) { key = newKey(); o.setAttribute('data-obj', key); }
       var src = o.tagName === 'IMG' ? o.getAttribute('src') : o.getAttribute('data-src');
-      paint({ type: 'file', name: 'Bitmap Image', src: src }, null, { embed: { doc: name(), onUpdate: function (url) {
+      APPS.run('paint', { type: 'file', name: 'Bitmap Image', src: src }, null, { embed: { doc: name(), onUpdate: function (url) {
         var t = ed.querySelector('[data-obj="' + key + '"]');
         if (!t) return;
         if (t.tagName === 'IMG') t.setAttribute('src', url); else t.setAttribute('data-src', url);
