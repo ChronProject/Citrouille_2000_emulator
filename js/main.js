@@ -210,6 +210,7 @@
         opts.open.split(',').forEach(function (id, i) {
           id = id.trim();
           setTimeout(function () {
+            if (id === 'jsbars') return;      /* a switch for js/scrollbars.js, not a program */
             if (id === 'startmenu') StartMenu.toggle();
             else if (id.indexOf('path=') === 0) {
               /* a folder opens in Explorer, a file in whatever its type opens with */

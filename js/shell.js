@@ -398,7 +398,11 @@ var SHELL = (function () {
       pop.remove(); pop = null;
       document.removeEventListener('mousedown', outside, true);
     }
-    function outside(e) { if (pop && !pop.contains(e.target) && !c.contains(e.target)) close(); }
+    /* the list's own scroll bar counts as the list (see js/scrollbars.js) */
+    function outside(e) {
+      var t = SCROLLBARS.owner(e.target);
+      if (pop && !pop.contains(t) && !c.contains(t)) close();
+    }
     c.onmousedown = function (e) {
       e.preventDefault();
       if (pop) { close(); return; }

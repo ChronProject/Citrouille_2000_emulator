@@ -2473,8 +2473,10 @@ var APPS = (function () {
         var kindEl = el.querySelector('.fd-kind');
         var pop = null;
         function showKind() { kindEl.textContent = filterText(filter); }
+        /* the list's own scroll bar counts as the list (see js/scrollbars.js) */
         function outside(e) {
-          if (pop && !pop.contains(e.target) && !combo.contains(e.target)) closePop();
+          var t = SCROLLBARS.owner(e.target);
+          if (pop && !pop.contains(t) && !combo.contains(t)) closePop();
         }
         function closePop() {
           if (!pop) return;

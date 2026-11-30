@@ -14,6 +14,7 @@ Open `index.html` in any browser. No server needed.
 | `index.html#dev:finder,minesweeper` | skip boot and open those apps |
 | `index.html#dev:citrouille-search,twotabs` | as above, plus a second browser tab so the inactive tab styling is visible |
 | `index.html#dev:path=C:\My Documents` | skip boot and open a folder in Explorer, or a file in the program its type opens with |
+| `index.html#dev:jsbars` | skip boot and draw the scroll bars the way Firefox gets them, from `js/scrollbars.js`, even in Chrome or Edge; it combines with the rest, as in `#dev:jsbars,notepad`. Setting `localStorage` `c2k.jsbars` to `1` does the same for every load |
 
 App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `good-mail`,
 `recycle-bin`, `citrouille-search`, `minesweeper`, `horns-3`, `finder`.
@@ -221,6 +222,29 @@ with `image-rendering:pixelated`. Two limits:
 - Switching the setting moves the screen in or out of the canvas, which resets the scroll
   positions of anything scrolled inside it.
 
+## Scroll bars
+
+`css/win2k.css` draws the classic scroll bar with `::-webkit-scrollbar` rules, which Chrome
+and Edge follow and Firefox ignores. Where `CSS.supports('selector(::-webkit-scrollbar)')`
+is false, `js/scrollbars.js` draws the same bar itself (`#dev:jsbars`, or `localStorage`
+`c2k.jsbars` set to `1`, forces that in Chrome and Edge too):
+
+- Every element on the screen whose overflow is `auto` or `scroll` gets one, including
+  those made later, which a MutationObserver finds.
+- The element hides the browser's own bar (`scrollbar-width:none`) and makes its right or
+  bottom border 16px wider, so its content narrows exactly as it would for a real bar. Its
+  sunken edge, a `border-image`, keeps its own width, so the bar sits inside it.
+- The bar is a set of plain boxes laid over that border, inserted straight after the
+  element and styled by the `.jsb` rules, which repeat the `::-webkit-scrollbar` ones.
+
+At 1x the two are identical pixel for pixel, thumbs included: the script sizes the thumb
+by Edge's formula, the track times the visible part, rounded, never under 17px. Edge works
+it out in device pixels, so at 2x and above its thumb can come out half a screen pixel
+longer or shorter, where the script's stays on whole screen pixels. Pressing follows
+Windows 2000 rather than Edge: an arrow scrolls one line of the pane (14px in Notepad,
+16px in a list), the track a whole page, both repeat while held, and a dragged thumb
+springs back when the pointer strays more than eight bar widths to the side.
+
 ## Assets
 
 All sliced at 1:1 out of the original files, nothing redrawn:
@@ -286,6 +310,8 @@ The window chrome is not sprited. It is CSS, using the exact palette sampled fro
 artwork: face `#D4D0C8`, highlight `#FFFFFF`, shadow `#808080`, dark `#404040`, active
 caption `#0B256B` to `#A6CAF0`, inactive caption a flat `#6080B4`. Finder is `#CCCCCC`
 because it is an older application. Pressed taskbar buttons get the classic 50% dither.
+The scroll bars are CSS too, the same dither for the track and arrows built from 1px rows
+of inline SVG; see **Scroll bars**.
 
 The browser chrome is measured, not guessed: a 20px tab strip running `#000000` to
 `#616161` over a 1px `#1E1E1E` line, then a 30px toolbar running `#F3F2F0` to `#D8D4CD`
