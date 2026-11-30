@@ -35,7 +35,7 @@ var APPS = (function () {
   /* There is no printer on the machine, so Page Setup and Print say what the real system
      says when none is installed. */
   function noPrinter(app) {
-    dialog(app, 'Before you can set up a page or print a document, you need to install ' +
+    dialog.warning(app, 'Before you can set up a page or print a document, you need to install ' +
                 'a printer.');
   }
 
@@ -56,7 +56,7 @@ var APPS = (function () {
     if (node.target) {
       var t = FS.resolve(node.target);
       if (!t) {
-        dialog('Problem with Shortcut',
+        dialog.error('Problem with Shortcut',
                'The item "' + node.target.split('\\').pop() + '" that this shortcut refers ' +
                'to has been changed or moved, so this shortcut will no longer work properly.');
         return null;
@@ -78,7 +78,7 @@ var APPS = (function () {
       /* A program's own file runs wherever it is. A shortcut to a program needs the
          file where the program was installed, the same as a shortcut to anything else. */
       if (node.kind === 'lnk' && !installed(node.app)) {
-        dialog('Problem with Shortcut',
+        dialog.error('Problem with Shortcut',
                'The item "' + registry[node.app].exe + '" that this shortcut refers ' +
                'to has been changed or moved, so this shortcut will no longer work properly.');
         return null;
@@ -87,7 +87,7 @@ var APPS = (function () {
     }
     var opener = FS.openerFor(node);
     if (opener) return run(opener, node, path);
-    dialog('Citrouille', 'No program is associated with "' + node.name + '".');
+    dialog.error('Citrouille', 'No program is associated with "' + node.name + '".');
     return null;
   }
 
@@ -291,7 +291,7 @@ var APPS = (function () {
           if (FS.locked(want) && want.indexOf('\\') < 0) { go(FS.CONTROL); return; }
           if (DRIVE.test(want)) want = want.toUpperCase();   /* a bare drive means its root */
           if (FS.resolve(want)) { go(want); return; }
-          dialog('Citrouille',
+          dialog.error('Citrouille',
                  'Citrouille cannot find "' + pathEl.value.trim() + '". Check the spelling ' +
                  'and try again.');
           showPath();
@@ -431,7 +431,7 @@ var APPS = (function () {
             { label: '&Help Topics', icon: ICON + 'sm-help16.png', action: function () { helpTopics('browse'); } },
             '-',
             { label: '&About Citrouille Explorer', action: function () {
-              dialog('About Citrouille Explorer',
+              dialog.quiet('About Citrouille Explorer',
                      'Citrouille Explorer\nCitrouille Tarte 2000\n\n' +
                      'This product is licensed to:\n    Citrouille'); } }
           ];
@@ -504,7 +504,7 @@ var APPS = (function () {
           }
           /* the bin and a floppy keep nothing back, so deleting there asks first */
           if (FS.inBin(paths[0]) || /^A:/i.test(paths[0])) {
-            dialog('Confirm File Delete', paths.length === 1
+            dialog.quiet('Confirm File Delete', paths.length === 1
               ? 'Are you sure you want to delete \'' + paths[0].split('\\').pop() + '\'?'
               : 'Are you sure you want to delete these ' + paths.length + ' items?',
               { buttons: ['Yes', 'No'], onPick: function (a) { if (a === 'Yes') go(); } });
@@ -532,7 +532,7 @@ var APPS = (function () {
         function shortcutOf(it) {
           if (!it) return;
           if (!editable()) {
-            dialog('Shortcut', 'Citrouille cannot create a shortcut here.' + '\n' +
+            dialog.warning('Shortcut', 'Citrouille cannot create a shortcut here.' + '\n' +
                    'Do you want the shortcut to be placed on the desktop instead?',
                    { buttons: ['Yes', 'No'], onPick: function (a) {
                      if (a === 'Yes' && FS.createShortcut(it.path, FS.DESKTOP)) EXPLORERS.refreshAll();
@@ -563,7 +563,7 @@ var APPS = (function () {
         function deleteForGood() {
           var paths = selectedPaths();
           if (!paths.length) return;
-          dialog('Confirm File Delete', paths.length === 1
+          dialog.quiet('Confirm File Delete', paths.length === 1
             ? 'Are you sure you want to delete \'' + paths[0].split('\\').pop() + '\'?'
             : 'Are you sure you want to delete these ' + paths.length + ' items?',
             { buttons: ['Yes', 'No'], onPick: function (a) {
@@ -674,7 +674,7 @@ var APPS = (function () {
           var picked = selected();
           if (picked.length > 1) {
             var kb = FS.totalSize(picked.map(function (i) { return i.node; }));
-            dialog(picked.length + ' items Properties',
+            dialog.quiet(picked.length + ' items Properties',
                    'Type: Multiple' +
                    '\nLocation: ' + (state.path || 'My Computer') +
                    '\nSize: ' + kb + ' KB');
@@ -686,7 +686,7 @@ var APPS = (function () {
             var where = inBin() && it.node.from
               ? '\nOrigin: ' + it.node.from
               : '\nLocation: ' + (FS.parentPath(it.path) || 'My Computer');
-            dialog(it.name + ' Properties',
+            dialog.quiet(it.name + ' Properties',
                    'Type: ' + (state.path ? FS.typeOf(it.node) : driveType(it.path)) + where +
                    (it.node.type === 'file' ? '\nSize: ' + (it.node.size || 0) + ' KB' : '') +
                    (it.node.target ? '\nTarget: ' + it.node.target : ''),
@@ -694,7 +694,7 @@ var APPS = (function () {
             return;
           }
           var here = state.path ? FS.resolve(state.path) : null;
-          dialog((here ? here.name : 'My Computer') + ' Properties',
+          dialog.quiet((here ? here.name : 'My Computer') + ' Properties',
                  state.path
                    ? 'Type: File Folder' +
                      '\nLocation: ' + (FS.parentPath(state.path) || 'My Computer') +
@@ -860,6 +860,7 @@ var APPS = (function () {
           /* a drive with no disc in it says so and stays where it was */
           var empty = FS.notReady(p);
           if (empty) { SHELL.notReady(empty, function () { go(p, fromHistory); }); return; }
+          SND.play('navigate');                 /* Start Navigation, the click */
           if (p !== state.path && !fromHistory) {
             state.back.push(state.path);
             state.fwd = [];
@@ -1106,7 +1107,7 @@ var APPS = (function () {
               { label: 'R&efresh', action: function () { render(); } },
               '-',
               { label: 'P&roperties', action: function () {
-                dialog('System Properties', 'Citrouille Tarte 2000'); } }
+                dialog.quiet('System Properties', 'Citrouille Tarte 2000'); } }
             ]);
             return;
           }
@@ -1155,7 +1156,7 @@ var APPS = (function () {
             if (commit && name !== it.name) {
               /* the disk has already said why when it refused for a reason of its own */
               if (!FS.rename(it.path, name) && FS.lastError === before) {
-                dialog('Rename', 'Cannot rename "' + it.name + '": a file with that name ' +
+                dialog.error('Rename', 'Cannot rename "' + it.name + '": a file with that name ' +
                        'already exists, or the name contains a character that is not allowed.',
                        { symbol: ICON + 'msg-info32.png' });
               }
@@ -1201,6 +1202,7 @@ var APPS = (function () {
         ));
 
         EXPLORERS.add(wid, render);
+        SND.play('navigate');                   /* a new window starts by showing its folder */
         render();
       }
     });
@@ -1369,7 +1371,7 @@ var APPS = (function () {
           { label: '&Help Topics', action: function () { helpTopics('notepad'); } },
           '-',
           { label: '&About Notepad', action: function () {
-            dialog('About Notepad', 'Citrouille Notepad' + '\n' + 'Citrouille Tarte 2000'); } }
+            dialog.quiet('About Notepad', 'Citrouille Notepad' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
       onClose: function (win) {
@@ -1504,7 +1506,7 @@ var APPS = (function () {
         if (!target) {
           var made = FS.file(name, 'txt', 1, '');
           if (!FS.add(dir, made)) {
-            dialog('Save As', 'Cannot write to ' + dir + '.');
+            dialog.error('Save As', 'Cannot write to ' + dir + '.');
             return;
           }
           target = made;
@@ -1539,7 +1541,7 @@ var APPS = (function () {
 
   /* the three way prompt every editor of the period shows */
   function padConfirm(win, proceed) {
-    dialog('Notepad',
+    dialog.warning('Notepad',
            'The text in the ' + padName(win) + ' file has changed.' + '\n' +
            '\n' + 'Do you want to save the changes?',
            { buttons: ['Yes', 'No', 'Cancel'],
@@ -1898,7 +1900,7 @@ var APPS = (function () {
         { label: '&Help', items: [
           { label: '&Help Topics', action: function () { helpTopics('sound'); } },
           '-',
-          { label: '&About Sound', action: function () { dialog('Sound', 'Citrouille Sound'); } }
+          { label: '&About Sound', action: function () { dialog.quiet('Sound', 'Citrouille Sound'); } }
         ] }
       ],
       onClose: function (win) { sndDrop(win); },
@@ -2028,7 +2030,7 @@ var APPS = (function () {
       exts: SND_EXTS, kind: 'Sounds',
       onPick: function (picked, full) {
         if (SND_EXTS.indexOf(sndExt(picked.name)) < 0) {
-          dialog('Sound', 'Cannot open ' + picked.name + '.' + '\n' + 'It is not a sound file.');
+          dialog.error('Sound', 'Cannot open ' + picked.name + '.' + '\n' + 'It is not a sound file.');
           return;
         }
         sndLoad(win, picked, full);
@@ -2054,7 +2056,7 @@ var APPS = (function () {
         if (!target) {
           target = FS.file(name, sndExt(name) || ext, 1);
           if (!FS.add(dir, target)) {
-            dialog('Save As', 'Cannot write to ' + dir + '.');
+            dialog.error('Save As', 'Cannot write to ' + dir + '.');
             return;
           }
         }
@@ -2090,7 +2092,7 @@ var APPS = (function () {
     /* without a header to read, a file is taken to be as big as it says it is; a new
        sound, saved or not, holds nothing */
     var bytes = w ? w.bytes : (f && !f.empty ? (f.size || 0) * 1024 : 0);
-    dialog(sndName(win) + ' Properties',
+    dialog.quiet(sndName(win) + ' Properties',
            'Copyright: No copyright information' +
            '\nLength: ' + sndSecs(sndLength(win)) +
            '\nData size: ' + sndGroup(bytes) + ' bytes' +
@@ -2141,7 +2143,7 @@ var APPS = (function () {
       id: id,
       app: 'imageview',
       title: (node ? node.name : 'Untitled') + ' - Image Viewer',
-      icon: ICON + 'file-image16.png',
+      icon: ICON + 'imgview16.png',
       width: 420, height: 320,
       menu: [
         { label: '&File', items: function () { return imgFile(id); } },
@@ -2150,7 +2152,7 @@ var APPS = (function () {
           { label: '&Help Topics', action: function () { helpTopics('imageview'); } },
           '-',
           { label: '&About Image Viewer', action: function () {
-            dialog('Image Viewer', 'Citrouille Image Viewer'); } }
+            dialog.quiet('Image Viewer', 'Citrouille Image Viewer'); } }
         ] }
       ],
       build: function (body, win) {
@@ -2272,7 +2274,7 @@ var APPS = (function () {
       exts: IMG_EXTS, kind: 'Pictures',
       onPick: function (picked, full) {
         if (IMG_EXTS.indexOf(FS.extOf(picked.name)) < 0) {
-          dialog('Image Viewer', 'Cannot open ' + picked.name + '.' + '\n' + 'It is not a picture.');
+          dialog.error('Image Viewer', 'Cannot open ' + picked.name + '.' + '\n' + 'It is not a picture.');
           return;
         }
         win.zoom = 1;
@@ -2297,7 +2299,7 @@ var APPS = (function () {
         if (!target) {
           target = FS.file(name, FS.extOf(name) || ext, 1);
           if (!FS.add(dir, target)) {
-            dialog('Save As', 'Cannot write to ' + dir + '.');
+            dialog.error('Save As', 'Cannot write to ' + dir + '.');
             return;
           }
         }
@@ -2313,7 +2315,7 @@ var APPS = (function () {
 
   function imgProperties(win) {
     var f = win.file, im = win.img;
-    dialog(imgName(win) + ' Properties',
+    dialog.quiet(imgName(win) + ' Properties',
            'Type: ' + FS.typeOf(f) +
            (win.path ? '\nLocation: ' + FS.parentPath(win.path) : '') +
            '\nSize: ' + (f.size || 0) + ' KB' +
@@ -2341,10 +2343,24 @@ var APPS = (function () {
      the buttons on their own row. opts.icon sets the title bar icon and opts.symbol the
      large one in the body. opts.buttons is a list of labels; whichever is pressed is
      handed to opts.onPick, and closing by the title bar counts as the last one, which is
-     Cancel in a three way prompt. opts.width widens it for longer lines. */
+     Cancel in a three way prompt. opts.width widens it for longer lines.
+     opts.kind is the kind of box, which decides its symbol and the sound it opens with,
+     as it does in Windows: 'info' (the default) shows the i and plays Asterisk,
+     'warning' the ! and Exclamation, 'error' the X and Critical Stop, and 'question'
+     the ? and no sound. 'quiet' is for the windows drawn here as boxes that were not
+     message boxes in Windows, such as About boxes, Properties and Confirm File Delete:
+     the i and no sound. opts.symbol and opts.icon still set the symbols outright.
+     dialog.warning, dialog.error and dialog.quiet are the same call with the kind filled
+     in. */
   var dlgCount = 0;
+  var DLG_SOUND = { info: 'asterisk', warning: 'exclamation', error: 'critical' };
+  var DLG_SYMBOL = { info: 'msg-info', warning: 'msg-warning', error: 'msg-error', question: 'msg-question',
+                     quiet: 'msg-info' };
   function dialog(title, text, opts) {
     opts = opts || {};
+    var kind = DLG_SYMBOL[opts.kind] ? opts.kind : 'info';
+    var sound = DLG_SOUND[kind];
+    if (sound) SND.play(sound);
     dlgCount++;
     var id = 'dlg' + dlgCount;
     var labels = opts.buttons || ['OK'];
@@ -2361,7 +2377,7 @@ var APPS = (function () {
     return WM.open({
       id: id,
       title: title,
-      icon: opts.icon || ICON + 'msg-info16.png',
+      icon: opts.icon || ICON + DLG_SYMBOL[kind] + '16.png',
       width: opts.width || Math.max(340, 90 + labels.length * 84), height: 148,
       resizable: false, dialog: true,
       onClose: function () {
@@ -2378,7 +2394,7 @@ var APPS = (function () {
         var row = document.createElement('div');
         row.style.cssText = 'flex:1 1 auto;display:flex;align-items:flex-start;gap:12px';
         var sym = document.createElement('img');
-        sym.src = opts.symbol || (ICON + 'msg-info32.png');
+        sym.src = opts.symbol || (ICON + DLG_SYMBOL[kind] + '32.png');
         sym.style.cssText = 'flex:0 0 32px;width:auto;height:auto';
         var p = document.createElement('div');
         p.style.cssText = 'flex:1 1 auto;white-space:pre-wrap;padding-top:2px';
@@ -2411,6 +2427,16 @@ var APPS = (function () {
       }
     });
   }
+  function kindOfBox(kind) {
+    return function (title, text, opts) {
+      opts = opts || {};
+      opts.kind = kind;
+      return dialog(title, text, opts);
+    };
+  }
+  dialog.warning = kindOfBox('warning');
+  dialog.error = kindOfBox('error');
+  dialog.quiet = kindOfBox('quiet');
 
   /* ================= the file dialog ================= */
 
@@ -2599,7 +2625,7 @@ var APPS = (function () {
 
           if (!save) {
             if (!node) {
-              dialog('Open', 'Cannot find the file "' + name + '".' + '\n' +
+              dialog.warning('Open', 'Cannot find the file "' + name + '".' + '\n' +
                      'Check the file name and try again.');
               return;
             }
@@ -2609,7 +2635,7 @@ var APPS = (function () {
           }
 
           if (node) {
-            dialog('Save As', name + ' already exists.' + '\n' + 'Do you want to replace it?',
+            dialog.warning('Save As', name + ' already exists.' + '\n' + 'Do you want to replace it?',
                    { buttons: ['Yes', 'No'], onPick: function (a) {
                      if (a !== 'Yes') return;
                      WM.close(WM.find(id));
@@ -2738,7 +2764,7 @@ var APPS = (function () {
     /* the handler for pictures: .bmp, .png, .gif and .jpg */
     'imageview': {
       label: 'Image Viewer',
-      icon: ICON + 'file-image32.png', icon16: ICON + 'file-image16.png',
+      icon: ICON + 'imgview32.png', icon16: ICON + 'imgview16.png',
       exe: 'imgview.exe', size: 96, group: 'Accessories',
       comment: 'Displays pictures',
       run: function (node, path) { return imageViewer(node, path); }
@@ -2775,7 +2801,7 @@ var APPS = (function () {
     /* Opening a document, a shortcut or a name in the Run box finds the program by where
        it was installed. If its file has been deleted, renamed or moved, it cannot start. */
     if (!(opts && opts.direct) && !installed(id)) {
-      dialog(node ? node.name : a.exe,
+      dialog.error(node ? node.name : a.exe,
              'Cannot find the file \'' + exePath(id) + '\' (or one of its components). Make sure ' +
              'the path and file name are correct and that all required libraries are available.',
              { width: 420 });

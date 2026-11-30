@@ -289,7 +289,8 @@ var Flyout = (function () {
       if (!hits.length && kb.opts.letters) {
         hits = rows.filter(function (r) { return labelOf(r).charAt(0).toLowerCase() === ch; });
       }
-      if (!hits.length) return true;
+      /* a letter no command in the open menu has gets the default beep */
+      if (!hits.length) { SND.play('beep'); return true; }
       if (hits.length > 1) {
         var at = hits.indexOf(cur);
         closeFrom(kb.level);

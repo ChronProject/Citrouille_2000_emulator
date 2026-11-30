@@ -136,8 +136,16 @@ The shell's own folders work like real ones:
 - `C:\Citrouille\Desktop` is the desktop. A file put there shows up as a desktop icon.
 - `C:\Citrouille\Start Menu`, `Start Menu\Programs` and `Quick Launch` are read the same
   way.
-- The startup, shutdown and recycle sounds are the files in `C:\Citrouille\Media`.
-  Replace one, keeping its name, to change the sound.
+- The event sounds are the files in `C:\Citrouille\Media`. Replace one, keeping its name,
+  to change the sound. Starting up, shutting down and the Recycle Bin have the machine's
+  own; the rest are Windows 2000's, from the winsounds.com pack, and play where Windows
+  2000's default scheme played them: `chord.wav` when a message box opens (information,
+  warning and error alike; a question is silent), `ding.wav` when Alt and a letter, or a
+  letter in an open menu, means nothing, `start.wav` when Explorer or Help goes to a
+  folder or topic, and `notify.wav` for new mail. `chimes`, `tada`, `ringin`, `ringout`
+  and the three `ir_` sounds are on the disk as they were on Windows 2000, played by
+  nothing. `start.wav` and `ir_begin.wav` came compressed as Microsoft ADPCM, which
+  browsers do not play, so they are decoded to plain 16-bit PCM, the same samples.
 - The applications put their own `.exe` files and shortcuts in at boot, next to whatever
   the disk holds. They are not files in `drive\`.
 
@@ -262,14 +270,18 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/browser/nav-*.png`, `addr-drop.png` | the Citrouille Search toolbar, from `Vokando-Buravetian fancy.png` |
 | `assets/browser/tab-*.png` | tab end caps, close and new-tab glyphs, from `search-bar example.png` |
 | `assets/icons/run.png`, `find.png`, `help.png`, `shutdown.png` | the 32px block of the Windows 98 sheet |
-| `assets/icons/folder16.png`, `file16.png` | the 16px block of the same sheet |
+| `assets/icons/folder16.png` | the 16px block of the same sheet |
+| `assets/icons/file16.png`, `file32.png` | the plain page that shortcuts and files of an unknown type show: the Windows 98 icon pack's `file_windows-1` and `-0` (cut to its outline), with the Windows flag taken off and the Citrouille pumpkin put on, by `tools/build-file-icon.ps1`. The 32px pumpkin is the Start button's, pixel for pixel; the 16px one is drawn small from its colours |
 | `assets/icons/finder32.png` | the supplied 16px Finder icon at an exact 2x, which is lossless for pixel art |
 | `assets/icons/desktop16.png`, `taskmgr16.png`, `taskmgr32.png`, `clock16.png`, `volctl16.png`, `multimedia16.png`, `multimedia32.png`, `search16.png`, `search32.png`, `folder-open16.png`, `sm-run16.png` | copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`desktop-4`, `computer_taskmgr-1` and `-0`, `clock-0`, `mixer_sound-1`, `multimedia-5` and `-0`, `search_file-2` and `-1`, `directory_open_cool-4`, `application_hourglass_small-5`) |
 | `assets/ui/check.png`, `check-dis.png`, `radio.png`, `radio-on.png` | the check mark and option button faces, drawn pixel by pixel so no browser control shows inside the machine |
 | `assets/icons/calc16.png`, `calc32.png`, `cmd16.png`, `cmd32.png`, `paint16.png`, `paint32.png`, `taper16.png`, `taper32.png`, `file-doc16.png`, `file-doc32.png`, `printer16.png` | copied unchanged from the same Windows 98 icon pack (`calculator-1` and `-0`, `console_prompt-1` and `-0`, `paint_old-1` and `-0`, `write_wordpad-0` and `-1`, `write_file-0` and `-1`, `printer-4`) |
 | `assets/icons/control16.png`, `control32.png`, `display16.png`, `display32.png`, `timedate16.png`, `timedate32.png`, `fonts16.png`, `fonts32.png`, `mmsys16.png`, `mmsys32.png`, `help-book16.png`, `help-page16.png`, `file-chm16.png`, `file-chm32.png` | copied unchanged from the same pack (`directory_control_panel-1` and `-2`, `display_properties-0` and `-2`, `time_and_date-1` and `-0`, `directory_fonts-2` and `-1`, `loudspeaker_rays-1` and `-0`, `help_book_small-1`, `help_sheet-1`, `help_sheet-1` and `-0`) |
+| `assets/icons/msg-info16.png`, `msg-info32.png`, `msg-warning*`, `msg-error*`, `msg-question*` | the message box symbols, each box showing its kind's: copied unchanged from the same pack (`msg_information`, `msg_warning`, `msg_error` and `msg_question`, `-2` for 16px and `-0` for 32px) |
+| `assets/icons/imgview16.png`, `imgview32.png` | Image Viewer's icon, cut at 1:1 from the picture windows' title bars in `Maps/Vokando-Buravetian fancy.png`, where it is 15x15 and sits in the corner of the 16px square; the 32px one is that at an exact 2x, as no larger version is drawn anywhere |
 | `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons, the glyphs on Taperlettre's toolbar and format bar, and Help's Hide, Show and Options buttons (`hp-*.png`), drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
+| `assets/cursors/hand*.png` | the hand shown over Help's links and, with single-click opening, over icons: not drawn but copied pixel for pixel from Windows' own, cursor resource 108 in `comctl32.dll` version 5.82 (kept in `C:\Windows\WinSxS`), written out by the same script |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
@@ -319,8 +331,15 @@ with 16px controls sitting 9px down.
 
 ## Known gaps
 
-- Cursors are the browser defaults, not the Citrouille set.
-- No sound.
+- Paint's tools show the arrow instead of their own pointers, and Taperlettre's page shows
+  the arrow instead of the I-beam, because the I-beam is set only on text boxes.
+- Which file each event used in Windows 2000 is from Windows 98's and NT 4.0's schemes and
+  memory, not a Windows 2000 source. New Mail Notification has a sound but nothing
+  plays it, there being no mail program.
 - Minesweeper uses text for the face and mines rather than sprites.
-- Start menu items all share one icon.
+- The Start menu's "Citrouille 2000" banner is 14px bold, which has no pixel font yet, so
+  it is smoothed.
+- In Taperlettre, a size above 36 points other than 48 and 72 is cut to whole pixels by an
+  SVG filter, and where two such runs of text meet inside a selection a faint 1-pixel seam
+  shows between them.
 - Inactive browser tabs are a guess. No reference art shows one.

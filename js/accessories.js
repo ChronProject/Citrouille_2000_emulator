@@ -8,6 +8,9 @@ var ACCESSORIES = (function () {
   var I = 'assets/icons/', GL = 'assets/ui/glyphs/';
   function ui() { return SHELL._ui; }
   function dialog(t, m, o) { return APPS.dialog(t, m, o); }
+  dialog.warning = function (t, m, o) { return APPS.dialog.warning(t, m, o); };
+  dialog.error = function (t, m, o) { return APPS.dialog.error(t, m, o); };
+  dialog.quiet = function (t, m, o) { return APPS.dialog.quiet(t, m, o); };
   function el(tag, cls, parent, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -154,7 +157,7 @@ var ACCESSORIES = (function () {
           { label: '&Help Topics', action: function () { APPS.helpTopics('calc'); } },
           '-',
           { label: '&About Calculator', action: function () {
-            dialog('About Calculator', 'Citrouille Calculator' + '\n' + 'Citrouille Tarte 2000'); } }
+            dialog.quiet('About Calculator', 'Citrouille Calculator' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
       build: function (body, win) {
@@ -1054,7 +1057,7 @@ var ACCESSORIES = (function () {
       st.file = n; st.path = p; st.undo = []; st.redo = []; st.dirty = false;
       if (!n || n.empty) { setSize(400, 300, true); title(); return; }
       if (!n.src) {
-        dialog('Citrouille Paint', 'Citrouille Paint cannot read this file.' + '\n' +
+        dialog.error('Citrouille Paint', 'Citrouille Paint cannot read this file.' + '\n' +
                'This is not a valid bitmap file, or its format is not currently supported.');
         st.file = null; st.path = null; setSize(400, 300, true); title(); return;
       }
@@ -1064,7 +1067,7 @@ var ACCESSORIES = (function () {
         ctx.drawImage(img, 0, 0);
         layout(); title();
       };
-      img.onerror = function () { dialog('Citrouille Paint', 'Citrouille Paint cannot read this file.'); };
+      img.onerror = function () { dialog.error('Citrouille Paint', 'Citrouille Paint cannot read this file.'); };
       img.src = n.src;
       title();
     }
@@ -1074,7 +1077,7 @@ var ACCESSORIES = (function () {
     }
     function save(after) {
       var url = picture();
-      if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
+      if (!url) { dialog.error('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
       var t = FS.saveTarget(st.path);
       if (!t) { saveAs(after); return; }
       st.file = t;
@@ -1093,7 +1096,7 @@ var ACCESSORIES = (function () {
           var name = full.split('\\').pop(), dir = FS.parentPath(full), target = existing;
           if (!target) {
             target = FS.file(name, FS.extOf(name) || 'bmp', 1);
-            if (!FS.add(dir, target)) { dialog('Save As', 'Cannot write to ' + dir + '.'); return; }
+            if (!FS.add(dir, target)) { dialog.error('Save As', 'Cannot write to ' + dir + '.'); return; }
           }
           st.file = target; st.path = dir + '\\' + target.name;
           save(after);
@@ -1103,7 +1106,7 @@ var ACCESSORIES = (function () {
     }
     function guard(go) {
       if (!st.dirty) { go(); return; }
-      dialog('Citrouille Paint', 'Save changes to ' + (st.file ? st.file.name : 'untitled') + '?',
+      dialog.warning('Citrouille Paint', 'Save changes to ' + (st.file ? st.file.name : 'untitled') + '?',
              { buttons: ['Yes', 'No', 'Cancel'], onPick: function (a) {
                if (a === 'Cancel') return;
                if (a === 'No') { go(); return; }
@@ -1112,7 +1115,7 @@ var ACCESSORIES = (function () {
     }
     function wallpaper(mode) {
       var url = picture();
-      if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot set this picture as the wallpaper.'); return; }
+      if (!url) { dialog.error('Citrouille Paint', 'Citrouille Paint cannot set this picture as the wallpaper.'); return; }
       var d = document.getElementById('desktop');
       d.style.backgroundImage = 'url("' + url + '")';
       d.style.backgroundRepeat = mode === 'tile' ? 'repeat' : 'no-repeat';
@@ -1166,7 +1169,7 @@ var ACCESSORIES = (function () {
         d.appendChild(u.btnRow(u.button('OK', function () {
           var nw = parseInt(fw.value, 10), nh = parseInt(fh.value, 10);
           if (!(nw > 0 && nh > 0 && nw <= 2000 && nh <= 2000)) {
-            dialog('Citrouille Paint', 'Please enter a whole number between 1 and 2000.');
+            dialog.warning('Citrouille Paint', 'Please enter a whole number between 1 and 2000.');
             return;
           }
           WM.close(w); snap(); st.dirty = true; setSize(nw, nh);
@@ -1205,7 +1208,7 @@ var ACCESSORIES = (function () {
        and Save Copy As writes it to a file without taking it out of the document */
     function update() {
       var url = picture();
-      if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot update ' + embed.doc + '.'); return; }
+      if (!url) { dialog.error('Citrouille Paint', 'Citrouille Paint cannot update ' + embed.doc + '.'); return; }
       embed.onUpdate(url);
       st.dirty = false;
     }
@@ -1215,11 +1218,11 @@ var ACCESSORIES = (function () {
         exts: ['bmp'], kind: '24-bit Bitmap', defExt: 'bmp',
         onPick: function (existing, full) {
           var url = picture();
-          if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
+          if (!url) { dialog.error('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
           var dir = FS.parentPath(full), target = existing;
           if (!target) {
             target = FS.file(full.split('\\').pop(), 'bmp', 1);
-            if (!FS.add(dir, target)) { dialog('Save Copy As', 'Cannot write to ' + dir + '.'); return; }
+            if (!FS.add(dir, target)) { dialog.error('Save Copy As', 'Cannot write to ' + dir + '.'); return; }
           }
           target.src = url;
           target.size = Math.max(1, Math.ceil((W() * H() * 3 + 54) / 1024));
@@ -1307,7 +1310,7 @@ var ACCESSORIES = (function () {
           { label: '&Help Topics', action: function () { APPS.helpTopics('paint'); } },
           '-',
           { label: '&About Citrouille Paint', action: function () {
-            dialog('About Citrouille Paint', 'Citrouille Paint' + '\n' + 'Citrouille Tarte 2000'); } }
+            dialog.quiet('About Citrouille Paint', 'Citrouille Paint' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
       onClose: function (w) {
@@ -1531,7 +1534,7 @@ var ACCESSORIES = (function () {
       if (!link && o.getAttribute('data-kind') === 'bmp') { editBitmap(o); return; }
       if (!path) return;
       var n = FS.resolve(path);
-      if (!n) { dialog('Taperlettre', 'Cannot find ' + path + '.'); return; }
+      if (!n) { dialog.error('Taperlettre', 'Cannot find ' + path + '.'); return; }
       if (o.tagName === 'IMG') APPS.run('paint', n, path); else APPS.openNode(n, path);
     }
     function objectDialog() {
@@ -1625,7 +1628,7 @@ var ACCESSORIES = (function () {
           }
           var f = picked();
           if (!f) {
-            dialog('Insert Object', 'Cannot find ' + (fileF.value.trim() || 'the file') + '.' + '\n' +
+            dialog.error('Insert Object', 'Cannot find ' + (fileF.value.trim() || 'the file') + '.' + '\n' +
                    'Check the file name, or use Browse to find the file.');
             return;
           }
@@ -1663,7 +1666,7 @@ var ACCESSORIES = (function () {
           var nm = full.split('\\').pop(), dir = FS.parentPath(full), target = existing;
           if (!target) {
             target = FS.file(nm, FS.extOf(nm) || 'doc', 1, '');
-            if (!FS.add(dir, target)) { dialog('Save As', 'Cannot write to ' + dir + '.'); return; }
+            if (!FS.add(dir, target)) { dialog.error('Save As', 'Cannot write to ' + dir + '.'); return; }
           }
           st.file = target; st.path = dir + '\\' + target.name;
           save(after);
@@ -1673,7 +1676,7 @@ var ACCESSORIES = (function () {
     }
     function guard(go) {
       if (!st.dirty) { go(); return; }
-      dialog('Taperlettre', 'Save changes to ' + name() + '?',
+      dialog.warning('Taperlettre', 'Save changes to ' + name() + '?',
              { buttons: ['Yes', 'No', 'Cancel'], onPick: function (a) {
                if (a === 'Cancel') return;
                if (a === 'No') { go(); return; }
@@ -1938,7 +1941,7 @@ var ACCESSORIES = (function () {
       var tw = twipsOf(v);
       if (tw === -1) { syncBar(); return; }
       if (tw === -2 || !twipsOk(tw)) {
-        dialog('Taperlettre', tw === -2 ? 'This is not a valid number.' : 'The number must be between 1 and 1638.',
+        dialog.warning('Taperlettre', tw === -2 ? 'This is not a valid number.' : 'The number must be between 1 and 1638.',
                { onPick: function () { syncBar(); focusEd(); } });
         return;
       }
@@ -1998,7 +2001,7 @@ var ACCESSORIES = (function () {
         function ok() {
           var change = fontByName(fontF.value) || {}, tw = twipsOf(sizeF.value);
           if (tw === -2 || tw >= 0 && !twipsOk(tw)) {
-            dialog('Font', tw === -2 ? 'Size must be a number.' : 'Size must be between 1 and 1638 points.',
+            dialog.warning('Font', tw === -2 ? 'Size must be a number.' : 'Size must be between 1 and 1638 points.',
                    { onPick: function () { sizeF.focus(); sizeF.select(); } });
             return;
           }
@@ -2088,7 +2091,7 @@ var ACCESSORIES = (function () {
           { label: '&Help Topics', action: function () { APPS.helpTopics('taperlettre'); } },
           '-',
           { label: '&About Taperlettre', action: function () {
-            dialog('About Taperlettre', 'Taperlettre' + '\n' + 'Citrouille Corporation'); } }
+            dialog.quiet('About Taperlettre', 'Taperlettre' + '\n' + 'Citrouille Corporation'); } }
         ] }
       ],
       onClose: function (w) {

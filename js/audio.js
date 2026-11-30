@@ -1,5 +1,5 @@
 /* Citrouille Tarte 2000 - sound
-   The three schemes sounds the machine has, plus the volume the tray control sets.
+   The scheme's sounds, one per event, plus the volume the tray control sets.
    Level and mute are remembered between sessions, the same as the display setting.
 
    One thing worth knowing: a browser will not let a page make a noise until the person
@@ -12,7 +12,16 @@ var SND = (function () {
   /* The scheme sounds are the files in the machine's own C:\Citrouille\Media, the way
      Windows plays its sounds out of C:\Windows\Media. Replace one in drive\ to change it. */
   var DIR = 'drive/C/Citrouille/Media/';
-  var NAMES = { startup: 'Citrouille Start.wav', recycle: 'Recycle.wav', shutdown: 'Citrouille Shutdown.wav' };
+  /* Each event and the file the scheme gives it. Apart from the machine's own start and
+     exit sounds, these are Windows 2000's default assignments: chord for the message
+     boxes with a symbol (information, warning and error), ding for the default beep, the
+     click for Explorer starting to show a folder, and notify for new mail. A message box
+     asking a question has no sound in the scheme, so it has no entry. */
+  var NAMES = {
+    startup: 'Citrouille Start.wav', shutdown: 'Citrouille Shutdown.wav', recycle: 'Recycle.wav',
+    asterisk: 'chord.wav', exclamation: 'chord.wav', critical: 'chord.wav',
+    beep: 'ding.wav', navigate: 'start.wav', mail: 'notify.wav'
+  };
   var FILES = {};
   Object.keys(NAMES).forEach(function (k) { FILES[k] = encodeURI(DIR + NAMES[k]); });
 
