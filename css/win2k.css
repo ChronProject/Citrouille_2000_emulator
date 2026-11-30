@@ -561,16 +561,33 @@ button.w2k > span,
   z-index:5000;
 }
 #tbleft{display:flex;align-items:flex-start;flex:0 0 auto}
+/* The pumpkin is cut from the artwork's button (assets/ui/start.png, which is what the
+   Kanish button was), its word is text in the bold UI font, in the language of menus and
+   dialogs (js/lang.js), and the button is as wide as the word: 22px before it, 4px after.
+   In Kanish that is the artwork's 55px button pixel for pixel, pressed or not. */
 #startbtn{
   margin-top:4px;
   font:inherit;
-  width:55px;height:22px;
-  border:0;padding:0;
+  font-weight:bold;
+  color:#000;
+  height:22px;
+  box-sizing:border-box;
+  display:flex;
+  align-items:flex-start;
+  flex:0 0 auto;
+  border:0;padding:3px 4px 0 22px;
+  line-height:14px;
   cursor:default;
-  background:url(../assets/ui/start.png) no-repeat 0 0;
+  white-space:pre;
+  background:var(--face) url(../assets/ui/start-pumpkin.png) no-repeat 4px 3px;
+  box-shadow:
+    inset -1px -1px 0 var(--dark),
+    inset  1px  1px 0 var(--hilite),
+    inset -2px -2px 0 var(--shadow);
 }
 #startbtn:active,#startbtn.down{
-  background-position:1px 1px;
+  background-position:5px 4px;
+  padding:4px 3px 0 23px;
   box-shadow:
     inset  1px  1px 0 var(--dark),
     inset -1px -1px 0 var(--hilite),

@@ -105,6 +105,18 @@ Chron has no one international language, so each language uses its own word
     Akasoran             著作権
     Kanish (both)        Copyright
 
+The Start button's word (a noun for "beginning", after the user's Début; js/lang.js
+holds these itself, in START, rather than the dictionaries)
+    Voseni (both)        Début  (the user's)
+    Kagan                Beginn  (invented)
+    Cunarian             Inizio  (invented)
+    Fellnorian           Begynn  (invented)
+    Avansch              Begynd  (invented)
+    Krenish              Början  (invented; shown in runes)
+    Gweraeg              Dechrau  (invented; shown in runes)
+    Akasoran             開始  (invented)
+    Kanish (both)        Start
+
 The boot screen
     "Starting up..." is what the language's Windows 2000 boot screen said. The copyright
     line is "<Copyright> (C) 1979-2000   <company>", with the words above; only in Kanish

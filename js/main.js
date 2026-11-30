@@ -1634,6 +1634,7 @@
     FS.syncApps(APPS.registry);
     FS.updateRecycleIcons(APPS.registry);
     StartMenu.init(startItems());
+    LANG.startWord(document.querySelector('#startbtn span'));
     EXPLORERS.onChange(function () {
       FS.updateRecycleIcons(APPS.registry);
       buildIcons();

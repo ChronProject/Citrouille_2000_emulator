@@ -316,6 +316,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/wallpaper.png` | layer 1 of `citrouille 2000.pdn` |
 | `assets/icons/*.png` | layer 2 of the same file, which holds the icons on transparency |
 | `assets/ui/start.png`, `sep.png`, `ql-*.png`, `tray-*.png` | layer 4, one sprite per part, so the Start button can actually depress |
+| `assets/ui/start-pumpkin.png` | the pumpkin of `assets/ui/start.png` (x 4 to 18, y 3 to 16), its button face made clear, by `tools/cut-start-pumpkin.py`; the button is now drawn in CSS with its word as text, so that the word follows the language, and in Kanish it is `start.png` pixel for pixel |
 | `assets/ui/notes16.png` | the Notes icon, lifted out of the quick launch strip |
 | `assets/ui/finder-icon.png` | supplied, the real Finder icon |
 | `assets/ui/btn-*.png` | the title bar buttons, from the Finder window on layer 3 |

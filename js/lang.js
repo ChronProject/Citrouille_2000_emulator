@@ -80,6 +80,11 @@ var LANG = (function () {
      is not taken for Tarte */
   var KANA = [['Tarte Actualisation', 'タルト・アクチュアリザシオン'], ['Taperlettre', 'タペレットル'],
               ['Citrouille', 'シトルイユ'], ['Finder', 'ファインダー'], ['Tarte', 'タルト']];
+  /* The Start button's word, a noun for "beginning" after the user's Voseni Début, not
+     the dictionaries' "Start" (which is a verb on other buttons); js/lang/names.txt has
+     these for review. The runes and the katakana are applied as for any other text. */
+  var START = { kn: 'Start', 'kn-AT': 'Start', kg: 'Beginn', fl: 'Begynn', av: 'Begynd', cu: 'Inizio',
+                vn: 'Début', 'vn-NC': 'Début', ak: '開始', kr: 'Början', gw: 'Dechrau' };
   function kana(s) {
     KANA.forEach(function (k) { s = s.split(k[0]).join(k[1]); });
     return s;
@@ -279,6 +284,8 @@ var LANG = (function () {
     chosen: chosen,
     runic: function (lang) { return !!RUNIC[lang || id]; },
     parent: function (lang) { return PARENT[lang] || null; },
+    /* writes the Start button's word */
+    startWord: function (el) { put(el, START[id] || 'Start'); },
     runes: runes,
     add: add,
     t: t,
