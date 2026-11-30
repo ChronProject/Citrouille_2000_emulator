@@ -17,7 +17,7 @@ Open `index.html` in any browser. No server needed.
 | `index.html#dev:jsbars` | skip boot and draw the scroll bars the way Firefox gets them, from `js/scrollbars.js`, even in Chrome or Edge; it combines with the rest, as in `#dev:jsbars,notepad`. Setting `localStorage` `c2k.jsbars` to `1` does the same for every load |
 
 App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `good-mail`,
-`recycle-bin`, `citrouille-search`, `minesweeper`, `horns-3`, `finder`.
+`recycle-bin`, `citrouille-search`, `minesweeper`, `horns-3`, `finder`, `welcome`.
 
 ## What works
 
@@ -137,6 +137,13 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   Alt+O the Options menu, Alt+Left and Alt+Right go Back and Forward, Alt+D and Alt+L
   are Display and List Topics, F6 moves between the tabs and the topic, and the arrows
   and Enter work the Contents tree.
+- **Getting Started**: greets the user after every startup, once the desktop is up and
+  the startup sound has begun, until "Show this screen at startup" is cleared (kept in
+  `localStorage` as `c2k.welcome.show`). Register Now opens the Citrouille Search error
+  page that Tarte Actualisation opens, Discover Tarte opens Help, and Connect to the
+  Internet the Network Connection Wizard. It is also `welcome.exe` in
+  `C:\Citrouille\System`, under Start > Programs > Accessories > System Tools. Under
+  `#dev` it stays shut; `#dev:welcome` opens it.
 - **Good Mail**: three-message inbox.
 - **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.
 
@@ -332,6 +339,8 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/tzmap.png` | Date/Time's world map, 356 by 184 like Windows 2000's: the user's `Maps/Chron_Timezones.png` with its land and sea told apart by their fill colours, reduced to 356 pixels wide by area averaging and put in Windows' two colours, navy sea and green land, by `tools/build-tz-map.py` |
 | `assets/ui/tray-kn.png` | the user's own input locale indicator, kept as drawn |
 | `assets/ui/tray-ak.png`, `-av`, `-cu`, `-fl`, `-gw`, `-kg`, `-kr`, `-sw`, `-vn` | the other codes, drawn to match it by `tools/build-tray-locales.py`: its box and colours, the letters in the machine's 11px UI font (`assets/fonts/CitrouilleUI-Regular.ttf`) on KN's top row, centred by their ink. The script draws KN the same way first and stops unless it matches `tray-kn.png` pixel for pixel |
+| `assets/ui/welcome-banner.png` | the logo on Getting Started's banner: the "Tarte / Citrouille / 2000" lettering with the pumpkin from `assets/boot.png`, the box round its non-black pixels (x 195 to 604, y 132 to 297), reduced to 80px tall by area averaging, since it is smooth art and not pixel art, by `tools/build-welcome-banner.py` |
+| `assets/icons/register32.png`, `tour32.png`, `connworld32.png` | Getting Started's Register Now, Discover Tarte and Connect to the Internet: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`registration-0`, `help_book_computer-0`, `connected_world-0`) |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |

@@ -1320,4 +1320,7 @@
   C.programs = programs;
   C.addPrinter = addPrinter;
   C.lanStatus = lanStatus;
+  /* for Getting Started, whose Register Now and Connect to the Internet open these */
+  C.actualisation = actualisation;
+  C.newConnection = newConnection;
 })();

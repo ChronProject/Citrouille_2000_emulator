@@ -1,0 +1,25 @@
+/* Getting Started (js/welcome.js): a black banner like the boot screen, a white page of
+   three options, and a strip of button face along the bottom. Everything sits at whole
+   pixel offsets, and every line is the 14px line of the UI font. */
+
+.wl{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#000}
+
+/* The logo is 80px tall, 8px of black above and below it. "Getting Started" sits on the
+   banner's middle: (96 - 14) / 2 = 41. */
+.wl-banner{flex:0 0 96px;position:relative;background:#000}
+.wl-logo{position:absolute;left:12px;top:8px}
+.wl-head{position:absolute;right:16px;top:41px;color:#fff;line-height:14px;white-space:nowrap}
+
+/* each option: the 32px icon, and beside it the title over its description */
+.wl-body{flex:1 1 auto;position:relative;padding:18px 20px 0;background:#fff}
+.wl-item{position:relative;min-height:32px;padding-left:48px;margin-bottom:14px}
+.wl-icon{position:absolute;left:0;top:0;width:32px;height:32px}
+.wl-words{line-height:14px}
+.wl-link{font-family:var(--caption);font-weight:bold;color:#0000FF;text-decoration:underline}
+.wl-text{margin-top:2px}
+
+/* The Exit button is 21px tall at 8px from the top. The check box's 14px line gets a
+   15px box in the middle of it, 3px down from the button's top edge, as in a dialog. */
+.wl-foot{flex:0 0 37px;position:relative;background:var(--face)}
+.wl-show{position:absolute;left:12px;top:11px;height:15px;display:flex;align-items:flex-start;gap:4px;line-height:14px;white-space:nowrap}
+.wl-exit{position:absolute;right:12px;top:8px}

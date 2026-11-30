@@ -208,6 +208,8 @@
       SND.playOrArm('startup');
       /* Task Scheduler starts the tasks set to run when the computer starts */
       if (CPANEL.tasksBoot) CPANEL.tasksBoot();
+      /* Getting Started greets the user, unless its box has been cleared */
+      WELCOME.atBoot(opts);
       if (opts.open) {
         opts.open.split(',').forEach(function (id, i) {
           id = id.trim();
