@@ -105,8 +105,38 @@ KWWWWWWWWWWWWWK
 .......K.......
 '@
 
+# the pointing hand over a link, or over an icon when Folder Options opens items with a
+# single click. It is not drawn: it is copied pixel for pixel from Windows' own, cursor
+# resource 108 in the common controls library (comctl32.dll version 5.82, which Windows
+# still keeps in WinSxS), cropped to its 17x22 outline. Its hotspot is the fingertip.
+$defs['hand'] = @'
+.....KK..........
+....KWWK.........
+....KWWK.........
+....KWWK.........
+....KWWK.........
+....KWWKKK.......
+....KWWKWWKKK....
+....KWWKWWKWWKK..
+....KWWKWWKWWKWK.
+KKK.KWWKWWKWWKWWK
+KWWKKWWWWWWWWKWWK
+KWWWKWWWWWWWWWWWK
+.KWWKWWWWWWWWWWWK
+..KWKWWWWWWWWWWWK
+..KWWWWWWWWWWWWWK
+...KWWWWWWWWWWWWK
+...KWWWWWWWWWWWK.
+....KWWWWWWWWWWK.
+....KWWWWWWWWWWK.
+.....KWWWWWWWWK..
+.....KWWWWWWWWK..
+.....KKKKKKKKKK..
+'@
+
 # hotspots, in 1x pixels
 $hot = @{
+  'hand'       = @(5, 0)
   'move'       = @(7, 7)
   'arrow'      = @(0, 0)
   'text'       = @(3, 8)
@@ -118,8 +148,8 @@ $hot = @{
 }
 
 # The pointer itself is canon: cursor sample.png in the project root is the reference, so
-# it is copied through rather than redrawn. Everything below is drawn, because there is no
-# reference for the others.
+# it is copied through rather than redrawn. The others are drawn, because there is no
+# reference for them, except the hand, copied from Windows as described above.
 $canon = Join-Path (Get-Location) 'cursor sample.png'
 if (Test-Path $canon) {
   $src = [System.Drawing.Bitmap]::FromFile($canon)

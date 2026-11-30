@@ -246,6 +246,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/control16.png`, `control32.png`, `display16.png`, `display32.png`, `timedate16.png`, `timedate32.png`, `fonts16.png`, `fonts32.png`, `mmsys16.png`, `mmsys32.png`, `help-book16.png`, `help-page16.png`, `file-chm16.png`, `file-chm32.png` | copied unchanged from the same pack (`directory_control_panel-1` and `-2`, `display_properties-0` and `-2`, `time_and_date-1` and `-0`, `directory_fonts-2` and `-1`, `loudspeaker_rays-1` and `-0`, `help_book_small-1`, `help_sheet-1`, `help_sheet-1` and `-0`) |
 | `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons, the glyphs on Taperlettre's toolbar and format bar, and Help's Hide, Show and Options buttons (`hp-*.png`), drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
+| `assets/cursors/hand*.png` | the hand shown over Help's links and, with single-click opening, over icons: not drawn but copied pixel for pixel from Windows' own, cursor resource 108 in `comctl32.dll` version 5.82 (kept in `C:\Windows\WinSxS`), written out by the same script |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
@@ -293,10 +294,8 @@ with 16px controls sitting 9px down.
 
 ## Known gaps
 
-- The pointers are the arrow, the I-beam, the hourglass, Move and the four sizing arrows.
-  There is no hand, so links in Help and Citrouille Search show the arrow, and Paint's
-  tools keep it too. Taperlettre's page shows the arrow instead of the I-beam, because the
-  I-beam is set only on text boxes.
+- Paint's tools show the arrow instead of their own pointers, and Taperlettre's page shows
+  the arrow instead of the I-beam, because the I-beam is set only on text boxes.
 - Only three sounds exist, the three files in `C:\Citrouille\Media`: starting up, shutting
   down, and putting something in the Recycle Bin or emptying it. Error messages and every
   other event are silent.

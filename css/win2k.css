@@ -1158,6 +1158,28 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
    corner arrows, until the window is put down */
 #screen.tracking-move, #screen.tracking-move * { cursor: url(../assets/cursors/move.png) 7 7, move; }
 #screen.tracking-size, #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse.png) 8 8, nwse-resize; }
+
+/* The hand: over a link, and over an icon when Folder Options opens items with a single
+   click, as Windows 2000 shows it there. It gives way to the hourglass and to Move and
+   Size, which own the whole screen while they last. */
+#screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
+#screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
+#screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
+#screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
+#screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover * {
+  cursor: url(../assets/cursors/hand.png) 5 0, pointer; }
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover * {
+  cursor: url(../assets/cursors/hand@2x.png) 10 0, pointer; }
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover * {
+  cursor: url(../assets/cursors/hand@3x.png) 15 0, pointer; }
 .cur2 #screen.tracking-move, .cur2 #screen.tracking-move * { cursor: url(../assets/cursors/move@2x.png) 14 14, move; }
 .cur2 #screen.tracking-size, .cur2 #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse@2x.png) 16 16, nwse-resize; }
 .cur3 #screen.tracking-move, .cur3 #screen.tracking-move * { cursor: url(../assets/cursors/move@3x.png) 21 21, move; }
