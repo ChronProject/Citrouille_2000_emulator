@@ -148,7 +148,7 @@ var ACCESSORIES = (function () {
           { label: 'Digit grouping', checked: s.group, action: function () { s.group = !s.group; paint(); } }
         ]; } },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: APPS.helpTopics },
+          { label: 'Help Topics', action: function () { APPS.helpTopics('calc'); } },
           '-',
           { label: 'About Calculator', action: function () {
             dialog('About Calculator', 'Citrouille Calculator' + '\n' + 'Citrouille Tarte 2000'); } }
@@ -1223,7 +1223,7 @@ var ACCESSORIES = (function () {
         ] },
         { label: 'Colors', items: [{ label: 'Edit Colors...', action: editColors }] },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: APPS.helpTopics },
+          { label: 'Help Topics', action: function () { APPS.helpTopics('paint'); } },
           '-',
           { label: 'About Citrouille Paint', action: function () {
             dialog('About Citrouille Paint', 'Citrouille Paint' + '\n' + 'Citrouille Tarte 2000'); } }
@@ -1715,7 +1715,7 @@ var ACCESSORIES = (function () {
           { label: 'Paragraph...', action: paragraphDialog }
         ]; } },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: APPS.helpTopics },
+          { label: 'Help Topics', action: function () { APPS.helpTopics('taperlettre'); } },
           '-',
           { label: 'About Taperlettre', action: function () {
             dialog('About Taperlettre', 'Taperlettre' + '\n' + 'Citrouille Corporation'); } }
@@ -1797,7 +1797,7 @@ var ACCESSORIES = (function () {
         ed.addEventListener('keydown', function (e) {
           e.stopPropagation();
           var k = e.key;
-          if (k === 'F1') { e.preventDefault(); APPS.helpTopics(); return; }
+          if (k === 'F1') { e.preventDefault(); APPS.helpTopics('taperlettre'); return; }
           if (k === 'F3') { e.preventDefault(); findNext(); return; }
           if (!e.ctrlKey || e.altKey || e.shiftKey) return;
           var fn = { n: newDoc, o: openDoc, s: function () { save(); }, p: function () { APPS.noPrinter('Taperlettre'); },

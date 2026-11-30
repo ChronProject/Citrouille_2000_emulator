@@ -46,6 +46,12 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   resize; saves `.bmp` files and sets the wallpaper.
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time.
+- **Control Panel**: Start > Settings, or My Computer. Date/Time, Display (wallpaper and a
+  Blank screen saver), Fonts, and Sounds and Multimedia. Its applets can be opened and
+  given shortcuts, but not deleted, renamed or added to.
+- **Help**: Start > Help, F1, any program's Help Topics, or a `.chm` file in
+  `C:\Citrouille\Help`. Contents, Index and Search over topics about the machine's own
+  programs; the topics are in `js/help.js`.
 - **Good Mail**: three-message inbox.
 - **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.
 
@@ -171,6 +177,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/desktop16.png`, `taskmgr16.png`, `taskmgr32.png`, `clock16.png`, `volctl16.png`, `multimedia16.png`, `multimedia32.png`, `search16.png`, `search32.png`, `folder-open16.png`, `sm-run16.png` | copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`desktop-4`, `computer_taskmgr-1` and `-0`, `clock-0`, `mixer_sound-1`, `multimedia-5` and `-0`, `search_file-2` and `-1`, `directory_open_cool-4`, `application_hourglass_small-5`) |
 | `assets/ui/check.png`, `check-dis.png`, `radio.png`, `radio-on.png` | the check mark and option button faces, drawn pixel by pixel so no browser control shows inside the machine |
 | `assets/icons/calc16.png`, `calc32.png`, `cmd16.png`, `cmd32.png`, `paint16.png`, `paint32.png`, `taper16.png`, `taper32.png`, `file-doc16.png`, `file-doc32.png`, `printer16.png` | copied unchanged from the same Windows 98 icon pack (`calculator-1` and `-0`, `console_prompt-1` and `-0`, `paint_old-1` and `-0`, `write_wordpad-0` and `-1`, `write_file-0` and `-1`, `printer-4`) |
+| `assets/icons/control16.png`, `control32.png`, `display16.png`, `display32.png`, `timedate16.png`, `timedate32.png`, `fonts16.png`, `fonts32.png`, `mmsys16.png`, `mmsys32.png`, `help-book16.png`, `help-page16.png`, `file-chm16.png`, `file-chm32.png` | copied unchanged from the same pack (`directory_control_panel-1` and `-2`, `display_properties-0` and `-2`, `time_and_date-1` and `-0`, `directory_fonts-2` and `-1`, `loudspeaker_rays-1` and `-0`, `help_book_small-1`, `help_sheet-1`, `help_sheet-1` and `-0`) |
 | `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons and the glyphs on Taperlettre's toolbar and format bar, drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |

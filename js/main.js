@@ -477,9 +477,7 @@
     });
   }
 
-  function displayProperties() {
-    APPS.dialog('Display Properties', 'Citrouille Tarte 2000\n800 x 600, True Colour');
-  }
+  function displayProperties() { SHELL.displayProperties(); }
 
   /* The Active Desktop switches and Auto Arrange. Turning Auto Arrange on keeps the icons
      in name order down the left, the way the real one does. */
@@ -1205,9 +1203,7 @@
         items: menuFromFolder(FS.STARTMENU + '\\Favorites') },
       { label: 'Documents', icon: I + 'sm-documents.png', items: documentItems() },
       { label: 'Settings',  icon: I + 'sm-settings.png', items: [
-        { label: 'Control Panel', icon: I + 'sm-settings16.png', action: function () {
-          APPS.dialog('Control Panel', 'The Control Panel is not installed.',
-                      { icon: I + 'sm-settings.png' }); } },
+        { label: 'Control Panel', icon: I + 'control16.png', action: function () { SHELL.controlPanel(); } },
         { label: 'Folder Options...', disabled: true },
         { label: 'Taskbar & Start Menu...', action: taskbarProperties }
       ] },
@@ -1216,8 +1212,7 @@
           SHELL.search('C:'); } },
         { label: 'Computer...', disabled: true }
       ] },
-      { label: 'Help', icon: I + 'sm-help.png', action: function () {
-        APPS.dialog('Citrouille Help', 'Help is not installed.', { icon: I + 'sm-help.png' }); } },
+      { label: 'Help', icon: I + 'sm-help.png', action: function () { HELP.open(); } },
       { label: 'Run...', icon: I + 'sm-run.png', action: runDialog },
       '-',
       { label: 'Log Off Citrouille...', icon: I + 'sm-logoff.png', action: function () {
@@ -1363,6 +1358,12 @@
 
     /* a key counts as a gesture too, for anyone who reaches for the keyboard first */
     document.addEventListener('keydown', function () { SND.gesture(); });
+    /* F1 that no program has taken for its own help opens Citrouille Help */
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'F1') return;
+      e.preventDefault();
+      if (document.getElementById('desktop')) HELP.open();
+    });
 
     /* Nothing in the machine gives the browser's own menu. A text box gives the edit box
        menu: Undo, Cut, Copy, Paste, Delete and Select All. */

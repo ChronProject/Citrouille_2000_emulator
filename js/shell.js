@@ -27,6 +27,8 @@ var SHELL = (function () {
     if (/^[A-Za-z]:$/.test(path)) return 'drive';
     if (node.app === 'my-computer') return 'mycomputer';
     if (node.app === 'recycle-bin') return 'bin';
+    if (node.virtual) return 'control';
+    if (node.applet) return 'applet';
     if (node.type === 'folder') return 'folder';
     if (node.kind === 'lnk' || node.target) return 'lnk';
     if (node.app) return 'exe';
@@ -112,6 +114,21 @@ var SHELL = (function () {
       cmd('Rename', ctx.rename);
       sep();
       cmd('Properties', ctx.props);
+      return clean(out);
+    }
+
+    /* Control Panel and its applets can be opened and have shortcuts made, nothing more */
+    if (k === 'control') {
+      cmd('Open', ctx.open, { bold: true });
+      cmd('Explore', function () { explore(FS.CONTROL); });
+      sep();
+      cmd('Create Shortcut', ctx.shortcut);
+      return clean(out);
+    }
+    if (k === 'applet') {
+      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+      sep();
+      cmd('Create Shortcut', ctx.shortcut);
       return clean(out);
     }
 
@@ -878,7 +895,7 @@ var SHELL = (function () {
       width: 650, height: 360, minWidth: 420, minHeight: 240,
       menu: [
         { label: 'File', items: [{ label: 'Close', action: function () { WM.close(WM.find(id)); } }] },
-        { label: 'Help', items: [{ label: 'Help Topics', action: APPS.helpTopics }] }
+        { label: 'Help', items: [{ label: 'Help Topics', action: function () { APPS.helpTopics('find'); } }] }
       ],
       build: function (body, win) {
         var wrap = document.createElement('div');
@@ -1015,7 +1032,7 @@ var SHELL = (function () {
         { label: 'View', items: [{ label: 'Refresh Now', action: function () {
           if (SHELL._tmTick) SHELL._tmTick(); } }] },
         { label: 'Help', items: [
-          { label: 'Task Manager Help Topics', action: APPS.helpTopics },
+          { label: 'Task Manager Help Topics', action: function () { APPS.helpTopics('taskmgr'); } },
           '-',
           { label: 'About Task Manager', action: function () {
             dialog('About Task Manager', 'Citrouille Task Manager' + '\n' + 'Citrouille Tarte 2000'); } }
@@ -1234,7 +1251,7 @@ var SHELL = (function () {
           { label: 'Exit', action: function () { WM.close(WM.find('sndvol')); } }
         ] },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: APPS.helpTopics },
+          { label: 'Help Topics', action: function () { APPS.helpTopics('sounds'); } },
           '-',
           { label: 'About Volume Control', action: function () {
             dialog('About Volume Control', 'Citrouille Volume Control' + '\n' + 'Citrouille Tarte 2000'); } }
@@ -1393,7 +1410,194 @@ var SHELL = (function () {
     return { h: h, m: mi, s: se };
   }
 
+  /* ---------- the desktop background and the screen saver ---------- */
+
+  /* The wallpaper is a picture file and how it is laid out: centred, tiled or stretched.
+     The machine starts with the owner's beach photo centred, which is the picture the
+     desktop artwork shows. None leaves the plain desktop colour. */
+  var wall = { path: 'C:\\My Documents\\My Pictures\\beach.bmp', src: 'assets/wallpaper.png', mode: 'center' };
+  function setWallpaper(w) {
+    wall = w;
+    var d = document.getElementById('desktop');
+    if (!w || !w.src) { d.style.background = '#3A6EA5'; return; }
+    d.style.background = '#3A6EA5 url("' + w.src + '")';
+    d.style.backgroundRepeat = w.mode === 'tile' ? 'repeat' : 'no-repeat';
+    d.style.backgroundPosition = w.mode === 'tile' ? '0 0' : 'center';
+    d.style.backgroundSize = w.mode === 'stretch' ? '100% 100%' : 'auto';
+  }
+
+  /* The screen saver comes on after the wait with no key pressed or mouse moved, and any
+     key or movement takes it off again. Blank is the only one installed. */
+  var saver = { kind: 'none', wait: 15 }, idleTimer = null, saverEl = null;
+  function saverOn() {
+    if (saverEl) return;
+    saverEl = document.createElement('div');
+    saverEl.id = 'saver';
+    document.getElementById('screen').appendChild(saverEl);
+    var born = Date.now();
+    function off(e) {
+      /* the movement of the click that started a preview does not count */
+      if (Date.now() - born < 600) return;
+      if (e) { e.preventDefault(); e.stopPropagation(); }
+      ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { document.removeEventListener(t, off, true); });
+      if (saverEl) { saverEl.remove(); saverEl = null; }
+      idle();
+    }
+    ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, off, true); });
+  }
+  function idle() {
+    clearTimeout(idleTimer);
+    if (saver.kind === 'none' || saverEl) return;
+    idleTimer = setTimeout(saverOn, saver.wait * 60000);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, idle, true); });
+
+  var SAVERS = [{ value: 'none', label: '(None)' }, { value: 'blank', label: 'Blank' }];
+  var PICS = ['bmp', 'jpg', 'jpeg', 'gif', 'png'];
+
+  /* a small monitor to preview the desktop in, the way the real tabs show one */
+  function monitor(host) {
+    var m = document.createElement('div');
+    m.className = 'dp-monitor';
+    var scr = document.createElement('div');
+    scr.className = 'dp-screen';
+    m.appendChild(scr);
+    host.appendChild(m);
+    return scr;
+  }
+  function previewWall(scr, w) {
+    var k = 152 / 800;
+    scr.style.background = '#3A6EA5';
+    if (!w || !w.src) return;
+    scr.style.backgroundImage = 'url("' + w.src + '")';
+    scr.style.backgroundRepeat = w.mode === 'tile' ? 'repeat' : 'no-repeat';
+    scr.style.backgroundPosition = w.mode === 'tile' ? '0 0' : 'center';
+    if (w.mode === 'stretch') { scr.style.backgroundSize = '100% 100%'; return; }
+    var img = new Image();
+    img.onload = function () {
+      scr.style.backgroundSize = Math.max(1, Math.round(img.naturalWidth * k)) + 'px ' +
+                                 Math.max(1, Math.round(img.naturalHeight * k)) + 'px';
+    };
+    img.src = w.src;
+  }
+
+  /* Display Properties: the Background and Screen Saver tabs */
+  function displayProperties() {
+    var pick = wall ? { path: wall.path, src: wall.src, mode: wall.mode } : null;
+    var sv = { kind: saver.kind, wait: saver.wait };
+    return box('desk', 'Display Properties', ICON + 'display16.png', 380, 440, function (d, win) {
+      tabs(d, [{ label: 'Background', build: function (p) {
+        var scr = monitor(p);
+        p.appendChild(text('Select a background picture as Wallpaper:'));
+        /* the pictures in the system folder, then whatever is on the desktop now */
+        var list = [{ label: '(None)', path: null }];
+        function addPics(dir) {
+          var f = FS.resolve(dir);
+          (f && f.children ? FS.sortChildren(f.children) : []).forEach(function (c) {
+            if (c.type === 'file' && PICS.indexOf(FS.extOf(c.name)) >= 0 && c.src && !c.empty)
+              list.push({ label: c.name.replace(/\.[^.]*$/, ''), path: dir + '\\' + c.name, src: c.src });
+          });
+        }
+        addPics('C:\\Citrouille');
+        function have(path) { for (var i = 0; i < list.length; i++) if (list[i].path === path) return i; return -1; }
+        function ensure(w) {
+          if (!w || !w.path) return 0;
+          var i = have(w.path);
+          if (i < 0) { list.push({ label: w.path.split('\\').pop().replace(/\.[^.]*$/, ''), path: w.path, src: w.src }); i = list.length - 1; }
+          return i;
+        }
+        var lb;
+        function draw() {
+          var at = ensure(pick);
+          if (lb) lb.remove();
+          lb = listBox(list.map(function (it) {
+            return { label: it.label, icon: it.path ? ICON + 'file-image16.png' : ICON + 'file16.png' };
+          }), { picked: at, onPick: function (i) {
+            var it = list[i];
+            pick = it.path ? { path: it.path, src: it.src, mode: pick ? pick.mode : 'center' } : null;
+            mode.style.visibility = pick ? '' : 'hidden';
+            previewWall(scr, pick);
+          } });
+          lb.classList.add('dp-list');
+          p.insertBefore(lb, bottom);
+        }
+        var browse = button('Browse...', function () {
+          APPS.fileDialog({ mode: 'open', path: 'C:\\My Documents\\My Pictures', exts: PICS, kind: 'Pictures',
+            onPick: function (n, full) {
+              if (!n || !n.src || n.empty) { dialog('Display Properties', 'This picture cannot be used as wallpaper.'); return; }
+              pick = { path: full, src: n.src, mode: pick ? pick.mode : 'center' };
+              draw(); previewWall(scr, pick);
+              mode.style.visibility = '';
+            } });
+        });
+        var mode = combo([{ value: 'center', label: 'Center' }, { value: 'tile', label: 'Tile' }, { value: 'stretch', label: 'Stretch' }],
+                         pick ? pick.mode : 'center', function (v) { if (pick) { pick.mode = v; previewWall(scr, pick); } });
+        mode.style.width = '90px';
+        if (!pick) mode.style.visibility = 'hidden';
+        var bottom = row(browse, text('Picture Display:'), mode);
+        bottom.style.justifyContent = 'flex-end';
+        p.appendChild(bottom);
+        draw();
+        previewWall(scr, pick);
+      } }, { label: 'Screen Saver', build: function (p) {
+        var scr = monitor(p);
+        function look() { if (sv.kind === 'blank') scr.style.background = '#000'; else previewWall(scr, pick); }
+        var g = group('Screen Saver');
+        var c = combo(SAVERS, sv.kind, function (v) { sv.kind = v; look(); prev.disabled = v === 'none'; wait.disabled = v === 'none'; });
+        c.style.width = '150px';
+        var prev = button('Preview', function () { if (sv.kind !== 'none') saverOn(); });
+        prev.disabled = sv.kind === 'none';
+        var settings = button('Settings', null); settings.disabled = true;
+        g.appendChild(row(c, settings, prev));
+        var wait = field(String(sv.wait));
+        wait.style.width = '36px';
+        wait.disabled = sv.kind === 'none';
+        wait.addEventListener('change', function () {
+          var n = parseInt(wait.value, 10);
+          if (n >= 1 && n <= 60) sv.wait = n; else wait.value = sv.wait;
+        });
+        g.appendChild(row(text('Wait:'), wait, text('minutes')));
+        p.appendChild(g);
+        var eg = group('Energy saving features of monitor');
+        var power = button('Power...', null); power.disabled = true;
+        var et = text('To adjust the power settings for your monitor, click Power.');
+        et.style.flex = '1 1 auto';
+        eg.appendChild(row(et, power));
+        p.appendChild(eg);
+        look();
+      } }]);
+      function apply() {
+        setWallpaper(pick ? { path: pick.path, src: pick.src, mode: pick.mode } : null);
+        saver.kind = sv.kind; saver.wait = sv.wait;
+        idle();
+      }
+      d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),
+                           button('Cancel', function () { WM.close(win); }),
+                           button('Apply', apply)));
+    });
+  }
+
+  /* ---------- Control Panel ---------- */
+
+  function controlPanel() {
+    return APPS.explorer(FS.CONTROL, 'explorer:control', 'Control Panel', ICON + 'control16.png', null, { view: 'large' });
+  }
+
+  /* the applets: registered programs marked cpl, which FS lists in Control Panel */
+  var R = APPS.registry;
+  R['cpl-datetime'] = { label: 'Date/Time', icon: ICON + 'timedate32.png', icon16: ICON + 'timedate16.png', cpl: true,
+                        comment: 'Sets the date and time on your computer.', run: function () { return dateTime(); } };
+  R['cpl-display'] = { label: 'Display', icon: ICON + 'display32.png', icon16: ICON + 'display16.png', cpl: true,
+                       comment: 'Changes the desktop background and the screen saver.', run: function () { return displayProperties(); } };
+  R['cpl-fonts'] = { label: 'Fonts', icon: ICON + 'fonts32.png', icon16: ICON + 'fonts16.png', cpl: true,
+                     comment: 'Displays and manages the fonts on your computer.',
+                     run: function () { return APPS.explorer('C:\\Citrouille\\Fonts'); } };
+  R['cpl-sounds'] = { label: 'Sounds and Multimedia', icon: ICON + 'mmsys32.png', icon16: ICON + 'mmsys16.png', cpl: true,
+                      comment: 'Assigns sounds to events and sets the sound volume.', run: function () { return soundsProperties(); } };
+
   return {
+    displayProperties: displayProperties, controlPanel: controlPanel,
+    setWallpaper: setWallpaper, wallpaper: function () { return wall; }, saverOn: saverOn,
     itemMenu: itemMenu, sendToItems: sendToItems, properties: properties,
     notReady: notReady, explore: explore, search: function (p) { return search(p); },
     format: format, copyDisk: copyDisk, chooseProgram: chooseProgram, findTarget: findTarget,

@@ -829,6 +829,17 @@ input.w2k:focus{outline:0}
 .dt-h{background:var(--shadow);color:#fff}
 .dt-d.sel{background:var(--sel);color:#fff}
 
+/* Display Properties: a monitor on a stand, its screen a 152x114 view of the 800x600
+   desktop, so a preview is the real thing at 19% */
+.dp-monitor{position:relative;flex:0 0 auto;align-self:center;width:184px;height:156px}
+.dp-monitor::before{content:'';position:absolute;left:0;top:0;width:184px;height:142px;background:var(--face);
+  box-shadow:inset 1px 1px 0 var(--hilite),inset -1px -1px 0 var(--dark),inset -2px -2px 0 var(--shadow)}
+.dp-monitor::after{content:'';position:absolute;left:62px;top:142px;width:60px;height:12px;background:var(--face);
+  box-shadow:inset 1px 0 0 var(--hilite),inset -1px -1px 0 var(--dark),inset -2px -2px 0 var(--shadow)}
+.dp-screen{position:absolute;left:16px;top:14px;width:152px;height:114px;background:#3A6EA5;image-rendering:pixelated;
+  box-shadow:0 0 0 1px var(--shadow),1px 1px 0 1px var(--hilite)}
+.dp-list{flex:0 0 96px}
+
 /* the black display Task Manager draws its meters and graphs in */
 .sh-lcd{background:#000;position:relative;overflow:hidden;
   box-shadow:inset 1px 1px 0 var(--shadow),inset -1px -1px 0 var(--hilite)}

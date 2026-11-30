@@ -81,6 +81,27 @@ var FS = (function () {
   var RECYCLED  = 'C:\\Recycled';
   var QUICKLAUNCH = 'C:\\Citrouille\\Quick Launch';
 
+  /* Control Panel is a place, like My Computer, rather than a folder on a disk. It lists
+     the registered programs marked cpl, which are its applets. They can be opened and
+     have shortcuts made to them, but nothing can be put in, taken out or renamed. */
+  var CONTROL = 'Control Panel';
+  var controlFolder = null, applets = {};
+  function controlPanel() {
+    if (!controlFolder) { controlFolder = folder(CONTROL); controlFolder.virtual = true; }
+    var reg = window.APPS ? APPS.registry : {};
+    controlFolder.children = Object.keys(reg).filter(function (id) { return reg[id].cpl; }).map(function (id) {
+      var a = reg[id];
+      if (!applets[id]) applets[id] = { type: 'file', name: a.label, app: id, applet: true, size: 0,
+                                        icon: a.icon16 || a.icon, icon32: a.icon };
+      return applets[id];
+    });
+    return controlFolder;
+  }
+  function locked(path) {
+    var p = String(path || '').toLowerCase(), c = CONTROL.toLowerCase();
+    return p === c || p.indexOf(c + '\\') === 0;
+  }
+
   /* ---------- moving things about ---------- */
 
   function indexIn(parent, name) {
@@ -103,6 +124,7 @@ var FS = (function () {
   }
 
   function add(destPath, node) {
+    if (locked(destPath)) return false;
     var dest = resolve(destPath);
     if (!dest || dest.type !== 'folder') return false;
     node.name = uniqueName(dest, node.name);
@@ -111,6 +133,7 @@ var FS = (function () {
   }
 
   function removeAt(path) {
+    if (locked(path)) return null;
     var parent = resolve(parentPath(path));
     if (!parent || parent.type !== 'folder') return null;
     var name = path.split('\\').pop();
@@ -168,6 +191,7 @@ var FS = (function () {
      onto its own parent, and into any folder beneath it. label is what Undo calls it. */
   function move(fromPath, destPath, label) {
     if (!fromPath || !destPath) return false;
+    if (locked(fromPath) || locked(destPath)) return false;
     if (fromPath === destPath) return false;
     if (parentPath(fromPath) === destPath) return false;
     if ((destPath + '\\').indexOf(fromPath + '\\') === 0) return false;
@@ -250,7 +274,7 @@ var FS = (function () {
 
   function rename(path, name) {
     name = String(name || '').trim();
-    if (!name || /[\/:*?"<>|]/.test(name)) return false;
+    if (!name || /[\/:*?"<>|]/.test(name) || locked(path)) return false;
     if (name.indexOf('\\') >= 0) return false;
     var node = resolve(path);
     var parent = resolve(parentPath(path));
@@ -274,6 +298,7 @@ var FS = (function () {
   };
 
   function createIn(destPath, kind) {
+    if (locked(destPath)) return null;
     var dest = resolve(destPath);
     if (!dest || dest.type !== 'folder' || !NEW_KINDS[kind]) return null;
     var node = NEW_KINDS[kind]();
@@ -285,6 +310,7 @@ var FS = (function () {
   /* Copies one item into a folder, which is what Send To does across drives. Undo takes
      the copy away again. */
   function copyTo(fromPath, destPath) {
+    if (locked(fromPath) || locked(destPath)) return false;
     var src = resolve(fromPath), dest = resolve(destPath);
     if (!src || !dest || dest.type !== 'folder') return false;
     if ((destPath + '\\').indexOf(fromPath + '\\') === 0) return false;
@@ -485,7 +511,7 @@ var FS = (function () {
     if (!parts.length) return null;
     /* the drive letter is matched without regard to case, the same as every other
        part of the path, so typing c: in the address bar reaches C: */
-    var node = root[parts[0]];
+    var node = parts[0].toLowerCase() === CONTROL.toLowerCase() ? controlPanel() : root[parts[0]];
     if (!node) {
       var want = parts[0].toLowerCase();
       var keys = Object.keys(root);
@@ -529,6 +555,7 @@ var FS = (function () {
   var ASSOC = {
     txt:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Text Document',          open: 'notepad' },
     doc:  { icon: I + 'file-doc16.png',   big: I + 'file-doc32.png',   type: 'Taperlettre Document',   open: 'taperlettre', binary: true },
+    chm:  { icon: I + 'file-chm16.png',   big: I + 'file-chm32.png',   type: 'Compiled HTML Help file', open: 'help', binary: true },
     /* a batch file runs when opened, in Command Prompt; Edit opens it in Notepad */
     bat:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'MS-DOS Batch File',      open: 'cmd' },
     ini:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Configuration Settings', open: 'notepad' },
@@ -586,6 +613,8 @@ var FS = (function () {
   }
 
   function typeOf(node) {
+    if (node.virtual) return 'System Folder';
+    if (node.applet) return '';
     return node.type === 'folder' ? 'File Folder' : assoc(node).type;
   }
 
@@ -614,6 +643,7 @@ var FS = (function () {
   function iconForPath(path, big) {
     var z = big ? '32' : '16';
     if (!path) return I + (big ? 'my-computer.png' : 'my-computer16.png');
+    if (locked(path) && path.indexOf('\\') < 0) return I + (big ? 'control32.png' : 'control16.png');
     if (path === RECYCLED) {
       var bin = recycleCount() ? 'recycle-full' : 'recycle-empty';
       return I + bin + (big ? '.png' : '16.png');
@@ -751,7 +781,7 @@ var FS = (function () {
     batch: batch, undo: undo, canUndo: canUndo, undoLabel: undoLabel,
     recycleAt: recycleAt, restore: restore, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
     set onRecycle(fn) { onRecycle = fn; },
-    updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED,
+    updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED, CONTROL: CONTROL, locked: locked,
     DESKTOP: DESKTOP, STARTMENU: STARTMENU, QUICKLAUNCH: QUICKLAUNCH,
     syncApps: syncApps
   };

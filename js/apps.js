@@ -26,9 +26,10 @@ var APPS = (function () {
     '<svg xmlns="http://www.w3.org/2000/svg" width="7" height="4" shape-rendering="crispEdges">' +
     '<path d="M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z"/></svg>') + '")';
 
-  /* Help is a menu item every program has, and none of them has its help installed. */
-  function helpTopics() {
-    dialog('Citrouille Help', 'Help is not installed.', { icon: ICON + 'sm-help16.png' });
+  /* Help Topics opens Citrouille Help at the program's own page, or at the start when
+     it is called with no page (a menu passes nothing, or an event, which is ignored) */
+  function helpTopics(topic) {
+    HELP.open(typeof topic === 'string' ? topic : null);
   }
 
   /* There is no printer on the machine, so Page Setup and Print say what the real system
@@ -127,7 +128,7 @@ var APPS = (function () {
     /* view is large, small, list or details; sort and desc are Arrange Icons and the
        Details headings; back and fwd are the places Back and Forward go to; tree is the
        Folders bar and open the branches of it that are expanded */
-    var state = { path: path || '', view: 'small', sel: {}, anchor: -1,
+    var state = { path: path || '', view: (opts && opts.view) || 'small', sel: {}, anchor: -1,
                   sort: 'name', desc: false, back: [], fwd: [],
                   tree: !!(opts && opts.tree), open: {} };
     var cleanups = [];      /* drop targets for the rows on show, replaced every render */
@@ -265,6 +266,7 @@ var APPS = (function () {
           if (ev.key !== 'Enter') return;
           var want = pathEl.value.trim().replace(TRAILING, '');
           if (!want || MYCOMPUTER.test(want)) { go(''); return; }
+          if (FS.locked(want) && want.indexOf('\\') < 0) { go(FS.CONTROL); return; }
           if (DRIVE.test(want)) want = want.toUpperCase();   /* a bare drive means its root */
           if (FS.resolve(want)) { go(want); return; }
           dialog('Citrouille',
@@ -329,6 +331,7 @@ var APPS = (function () {
         }
 
         function inBin() { return state.path === FS.RECYCLED; }
+        function editable() { return !!state.path && !FS.locked(state.path); }
 
         function newMenu() {
           return { label: 'New', items: [
@@ -366,13 +369,13 @@ var APPS = (function () {
             out.push('-');
             out.push({ label: 'Delete', disabled: !picked.length, action: deleteSelection });
           } else {
-            if (state.path) { out.push(newMenu()); out.push('-'); }
+            if (editable()) { out.push(newMenu()); out.push('-'); }
             out.push({ label: 'Open', disabled: !one,
                        action: function () { openItem(picked[0]); } });
             out.push('-');
             out.push({ label: 'Create Shortcut', disabled: !one,
                        action: function () { shortcutOf(picked[0]); } });
-            if (state.path) {
+            if (editable()) {
               out.push({ label: 'Delete', disabled: !picked.length, action: deleteSelection });
               out.push({ label: 'Rename', disabled: !one, action: renameSelection });
             }
@@ -389,9 +392,9 @@ var APPS = (function () {
           return [
             undoItem(),
             '-',
-            { label: 'Cut', disabled: !picked || !state.path,
+            { label: 'Cut', disabled: !picked || !editable(),
               action: function () { FS.setClip(selectedPaths(), 'cut'); } },
-            { label: 'Copy', disabled: !picked || !state.path,
+            { label: 'Copy', disabled: !picked || !editable(),
               action: function () { FS.setClip(selectedPaths(), 'copy'); } },
             { label: 'Paste', disabled: !FS.canPaste(state.path),
               action: function () { if (FS.paste(state.path)) EXPLORERS.refreshAll(); } },
@@ -403,7 +406,7 @@ var APPS = (function () {
 
         function helpItems() {
           return [
-            { label: 'Help Topics', icon: ICON + 'sm-help16.png', action: helpTopics },
+            { label: 'Help Topics', icon: ICON + 'sm-help16.png', action: function () { helpTopics('browse'); } },
             '-',
             { label: 'About Citrouille Explorer', action: function () {
               dialog('About Citrouille Explorer',
@@ -490,7 +493,7 @@ var APPS = (function () {
            the real shell offers the desktop, and so does this. */
         function shortcutOf(it) {
           if (!it) return;
-          if (!state.path) {
+          if (!editable()) {
             dialog('Shortcut', 'Citrouille cannot create a shortcut here.' + '\n' +
                    'Do you want the shortcut to be placed on the desktop instead?',
                    { buttons: ['Yes', 'No'], onPick: function (a) {
@@ -571,7 +574,7 @@ var APPS = (function () {
           }
           /* the shell's menu for the item; drives in My Computer cannot be cut, copied,
              deleted or renamed, so those are left off */
-          var inFolder = !!state.path;
+          var inFolder = editable();
           return SHELL.itemMenu({
             node: it.node, path: it.path, many: many, paths: selectedPaths(),
             open: function () { openItem(it); },
@@ -606,7 +609,8 @@ var APPS = (function () {
           ];
           if (n.key === 'desk|mc') return FS.drives().map(function (dv) {
             return { key: 'desk|mc|' + dv.key, label: dv.name, path: dv.key, icon: FS.iconForPath(dv.key) };
-          });
+          }).concat([{ key: 'desk|mc|cp', label: 'Control Panel', path: FS.CONTROL, leaf: true,
+                       icon: FS.iconForPath(FS.CONTROL) }]);
           if (n.leaf || FS.notReady(n.path)) return [];
           var f = FS.resolve(n.path);
           if (!f || f.type !== 'folder') return [];
@@ -622,6 +626,7 @@ var APPS = (function () {
           var keys = ['desk'], k;
           if (!p) return keys.concat(['desk|mc']);
           if (p === FS.RECYCLED) return keys.concat(['desk|bin']);
+          if (FS.locked(p)) return keys.concat(['desk|mc', 'desk|mc|cp']);
           if (p === DOCS || p.indexOf(DOCS + '\\') === 0) {
             k = 'desk|docs';
             keys.push(k);
@@ -744,6 +749,8 @@ var APPS = (function () {
               return { name: d.name, node: d.node, path: d.key, type: driveType(d.key),
                        icon: FS.iconForPath(d.key, big) };
             });
+            items.push({ name: 'Control Panel', node: FS.resolve(FS.CONTROL), path: FS.CONTROL,
+                         type: 'System Folder', icon: FS.iconForPath(FS.CONTROL, big) });
           } else {
             var node = FS.resolve(state.path);
             showPath();
@@ -925,6 +932,13 @@ var APPS = (function () {
               action: emptyBin
             }, '-'].concat(arrange, ['-', undoItem(), '-',
               { label: 'Properties', action: propertiesOf }]));
+            return;
+          }
+
+          if (FS.locked(state.path)) {           /* Control Panel takes nothing in */
+            Menu.show(p.x, p.y, arrange.concat(['-',
+              { label: 'Paste', disabled: true },
+              { label: 'Paste Shortcut', disabled: true }]));
             return;
           }
 
@@ -1185,7 +1199,7 @@ var APPS = (function () {
         { label: 'Edit', items: function () { return padEdit(id); } },
         { label: 'Search', items: function () { return padSearch(id); } },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: helpTopics },
+          { label: 'Help Topics', action: function () { helpTopics('notepad'); } },
           '-',
           { label: 'About Notepad', action: function () {
             dialog('About Notepad', 'Citrouille Notepad' + '\n' + 'Citrouille Tarte 2000'); } }
@@ -1680,7 +1694,7 @@ var APPS = (function () {
       menu: [
         { label: 'File', items: function () { return sndFile(id); } },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: helpTopics },
+          { label: 'Help Topics', action: function () { helpTopics('sound'); } },
           '-',
           { label: 'About Sound', action: function () { dialog('Sound', 'Citrouille Sound'); } }
         ] }
@@ -1930,7 +1944,7 @@ var APPS = (function () {
         { label: 'File', items: function () { return imgFile(id); } },
         { label: 'View', items: function () { return imgView(id); } },
         { label: 'Help', items: [
-          { label: 'Help Topics', action: helpTopics },
+          { label: 'Help Topics', action: function () { helpTopics('imageview'); } },
           '-',
           { label: 'About Image Viewer', action: function () {
             dialog('Image Viewer', 'Citrouille Image Viewer'); } }
