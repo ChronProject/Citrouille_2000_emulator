@@ -18,7 +18,7 @@ var SND = (function () {
      click for Explorer starting to show a folder, and notify for new mail. A message box
      asking a question has no sound in the scheme, so it has no entry. */
   var NAMES = {
-    startup: 'Citrouille Start.wav', shutdown: 'Citrouille Shutdown.wav', recycle: 'Recycle.wav',
+    startup: 'citrouille start.wav', shutdown: 'citrouille shutdown.wav', recycle: 'recycle.wav',
     asterisk: 'chord.wav', exclamation: 'chord.wav', critical: 'chord.wav',
     beep: 'ding.wav', navigate: 'start.wav', mail: 'notify.wav'
   };

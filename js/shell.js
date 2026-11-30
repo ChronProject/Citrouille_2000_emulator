@@ -1399,11 +1399,11 @@ var SHELL = (function () {
     { label: 'Critical Stop', key: 'critical', file: 'chord.wav' },
     { label: 'Default sound', key: 'beep', file: 'ding.wav' },
     { label: 'Exclamation', key: 'exclamation', file: 'chord.wav' },
-    { label: 'Exit Citrouille', key: 'shutdown', file: 'Citrouille Shutdown.wav' },
+    { label: 'Exit Citrouille', key: 'shutdown', file: 'citrouille shutdown.wav' },
     { label: 'New Mail Notification', key: 'mail', file: 'notify.wav' },
-    { label: 'Start Citrouille', key: 'startup', file: 'Citrouille Start.wav' },
+    { label: 'Start Citrouille', key: 'startup', file: 'citrouille start.wav' },
     { head: 'Citrouille Explorer' },
-    { label: 'Empty Recycle Bin', key: 'recycle', file: 'Recycle.wav' },
+    { label: 'Empty Recycle Bin', key: 'recycle', file: 'recycle.wav' },
     { label: 'Start Navigation', key: 'navigate', file: 'start.wav' }
   ];
 
