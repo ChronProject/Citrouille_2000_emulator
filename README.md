@@ -36,7 +36,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Minesweeper**: fully playable. Left click clears, right click flags, left click a
   satisfied number to chord. Three difficulties.
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
-  in Notepad.
+  in Notepad. Dragging from an empty part of a folder draws the selection rectangle,
+  which picks every icon or name it touches; with Ctrl it adds to what is picked.
 - **Keyboard in Explorer and on the desktop**: Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z, Ctrl+A,
   Delete, Shift+Delete, F2, F3 (Search), F5, F4 and F6 (the address bar), Enter,
   Alt+Enter, Backspace, Alt+Left and Alt+Right, Shift+F10, the arrow keys, and typing the

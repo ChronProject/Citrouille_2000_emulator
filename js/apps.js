@@ -1060,10 +1060,100 @@ var APPS = (function () {
           return h;
         }
 
-        /* a press on the empty part of the pane drops the selection */
+        /* A press on the empty part of the pane drops the selection, and dragging from
+           there draws the dotted selection rectangle: whatever icon or name it touches is
+           picked as it goes. With Ctrl held, the rectangle turns what it touches on or off
+           and keeps the rest. */
         list.onmousedown = function (e) {
-          if (e.target === list) clearSelection();
+          if (e.target !== list) return;
+          var base = {};
+          if (e.ctrlKey) Object.keys(state.sel).forEach(function (n) { base[n] = true; });
+          else clearSelection();
+          if (e.button === 0) selectionBand(e, base);
         };
+
+        /* The rectangle is kept in the list's own coordinates, so its corner stays on the
+           spot it started from when the list scrolls, and the list scrolls while it is held
+           past an edge. It is drawn over the window, cut off where the list's visible part
+           ends, as an inverted dotted line like the one Windows draws. */
+        function selectionBand(e, base) {
+          var k = WM.screenScale();
+          var box = document.createElement('div');
+          box.className = 'ex-band';
+          win.el.appendChild(box);
+          function inList(cx, cy) {
+            var r = list.getBoundingClientRect();
+            return { x: (cx - r.left) / k - list.clientLeft + list.scrollLeft,
+                     y: (cy - r.top) / k - list.clientTop + list.scrollTop };
+          }
+          /* an item is touched through its icon or its name, not the space round them */
+          function touched(it, x0, y0, x1, y1) {
+            return Array.prototype.some.call(it.el.querySelectorAll('img, span'), function (part) {
+              var r = part.getBoundingClientRect();
+              var a = inList(r.left, r.top), b = inList(r.right, r.bottom);
+              return a.x < x1 && b.x > x0 && a.y < y1 && b.y > y0;
+            });
+          }
+          var start = inList(e.clientX, e.clientY), last = e;
+          function draw() {
+            var p = inList(last.clientX, last.clientY);
+            /* the rectangle cannot reach past the list's contents */
+            p.x = Math.max(0, Math.min(p.x, list.scrollWidth));
+            p.y = Math.max(0, Math.min(p.y, list.scrollHeight));
+            var x0 = Math.round(Math.min(start.x, p.x)), x1 = Math.round(Math.max(start.x, p.x));
+            var y0 = Math.round(Math.min(start.y, p.y)), y1 = Math.round(Math.max(start.y, p.y));
+            var sel = {};
+            Object.keys(base).forEach(function (n) { sel[n] = true; });
+            shown.forEach(function (it) {
+              if (!it.el || !touched(it, x0, y0, x1, y1)) return;
+              if (base[it.name]) delete sel[it.name];
+              else sel[it.name] = true;
+            });
+            state.sel = sel;
+            paintSelection();
+            /* the visible part, in the window's coordinates */
+            var lr = list.getBoundingClientRect(), wr = win.el.getBoundingClientRect();
+            var ox = (lr.left - wr.left) / k - win.el.clientLeft + list.clientLeft - list.scrollLeft;
+            var oy = (lr.top - wr.top) / k - win.el.clientTop + list.clientTop - list.scrollTop;
+            var vx0 = list.scrollLeft, vy0 = list.scrollTop;
+            var vx1 = vx0 + list.clientWidth, vy1 = vy0 + list.clientHeight;
+            var cx0 = Math.max(x0, vx0), cy0 = Math.max(y0, vy0), cx1 = Math.min(x1, vx1), cy1 = Math.min(y1, vy1);
+            if (cx1 <= cx0 || cy1 <= cy0) { box.style.display = 'none'; return; }
+            box.style.display = 'block';
+            box.style.left = Math.round(ox + cx0) + 'px';
+            box.style.top = Math.round(oy + cy0) + 'px';
+            box.style.width = (cx1 - cx0) + 'px';
+            box.style.height = (cy1 - cy0) + 'px';
+            /* an edge that runs out of sight is not drawn */
+            box.style.borderLeftStyle = cx0 > x0 ? 'none' : 'dotted';
+            box.style.borderTopStyle = cy0 > y0 ? 'none' : 'dotted';
+            box.style.borderRightStyle = cx1 < x1 ? 'none' : 'dotted';
+            box.style.borderBottomStyle = cy1 < y1 ? 'none' : 'dotted';
+          }
+          /* held past an edge, the list scrolls a step at a time toward the pointer */
+          var timer = setInterval(function () {
+            var r = list.getBoundingClientRect(), dx = 0, dy = 0;
+            if (last.clientX < r.left) dx = -1; else if (last.clientX > r.right) dx = 1;
+            if (last.clientY < r.top) dy = -1; else if (last.clientY > r.bottom) dy = 1;
+            if (!dx && !dy) return;
+            list.scrollLeft += dx * 16;
+            list.scrollTop += dy * 16;
+            draw();
+          }, 60);
+          function move(ev) { last = ev; draw(); }
+          function up() {
+            clearInterval(timer);
+            box.remove();
+            document.removeEventListener('mousemove', move);
+            document.removeEventListener('mouseup', up);
+            var first = -1;
+            shown.forEach(function (it, i) { if (first < 0 && state.sel[it.name]) first = i; });
+            state.anchor = first;
+            if (first >= 0) state.cursor = first;
+          }
+          document.addEventListener('mousemove', move);
+          document.addEventListener('mouseup', up);
+        }
 
         /* Right-clicking the empty part of the window. Inside the bin that is where
            Empty Recycle Bin lives; everywhere else it is the ordinary folder menu. */
@@ -1257,6 +1347,9 @@ var APPS = (function () {
       '.ex-item img{width:auto;height:auto;max-width:16px;max-height:16px;flex:0 0 16px}' +
       '.ex-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.ex-item.sel{background:#0A246A;color:#fff}' +
+      /* the selection rectangle: a dotted line that inverts what it crosses */
+      '.ex-band{position:absolute;display:none;box-sizing:border-box;border:1px dotted #fff;' +
+        'mix-blend-mode:difference;pointer-events:none;z-index:5}' +
       /* large icons: the picture sits above a centred label, the way Explorer draws it */
       '.ex-list.large{gap:0;align-content:flex-start}' +
       /* the picture and the label are centred on whole pixels by win2k.css (under
