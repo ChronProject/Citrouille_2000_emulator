@@ -693,7 +693,7 @@ var LANG_CATALOGUE = [
   "Slow", // cpanel.js:807 cpanel.js:910 cpanel.js:955
   "Click here and hold down a key to test repeat rate:", // cpanel.js:808
   "Cursor blink rate", // cpanel.js:810
-  "Input Locales", // cpanel.js:826 regional.js:176 regional.js:297
+  "Input Locales", // cpanel.js:826 regional.js:178 regional.js:299
   "Hardware", // cpanel.js:827 cpanel.js:965 cpanel.js:1242
   "Standard 101/102-Key PS/2 Keyboard", // cpanel.js:828 cpanel2.js:59
   "Keyboards", // cpanel.js:828 cpanel2.js:59
@@ -1365,8 +1365,8 @@ var LANG_CATALOGUE = [
   "&Choose Columns...", // cpanel2.js:398
   "C&ustomise...", // cpanel2.js:399
   "There are no items to show in this view.", // cpanel2.js:431 cpanel2.js:434
-  "Date", // cpanel2.js:452 regional.js:296 rundean.js:128
-  "Time", // cpanel2.js:452 regional.js:295 shell.js:1489
+  "Date", // cpanel2.js:452 regional.js:298 rundean.js:128
+  "Time", // cpanel2.js:452 regional.js:297 shell.js:1489
   "Source", // cpanel2.js:452
   "Category", // cpanel2.js:452
   "Event", // cpanel2.js:452
@@ -1426,7 +1426,7 @@ var LANG_CATALOGUE = [
   "Computer Management (Local)", // cpanel2.js:495
   "System Tools", // cpanel2.js:496 extra.txt
   "System Information", // cpanel2.js:498
-  "Item", // cpanel2.js:498 regional.js:191
+  "Item", // cpanel2.js:498 regional.js:193
   "OS Name", // cpanel2.js:499
   "OS Manufacturer", // cpanel2.js:499
   "System Name", // cpanel2.js:499
@@ -2044,7 +2044,7 @@ var LANG_CATALOGUE = [
   "Algesceny", // regional.js:21
   "Silenary", // regional.js:22
   "Ductunary", // regional.js:22
-  "Akasoran", // regional.js:46 regional.js:256
+  "Akasoran", // regional.js:46 regional.js:258
   "Akasora", // regional.js:46
   "Avansch", // regional.js:47
   "Avanta", // regional.js:47
@@ -2069,95 +2069,95 @@ var LANG_CATALOGUE = [
   "Voseni", // regional.js:60 regional.js:61
   "New Cona", // regional.js:60
   "Vosennac", // regional.js:61
-  "Installed input locales", // regional.js:164
-  "Input language", // regional.js:166
-  "Keyboard layout/IME", // regional.js:166
-  "Default input locale:  {0}", // regional.js:171
-  "Cannot remove the only installed input locale.", // regional.js:176
-  "Properties...", // regional.js:182
-  "Input Locale Properties", // regional.js:184
-  "Input locale:  {0}", // regional.js:184
-  "Keyboard layout/IME:  {0}", // regional.js:184
-  "Set as Default", // regional.js:187
-  "Hot keys for input locales", // regional.js:190
-  "Key sequence", // regional.js:191
-  "Switch between input locales", // regional.js:191
-  "Left Alt+Shift", // regional.js:191
-  "Change Key Sequence...", // regional.js:194
-  "Change Key Sequence", // regional.js:195
-  "Switch input locales", // regional.js:197
-  "Ctrl", // regional.js:198
-  "Left Alt", // regional.js:198
-  "+ Shift", // regional.js:199
-  "Enable indicator on taskbar", // regional.js:202
-  "Keyboard layout: {0}", // regional.js:217
-  "&Show the Indicator", // regional.js:229
-  "Add Input Locale", // regional.js:243 regional.js:249
-  "Input locale:", // regional.js:244
-  "Keyboard layout/IME:", // regional.js:246
-  "Same as the input locale's language", // regional.js:247
-  "This input locale is already installed.", // regional.js:249
-  "Emasic", // regional.js:256
-  "Krenish-Gwerinish Runes", // regional.js:256
-  "Eastern (Curan letters)", // regional.js:256
-  "Regional Options", // regional.js:260 regional.js:414
-  "Settings for the current user", // regional.js:262
-  "Many programs support international settings for numbers, currencies, times, and dates. Set the locale in order to use the standard settings.", // regional.js:264
-  "Your locale (location):", // regional.js:265
-  "Menus and dialogs:", // regional.js:273
-  "Change Regional Options", // regional.js:279 regional.js:399
-  "You must log off or restart your computer for the new settings to take effect.", // regional.js:279
-  "Language settings for the system", // regional.js:281
-  "Your system is configured to read and write documents in multiple languages.", // regional.js:282
-  "Set default...", // regional.js:291
-  "Numbers", // regional.js:293
-  "Currency", // regional.js:294
-  "Appearance samples", // regional.js:331 regional.js:345 regional.js:357
-  "Positive:", // regional.js:332 regional.js:346
-  "Negative:", // regional.js:333 regional.js:347
-  "Decimal symbol:", // regional.js:334 regional.js:351
-  "No. of digits after decimal:", // regional.js:335 regional.js:352
-  "Digit grouping symbol:", // regional.js:336 regional.js:353
-  "Digit grouping:", // regional.js:337 regional.js:354
-  "Negative sign symbol:", // regional.js:338
-  "Negative number format:", // regional.js:339 regional.js:350
-  "Display leading zeros:", // regional.js:340
-  "List separator:", // regional.js:341
-  "Measurement system:", // regional.js:342
-  "Metric", // regional.js:342
-  "Imperial", // regional.js:342
-  "Currency symbol:", // regional.js:348
-  "Position of currency symbol:", // regional.js:349
-  "Time sample:", // regional.js:359
-  "Time format:", // regional.js:361
-  "Time separator:", // regional.js:362
-  "PM symbol (morning):", // regional.js:363
-  "MM symbol (afternoon):", // regional.js:364
-  "Time format notation", // regional.js:366
-  "h = hour   m = minute   s = second   t = PM or MM", // regional.js:366
-  "h = 12 hour      H = 24 hour", // regional.js:366
-  "hh, mm, ss = leading zero     h, m, s = no leading zero", // regional.js:366
-  "Calendar", // regional.js:375
-  "Calendar type:", // regional.js:376
-  "Rundean calendar", // regional.js:376
-  "When a two digit year is entered, interpret as a year between:", // regional.js:378
-  "1930    and", // regional.js:379
-  "Short date", // regional.js:380
-  "Short date sample:", // regional.js:381
-  "Short date format:", // regional.js:383
-  "Date separator:", // regional.js:384
-  "Long date", // regional.js:385
-  "Long date sample:", // regional.js:386
-  "Long date format:", // regional.js:388
-  "Select System Locale", // regional.js:393
-  "Select the appropriate locale to enable the corresponding code pages and fonts for programs that do not use Unicode.", // regional.js:394
-  "You must restart your computer for the new settings to take effect.", // regional.js:399
-  "Advanced Regional Options", // regional.js:404
-  "Code page conversion tables", // regional.js:405
-  "850 (OEM - Multilingual Curan letters)", // regional.js:407
-  "932 (ANSI/OEM - Akasoran Shift-JIS)", // regional.js:407
-  "1252 (ANSI - Curan letters)", // regional.js:407
-  "Customises settings for the display of languages, numbers, times, and dates.", // regional.js:415
+  "Installed input locales", // regional.js:166
+  "Input language", // regional.js:168
+  "Keyboard layout/IME", // regional.js:168
+  "Default input locale:  {0}", // regional.js:173
+  "Cannot remove the only installed input locale.", // regional.js:178
+  "Properties...", // regional.js:184
+  "Input Locale Properties", // regional.js:186
+  "Input locale:  {0}", // regional.js:186
+  "Keyboard layout/IME:  {0}", // regional.js:186
+  "Set as Default", // regional.js:189
+  "Hot keys for input locales", // regional.js:192
+  "Key sequence", // regional.js:193
+  "Switch between input locales", // regional.js:193
+  "Left Alt+Shift", // regional.js:193
+  "Change Key Sequence...", // regional.js:196
+  "Change Key Sequence", // regional.js:197
+  "Switch input locales", // regional.js:199
+  "Ctrl", // regional.js:200
+  "Left Alt", // regional.js:200
+  "+ Shift", // regional.js:201
+  "Enable indicator on taskbar", // regional.js:204
+  "Keyboard layout: {0}", // regional.js:219
+  "&Show the Indicator", // regional.js:231
+  "Add Input Locale", // regional.js:245 regional.js:251
+  "Input locale:", // regional.js:246
+  "Keyboard layout/IME:", // regional.js:248
+  "Same as the input locale's language", // regional.js:249
+  "This input locale is already installed.", // regional.js:251
+  "Emasic", // regional.js:258
+  "Krenish-Gwerinish Runes", // regional.js:258
+  "Eastern (Curan letters)", // regional.js:258
+  "Regional Options", // regional.js:262 regional.js:416
+  "Settings for the current user", // regional.js:264
+  "Many programs support international settings for numbers, currencies, times, and dates. Set the locale in order to use the standard settings.", // regional.js:266
+  "Your locale (location):", // regional.js:267
+  "Menus and dialogs:", // regional.js:275
+  "Change Regional Options", // regional.js:281 regional.js:401
+  "You must log off or restart your computer for the new settings to take effect.", // regional.js:281
+  "Language settings for the system", // regional.js:283
+  "Your system is configured to read and write documents in multiple languages.", // regional.js:284
+  "Set default...", // regional.js:293
+  "Numbers", // regional.js:295
+  "Currency", // regional.js:296
+  "Appearance samples", // regional.js:333 regional.js:347 regional.js:359
+  "Positive:", // regional.js:334 regional.js:348
+  "Negative:", // regional.js:335 regional.js:349
+  "Decimal symbol:", // regional.js:336 regional.js:353
+  "No. of digits after decimal:", // regional.js:337 regional.js:354
+  "Digit grouping symbol:", // regional.js:338 regional.js:355
+  "Digit grouping:", // regional.js:339 regional.js:356
+  "Negative sign symbol:", // regional.js:340
+  "Negative number format:", // regional.js:341 regional.js:352
+  "Display leading zeros:", // regional.js:342
+  "List separator:", // regional.js:343
+  "Measurement system:", // regional.js:344
+  "Metric", // regional.js:344
+  "Imperial", // regional.js:344
+  "Currency symbol:", // regional.js:350
+  "Position of currency symbol:", // regional.js:351
+  "Time sample:", // regional.js:361
+  "Time format:", // regional.js:363
+  "Time separator:", // regional.js:364
+  "PM symbol (morning):", // regional.js:365
+  "MM symbol (afternoon):", // regional.js:366
+  "Time format notation", // regional.js:368
+  "h = hour   m = minute   s = second   t = PM or MM", // regional.js:368
+  "h = 12 hour      H = 24 hour", // regional.js:368
+  "hh, mm, ss = leading zero     h, m, s = no leading zero", // regional.js:368
+  "Calendar", // regional.js:377
+  "Calendar type:", // regional.js:378
+  "Rundean calendar", // regional.js:378
+  "When a two digit year is entered, interpret as a year between:", // regional.js:380
+  "1930    and", // regional.js:381
+  "Short date", // regional.js:382
+  "Short date sample:", // regional.js:383
+  "Short date format:", // regional.js:385
+  "Date separator:", // regional.js:386
+  "Long date", // regional.js:387
+  "Long date sample:", // regional.js:388
+  "Long date format:", // regional.js:390
+  "Select System Locale", // regional.js:395
+  "Select the appropriate locale to enable the corresponding code pages and fonts for programs that do not use Unicode.", // regional.js:396
+  "You must restart your computer for the new settings to take effect.", // regional.js:401
+  "Advanced Regional Options", // regional.js:406
+  "Code page conversion tables", // regional.js:407
+  "850 (OEM - Multilingual Curan letters)", // regional.js:409
+  "932 (ANSI/OEM - Akasoran Shift-JIS)", // regional.js:409
+  "1252 (ANSI - Curan letters)", // regional.js:409
+  "Customises settings for the display of languages, numbers, times, and dates.", // regional.js:417
   "Protadag", // rundean.js:34
   "Pr", // rundean.js:34
   "Deftdag", // rundean.js:35
@@ -2384,6 +2384,7 @@ var LANG_CATALOGUE = [
   "Starting up...", // extra.txt
   "1979-2000   Citrouille Corporation", // extra.txt
   "Copyright ©", // extra.txt
+  "Akasoran (Akasora)", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",

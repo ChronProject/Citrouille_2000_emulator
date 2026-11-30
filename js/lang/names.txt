@@ -123,3 +123,58 @@ The boot screen
     is its first part the picture cut from the artwork.
     Kagan                Starten...  (invented: the German Windows 2000 wording was not
                          to hand)
+Rule 3 forms made up by the translators (invented, waiting for the user's review)
+--------------------------------------------------------------------------------
+
+Kanish                                 Fellnorian                          Avansch
+Emasic                                 Emasisk                             Emasisk
+Eastern (Curan letters)                Østlig (curanske bokstaver)         Østlig (curansk skrift)
+Rundean calendar                       Rundeansk kalender                  Rundeansk kalender
+Krenish-Gwerinish Runes                Krensk-gwerinske runer              Krenisk-gwerinske runer
+850 (OEM - Multilingual Curan letters) 850 (OEM - Flerspråklige curanske bokstaver)   850 (OEM - Flersproget curansk)
+932 (ANSI/OEM - Akasoran Shift-JIS)    932 (ANSI/OEM - Akasoransk Shift-JIS)          932 (ANSI/OEM - Akasoransk Shift-JIS)
+1252 (ANSI - Curan letters)            1252 (ANSI - Curanske bokstaver)    1252 (ANSI - Curansk)
+Starting up...                         Starter opp...                      Starter...
+
+Kanish                                 Cunarian                            Voseni
+Emasic                                 Emasico                             Emasique
+Eastern (Curan letters)                Orientale (alfabeto curano)         Oriental (alphabet curan)
+Rundean calendar                       Calendario rundeano                 Calendrier rundéen
+Krenish-Gwerinish Runes                Rune krenico-gwerinesi              Runes krenish-gwerinish (the translator's weakest)
+850 (OEM - Multilingual Curan letters) 850 (OEM - Multilingue curano)      850 (OEM - Alphabet curan multilingue)
+932 (ANSI/OEM - Akasoran Shift-JIS)    932 (ANSI/OEM - Akasorano Shift-JIS)   932 (ANSI/OEM - Akasoran Shift-JIS)
+1252 (ANSI - Curan letters)            1252 (ANSI - Curano)                1252 (ANSI - Alphabet curan)
+Starting up...                         Avvio in corso...                   Démarrage...
+
+Kanish                                 Krenish (in runes)                  Gweraeg (in runes)
+Emasic                                 Emasiska                            Emaseg
+Eastern (Curan letters)                Östlig (curansk skrift)             Dwyreiniol (llythrennau Curaneg)
+Rundean calendar                       Rundeansk kalender                  Calendr Rundeaidd
+Krenish-Gwerinish Runes                Krenska-gwerinska runor             Rwnau Kreneg-Gweraeg
+850 (OEM - Multilingual Curan letters) 850 (OEM - Flerspråkig curansk skrift)   850 (OEM - Curaneg Amlieithog)
+932 (ANSI/OEM - Akasoran Shift-JIS)    932 (ANSI/OEM - Akasoriska Shift-JIS)    932 (ANSI/OEM - Akasoraneg Shift-JIS)
+1252 (ANSI - Curan letters)            1252 (ANSI - Curansk skrift)        1252 (ANSI - Curaneg)
+Starting up...                         Startar...                          Yn cychwyn...
+Imperial (measurement)                 Imperiellt
+
+Kanish                                 Akasoran
+Emasic                                 エマセン語
+Eastern (Curan letters)                東部 (クラン文字)
+Rundean calendar                       ルンデ暦
+Krenish-Gwerinish Runes                クレン・グウェリン ルーン文字
+850 (OEM - Multilingual Curan letters) 850 (OEM - マルチリンガル クラン文字)
+932 (ANSI/OEM - Akasoran Shift-JIS)    932 (ANSI/OEM - 赤空語 Shift-JIS)
+1252 (ANSI - Curan letters)            1252 (ANSI - クラン文字)
+Starting up...                         起動しています...
+
+8. Akasoran names itself and its country after the wiki's 赤空国 (Akasora-koku): the
+   language Akasoran is 赤空語, the country Akasora 赤空, the locale Akasoran (Akasora)
+   赤空語 (赤空). Other languages keep the Kanish forms.
+
+9. In the runes, the language and locale names stay in Latin letters (the user's ruling:
+   they are Kanish words, and the runes would only spell them out). A full name with its
+   country ("Kanish (Kanland)") is kept wherever it appears; a bare language name only
+   when it is the whole text. js/lang.js holds the list; regional.js adds the locales.
+
+Gweraeg has no rune for ï or ë, so its dictionary writes Copio, copiau, Polisiau and
+Dilewch without the diaeresis.
