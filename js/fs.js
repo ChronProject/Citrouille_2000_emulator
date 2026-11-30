@@ -290,7 +290,7 @@ var FS = (function () {
   function canUndo() { return undoStack.length > 0; }
   function undoLabel() {
     var e = undoStack[undoStack.length - 1];
-    return e ? 'Undo ' + e.label : 'Undo';
+    return e ? '&Undo ' + e.label : '&Undo';
   }
 
   function undo() {

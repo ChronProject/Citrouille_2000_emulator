@@ -119,22 +119,19 @@ var WM = (function () {
     };
     ic.ondblclick = function (ev) { ev.stopPropagation(); Menu.hide(); close(win); };
 
-    /* optional menu bar */
+    /* Optional menu bar. Each heading's label carries its access key ("&File"), so Alt
+       and the letter drops it. A heading never takes the keyboard focus, so whatever was
+       being typed into is still being typed into when the menu closes. */
     if (opts.menu && opts.menu.length) {
       var mb = el('div', 'menubar', e);
-      opts.menu.forEach(function (m) {
+      win.bar = [];
+      opts.menu.forEach(function (m, i) {
         var b = el('button', null, mb);
-        b.textContent = m.label;
+        win.bar.push({ btn: b, key: Flyout.setLabel(b, m.label), menu: m });
+        b.onmousedown = function (ev) { ev.preventDefault(); };
         b.onclick = function (ev) {
           ev.stopPropagation();
-          var r = b.getBoundingClientRect();
-          var sr = document.getElementById('screen').getBoundingClientRect();
-          var scale = sr.width / SCREEN_W;
-          Menu.show(
-            (r.left - sr.left) / scale,
-            (r.bottom - sr.top) / scale,
-            typeof m.items === 'function' ? m.items() : m.items
-          );
+          openBar(win, i, false);
         };
       });
     }
@@ -199,6 +196,7 @@ var WM = (function () {
     });
     Menu.hide();
     StartMenu.hide();
+    disarm();
   }
 
   function blurAll() {
@@ -259,6 +257,7 @@ var WM = (function () {
 
   function close(win) {
     if (win.onClose && win.onClose(win) === false) return;
+    if (armed && armed.win === win) disarm();
     if (win.dropStop) win.dropStop();
     win.el.remove();
     win.taskBtn.remove();
@@ -300,41 +299,179 @@ var WM = (function () {
 
   /* The window menu, the same from the title bar, the icon and the window's taskbar
      button. A dialog's has only Move and Close, as a message box's does. */
-  function sysMenu(win, x, y) {
+  function sysMenu(win, x, y, opts) {
     var items;
     if (win.dialog) {
       items = [
-        { label: 'Move', action: function () { track(win, 'move'); } },
+        { label: '&Move', action: function () { track(win, 'move'); } },
         '-',
-        { label: 'Close', bold: true, action: function () { close(win); } }
+        { label: '&Close', key: 'Alt+F4', bold: true, action: function () { close(win); } }
       ];
     } else {
       items = [
-        { label: 'Restore', disabled: !win.minimized && !win.maximized, action: function () {
+        { label: '&Restore', disabled: !win.minimized && !win.maximized, action: function () {
           if (win.minimized) { restore(win); focus(win); }
           else if (win.maximized) toggleMax(win);
         } },
-        { label: 'Move', disabled: win.maximized || win.minimized,
+        { label: '&Move', disabled: win.maximized || win.minimized,
           action: function () { track(win, 'move'); } },
-        { label: 'Size', disabled: win.maximized || win.minimized || !win.resizable,
+        { label: '&Size', disabled: win.maximized || win.minimized || !win.resizable,
           action: function () { track(win, 'size'); } },
-        { label: 'Minimize', disabled: win.minimized, action: function () { minimize(win); } },
-        { label: 'Maximize', disabled: win.maximized || !win.resizable, action: function () {
+        { label: 'Mi&nimize', disabled: win.minimized, action: function () { minimize(win); } },
+        { label: 'Ma&ximize', disabled: win.maximized || !win.resizable, action: function () {
           if (win.minimized) { restore(win); focus(win); }
           toggleMax(win);
         } },
         '-',
-        { label: 'Close', bold: true, action: function () { close(win); } }
+        { label: '&Close', key: 'Alt+F4', bold: true, action: function () { close(win); } }
       ];
     }
-    Menu.show(x, y, items);
+    Menu.show(x, y, items, opts);
+  }
+
+  /* Alt+Space: the window menu drops from the icon, as clicking the icon drops it, with
+     its access keys showing */
+  function sysMenuKey(win) {
+    var r = win.iconEl.getBoundingClientRect();
+    var p = toScreenPoint(r.left, r.bottom);
+    sysMenu(win, p.x - 2, p.y + 2, { cues: true });
+  }
+
+  /* ---- the menu bar from the keyboard ---- */
+
+  /* Drops heading i of a window's menu bar under it. From the keyboard the first command
+     is lit and the access keys show; Left and Right move to the neighbouring heading, and
+     Escape closes the menu but leaves the heading lit, as the real menu bar does. */
+  function openBar(win, i, viaKey) {
+    var bar = win.bar, h = bar && bar[i];
+    if (!h) return;
+    disarm();
+    var r = h.btn.getBoundingClientRect();
+    var sr = document.getElementById('screen').getBoundingClientRect();
+    var scale = sr.width / SCREEN_W;
+    var items = typeof h.menu.items === 'function' ? h.menu.items() : h.menu.items;
+    Menu.show(Math.round((r.left - sr.left) / scale), Math.round((r.bottom - sr.top) / scale), items, {
+      first: viaKey, cues: viaKey,
+      side: function (dir) { openBar(win, (i + dir + bar.length) % bar.length, true); },
+      escape: function () { Menu.hide(); arm(win, i); },
+      onHide: function () { h.btn.classList.remove('hot'); }
+    });
+    h.btn.classList.add('hot');
+  }
+
+  /* Alt pressed and let go on its own, or F10, lights the first heading without dropping
+     it. The arrows then move along the bar, Enter or Down drops the lit one, a letter drops
+     the heading it belongs to, and Alt, F10 or Escape leave the bar. */
+  var armed = null;                    /* { win, i } while a heading is lit */
+  function arm(win, i) {
+    disarm();
+    if (!win.bar || !win.bar.length) return false;
+    armed = { win: win, i: i || 0 };
+    win.bar[armed.i].btn.classList.add('hot');
+    Flyout.cues(true);
+    return true;
+  }
+  function disarm() {
+    if (!armed) return;
+    var h = armed.win.bar[armed.i];
+    if (h) h.btn.classList.remove('hot');
+    armed = null;
+    if (!Flyout.kbActive) Flyout.cues(false);
+  }
+  function toggleBar(win) {
+    if (armed) { disarm(); return true; }
+    return arm(win, 0);
+  }
+  function barKey(e) {
+    if (!armed) return false;
+    var win = armed.win, n = win.bar.length, k = e.key;
+    if (k === 'ArrowRight' || k === 'ArrowLeft') {
+      var i = (armed.i + (k === 'ArrowRight' ? 1 : -1) + n) % n;
+      arm(win, i);
+    } else if (k === 'ArrowDown' || k === 'ArrowUp' || k === 'Enter') {
+      openBar(win, armed.i, true);
+    } else if (k === 'Escape' || k === 'F10' || k === 'Tab') {
+      disarm();
+    } else if (k.length === 1 && !e.ctrlKey) {
+      barLetter(win, k);
+    }
+    return true;
+  }
+  /* Alt and a letter, or a letter while the bar is lit: the heading with that access key */
+  function barLetter(win, ch) {
+    if (!win || !win.bar) return false;
+    ch = String(ch).toLowerCase();
+    for (var i = 0; i < win.bar.length; i++) {
+      if (win.bar[i].key === ch) { openBar(win, i, true); return true; }
+    }
+    return false;
+  }
+
+  /* ---- dialogs from the keyboard ---- */
+
+  /* the controls Tab stops at: buttons, fields, lists and anything given a tab index,
+     but not the title bar, the menu bar or a toolbar, none of which are stops in
+     Windows. Of a group of option buttons only the one chosen is a stop; the arrows move
+     within the group. */
+  var NO_STOP = '.titlebar,.menubar,.tb-btn,.tl-btn,.hp-tb,.pt-tool,.tr-close,.sh-drop,.fd-drop,.cal-prev,.cal-next';
+  function stops(win) {
+    var all = win.el.querySelectorAll('button,input,select,textarea,[tabindex]');
+    var seen = {};
+    return Array.prototype.filter.call(all, function (c) {
+      if (c.disabled || c.tabIndex < 0 || c.closest(NO_STOP)) return false;
+      if (c.tagName === 'INPUT' && c.type === 'hidden') return false;
+      if (!c.getClientRects().length || getComputedStyle(c).visibility === 'hidden') return false;
+      if (c.tagName === 'INPUT' && c.type === 'radio' && c.name) {
+        var group = win.el.querySelectorAll('input[type=radio][name="' + c.name + '"]');
+        var chosen = Array.prototype.filter.call(group, function (g) { return g.checked; })[0] || group[0];
+        if (c !== chosen && c !== document.activeElement) return false;
+        if (seen[c.name]) return false;
+        seen[c.name] = true;
+      }
+      return true;
+    });
+  }
+  function tabNext(win, dir) {
+    var list = stops(win);
+    if (!list.length) return;
+    var i = list.indexOf(document.activeElement);
+    var next = i < 0 ? (dir > 0 ? list[0] : list[list.length - 1])
+                     : list[(i + dir + list.length) % list.length];
+    next.focus();
+    if (next.tagName === 'INPUT' && (next.type === 'text' || !next.type) && next.select) next.select();
+  }
+
+  /* The button Enter presses: the one the window names, or the one that says yes to the
+     dialog, OK before Apply and Open or Save before Cancel. */
+  var DEFAULTS = ['OK', 'Yes', 'Open', 'Save', 'Find Next', 'Start', 'Next >', 'Finish',
+                  'Display', 'Search Now', 'Retry'];
+  function usable(b) { return b && !b.disabled && b.isConnected && b.getClientRects().length > 0; }
+  function defaultButton(win) {
+    if (usable(win.defButton)) return win.defButton;
+    var btns = Array.prototype.filter.call(win.body.querySelectorAll('button.w2k'), usable);
+    for (var i = 0; i < DEFAULTS.length; i++) {
+      for (var j = 0; j < btns.length; j++) if (btns[j].textContent === DEFAULTS[i]) return btns[j];
+    }
+    return null;
+  }
+  /* Escape is Cancel: the window's own answer to it, its Cancel or Close button, or else
+     closing it, as long as it has buttons at all */
+  function escape(win) {
+    if (win.onEscape) { win.onEscape(); return; }
+    var btns = Array.prototype.filter.call(win.body.querySelectorAll('button.w2k'), usable);
+    var pick = btns.filter(function (b) { return b.textContent === 'Cancel'; })[0] ||
+               btns.filter(function (b) { return b.textContent === 'Close'; })[0];
+    if (pick) pick.click();
+    else if (btns.length) close(win);
   }
 
   /* Move and Size from the window menu: the window follows the pointer without a button
      held, the arrow keys nudge it, and a click or Enter puts it down where it is. Escape
      puts it back. Size moves the bottom right corner. */
+  var tracking = false;                /* while Move or Size has the keyboard */
   function track(win, kind) {
     focus(win);
+    tracking = true;
     var e = win.el, scr = document.getElementById('screen');
     var x0 = parseInt(e.style.left, 10) || 0, y0 = parseInt(e.style.top, 10) || 0;
     var w0 = e.offsetWidth, h0 = e.offsetHeight;
@@ -361,6 +498,7 @@ var WM = (function () {
       apply();
     }
     function done(keep) {
+      tracking = false;
       document.removeEventListener('mousemove', onMove, true);
       document.removeEventListener('mousedown', onDown, true);
       document.removeEventListener('keydown', onKey, true);
@@ -464,8 +602,12 @@ var WM = (function () {
   return {
     init: init, open: open, close: close, focus: focus, find: find,
     setTitle: setTitle, setIcon: setIcon, minimize: minimize, restore: restore,
-    blurAll: blurAll, screenScale: screenScale, sysMenu: sysMenu,
+    blurAll: blurAll, screenScale: screenScale, sysMenu: sysMenu, sysMenuKey: sysMenuKey,
     get focused() { return focused; },        /* the window in front, null on the desktop */
+    /* the keyboard: the menu bar, and Tab, Enter and Escape in a dialog */
+    openBar: openBar, toggleBar: toggleBar, barKey: barKey, barLetter: barLetter,
+    disarm: disarm, get barArmed() { return !!armed; }, get tracking() { return tracking; },
+    tabNext: tabNext, defaultButton: defaultButton, escape: escape,
     toggleMax: toggleMax, place: place,
     taskMenu: null,               /* the shell sets this; see taskButtonMenu */
     get list() { return wins; }
@@ -566,19 +708,29 @@ var Menu = (function () {
   }
 
   /* Rows are built by Flyout, so a context menu entry can carry an `items` array and
-     cascade exactly like a Start menu one. */
-  function show(x, y, items) {
+     cascade exactly like a Start menu one. Every menu takes the keyboard while it is up;
+     opts are Flyout.kbBegin's, plus onHide, run when this menu goes. */
+  var after = null;
+  function show(x, y, items, opts) {
+    opts = opts || {};
+    if (after) { var a = after; after = null; a(); }
     Flyout.closeAll();
     Flyout.fill(box, items, 0, hide);
     box.classList.remove('hidden');
+    Flyout.alignKeys(box);
     var w = box.offsetWidth, h = box.offsetHeight;
     box.style.left = Math.min(x, 800 - w - 2) + 'px';
     box.style.top = Math.min(y, 572 - h - 2) + 'px';
+    after = opts.onHide || null;
+    Flyout.kbBegin(box, { first: opts.first, cues: opts.cues, side: opts.side,
+                          escape: opts.escape || hide });
   }
   function hide() {
     if (!box) return;
     Flyout.closeAll();
     box.classList.add('hidden');
+    Flyout.kbEnd(box);
+    if (after) { var a = after; after = null; a(); }
   }
   return { init: init, show: show, hide: hide };
 })();
@@ -608,7 +760,7 @@ var StartMenu = (function () {
         var s = r.width / 800;
         hide();
         Menu.show((ev.clientX - r.left) / s, (ev.clientY - r.top) / s,
-                  [{ label: 'Remove', action: it.onRemove }]);
+                  [{ label: '&Remove', action: it.onRemove }]);
       };
     });
 
@@ -617,11 +769,14 @@ var StartMenu = (function () {
 
   function toggle() { open ? hide() : showMenu(); }
 
+  /* The arrows, Enter and Escape work the Start menu as they do any menu, and since its
+     entries are files, typing the first letter of a name picks it as well. */
   function showMenu() {
     Menu.hide();
     box.classList.remove('hidden');
     btn.classList.add('down');
     open = true;
+    Flyout.kbBegin(document.getElementById('startitems'), { letters: true, escape: hide });
   }
 
   function hide() {
@@ -630,6 +785,7 @@ var StartMenu = (function () {
     box.classList.add('hidden');
     btn.classList.remove('down');
     open = false;
+    Flyout.kbEnd(document.getElementById('startitems'));
   }
 
   return { init: init, hide: hide, toggle: toggle, get isOpen() { return open; } };

@@ -131,26 +131,29 @@ var ACCESSORIES = (function () {
       else if (/^M/.test(k)) memory(k);
     }
 
+    function copy() { APPS.setClip(s.err ? '' : s.shown); }
+    function paste() {
+      var v = parseFloat(String(APPS.getClip()).replace(/,/g, ''));
+      if (!isNaN(v)) { setNum(v); s.fresh = true; }
+    }
+
     return WM.open({
       id: id, app: 'calculator', title: 'Calculator', icon: I + 'calc16.png',
       width: 268, height: 252, resizable: false,
       menu: [
-        { label: 'Edit', items: [
-          { label: 'Copy', action: function () { APPS.setClip(s.err ? '' : s.shown); } },
-          { label: 'Paste', disabled: !APPS.getClip(), action: function () {
-            var v = parseFloat(String(APPS.getClip()).replace(/,/g, ''));
-            if (!isNaN(v)) { setNum(v); s.fresh = true; }
-          } }
-        ] },
-        { label: 'View', items: function () { return [
-          { label: 'Standard', checked: true },
-          '-',
-          { label: 'Digit grouping', checked: s.group, action: function () { s.group = !s.group; paint(); } }
+        { label: '&Edit', items: function () { return [
+          { label: '&Copy', key: 'Ctrl+C', action: copy },
+          { label: '&Paste', key: 'Ctrl+V', disabled: !APPS.getClip(), action: paste }
         ]; } },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { APPS.helpTopics('calc'); } },
+        { label: '&View', items: function () { return [
+          { label: 'S&tandard', checked: true },
           '-',
-          { label: 'About Calculator', action: function () {
+          { label: '&Digit grouping', checked: s.group, action: function () { s.group = !s.group; paint(); } }
+        ]; } },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { APPS.helpTopics('calc'); } },
+          '-',
+          { label: '&About Calculator', action: function () {
             dialog('About Calculator', 'Citrouille Calculator' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
@@ -181,14 +184,15 @@ var ACCESSORIES = (function () {
             b.onclick = function () { press(keyOf[label] || label); w.focus(); };
           });
         });
-        /* the keyboard works too: digits, the operators, Enter, Escape and the rest */
+        /* The keyboard works too: digits, the operators, Enter, Escape and the rest, and
+           the memory keys, Ctrl+L for MC, Ctrl+R for MR, Ctrl+M for MS and Ctrl+P for M+ */
         w.addEventListener('keydown', function (e) {
           e.stopPropagation();
           var k = e.key;
-          if (e.ctrlKey && (k === 'c' || k === 'C')) { APPS.setClip(s.err ? '' : s.shown); return; }
-          if (e.ctrlKey && (k === 'v' || k === 'V')) {
-            var v = parseFloat(String(APPS.getClip()).replace(/,/g, ''));
-            if (!isNaN(v)) { setNum(v); s.fresh = true; }
+          if (e.ctrlKey && !e.altKey) {
+            var fn = { c: copy, v: paste, l: function () { press('MC'); }, r: function () { press('MR'); },
+                       m: function () { press('MS'); }, p: function () { press('M+'); } }[k.toLowerCase()];
+            if (fn) { e.preventDefault(); fn(); }
             return;
           }
           if (/^[0-9]$/.test(k) || k === '.' || k === ',') press(k === ',' ? '.' : k);
@@ -646,11 +650,28 @@ var ACCESSORIES = (function () {
         injectCss();
         screenEl = el('div', 'cmd-body', body);
         screenEl.tabIndex = 0;
+        screenEl._keys = ['Tab', 'Enter', 'Escape', 'Backspace'];
+        /* Ctrl+C abandons the line being typed, showing ^C after it, and F3 types out the
+           rest of the last command, as the console's own keys do */
         screenEl.addEventListener('keydown', function (e) {
           e.stopPropagation();
           var k = e.key;
           if (e.ctrlKey && (k === 'v' || k === 'V')) { input += String(APPS.getClip() || '').replace(/\r?\n/g, ' '); paint(); e.preventDefault(); return; }
+          if (e.ctrlKey && !e.altKey && (k === 'c' || k === 'C')) {
+            e.preventDefault();
+            out((echo ? prompt() : '') + input + '^C');
+            input = '';
+            paint();
+            return;
+          }
           if (e.ctrlKey || e.altKey || e.metaKey) return;
+          if (k === 'F3') {
+            e.preventDefault();
+            var last = hist[hist.length - 1] || '';
+            if (input.length < last.length) input += last.slice(input.length);
+            paint();
+            return;
+          }
           if (k === 'Enter') { e.preventDefault(); submit(); return; }
           if (k === 'Backspace') { e.preventDefault(); input = input.slice(0, -1); }
           else if (k === 'Escape') input = '';
@@ -1157,19 +1178,24 @@ var ACCESSORIES = (function () {
           exts: PICTURES, kind: 'Pictures', onPick: function (n, full) { load(n, full); } });
       });
     }
-    /* the keys the menus list work from anywhere in the window */
+    /* The keys the menus list, which work wherever the window's focus is. Ctrl+T, for
+       the Tool Box, never arrives in a browser, which keeps it for a new tab. */
     function keys(e) {
-      if (!e.ctrlKey || e.altKey) return;
+      if (!e.ctrlKey || e.altKey) return false;
       var k = e.key.toLowerCase(), fn = null;
       if (e.shiftKey) { if (k === 'n') fn = clearImage; }
       else fn = { n: embed ? null : newPic, o: embed ? null : openPic, s: function () { if (embed) update(); else save(); },
                   p: function () { APPS.noPrinter('Citrouille Paint'); },
                   z: undo, y: repeat, r: flipDialog, i: invert, e: attributes, g: toggleGrid,
+                  t: function () { bar('pt-notools'); }, l: function () { bar('pt-nocolors'); },
                   pageup: function () { zoomTo(1); }, pagedown: function () { zoomTo(4); } }[k];
-      if (!fn) return;
-      e.preventDefault(); e.stopPropagation();
+      if (!fn) return false;
       fn();
+      return true;
     }
+    /* View's Tool Box, Color Box and Status Bar each show or hide a part of the window */
+    function bar(cls) { win.el.classList.toggle(cls); }
+    function barShown(cls) { return !win.el.classList.contains(cls); }
     /* editing a picture that sits in a document: Update Document puts it back there,
        and Save Copy As writes it to a file without taking it out of the document */
     function update() {
@@ -1224,58 +1250,58 @@ var ACCESSORIES = (function () {
       id: id, app: 'paint', title: 'untitled - Citrouille Paint', icon: I + 'paint16.png',
       width: 600, height: 440, minWidth: 320, minHeight: 240,
       menu: [
-        { label: 'File', items: function () { return embed ? [
-          { label: 'Update Document', key: 'Ctrl+S', action: update },
-          { label: 'Save Copy As...', action: saveCopy },
+        { label: '&File', items: function () { return embed ? [
+          { label: '&Update Document', key: 'Ctrl+S', action: update },
+          { label: 'Save Copy &As...', action: saveCopy },
           '-',
-          { label: 'Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
+          { label: '&Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
           '-',
-          { label: 'Set As Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
-          { label: 'Set As Wallpaper (Centered)', action: function () { wallpaper('center'); } },
+          { label: 'Set As &Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
+          { label: 'Set As Wa&llpaper (Centered)', action: function () { wallpaper('center'); } },
           '-',
-          { label: 'Exit & Return to ' + embed.doc, action: function () { WM.close(win); } }
+          { label: 'E&xit && Return to ' + String(embed.doc).replace(/&/g, '&&'), action: function () { WM.close(win); } }
         ] : [
-          { label: 'New', key: 'Ctrl+N', action: newPic },
-          { label: 'Open...', key: 'Ctrl+O', action: openPic },
-          { label: 'Save', key: 'Ctrl+S', action: function () { save(); } },
-          { label: 'Save As...', action: function () { saveAs(); } },
+          { label: '&New', key: 'Ctrl+N', action: newPic },
+          { label: '&Open...', key: 'Ctrl+O', action: openPic },
+          { label: '&Save', key: 'Ctrl+S', action: function () { save(); } },
+          { label: 'Save &As...', action: function () { saveAs(); } },
           '-',
-          { label: 'Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
+          { label: '&Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
           '-',
-          { label: 'Set As Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
-          { label: 'Set As Wallpaper (Centered)', action: function () { wallpaper('center'); } },
+          { label: 'Set As &Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
+          { label: 'Set As Wa&llpaper (Centered)', action: function () { wallpaper('center'); } },
           '-',
-          { label: 'Exit', key: 'Alt+F4', action: function () { WM.close(win); } }
+          { label: 'E&xit', key: 'Alt+F4', action: function () { WM.close(win); } }
         ]; } },
-        { label: 'Edit', items: function () { return [
-          { label: 'Undo', key: 'Ctrl+Z', disabled: !st.undo.length, action: undo },
-          { label: 'Repeat', key: 'Ctrl+Y', disabled: !st.redo.length, action: repeat }
+        { label: '&Edit', items: function () { return [
+          { label: '&Undo', key: 'Ctrl+Z', disabled: !st.undo.length, action: undo },
+          { label: '&Repeat', key: 'Ctrl+Y', disabled: !st.redo.length, action: repeat }
         ]; } },
-        { label: 'View', items: function () { return [
-          { label: 'Tool Box', checked: !win.el.classList.contains('pt-notools'), action: function () { win.el.classList.toggle('pt-notools'); } },
-          { label: 'Color Box', checked: !win.el.classList.contains('pt-nocolors'), action: function () { win.el.classList.toggle('pt-nocolors'); } },
-          { label: 'Status Bar', checked: !win.el.classList.contains('pt-nostatus'), action: function () { win.el.classList.toggle('pt-nostatus'); } },
+        { label: '&View', items: function () { return [
+          { label: '&Tool Box', key: 'Ctrl+T', checked: barShown('pt-notools'), action: function () { bar('pt-notools'); } },
+          { label: '&Color Box', key: 'Ctrl+L', checked: barShown('pt-nocolors'), action: function () { bar('pt-nocolors'); } },
+          { label: '&Status Bar', checked: barShown('pt-nostatus'), action: function () { bar('pt-nostatus'); } },
           '-',
-          { label: 'Zoom', items: [
-            { label: 'Normal Size', key: 'Ctrl+PgUp', disabled: st.zoom === 1, action: function () { zoomTo(1); } },
-            { label: 'Large Size', key: 'Ctrl+PgDn', disabled: st.zoom === 4, action: function () { zoomTo(4); } },
-            { label: 'Custom...', action: customZoom },
+          { label: '&Zoom', items: [
+            { label: '&Normal Size', key: 'Ctrl+PgUp', disabled: st.zoom === 1, action: function () { zoomTo(1); } },
+            { label: '&Large Size', key: 'Ctrl+PgDn', disabled: st.zoom === 4, action: function () { zoomTo(4); } },
+            { label: 'C&ustom...', action: customZoom },
             '-',
-            { label: 'Show Grid', key: 'Ctrl+G', disabled: st.zoom < 4, checked: st.grid, action: toggleGrid },
-            { label: 'Show Thumbnail', checked: !!st.thumb, action: toggleThumb }
+            { label: 'Show &Grid', key: 'Ctrl+G', disabled: st.zoom < 4, checked: st.grid, action: toggleGrid },
+            { label: 'Show T&humbnail', checked: !!st.thumb, action: toggleThumb }
           ] }
         ]; } },
-        { label: 'Image', items: [
-          { label: 'Flip/Rotate...', key: 'Ctrl+R', action: flipDialog },
-          { label: 'Invert Colors', key: 'Ctrl+I', action: invert },
-          { label: 'Attributes...', key: 'Ctrl+E', action: attributes },
-          { label: 'Clear Image', key: 'Ctrl+Shft+N', action: clearImage }
+        { label: '&Image', items: [
+          { label: '&Flip/Rotate...', key: 'Ctrl+R', action: flipDialog },
+          { label: '&Invert Colors', key: 'Ctrl+I', action: invert },
+          { label: '&Attributes...', key: 'Ctrl+E', action: attributes },
+          { label: '&Clear Image', key: 'Ctrl+Shft+N', action: clearImage }
         ] },
-        { label: 'Colors', items: [{ label: 'Edit Colors...', action: editColors }] },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { APPS.helpTopics('paint'); } },
+        { label: '&Colors', items: [{ label: '&Edit Colors...', action: editColors }] },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { APPS.helpTopics('paint'); } },
           '-',
-          { label: 'About Citrouille Paint', action: function () {
+          { label: '&About Citrouille Paint', action: function () {
             dialog('About Citrouille Paint', 'Citrouille Paint' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
@@ -1294,7 +1320,6 @@ var ACCESSORIES = (function () {
         injectCss();
         var wrapAll = el('div', 'pt-wrap', body);
         wrapAll.tabIndex = 0;
-        wrapAll.addEventListener('keydown', keys);
         wrapAll.addEventListener('mousedown', function () { setTimeout(function () { wrapAll.focus(); }, 0); });
         var main = el('div', 'pt-main', wrapAll);
         var tools = el('div', 'pt-tools', main);
@@ -1337,6 +1362,7 @@ var ACCESSORIES = (function () {
         layout();
       }
     });
+    win.accel = keys;
     if (node) load(node, path);
     return win;
   }
@@ -1727,49 +1753,49 @@ var ACCESSORIES = (function () {
       id: id, app: 'taperlettre', title: 'Document - Taperlettre', icon: I + 'taper16.png',
       width: 580, height: 420, minWidth: 320, minHeight: 220,
       menu: [
-        { label: 'File', items: [
-          { label: 'New', key: 'Ctrl+N', action: newDoc },
-          { label: 'Open...', key: 'Ctrl+O', action: openDoc },
-          { label: 'Save', key: 'Ctrl+S', action: function () { save(); } },
-          { label: 'Save As...', action: function () { saveAs(); } },
+        { label: '&File', items: [
+          { label: '&New', key: 'Ctrl+N', action: newDoc },
+          { label: '&Open...', key: 'Ctrl+O', action: openDoc },
+          { label: '&Save', key: 'Ctrl+S', action: function () { save(); } },
+          { label: 'Save &As...', action: function () { saveAs(); } },
           '-',
-          { label: 'Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Taperlettre'); } },
-          { label: 'Page Setup...', action: function () { APPS.noPrinter('Taperlettre'); } },
+          { label: '&Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Taperlettre'); } },
+          { label: 'Page Set&up...', action: function () { APPS.noPrinter('Taperlettre'); } },
           '-',
-          { label: 'Exit', action: function () { WM.close(win); } }
+          { label: 'E&xit', action: function () { WM.close(win); } }
         ] },
-        { label: 'Edit', items: function () { var some = !!selectedText(); return [
-          { label: 'Undo', key: 'Ctrl+Z', action: function () { cmd('undo'); } },
+        { label: '&Edit', items: function () { var some = !!selectedText(); return [
+          { label: '&Undo', key: 'Ctrl+Z', action: function () { cmd('undo'); } },
           '-',
-          { label: 'Cut', key: 'Ctrl+X', disabled: !some, action: cut },
-          { label: 'Copy', key: 'Ctrl+C', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
-          { label: 'Paste', key: 'Ctrl+V', disabled: !APPS.getClip(), action: paste },
-          { label: 'Clear', key: 'Del', disabled: !some, action: function () { cmd('delete'); } },
-          { label: 'Select All', key: 'Ctrl+A', action: function () { cmd('selectAll'); } },
+          { label: 'Cu&t', key: 'Ctrl+X', disabled: !some, action: cut },
+          { label: '&Copy', key: 'Ctrl+C', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
+          { label: '&Paste', key: 'Ctrl+V', disabled: !APPS.getClip(), action: paste },
+          { label: 'Cle&ar', key: 'Del', disabled: !some, action: function () { cmd('delete'); } },
+          { label: 'Select A&ll', key: 'Ctrl+A', action: function () { cmd('selectAll'); } },
           '-',
-          { label: 'Find...', key: 'Ctrl+F', action: findDialog },
-          { label: 'Find Next', key: 'F3', action: findNext }
+          { label: '&Find...', key: 'Ctrl+F', action: findDialog },
+          { label: 'Find &Next', key: 'F3', action: findNext }
         ]; } },
-        { label: 'View', items: function () {
+        { label: '&View', items: function () {
           function bar(cls, label) {
             return { label: label, checked: !win.el.classList.contains(cls), action: function () { win.el.classList.toggle(cls); } };
           }
-          return [bar('tl-notool', 'Toolbar'), bar('tl-nofmt', 'Format Bar'), bar('tl-noruler', 'Ruler'), bar('tl-nostatus', 'Status Bar')];
+          return [bar('tl-notool', '&Toolbar'), bar('tl-nofmt', '&Format Bar'), bar('tl-noruler', '&Ruler'), bar('tl-nostatus', '&Status Bar')];
         } },
-        { label: 'Insert', items: [
-          { label: 'Date and Time...', action: dateDialog },
-          { label: 'Object...', action: objectDialog }
+        { label: '&Insert', items: [
+          { label: '&Date and Time...', action: dateDialog },
+          { label: '&Object...', action: objectDialog }
         ] },
-        { label: 'Format', items: function () { return [
-          { label: 'Font...', action: fontDialog },
-          { label: 'Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
+        { label: 'F&ormat', items: function () { return [
+          { label: '&Font...', action: fontDialog },
+          { label: '&Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
             action: function () { cmd('insertUnorderedList'); syncBar(); } },
-          { label: 'Paragraph...', action: paragraphDialog }
+          { label: '&Paragraph...', action: paragraphDialog }
         ]; } },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { APPS.helpTopics('taperlettre'); } },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { APPS.helpTopics('taperlettre'); } },
           '-',
-          { label: 'About Taperlettre', action: function () {
+          { label: '&About Taperlettre', action: function () {
             dialog('About Taperlettre', 'Taperlettre' + '\n' + 'Citrouille Corporation'); } }
         ] }
       ],
@@ -1846,14 +1872,24 @@ var ACCESSORIES = (function () {
           e.preventDefault();
           openObject(o);
         });
+        /* The page's keys. Ctrl+L, Ctrl+E and Ctrl+R align the paragraph left, centre and
+           right, as the word processor's text box does; Ctrl+B, Ctrl+I and Ctrl+U are the
+           page's own. Tab types a tab, held at its width by a span that keeps white space. */
         ed.addEventListener('keydown', function (e) {
           e.stopPropagation();
           var k = e.key;
           if (k === 'F1') { e.preventDefault(); APPS.helpTopics('taperlettre'); return; }
           if (k === 'F3') { e.preventDefault(); findNext(); return; }
+          if (k === 'Tab' && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            if (!e.shiftKey) cmd('insertHTML', '<span class="tl-tab">\t</span>');
+            return;
+          }
           if (!e.ctrlKey || e.altKey || e.shiftKey) return;
+          function align(c) { return function () { cmd(c); syncBar(); }; }
           var fn = { n: newDoc, o: openDoc, s: function () { save(); }, p: function () { APPS.noPrinter('Taperlettre'); },
-                     f: findDialog, x: cut, c: function () { APPS.setClip(selectedText()); }, v: paste }[k.toLowerCase()];
+                     f: findDialog, x: cut, c: function () { APPS.setClip(selectedText()); }, v: paste,
+                     l: align('justifyLeft'), e: align('justifyCenter'), r: align('justifyRight') }[k.toLowerCase()];
           if (!fn) return;
           e.preventDefault();
           keepSel();
@@ -1867,14 +1903,14 @@ var ACCESSORIES = (function () {
           var some = !!selectedText();
           var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
           Menu.show(Math.round((e.clientX - sr.left) / k), Math.round((e.clientY - sr.top) / k), [
-            { label: 'Cut', disabled: !some, action: cut },
-            { label: 'Copy', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
-            { label: 'Paste', disabled: !APPS.getClip(), action: paste },
+            { label: 'Cu&t', disabled: !some, action: cut },
+            { label: '&Copy', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
+            { label: '&Paste', disabled: !APPS.getClip(), action: paste },
             '-',
-            { label: 'Font...', action: fontDialog },
-            { label: 'Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
+            { label: '&Font...', action: fontDialog },
+            { label: '&Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
               action: function () { cmd('insertUnorderedList'); syncBar(); } },
-            { label: 'Paragraph...', action: paragraphDialog }
+            { label: '&Paragraph...', action: paragraphDialog }
           ]);
         });
         var sb = el('div', 'statusbar tl-status', wrap);
@@ -1959,6 +1995,7 @@ var ACCESSORIES = (function () {
       '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;' + sunken + '}' +
       '.tl-edit{min-height:100%;padding:4px 8px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
       '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding-left:24px}' +
+      '.tl-tab{white-space:pre;tab-size:36px}' +
       '.tl-edit img.tl-obj{vertical-align:bottom;cursor:default}' +
       '.tl-icon{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;padding:2px 4px;cursor:default}' +
       '.tl-icon img{margin-bottom:2px}' +

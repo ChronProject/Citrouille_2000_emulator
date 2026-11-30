@@ -162,17 +162,17 @@ var APPS = (function () {
       /* Each menu is built when it drops, so what is greyed always reflects the
          selection and the clipboard at that moment. */
       menu: [
-        { label: 'File', items: function () { return state.fileItems(); } },
-        { label: 'Edit', items: function () { return state.editItems(); } },
-        { label: 'View', items: function () { return state.viewItems(); } },
-        { label: 'Tools', items: function () { return [
-          { label: 'Map Network Drive...', disabled: true },
-          { label: 'Disconnect Network Drive...', disabled: true },
-          { label: 'Synchronize...', disabled: true },
+        { label: '&File', items: function () { return state.fileItems(); } },
+        { label: '&Edit', items: function () { return state.editItems(); } },
+        { label: '&View', items: function () { return state.viewItems(); } },
+        { label: '&Tools', items: function () { return [
+          { label: '&Map Network Drive...', disabled: true },
+          { label: '&Disconnect Network Drive...', disabled: true },
+          { label: '&Synchronize...', disabled: true },
           '-',
-          { label: 'Folder Options...', action: function () { SHELL.folderOptions({ view: function () { return state.view; } }); } }
+          { label: 'Folder &Options...', action: function () { SHELL.folderOptions({ view: function () { return state.view; } }); } }
         ]; } },
-        { label: 'Help', items: function () { return state.helpItems(); } }
+        { label: '&Help', items: function () { return state.helpItems(); } }
       ],
       build: function (body, win) {
         injectExplorerCss();
@@ -238,7 +238,7 @@ var APPS = (function () {
           var list = back ? state.back : state.fwd, items = [];
           for (var i = list.length - 1, n = 1; i >= 0 && n <= 9; i--, n++) {
             (function (steps, p) {
-              items.push({ label: placeName(p), action: function () { jump(back, steps); } });
+              items.push({ label: placeName(p).replace(/&/g, '&&'), action: function () { jump(back, steps); } });
             })(n, list[i]);
           }
           return items;
@@ -283,6 +283,8 @@ var APPS = (function () {
         pathEl.onkeydown = function (ev) {
           ev.stopPropagation();
           if (ev.key === 'Escape') { showPath(); pathEl.blur(); return; }
+          /* F6 moves on from the address bar to the folder's contents */
+          if (ev.key === 'F6') { ev.preventDefault(); pathEl.blur(); return; }
           if (ev.key !== 'Enter') return;
           var want = pathEl.value.trim().replace(TRAILING, '');
           if (!want || MYCOMPUTER.test(want)) { go(''); return; }
@@ -302,27 +304,27 @@ var APPS = (function () {
         function viewItems() {
           var icons = state.view === 'large' || state.view === 'small';
           return [
-            { label: 'Explorer Bar', items: [
-              { label: 'Search', action: function () { SHELL.search(state.path); } },
-              { label: 'Folders', checked: state.tree, action: function () {
+            { label: '&Explorer Bar', items: [
+              { label: '&Search', action: function () { SHELL.search(state.path); } },
+              { label: '&Folders', checked: state.tree, action: function () {
                 state.tree = !state.tree; render(); } }
             ] },
             '-',
-            { label: 'Large Icons', checked: state.view === 'large',
+            { label: 'Lar&ge Icons', checked: state.view === 'large',
               action: function () { setView('large'); } },
-            { label: 'Small Icons', checked: state.view === 'small',
+            { label: 'S&mall Icons', checked: state.view === 'small',
               action: function () { setView('small'); } },
-            { label: 'List', checked: state.view === 'list',
+            { label: '&List', checked: state.view === 'list',
               action: function () { setView('list'); } },
-            { label: 'Details', checked: state.view === 'details',
+            { label: '&Details', checked: state.view === 'details',
               action: function () { setView('details'); } },
             '-',
-            { label: 'Arrange Icons', items: arrangeItems() },
+            { label: 'Arrange &Icons', items: arrangeItems() },
             /* The icons flow on a grid, so they are always lined up and this only lays
                them out again. It is greyed in the two list views, as the real one is. */
-            { label: 'Line Up Icons', disabled: !icons, action: function () { render(); } },
+            { label: 'Line &Up Icons', disabled: !icons, action: function () { render(); } },
             '-',
-            { label: 'Refresh', action: function () { render(); } }
+            { label: '&Refresh', action: function () { render(); } }
           ];
         }
 
@@ -330,11 +332,11 @@ var APPS = (function () {
            Auto Arrange is on and stays on, greyed so it reads as a setting in force. */
         function arrangeItems() {
           return [
-            { label: 'by Name', action: function () { setSort('name', false); } },
-            { label: 'by Type', action: function () { setSort('type', false); } },
-            { label: 'by Size', action: function () { setSort('size', false); } },
+            { label: 'by &Name', action: function () { setSort('name', false); } },
+            { label: 'by &Type', action: function () { setSort('type', false); } },
+            { label: 'by Si&ze', action: function () { setSort('size', false); } },
             '-',
-            { label: 'Auto Arrange', checked: true, disabled: true }
+            { label: '&Auto Arrange', checked: true, disabled: true }
           ];
         }
 
@@ -354,10 +356,10 @@ var APPS = (function () {
         function editable() { return !!state.path && !FS.locked(state.path); }
 
         function newMenu() {
-          return { label: 'New', items: [
-            { label: 'Folder', icon: ICON + 'folder16.png',
+          return { label: 'Ne&w', items: [
+            { label: '&Folder', icon: ICON + 'folder16.png',
               action: function () { newItem('folder'); } },
-            { label: 'Shortcut', icon: ICON + 'file16.png',
+            { label: '&Shortcut', icon: ICON + 'file16.png',
               action: function () { SHELL.newShortcut(state.path); } },
             '-',
             { label: 'Bitmap Image', icon: ICON + 'file-image16.png',
@@ -382,28 +384,28 @@ var APPS = (function () {
           var out = [];
           if (inBin()) {
             /* a deleted file cannot be opened or renamed, only put back or got rid of */
-            out.push({ label: 'Restore', disabled: !picked.length, action: restoreSelection });
+            out.push({ label: 'R&estore', disabled: !picked.length, action: restoreSelection });
             out.push('-');
-            out.push({ label: 'Empty Recycle Bin', disabled: FS.recycleCount() === 0,
+            out.push({ label: 'Empty Recycle &Bin', disabled: FS.recycleCount() === 0,
                        action: emptyBin });
             out.push('-');
-            out.push({ label: 'Delete', disabled: !picked.length, action: deleteSelection });
+            out.push({ label: '&Delete', disabled: !picked.length, action: deleteSelection });
           } else {
             if (editable()) { out.push(newMenu()); out.push('-'); }
-            out.push({ label: 'Open', disabled: !one,
+            out.push({ label: '&Open', disabled: !one,
                        action: function () { openItem(picked[0]); } });
             out.push('-');
-            out.push({ label: 'Create Shortcut', disabled: !one,
+            out.push({ label: 'Create &Shortcut', disabled: !one,
                        action: function () { shortcutOf(picked[0]); } });
             if (editable()) {
-              out.push({ label: 'Delete', disabled: !picked.length, action: deleteSelection });
-              out.push({ label: 'Rename', disabled: !one, action: renameSelection });
+              out.push({ label: '&Delete', disabled: !picked.length, action: deleteSelection });
+              out.push({ label: 'Rena&me', disabled: !one, action: renameSelection });
             }
           }
           out.push('-');
-          out.push({ label: 'Properties', action: propertiesOf });
+          out.push({ label: 'P&roperties', action: propertiesOf });
           out.push('-');
-          out.push({ label: 'Close', action: function () { WM.close(WM.find(wid)); } });
+          out.push({ label: '&Close', action: function () { WM.close(WM.find(wid)); } });
           return out;
         }
 
@@ -412,23 +414,23 @@ var APPS = (function () {
           return [
             undoItem(),
             '-',
-            { label: 'Cut', key: 'Ctrl+X', disabled: !picked || !editable(),
+            { label: 'Cu&t', key: 'Ctrl+X', disabled: !picked || !editable(),
               action: function () { FS.setClip(selectedPaths(), 'cut'); } },
-            { label: 'Copy', key: 'Ctrl+C', disabled: !picked || !editable(),
+            { label: '&Copy', key: 'Ctrl+C', disabled: !picked || !editable(),
               action: function () { FS.setClip(selectedPaths(), 'copy'); } },
-            { label: 'Paste', key: 'Ctrl+V', disabled: !FS.canPaste(state.path),
+            { label: '&Paste', key: 'Ctrl+V', disabled: !FS.canPaste(state.path),
               action: function () { if (FS.paste(state.path)) EXPLORERS.refreshAll(); } },
             '-',
-            { label: 'Select All', key: 'Ctrl+A', disabled: !shown.length, action: selectAll },
-            { label: 'Invert Selection', disabled: !shown.length, action: invertSelection }
+            { label: 'Select &All', key: 'Ctrl+A', disabled: !shown.length, action: selectAll },
+            { label: '&Invert Selection', disabled: !shown.length, action: invertSelection }
           ];
         }
 
         function helpItems() {
           return [
-            { label: 'Help Topics', icon: ICON + 'sm-help16.png', action: function () { helpTopics('browse'); } },
+            { label: '&Help Topics', icon: ICON + 'sm-help16.png', action: function () { helpTopics('browse'); } },
             '-',
-            { label: 'About Citrouille Explorer', action: function () {
+            { label: '&About Citrouille Explorer', action: function () {
               dialog('About Citrouille Explorer',
                      'Citrouille Explorer\nCitrouille Tarte 2000\n\n' +
                      'This product is licensed to:\n    Citrouille'); } }
@@ -634,7 +636,9 @@ var APPS = (function () {
           }
           if (k === 'F2') { if (editable() && !inBin() && picked.length === 1) renameSelection(); return true; }
           if (k === 'F5') { render(); return true; }
-          if (k === 'F4') { pathEl.focus(); pathEl.select(); return true; }
+          if (k === 'F4' || k === 'F6') { pathEl.focus(); pathEl.select(); return true; }
+          /* F3 is Search, looking in the folder on show */
+          if (k === 'F3') { SHELL.search(state.path || 'C:'); return true; }
           if (k === 'Backspace') { if (state.path) go(FS.parentPath(state.path)); return true; }
           if (k === 'Enter') { if (picked.length) openItem(picked[0]); return true; }
           if ((k === 'F10' && e.shiftKey) || k === 'ContextMenu') {
@@ -708,13 +712,13 @@ var APPS = (function () {
 
         function itemMenu(it) {
           var many = selected().length > 1;
-          var cut = { label: 'Cut', action: function () { FS.setClip(selectedPaths(), 'cut'); } };
+          var cut = { label: 'Cu&t', action: function () { FS.setClip(selectedPaths(), 'cut'); } };
           if (inBin()) {
             return [
-              { label: 'Restore', action: restoreSelection }, '-',
+              { label: 'R&estore', action: restoreSelection }, '-',
               cut, '-',
-              { label: 'Delete', action: deleteSelection }, '-',
-              { label: 'Properties', action: propertiesOf }
+              { label: '&Delete', action: deleteSelection }, '-',
+              { label: 'P&roperties', action: propertiesOf }
             ];
           }
           /* the shell's menu for the item; drives in My Computer cannot be cut, copied,
@@ -1070,38 +1074,38 @@ var APPS = (function () {
           var p = DRAG.toScreen(e);
 
           var arrange = [
-            { label: 'View', items: viewItems() },
+            { label: '&View', items: viewItems() },
             '-',
-            { label: 'Arrange Icons', items: arrangeItems() },
-            { label: 'Line Up Icons', disabled: state.view === 'list' || state.view === 'details',
+            { label: 'Arrange &Icons', items: arrangeItems() },
+            { label: 'Line &Up Icons', disabled: state.view === 'list' || state.view === 'details',
               action: function () { render(); } },
             '-',
-            { label: 'Refresh', action: function () { render(); } }
+            { label: 'R&efresh', action: function () { render(); } }
           ];
 
           if (state.path === FS.RECYCLED) {
             Menu.show(p.x, p.y, [{
-              label: 'Empty Recycle Bin',
+              label: 'Empty Recycle &Bin',
               disabled: FS.recycleCount() === 0,
               action: emptyBin
             }, '-'].concat(arrange, ['-', undoItem(), '-',
-              { label: 'Properties', action: propertiesOf }]));
+              { label: 'P&roperties', action: propertiesOf }]));
             return;
           }
 
           if (FS.locked(state.path)) {           /* Control Panel takes nothing in */
             Menu.show(p.x, p.y, arrange.concat(['-',
-              { label: 'Paste', disabled: true },
-              { label: 'Paste Shortcut', disabled: true }]));
+              { label: '&Paste', disabled: true },
+              { label: 'Paste &Shortcut', disabled: true }]));
             return;
           }
 
           if (!state.path) {                     /* My Computer has no folder to act on */
             Menu.show(p.x, p.y, [
-              { label: 'View', items: viewItems() },
-              { label: 'Refresh', action: function () { render(); } },
+              { label: '&View', items: viewItems() },
+              { label: 'R&efresh', action: function () { render(); } },
               '-',
-              { label: 'Properties', action: function () {
+              { label: 'P&roperties', action: function () {
                 dialog('System Properties', 'Citrouille Tarte 2000'); } }
             ]);
             return;
@@ -1109,18 +1113,18 @@ var APPS = (function () {
 
           Menu.show(p.x, p.y, arrange.concat([
             '-',
-            { label: 'Customize This Folder...', action: function () {
+            { label: 'Customi&ze This Folder...', action: function () {
               SHELL.customizeFolder(state.path, render); } },
             '-',
-            { label: 'Paste',
+            { label: '&Paste',
               disabled: !FS.canPaste(state.path),
               action: function () { if (FS.paste(state.path)) EXPLORERS.refreshAll(); } },
-            { label: 'Paste Shortcut', disabled: !FS.clipboard(), action: pasteShortcut },
+            { label: 'Paste &Shortcut', disabled: !FS.clipboard(), action: pasteShortcut },
             undoItem(),
             '-',
             newMenu(),
             '-',
-            { label: 'Properties', action: propertiesOf }
+            { label: 'P&roperties', action: propertiesOf }
           ]));
         };
 
@@ -1351,13 +1355,13 @@ var APPS = (function () {
       width: 440, height: 320,
       minWidth: 220, minHeight: 140,
       menu: [
-        { label: 'File', items: function () { return padFile(id); } },
-        { label: 'Edit', items: function () { return padEdit(id); } },
-        { label: 'Search', items: function () { return padSearch(id); } },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { helpTopics('notepad'); } },
+        { label: '&File', items: function () { return padFile(id); } },
+        { label: '&Edit', items: function () { return padEdit(id); } },
+        { label: '&Search', items: function () { return padSearch(id); } },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { helpTopics('notepad'); } },
           '-',
-          { label: 'About Notepad', action: function () {
+          { label: '&About Notepad', action: function () {
             dialog('About Notepad', 'Citrouille Notepad' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
@@ -1393,8 +1397,16 @@ var APPS = (function () {
         ta.value = fileText(node);
         ta.setSelectionRange(0, 0);       /* a file opens with the caret at the top */
         /* right-clicking the text gives the edit box menu, run through Notepad's own Undo
-           and clipboard: the Edit menu down to Select All */
-        ta._editMenu = function () { return padEdit(id).slice(0, 8); };
+           and clipboard: the Edit menu down to Select All, without the shortcut keys,
+           which an edit box's own menu does not list */
+        ta._editMenu = function () {
+          return padEdit(id).slice(0, 8).map(function (it) {
+            if (typeof it === 'string') return it;
+            var c = {};
+            Object.keys(it).forEach(function (k) { if (k !== 'key') c[k] = it[k]; });
+            return c;
+          });
+        };
 
         /* Notepad has one level of undo, and undoing again puts the change back. A run of
            typing is one change; moving the caret or using a menu command ends it. */
@@ -1405,18 +1417,43 @@ var APPS = (function () {
         });
         ta.addEventListener('mousedown', function () { win.typing = false; });
         ta.addEventListener('input', function () { padTouch(win); });
-        /* the shell listens for keys, so what is typed here stays here */
+        /* the shell listens for keys, so what is typed here stays here. Tab types a tab,
+           as it does in an edit box, rather than moving on. */
         ta.addEventListener('keydown', function (e) {
           e.stopPropagation();
           var k = e.key;
-          if (e.ctrlKey && (k === 'z' || k === 'Z' || k === 'y' || k === 'Y')) {
-            e.preventDefault();             /* the browser's own undo would fight this one */
-            if (k === 'z' || k === 'Z') padUndo(win);
+          if (k === 'Tab' && !e.ctrlKey && !e.altKey) {
+            e.preventDefault();
+            document.execCommand('insertText', false, '\t');
             return;
           }
-          if (k === 'F3') { e.preventDefault(); padFindNext(win); return; }
           if (/^(Arrow|Page|Home|End)/.test(k)) win.typing = false;
         });
+        /* The shortcut keys on Notepad's menus, which work wherever its focus is. Cut,
+           Copy and Paste go through the machine's clipboard, the same one the Edit menu
+           uses. Ctrl+Y does nothing, there being no Redo, and is kept from the browser,
+           whose own redo would fight Notepad's Undo. */
+        win.accel = function (e) {
+          var k = e.key, lk = k.toLowerCase();
+          if (e.altKey || e.metaKey) return false;
+          if (e.ctrlKey && !e.shiftKey) {
+            var fn = {
+              n: function () { padNew(win); }, o: function () { padOpen(win); },
+              s: function () { padSaveNow(win); }, p: function () { noPrinter('Notepad'); },
+              f: function () { padFindDialog(win); }, z: function () { padUndo(win); },
+              x: function () { padCut(win); }, c: function () { padCopy(win); },
+              v: function () { padPaste(win); }, a: function () { ta.select(); ta.focus(); },
+              y: function () { }
+            }[lk];
+            if (!fn) return false;
+            fn();
+            return true;
+          }
+          if (e.ctrlKey || e.shiftKey) return false;
+          if (k === 'F3') { padFindNext(win); return true; }
+          if (k === 'F5') { padReplace(win, padStamp()); return true; }
+          return false;
+        };
         setTimeout(function () { ta.focus(); }, 20);
       }
     });
@@ -1515,27 +1552,28 @@ var APPS = (function () {
     padConfirm(win, go);
   }
 
+  /* the File menu's commands, which its shortcut keys carry out too */
+  function padNew(win) {
+    padGuard(win, function () {
+      win.file = null; win.path = null; win.pad.value = '';
+      win.dirty = false; win.undo = null; win.typing = false; padTitle(win);
+    });
+  }
+  function padOpen(win) { padGuard(win, function () { padOpenInto(win); }); }
+  function padSaveNow(win) { if (!padSave(win)) padSaveAs(win); }
+
   function padFile(id) {
     var win = WM.find(id);
     return [
-      { label: 'New', action: function () {
-        padGuard(win, function () {
-          win.file = null; win.path = null; win.pad.value = '';
-          win.dirty = false; win.undo = null; win.typing = false; padTitle(win);
-        });
-      } },
-      { label: 'Open...', action: function () {
-        padGuard(win, function () { padOpenInto(win); });
-      } },
-      { label: 'Save', action: function () {
-        if (!padSave(win)) padSaveAs(win);
-      } },
-      { label: 'Save As...', action: function () { padSaveAs(win); } },
+      { label: '&New', key: 'Ctrl+N', action: function () { padNew(win); } },
+      { label: '&Open...', key: 'Ctrl+O', action: function () { padOpen(win); } },
+      { label: '&Save', key: 'Ctrl+S', action: function () { padSaveNow(win); } },
+      { label: 'Save &As...', action: function () { padSaveAs(win); } },
       '-',
-      { label: 'Page Setup...', action: function () { noPrinter('Notepad'); } },
-      { label: 'Print', action: function () { noPrinter('Notepad'); } },
+      { label: 'Page Se&tup...', action: function () { noPrinter('Notepad'); } },
+      { label: '&Print', key: 'Ctrl+P', action: function () { noPrinter('Notepad'); } },
       '-',
-      { label: 'Exit', action: function () { WM.close(win); } }
+      { label: 'E&xit', action: function () { WM.close(win); } }
     ];
   }
 
@@ -1559,8 +1597,8 @@ var APPS = (function () {
   function padSearch(id) {
     var win = WM.find(id);
     return [
-      { label: 'Find...', action: function () { padFindDialog(win); } },
-      { label: 'Find Next', action: function () { padFindNext(win); } }
+      { label: '&Find...', key: 'Ctrl+F', action: function () { padFindDialog(win); } },
+      { label: 'Find &Next', key: 'F3', action: function () { padFindNext(win); } }
     ];
   }
 
@@ -1631,11 +1669,9 @@ var APPS = (function () {
         sync();
         next.onclick = function () { sync(); padFindNext(win); };
         d.querySelector('.df-cancel').onclick = function () { WM.close(WM.find(did)); };
-        text.onkeydown = function (e) {
-          e.stopPropagation();
-          if (e.key === 'Enter' && text.value) next.click();
-          if (e.key === 'Escape') WM.close(WM.find(did));
-        };
+        /* Enter presses Find Next, the default button, and Escape is Cancel, as in any
+           dialog; the keys typed here go no further */
+        text.onkeydown = function (e) { e.stopPropagation(); };
         setTimeout(function () { text.focus(); text.select(); }, 20);
       }
     });
@@ -1777,49 +1813,50 @@ var APPS = (function () {
     document.head.appendChild(s);
   }
 
+  /* Puts text in place of the selection. Each menu edit is a change of its own for Undo. */
+  function padReplace(win, text) {
+    var ta = win.pad;
+    var a = ta.selectionStart, b = ta.selectionEnd;
+    win.undo = padSnap(win);
+    win.typing = false;
+    ta.value = ta.value.slice(0, a) + text + ta.value.slice(b);
+    ta.selectionStart = ta.selectionEnd = a + text.length;
+    padTouch(win);
+    ta.focus();
+  }
+  function padSelected(win) { var ta = win.pad; return ta.value.slice(ta.selectionStart, ta.selectionEnd); }
+  /* Cut and Copy do nothing with nothing selected, as the greyed menu commands do */
+  function padCut(win) { var s = padSelected(win); if (!s) return; padClip = s; padReplace(win, ''); }
+  function padCopy(win) { var s = padSelected(win); if (s) padClip = s; win.pad.focus(); }
+  function padPaste(win) { if (padClip) padReplace(win, padClip); }
+  /* what Time/Date types: the time, two spaces, the date */
+  function padStamp() {
+    return RUNDEAN.clock(RUNDEAN.now()) + '  ' +
+           RUNDEAN.format(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day);
+  }
+
   function padEdit(id) {
     var win = WM.find(id);
     var ta = win.pad;
     var some = ta.selectionEnd > ta.selectionStart;
 
-    /* each menu edit is a change of its own for Undo */
-    function replace(text) {
-      var a = ta.selectionStart, b = ta.selectionEnd;
-      win.undo = padSnap(win);
-      win.typing = false;
-      ta.value = ta.value.slice(0, a) + text + ta.value.slice(b);
-      ta.selectionStart = ta.selectionEnd = a + text.length;
-      padTouch(win);
-      ta.focus();
-    }
-
     return [
-      { label: 'Undo', disabled: !win.undo, action: function () { padUndo(win); } },
+      { label: '&Undo', key: 'Ctrl+Z', disabled: !win.undo, action: function () { padUndo(win); } },
       '-',
-      { label: 'Cut', disabled: !some, action: function () {
-        padClip = ta.value.slice(ta.selectionStart, ta.selectionEnd);
-        replace('');
-      } },
-      { label: 'Copy', disabled: !some, action: function () {
-        padClip = ta.value.slice(ta.selectionStart, ta.selectionEnd);
-        ta.focus();
-      } },
-      { label: 'Paste', disabled: !padClip, action: function () { replace(padClip); } },
-      { label: 'Delete', disabled: !some, action: function () { replace(''); } },
+      { label: 'Cu&t', key: 'Ctrl+X', disabled: !some, action: function () { padCut(win); } },
+      { label: '&Copy', key: 'Ctrl+C', disabled: !some, action: function () { padCopy(win); } },
+      { label: '&Paste', key: 'Ctrl+V', disabled: !padClip, action: function () { padPaste(win); } },
+      { label: 'De&lete', key: 'Del', disabled: !some, action: function () { padReplace(win, ''); } },
       '-',
-      { label: 'Select All', action: function () { ta.select(); ta.focus(); } },
-      { label: 'Time/Date', action: function () {
-        var now = new Date();
-        replace(RUNDEAN.clock(RUNDEAN.now()) + '  ' +
-                RUNDEAN.format(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day));
-      } },
+      { label: 'Select &All', key: 'Ctrl+A', action: function () { ta.select(); ta.focus(); } },
+      { label: 'Time/&Date', key: 'F5', action: function () { padReplace(win, padStamp()); } },
       '-',
-      { label: 'Word Wrap', checked: win.wrap, action: function () {
+      { label: '&Word Wrap', checked: win.wrap, action: function () {
         win.wrap = !win.wrap;
         ta.wrap = win.wrap ? 'soft' : 'off';
         ta.style.whiteSpace = win.wrap ? 'pre-wrap' : 'pre';
       } },
-      { label: 'Set Font...', action: function () { padFontDialog(win); } }
+      { label: 'Set &Font...', action: function () { padFontDialog(win); } }
     ];
   }
 
@@ -1850,11 +1887,11 @@ var APPS = (function () {
       width: 268, height: 148,
       resizable: false,
       menu: [
-        { label: 'File', items: function () { return sndFile(id); } },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { helpTopics('sound'); } },
+        { label: '&File', items: function () { return sndFile(id); } },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { helpTopics('sound'); } },
           '-',
-          { label: 'About Sound', action: function () { dialog('Sound', 'Citrouille Sound'); } }
+          { label: '&About Sound', action: function () { dialog('Sound', 'Citrouille Sound'); } }
         ] }
       ],
       onClose: function (win) { sndDrop(win); },
@@ -1953,16 +1990,16 @@ var APPS = (function () {
   function sndFile(id) {
     var win = WM.find(id);
     return [
-      { label: 'New', action: function () { sndLoad(win, null, null); } },
-      { label: 'Open...', action: function () { sndOpenInto(win); } },
-      { label: 'Save', action: function () { if (!sndOnDisk(win)) sndSaveAs(win); } },
-      { label: 'Save As...', action: function () { sndSaveAs(win); } },
+      { label: '&New', action: function () { sndLoad(win, null, null); } },
+      { label: '&Open...', action: function () { sndOpenInto(win); } },
+      { label: '&Save', action: function () { if (!sndOnDisk(win)) sndSaveAs(win); } },
+      { label: 'Save &As...', action: function () { sndSaveAs(win); } },
       /* nothing in the window changes the sound, so there is never anything to revert */
-      { label: 'Revert...', disabled: true },
+      { label: '&Revert...', disabled: true },
       '-',
-      { label: 'Properties', action: function () { sndProperties(win); } },
+      { label: 'P&roperties', action: function () { sndProperties(win); } },
       '-',
-      { label: 'Exit', action: function () { WM.close(win); } }
+      { label: 'E&xit', action: function () { WM.close(win); } }
     ];
   }
 
@@ -2099,12 +2136,12 @@ var APPS = (function () {
       icon: ICON + 'file-image16.png',
       width: 420, height: 320,
       menu: [
-        { label: 'File', items: function () { return imgFile(id); } },
-        { label: 'View', items: function () { return imgView(id); } },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { helpTopics('imageview'); } },
+        { label: '&File', items: function () { return imgFile(id); } },
+        { label: '&View', items: function () { return imgView(id); } },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { helpTopics('imageview'); } },
           '-',
-          { label: 'About Image Viewer', action: function () {
+          { label: '&About Image Viewer', action: function () {
             dialog('Image Viewer', 'Citrouille Image Viewer'); } }
         ] }
       ],
@@ -2180,14 +2217,14 @@ var APPS = (function () {
   function imgFile(id) {
     var win = WM.find(id);
     return [
-      { label: 'Open...', action: function () { imgOpenInto(win); } },
-      { label: 'Save As...', disabled: !win.file, action: function () { imgSaveAs(win); } },
+      { label: '&Open...', action: function () { imgOpenInto(win); } },
+      { label: 'Save &As...', disabled: !win.file, action: function () { imgSaveAs(win); } },
       '-',
-      { label: 'Print...', disabled: !win.file, action: function () { noPrinter('Image Viewer'); } },
+      { label: '&Print...', disabled: !win.file, action: function () { noPrinter('Image Viewer'); } },
       '-',
-      { label: 'Properties', disabled: !win.file, action: function () { imgProperties(win); } },
+      { label: 'P&roperties', disabled: !win.file, action: function () { imgProperties(win); } },
       '-',
-      { label: 'Exit', action: function () { WM.close(win); } }
+      { label: 'E&xit', action: function () { WM.close(win); } }
     ];
   }
 
@@ -2196,14 +2233,14 @@ var APPS = (function () {
     var some = !!(win.img && win.img.naturalWidth);
     var s = imgScale(win);
     return [
-      { label: 'Zoom In', disabled: !some || s >= IMG_ZOOMS[IMG_ZOOMS.length - 1] - 1e-6,
+      { label: 'Zoom &In', disabled: !some || s >= IMG_ZOOMS[IMG_ZOOMS.length - 1] - 1e-6,
         action: function () { imgStep(win, 1); } },
-      { label: 'Zoom Out', disabled: !some || s <= IMG_ZOOMS[0] + 1e-6,
+      { label: 'Zoom &Out', disabled: !some || s <= IMG_ZOOMS[0] + 1e-6,
         action: function () { imgStep(win, -1); } },
       '-',
-      { label: 'Best Fit', checked: win.zoom === 'fit', disabled: !some,
+      { label: '&Best Fit', checked: win.zoom === 'fit', disabled: !some,
         action: function () { win.zoom = 'fit'; imgPaint(win); } },
-      { label: 'Actual Size', checked: win.zoom === 1, disabled: !some,
+      { label: '&Actual Size', checked: win.zoom === 1, disabled: !some,
         action: function () { win.zoom = 1; imgPaint(win); } }
     ];
   }
@@ -2313,7 +2350,7 @@ var APPS = (function () {
           if (opts.onPick) opts.onPick(labels[labels.length - 1]);
         }
       },
-      build: function (body) {
+      build: function (body, win) {
         var d = document.createElement('div');
         d.style.cssText = 'position:absolute;inset:0;display:flex;flex-direction:column;' +
           'padding:14px 14px 10px;gap:12px';
@@ -2342,6 +2379,14 @@ var APPS = (function () {
 
         d.appendChild(row); d.appendChild(bar);
         body.appendChild(d);
+        /* Enter is the first button. Escape is Cancel when there is one, and OK in a box
+           that has only OK; a Yes or No question gives Escape no answer and ignores it,
+           which is what the real message box does. */
+        win.defButton = first;
+        win.onEscape = function () {
+          if (labels.indexOf('Cancel') >= 0) answer('Cancel');
+          else if (labels.length === 1 && labels[0] === 'OK') answer('OK');
+        };
         setTimeout(function () { if (first) first.focus(); }, 20);
       }
     });
@@ -2448,6 +2493,7 @@ var APPS = (function () {
             };
             pop.appendChild(r);
           });
+          pop._close = closePop;            /* Escape shuts it, as it does a real list */
           scr.appendChild(pop);
           document.addEventListener('mousedown', outside, true);
         };
@@ -2487,10 +2533,32 @@ var APPS = (function () {
           });
         }
 
-        el.querySelector('.fd-up').onclick = function () {
+        function upOne() {
           var up = FS.parentPath(here);
           if (up) { here = up; render(); }
-        };
+        }
+        el.querySelector('.fd-up').onclick = upOne;
+
+        /* The list takes the keyboard once it is clicked or tabbed to: the arrows, Home and
+           End move the selection, Enter opens the folder or the file that is picked, and
+           Backspace goes up a folder. In the File name box Backspace is only a key. */
+        list.tabIndex = 0;
+        list._keys = ['Enter', 'Backspace', 'ArrowUp', 'ArrowDown', 'Home', 'End'];
+        list.addEventListener('keydown', function (e) {
+          var k = e.key;
+          if (list._keys.indexOf(k) < 0 || e.altKey || e.ctrlKey) return;
+          e.preventDefault();
+          e.stopPropagation();
+          var rows = Array.prototype.slice.call(list.querySelectorAll('.fd-item'));
+          var cur = list.querySelector('.fd-item.sel'), i = rows.indexOf(cur);
+          if (k === 'Backspace') { upOne(); return; }
+          if (k === 'Enter') { if (cur) cur.ondblclick(); else commit(); return; }
+          if (!rows.length) return;
+          var j = k === 'Home' ? 0 : k === 'End' ? rows.length - 1
+                : i < 0 ? 0 : Math.max(0, Math.min(rows.length - 1, i + (k === 'ArrowDown' ? 1 : -1)));
+          rows[j].onmousedown();
+          rows[j].scrollIntoView({ block: 'nearest' });
+        });
 
         function commit() {
           var name = nameEl.value.trim();
@@ -2530,10 +2598,8 @@ var APPS = (function () {
 
         el.querySelector('.fd-go').onclick = commit;
         el.querySelector('.fd-cancel').onclick = function () { WM.close(WM.find(id)); };
-        nameEl.onkeydown = function (e) {
-          e.stopPropagation();
-          if (e.key === 'Enter') commit();
-        };
+        /* Enter presses Open or Save, the default button, as in any dialog */
+        nameEl.onkeydown = function (e) { e.stopPropagation(); };
 
         render();
         setTimeout(function () { nameEl.focus(); nameEl.select(); }, 20);
@@ -2554,7 +2620,7 @@ var APPS = (function () {
         'border:0;outline:0;font:inherit;color:#000;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
-      '.fd-list{flex:1 1 auto;min-height:0;background:#fff;overflow:auto;padding:3px;' +
+      '.fd-list{flex:1 1 auto;min-height:0;background:#fff;overflow:auto;padding:3px;outline:0;' +
         'display:flex;flex-direction:column;align-content:flex-start;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +

@@ -261,18 +261,72 @@ var HELP = (function () {
       if (topic || !st.cur) show(topic || HOME);
       return win;
     }
-    st = { cur: null, back: [], fwd: [], hidden: false, openBooks: {}, tabs: null };
+    st = { cur: null, back: [], fwd: [], hidden: false, openBooks: {}, tabs: null, at: null };
     win = WM.open({
       id: 'help', title: 'Citrouille Tarte 2000', icon: I + 'sm-help16.png',
       width: 600, height: 430, minWidth: 360, minHeight: 240,
       build: build,
       onClose: function () { win = null; }
     });
+    win.accel = keys;
     show(topic || HOME);
     return win;
   }
 
-  var page, treeEl, backBtn, fwdBtn, hideBtn, left;
+  var page, treeEl, backBtn, fwdBtn, hideBtn, optBtn, left, navTabs, indexTab = {}, searchTab = {};
+
+  /* The viewer's keys, which work wherever its focus is: Alt+C, Alt+N and Alt+S bring up
+     Contents, Index and Search, Alt+O drops the Options menu, Alt+Left and Alt+Right are
+     Back and Forward, Alt+D displays the topic picked in Index or Search and Alt+L lists
+     the topics in Search, and F6 moves between the tabs and the topic. */
+  function keys(e) {
+    var k = e.key;
+    if (e.altKey && !e.ctrlKey) {
+      if (k === 'ArrowLeft') { back(); return true; }
+      if (k === 'ArrowRight') { forward(); return true; }
+      var ch = (k.length === 1 ? k : String(e.code || '').replace(/^Key/, '')).toLowerCase();
+      var tab = { c: 0, n: 1, s: 2 }[ch];
+      if (tab != null) {
+        if (st.hidden) toggleTabs();
+        navTabs.show(tab);
+        focusNav();
+        return true;
+      }
+      if (ch === 'o') { options(true); return true; }
+      if (ch === 'd') {
+        if (navTabs.current() === 1 && indexTab.display) indexTab.display();
+        if (navTabs.current() === 2 && searchTab.display) searchTab.display();
+        return true;
+      }
+      if (ch === 'l') { if (navTabs.current() === 2 && searchTab.find) searchTab.find(); return true; }
+      return false;
+    }
+    if (k === 'F6' && !e.ctrlKey && !e.shiftKey) {
+      if (left.contains(document.activeElement) && !st.hidden) page.focus(); else focusNav();
+      return true;
+    }
+    return false;
+  }
+  /* the control the keyboard starts in on the tab that is showing */
+  function focusNav() {
+    if (st.hidden) { page.focus(); return; }
+    var i = navTabs.current();
+    if (i === 0) treeEl.focus();
+    else if (i === 1 && indexTab.field) { indexTab.field.focus(); indexTab.field.select(); }
+    else if (i === 2 && searchTab.field) { searchTab.field.focus(); searchTab.field.select(); }
+  }
+  /* the Options button's menu, dropped by a click or by Alt+O */
+  function options(viaKey) {
+    var r = optBtn.getBoundingClientRect(), sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
+    Menu.show(Math.round((r.left - sr.left) / k), Math.round((r.bottom - sr.top) / k), [
+      { label: st.hidden ? 'Show &Tabs' : 'Hide &Tabs', action: toggleTabs },
+      { label: '&Back', disabled: !st.back.length, action: back },
+      { label: '&Forward', disabled: !st.fwd.length, action: forward },
+      { label: '&Home', action: function () { show(HOME); } },
+      '-',
+      { label: '&Print...', action: function () { APPS.noPrinter('Citrouille Help'); } }
+    ], { first: viaKey, cues: viaKey });
+  }
 
   function tbButton(host, label, glyph, fn) {
     var bt = document.createElement('button');
@@ -298,17 +352,7 @@ var HELP = (function () {
     hideBtn = tbButton(bar, 'Hide', null, toggleTabs);
     backBtn = tbButton(bar, 'Back', UI + 'tb-back.png', back);
     fwdBtn = tbButton(bar, 'Forward', UI + 'tb-fwd.png', forward);
-    var opt = tbButton(bar, 'Options', null, function () {
-      var r = opt.getBoundingClientRect(), sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
-      Menu.show(Math.round((r.left - sr.left) / k), Math.round((r.bottom - sr.top) / k), [
-        { label: st.hidden ? 'Show Tabs' : 'Hide Tabs', action: toggleTabs },
-        { label: 'Back', disabled: !st.back.length, action: back },
-        { label: 'Forward', disabled: !st.fwd.length, action: forward },
-        { label: 'Home', action: function () { show(HOME); } },
-        '-',
-        { label: 'Print...', action: function () { APPS.noPrinter('Citrouille Help'); } }
-      ]);
-    });
+    optBtn = tbButton(bar, 'Options', null, function () { options(false); });
 
     var main = document.createElement('div');
     main.className = 'hp-main';
@@ -318,12 +362,15 @@ var HELP = (function () {
     main.appendChild(left);
     page = document.createElement('div');
     page.className = 'hp-page';
+    page.tabIndex = 0;                  /* F6 and Tab reach the topic, to scroll it */
     main.appendChild(page);
 
-    u.tabs(left, [
+    navTabs = u.tabs(left, [
       { label: 'Contents', build: function (p) {
         treeEl = document.createElement('div');
         treeEl.className = 'hp-box hp-tree';
+        treeEl.tabIndex = 0;
+        treeEl.addEventListener('keydown', treeKeys);
         p.appendChild(treeEl);
         drawTree();
       } },
@@ -369,7 +416,18 @@ var HELP = (function () {
           var el = list.children[picked];
           if (el) list.scrollTop = el.offsetTop - list.offsetTop;
         });
-        f.addEventListener('keydown', function (e) { if (e.key === 'Enter') display(); });
+        /* Enter displays the word that is picked, and the arrows move down and up the list
+           while the typing stays in the box */
+        f.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') display();
+          if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+          e.preventDefault();
+          picked = Math.max(0, Math.min(rows.length - 1, picked + (e.key === 'ArrowDown' ? 1 : -1)));
+          draw();
+          var el = list.children[picked];
+          if (el) el.scrollIntoView({ block: 'nearest' });
+        });
+        indexTab = { field: f, display: display };
         draw();
         var go = u.button('Display', display);
         p.appendChild(u.btnRow(go));
@@ -407,25 +465,36 @@ var HELP = (function () {
           if (!found.length && words.length) APPS.dialog('Citrouille Help', 'No topics found.');
         }
         f.addEventListener('keydown', function (e) { if (e.key === 'Enter') find(); });
-        p.appendChild(u.btnRow(u.button('Display', function () { if (found[picked]) show(found[picked]); })));
+        function display() { if (found[picked]) show(found[picked]); }
+        searchTab = { field: f, find: find, display: display };
+        p.appendChild(u.btnRow(u.button('Display', display)));
       } }
     ]);
   }
 
   /* the Contents tree: books that open and close, and the topics in them */
+  /* st.at is the row picked in the tree, 'b' and a book's number or 't' and a topic's
+     id; it follows the topic on show, and the arrow keys move it. treeRows lists the rows
+     as they are drawn. */
+  var treeRows = [];
   function drawTree() {
     if (!treeEl) return;
     treeEl.innerHTML = '';
+    treeRows = [];
     BOOKS.forEach(function (bk, i) {
       var openBk = !!st.openBooks[i];
-      var r = row(bk[0], I + 'help-book16.png', 0, false);
-      r.onmousedown = function () { st.openBooks[i] = !openBk; drawTree(); };
+      var r = row(bk[0], I + 'help-book16.png', 0, st.at === 'b' + i);
+      treeRows.push('b' + i);
+      r.onmousedown = function () { st.at = 'b' + i; st.openBooks[i] = !openBk; drawTree(); };
       if (!openBk) return;
       bk[1].forEach(function (id) {
-        var t = row(T[id][0], I + 'help-page16.png', 1, st.cur === id);
+        var t = row(T[id][0], I + 'help-page16.png', 1, st.at === 't' + id);
+        treeRows.push('t' + id);
         t.onmousedown = function () { show(id); };
       });
     });
+    var on = treeEl.querySelector('.hp-trow.sel');
+    if (on && treeEl === document.activeElement) on.scrollIntoView({ block: 'nearest' });
     function row(label, icon, depth, sel) {
       var d = document.createElement('div');
       d.className = 'hp-trow' + (sel ? ' sel' : '');
@@ -438,10 +507,37 @@ var HELP = (function () {
     }
   }
 
+  /* The Contents tree from the keyboard: Up and Down pick a row, Right opens a book and
+     Left closes it, or goes from a topic up to its book, and Enter shows the topic or
+     opens and closes the book. */
+  function treeKeys(e) {
+    var k = e.key, i = treeRows.indexOf(st.at);
+    if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].indexOf(k) < 0) return;
+    if (e.altKey || e.ctrlKey) return;
+    e.preventDefault();
+    e.stopPropagation();
+    var at = st.at || '', book = at.charAt(0) === 'b' ? +at.slice(1) : -1;
+    if (book < 0 && at) BOOKS.forEach(function (bk, j) { if (bk[1].indexOf(at.slice(1)) >= 0 && book < 0) book = j; });
+    if (k === 'ArrowDown' || k === 'ArrowUp') {
+      st.at = treeRows[Math.max(0, Math.min(treeRows.length - 1, i < 0 ? 0 : i + (k === 'ArrowDown' ? 1 : -1)))];
+    } else if (k === 'Home') st.at = treeRows[0];
+    else if (k === 'End') st.at = treeRows[treeRows.length - 1];
+    else if (k === 'ArrowRight') { if (at.charAt(0) === 'b') st.openBooks[book] = true; }
+    else if (k === 'ArrowLeft') {
+      if (at.charAt(0) === 'b') st.openBooks[book] = false;
+      else if (book >= 0) st.at = 'b' + book;
+    } else if (k === 'Enter') {
+      if (at.charAt(0) === 't') { show(at.slice(1)); return; }
+      if (book >= 0) st.openBooks[book] = !st.openBooks[book];
+    }
+    drawTree();
+  }
+
   function show(id, fromHistory) {
     if (!T[id] || !page) return;
     if (!fromHistory && st.cur && st.cur !== id) { st.back.push(st.cur); st.fwd = []; }
     st.cur = id;
+    st.at = 't' + id;
     var t = T[id];
     page.innerHTML = '<h1>' + t[0] + '</h1>' + t[2] +
       (t[3] && t[3].length ? '<p class="hp-head">Related Topics</p><p>' +
@@ -488,7 +584,8 @@ var HELP = (function () {
       '.hp-trow img{flex:0 0 16px}' +
       '.hp-trow.sel span,.hp-irow.sel span{background:#0A246A;color:#fff}' +
       '.hp-trow span,.hp-irow span{padding:0 2px}' +
-      '.hp-page{flex:1 1 auto;min-width:0;overflow:auto;background:#fff;padding:8px 14px;line-height:16px;' + sunken + '}' +
+      '.hp-page{flex:1 1 auto;min-width:0;overflow:auto;background:#fff;padding:8px 14px;line-height:16px;outline:0;' + sunken + '}' +
+      '.hp-tree{outline:0}' +
       '.hp-page h1{font-size:inherit;font-weight:bold;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #C0C0C0}' +
       '.hp-page p{margin:0 0 8px}' +
       '.hp-page ol,.hp-page ul{margin:0 0 8px;padding-left:22px}' +

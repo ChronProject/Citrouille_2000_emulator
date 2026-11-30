@@ -37,18 +37,34 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad.
 - **Keyboard in Explorer and on the desktop**: Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z, Ctrl+A,
-  Delete, Shift+Delete, F2, F5, F4, Enter, Alt+Enter, Backspace, Alt+Left and Alt+Right,
-  Shift+F10, the arrow keys, and typing the start of a name to pick it.
+  Delete, Shift+Delete, F2, F3 (Search), F5, F4 and F6 (the address bar), Enter,
+  Alt+Enter, Backspace, Alt+Left and Alt+Right, Shift+F10, the arrow keys, and typing the
+  start of a name to pick it.
+- **Keyboard everywhere else**: Alt+F4 closes the window in front (on the desktop it is
+  Shut Down) and Alt+Space drops its window menu. Every menu bar answers to Alt or F10,
+  Alt and a heading's letter, the arrows, Enter and Escape, and every menu, the Start menu
+  included, to the arrows, Enter, Escape and the underlined letters, which show while the
+  keyboard is in use. In a dialog Enter presses the default button, Escape is Cancel, and
+  Tab and Shift+Tab move between the controls; in Open and Save As the file list takes
+  the arrows, Enter and Backspace. The shortcut keys each menu lists work: Notepad's
+  Ctrl+N, Ctrl+O, Ctrl+S, Ctrl+P, Ctrl+Z, Ctrl+X, Ctrl+C, Ctrl+V, Ctrl+A, F5, Ctrl+F and
+  F3, Paint's and Taperlettre's, and Task Manager's F5. Ctrl+N, Ctrl+T, Ctrl+W, Ctrl+Tab,
+  Ctrl+Esc and the Windows key are kept by the browser or the computer running it, so
+  they are listed but never arrive; Alt+F4 may close the browser window too.
 - **Calculator**: the standard calculator, with memory, percent, square root, reciprocal
-  and keyboard entry.
+  and keyboard entry, including Ctrl+L, Ctrl+R, Ctrl+M and Ctrl+P for the memory keys.
 - **Command Prompt**: DIR, CD, COPY, MOVE, DEL, REN, MD, RD, TYPE, ECHO, SET, PATH, START
   and the other everyday commands, on the machine's own disks. Typing the name of a
-  program or a document opens it, and a `.bat` file runs line by line.
+  program or a document opens it, and a `.bat` file runs line by line. The up and down
+  arrows recall commands, F3 types out the last one, Tab finishes a name and Ctrl+C
+  abandons the line.
 - **Citrouille Paint**: pencil, brush, airbrush, eraser, fill, pick colour, magnifier,
   line, rectangle and ellipse, all drawn without smoothing; flip, rotate, invert and
-  resize; saves `.bmp` files and sets the wallpaper.
+  resize; saves `.bmp` files and sets the wallpaper. The menus' shortcut keys work
+  wherever the window's focus is, Ctrl+L included for the Color Box.
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
-  underline, alignment, bullets, Find and Insert Date and Time.
+  underline, alignment, bullets, Find and Insert Date and Time. Ctrl+B, Ctrl+I and Ctrl+U
+  set the style, Ctrl+L, Ctrl+E and Ctrl+R align the paragraph, and Tab types a tab.
 - **Control Panel**: Start > Settings, or My Computer. Date/Time, Display (wallpaper and a
   Blank screen saver), Folder Options, Fonts, and Sounds and Multimedia. Its applets can be opened and
   given shortcuts, but not deleted, renamed or added to.
@@ -58,7 +74,10 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   descriptions; and File Types, where Change... picks the program for a type.
 - **Help**: Start > Help, F1, any program's Help Topics, or a `.chm` file in
   `C:\Citrouille\Help`. Contents, Index and Search over topics about the machine's own
-  programs; the topics are in `js/help.js`.
+  programs; the topics are in `js/help.js`. Alt+C, Alt+N and Alt+S bring up the tabs,
+  Alt+O the Options menu, Alt+Left and Alt+Right go Back and Forward, Alt+D and Alt+L
+  are Display and List Topics, F6 moves between the tabs and the topic, and the arrows
+  and Enter work the Contents tree.
 - **Good Mail**: three-message inbox.
 - **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.
 

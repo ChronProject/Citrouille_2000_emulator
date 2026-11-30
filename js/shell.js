@@ -85,126 +85,126 @@ var SHELL = (function () {
     if (k === 'drive') {
       var dk = FS.driveKind(path);
       if (dk === 'cd') {
-        cmd('AutoPlay', function () { autoPlay(path, ctx); }, { bold: FS.hasDisc(path) });
-        cmd('Open', ctx.open, { bold: !FS.hasDisc(path) });
-      } else cmd('Open', ctx.open, { bold: true });
-      cmd('Explore', function () { explore(path); });
-      cmd('Search...', function () { search(path); });
+        cmd('Auto&Play', function () { autoPlay(path, ctx); }, { bold: FS.hasDisc(path) });
+        cmd('&Open', ctx.open, { bold: !FS.hasDisc(path) });
+      } else cmd('&Open', ctx.open, { bold: true });
+      cmd('E&xplore', function () { explore(path); });
+      cmd('S&earch...', function () { search(path); });
       sep();
-      if (dk === 'floppy') cmd('Copy Disk...', function () { copyDisk(path); });
-      if (dk === 'cd') cmd('Eject', function () { FS.eject(path); refresh(); });
-      else cmd('Format...', function () { format(path); });
+      if (dk === 'floppy') cmd('Cop&y Disk...', function () { copyDisk(path); });
+      if (dk === 'cd') cmd('E&ject', function () { FS.eject(path); refresh(); });
+      else cmd('Form&at...', function () { format(path); });
       sep();
-      cmd('Create Shortcut', ctx.shortcut);
+      cmd('Create &Shortcut', ctx.shortcut);
       sep();
-      cmd('Properties', ctx.props);
+      cmd('P&roperties', ctx.props);
       return clean(out);
     }
 
     if (k === 'mycomputer') {
-      cmd('Open', ctx.open, { bold: true });
-      cmd('Explore', function () { explore(''); });
-      cmd('Search...', function () { search('C:'); });
-      cmd('Manage', function () {
+      cmd('&Open', ctx.open, { bold: true });
+      cmd('E&xplore', function () { explore(''); });
+      cmd('S&earch...', function () { search('C:'); });
+      cmd('Mana&ge', function () {
         dialog('Computer Management', 'Computer Management is not installed.',
                { icon: ICON + 'my-computer16.png' });
       });
       sep();
-      cmd('Create Shortcut', ctx.shortcut);
-      cmd('Rename', ctx.rename);
+      cmd('Create &Shortcut', ctx.shortcut);
+      cmd('Rena&me', ctx.rename);
       sep();
-      cmd('Properties', ctx.props);
+      cmd('P&roperties', ctx.props);
       return clean(out);
     }
 
     /* Control Panel and its applets can be opened and have shortcuts made, nothing more */
     if (k === 'control') {
-      cmd('Open', ctx.open, { bold: true });
-      cmd('Explore', function () { explore(FS.CONTROL); });
+      cmd('&Open', ctx.open, { bold: true });
+      cmd('E&xplore', function () { explore(FS.CONTROL); });
       sep();
-      cmd('Create Shortcut', ctx.shortcut);
+      cmd('Create &Shortcut', ctx.shortcut);
       return clean(out);
     }
     if (k === 'applet') {
-      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+      add({ label: '&Open', bold: true, disabled: !one, action: ctx.open });
       sep();
-      cmd('Create Shortcut', ctx.shortcut);
+      cmd('Create &Shortcut', ctx.shortcut);
       return clean(out);
     }
 
     if (k === 'bin') {
-      cmd('Open', ctx.open, { bold: true });
-      cmd('Explore', function () { explore(FS.RECYCLED); });
-      add({ label: 'Empty Recycle Bin', disabled: FS.recycleCount() === 0,
+      cmd('&Open', ctx.open, { bold: true });
+      cmd('E&xplore', function () { explore(FS.RECYCLED); });
+      add({ label: 'Empty Recycle &Bin', disabled: FS.recycleCount() === 0,
             action: ctx.emptyBin || function () { FS.emptyRecycle(); refresh(); } });
       sep();
-      cmd('Create Shortcut', ctx.shortcut);
+      cmd('Create &Shortcut', ctx.shortcut);
       sep();
-      cmd('Properties', ctx.props);
+      cmd('P&roperties', ctx.props);
       return clean(out);
     }
 
     /* the verbs at the top, which depend on what the item is */
     if (k === 'folder') {
-      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
-      add({ label: 'Explore', disabled: !one, action: function () { explore(path); } });
-      add({ label: 'Search...', disabled: !one, action: function () { search(path); } });
+      add({ label: '&Open', bold: true, disabled: !one, action: ctx.open });
+      add({ label: 'E&xplore', disabled: !one, action: function () { explore(path); } });
+      add({ label: 'S&earch...', disabled: !one, action: function () { search(path); } });
     } else if (k === 'lnk') {
-      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
-      add({ label: 'Find Target...', disabled: !one, action: function () { findTarget(node); } });
+      add({ label: '&Open', bold: true, disabled: !one, action: ctx.open });
+      add({ label: '&Find Target...', disabled: !one, action: function () { findTarget(node); } });
     } else if (k === 'exe') {
-      add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+      add({ label: '&Open', bold: true, disabled: !one, action: ctx.open });
     } else {
       var ext = FS.extOf(node.name);
       var progs = programsFor(node);
       if (SOUNDS.indexOf(ext) >= 0) {
-        add({ label: 'Play', bold: true, disabled: !one, action: ctx.open });
-        add({ label: 'Open', disabled: !one, action: function () {
+        add({ label: '&Play', bold: true, disabled: !one, action: ctx.open });
+        add({ label: '&Open', disabled: !one, action: function () {
           APPS.run('sound', node, path, { noPlay: true }); } });
       } else if (FS.openerFor(node)) {
-        add({ label: 'Open', bold: true, disabled: !one, action: ctx.open });
+        add({ label: '&Open', bold: true, disabled: !one, action: ctx.open });
         /* Edit opens a picture in Paint and a batch file in Notepad, where Open shows the
            picture or runs the batch file */
         if (PICTURES.indexOf(ext) >= 0 && APPS.registry.paint) {
-          add({ label: 'Edit', disabled: !one, action: function () { APPS.run('paint', node, path); } });
+          add({ label: '&Edit', disabled: !one, action: function () { APPS.run('paint', node, path); } });
         }
         if (ext === 'bat') {
-          add({ label: 'Edit', disabled: !one, action: function () { APPS.run('notepad', node, path); } });
+          add({ label: '&Edit', disabled: !one, action: function () { APPS.run('notepad', node, path); } });
         }
       } else {
         /* a type nothing is set to open: the default is to ask */
-        add({ label: 'Open With...', bold: true, disabled: !one,
+        add({ label: 'Open Wit&h...', bold: true, disabled: !one,
               action: function () { chooseProgram(node, path); } });
       }
       if (TEXT.indexOf(ext) >= 0 || PICTURES.indexOf(ext) >= 0) {
-        add({ label: 'Print', disabled: !one, action: function () {
+        add({ label: '&Print', disabled: !one, action: function () {
           APPS.noPrinter(appLabel(FS.openerFor(node) || 'notepad')); } });
       }
       if (progs.length && one) {
-        add({ label: 'Open With', items: progs.map(function (id) {
-          return { label: appLabel(id), icon: appIcon(id),
+        add({ label: 'Open Wit&h', items: progs.map(function (id) {
+          return { label: appLabel(id).replace(/&/g, '&&'), icon: appIcon(id),
                    action: function () { APPS.run(id, node, path); } };
-        }).concat(['-', { label: 'Choose Program...',
+        }).concat(['-', { label: '&Choose Program...',
                           action: function () { chooseProgram(node, path); } }]) });
       }
     }
 
-    if (ctx.restore) { sep(); cmd('Restore', ctx.restore); }
+    if (ctx.restore) { sep(); cmd('R&estore', ctx.restore); }
     sep();
-    if (ctx.sendTo !== false) add({ label: 'Send To', items: sendToItems(ctx) });
+    if (ctx.sendTo !== false) add({ label: 'Se&nd To', items: sendToItems(ctx) });
     sep();
-    cmd('Cut', ctx.cut);
-    cmd('Copy', ctx.copy);
+    cmd('Cu&t', ctx.cut);
+    cmd('&Copy', ctx.copy);
     if (k === 'folder' && ctx.paste) {
-      add({ label: 'Paste', disabled: !one || !FS.canPaste(path), action: ctx.paste });
+      add({ label: '&Paste', disabled: !one || !FS.canPaste(path), action: ctx.paste });
     }
     sep();
-    if (ctx.shortcut) add({ label: 'Create Shortcut', disabled: !one, action: ctx.shortcut });
-    cmd('Delete', ctx.del);
-    if (ctx.rename) add({ label: 'Rename', disabled: !one, action: ctx.rename });
-    if (ctx.sortByName) { sep(); cmd('Sort by Name', ctx.sortByName); }
+    if (ctx.shortcut) add({ label: 'Create &Shortcut', disabled: !one, action: ctx.shortcut });
+    cmd('&Delete', ctx.del);
+    if (ctx.rename) add({ label: 'Rena&me', disabled: !one, action: ctx.rename });
+    if (ctx.sortByName) { sep(); cmd('Sort &by Name', ctx.sortByName); }
     sep();
-    cmd('Properties', ctx.props);
+    cmd('P&roperties', ctx.props);
     return clean(out);
   }
 
@@ -413,6 +413,7 @@ var SHELL = (function () {
         };
         pop.appendChild(r);
       });
+      pop._close = close;                   /* Escape shuts it, as it does a real list */
       scr.appendChild(pop);
       document.addEventListener('mousedown', outside, true);
     };
@@ -458,7 +459,8 @@ var SHELL = (function () {
     return s;
   }
 
-  /* property sheet tabs; each page is built the first time it is shown */
+  /* Property sheet tabs; each page is built the first time it is shown. The returned
+     page has show(i) and current(), for a window that switches tabs from the keyboard. */
   function tabs(host, pages) {
     var strip = document.createElement('div');
     strip.className = 'sh-tabs';
@@ -466,8 +468,9 @@ var SHELL = (function () {
     page.className = 'sh-page';
     host.appendChild(strip);
     host.appendChild(page);
-    var built = {};
+    var built = {}, cur = 0;
     function show(i) {
+      cur = i;
       strip.querySelectorAll('.sh-tab').forEach(function (t, j) { t.classList.toggle('on', i === j); });
       Array.prototype.forEach.call(page.children, function (c) { c.style.display = 'none'; });
       if (!built[i]) {
@@ -487,6 +490,8 @@ var SHELL = (function () {
       strip.appendChild(t);
     });
     show(0);
+    page.show = show;
+    page.current = function () { return cur; };
     return page;
   }
 
@@ -686,15 +691,15 @@ var SHELL = (function () {
       document.execCommand('insertText', false, s);
     }
     return [
-      { label: 'Undo', disabled: ro, action: function () { el.focus(); document.execCommand('undo'); } },
+      { label: '&Undo', disabled: ro, action: function () { el.focus(); document.execCommand('undo'); } },
       '-',
-      { label: 'Cut', disabled: ro || !some, action: function () {
+      { label: 'Cu&t', disabled: ro || !some, action: function () {
         APPS.setClip(el.value.slice(a, b)); put(''); } },
-      { label: 'Copy', disabled: !some, action: function () { APPS.setClip(el.value.slice(a, b)); } },
-      { label: 'Paste', disabled: ro || !APPS.getClip(), action: function () { put(APPS.getClip()); } },
-      { label: 'Delete', disabled: ro || !some, action: function () { put(''); } },
+      { label: '&Copy', disabled: !some, action: function () { APPS.setClip(el.value.slice(a, b)); } },
+      { label: '&Paste', disabled: ro || !APPS.getClip(), action: function () { put(APPS.getClip()); } },
+      { label: '&Delete', disabled: ro || !some, action: function () { put(''); } },
       '-',
-      { label: 'Select All', action: function () { el.focus(); el.select(); } }
+      { label: 'Select &All', action: function () { el.focus(); el.select(); } }
     ];
   }
 
@@ -894,8 +899,8 @@ var SHELL = (function () {
       id: id, title: 'Search Results', icon: ICON + 'search16.png',
       width: 650, height: 360, minWidth: 420, minHeight: 240,
       menu: [
-        { label: 'File', items: [{ label: 'Close', action: function () { WM.close(WM.find(id)); } }] },
-        { label: 'Help', items: [{ label: 'Help Topics', action: function () { APPS.helpTopics('find'); } }] }
+        { label: '&File', items: [{ label: '&Close', action: function () { WM.close(WM.find(id)); } }] },
+        { label: '&Help', items: [{ label: '&Help Topics', action: function () { APPS.helpTopics('find'); } }] }
       ],
       build: function (body, win) {
         var wrap = document.createElement('div');
@@ -934,7 +939,7 @@ var SHELL = (function () {
             if (!f) return;
             var p = toScreen(ev);
             Menu.show(p.x, p.y, [
-              { label: 'Open Containing Folder', action: function () {
+              { label: 'Open Containing &Folder', action: function () {
                 var w = APPS.explorer(FS.parentPath(f.path));
                 if (w && w.selectName) w.selectName(f.node.name);
               } }, '-'
@@ -1037,17 +1042,17 @@ var SHELL = (function () {
       id: 'taskmgr', title: 'Task Manager', icon: ICON + 'taskmgr16.png',
       width: 400, height: 430, minWidth: 320, minHeight: 320,
       menu: [
-        { label: 'File', items: [
-          { label: 'New Task (Run...)', action: function () { if (SHELL.runDialog) SHELL.runDialog(); } },
+        { label: '&File', items: [
+          { label: '&New Task (Run...)', action: function () { if (SHELL.runDialog) SHELL.runDialog(); } },
           '-',
-          { label: 'Exit Task Manager', action: function () { WM.close(WM.find('taskmgr')); } }
+          { label: 'E&xit Task Manager', action: function () { WM.close(WM.find('taskmgr')); } }
         ] },
-        { label: 'View', items: [{ label: 'Refresh Now', action: function () {
+        { label: '&View', items: [{ label: '&Refresh Now', key: 'F5', action: function () {
           if (SHELL._tmTick) SHELL._tmTick(); } }] },
-        { label: 'Help', items: [
-          { label: 'Task Manager Help Topics', action: function () { APPS.helpTopics('taskmgr'); } },
+        { label: '&Help', items: [
+          { label: 'Task Manager &Help Topics', action: function () { APPS.helpTopics('taskmgr'); } },
           '-',
-          { label: 'About Task Manager', action: function () {
+          { label: '&About Task Manager', action: function () {
             dialog('About Task Manager', 'Citrouille Task Manager' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
@@ -1215,6 +1220,12 @@ var SHELL = (function () {
           s[2].textContent = 'Mem Usage: ' + group3(u) + 'K / ' + group3(LIMIT_K) + 'K';
         }
         SHELL._tmTick = tick;
+        /* F5 is Refresh Now, as the View menu says */
+        win.accel = function (e) {
+          if (e.key !== 'F5' || e.ctrlKey || e.altKey || e.shiftKey) return false;
+          tick();
+          return true;
+        };
         function endTask() {
           var w = appWins()[picked(apps)];
           if (w) { WM.close(w); tick(); }
@@ -1258,15 +1269,15 @@ var SHELL = (function () {
       id: 'sndvol', title: 'Volume Control', icon: ICON + 'volctl16.png',
       width: 190, height: 250, resizable: false,
       menu: [
-        { label: 'Options', items: [
-          { label: 'Advanced Controls', disabled: true },
+        { label: '&Options', items: [
+          { label: '&Advanced Controls', disabled: true },
           '-',
-          { label: 'Exit', action: function () { WM.close(WM.find('sndvol')); } }
+          { label: 'E&xit', action: function () { WM.close(WM.find('sndvol')); } }
         ] },
-        { label: 'Help', items: [
-          { label: 'Help Topics', action: function () { APPS.helpTopics('sounds'); } },
+        { label: '&Help', items: [
+          { label: '&Help Topics', action: function () { APPS.helpTopics('sounds'); } },
           '-',
-          { label: 'About Volume Control', action: function () {
+          { label: '&About Volume Control', action: function () {
             dialog('About Volume Control', 'Citrouille Volume Control' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],

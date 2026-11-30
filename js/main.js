@@ -209,7 +209,15 @@
       d._tip = function () { return SHELL.folderOpts.tips ? APPS.infoTip(node) : ''; };
 
       function open() { APPS.openNode(node, path); }
-      d._item = { node: node, path: path, open: open, rename: function () { beginDeskRename(d, node, path); } };
+      function props() {
+        if (node.app === 'recycle-bin') {
+          APPS.dialog(node.name + ' Properties',
+            'Location: ' + FS.RECYCLED + '\nContains: ' + FS.recycleCount() + ' item(s)',
+            { icon: node.icon });
+        } else SHELL.properties(node, path);
+      }
+      d._item = { node: node, path: path, open: open, props: props,
+                  rename: function () { beginDeskRename(d, node, path); } };
 
       /* the drag chip is 16px, so hand it the list-size artwork rather than letting
          the 32px desktop icon be resampled down to half size */
@@ -254,7 +262,6 @@
         e.stopPropagation();
         select(d);
         var p = toScreen(e);
-        var bin = node.app === 'recycle-bin';
         Menu.show(p.x, p.y, SHELL.itemMenu({
           node: node, path: path,
           open: open,
@@ -265,13 +272,7 @@
           rename: function () { beginDeskRename(d, node, path); },
           shortcut: function () { FS.createShortcut(path, FS.DESKTOP); shellRefresh(); },
           emptyBin: function () { FS.emptyRecycle(); shellRefresh(); },
-          props: function () {
-            if (bin) {
-              APPS.dialog(node.name + ' Properties',
-                'Location: ' + FS.RECYCLED + '\nContains: ' + FS.recycleCount() + ' item(s)',
-                { icon: node.icon });
-            } else SHELL.properties(node, path);
-          }
+          props: props
         }));
       });
 
@@ -419,7 +420,22 @@
       if (lk === 'a') { icons.forEach(function (d) { d.classList.add('sel'); }); return true; }
       return false;
     }
+    /* Alt+Enter: the picked icon's Properties, or the desktop's own, which is Display */
+    if (e.altKey && k === 'Enter') {
+      if (items.length) items[0].props(); else displayProperties();
+      return true;
+    }
     if (e.altKey) return false;
+    /* Shift+F10, or the menu key: the picked icon's menu, or the desktop's */
+    if ((k === 'F10' && e.shiftKey) || k === 'ContextMenu') {
+      var at = sel[0] || document.getElementById('desktop');
+      var r = at.getBoundingClientRect(), sc = WM.screenScale();
+      at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true,
+        clientX: r.left + 8 * sc, clientY: r.top + 8 * sc }));
+      return true;
+    }
+    /* F3: Search, the same as Start, Find, Files or Folders */
+    if (k === 'F3') { SHELL.search('C:'); return true; }
     if (k === 'Delete') {
       var gone = items.filter(function (it) { return !fixed(it); });
       if (!gone.length) return true;
@@ -491,49 +507,49 @@
       Menu.show(p.x, p.y, [
         /* Active Desktop: there are no Web items on this desktop, so the switches for them
            change nothing that can be seen, the same as on a real desktop with none */
-        { label: 'Active Desktop', items: [
-          { label: 'Show Web Content', checked: deskWeb, action: function () { deskWeb = !deskWeb; } },
-          { label: 'Show Desktop Icons', checked: deskIconsOn, action: function () {
+        { label: 'Active Des&ktop', items: [
+          { label: '&Show Web Content', checked: deskWeb, action: function () { deskWeb = !deskWeb; } },
+          { label: 'Show Desktop &Icons', checked: deskIconsOn, action: function () {
             deskIconsOn = !deskIconsOn;
             document.getElementById('icons').style.display = deskIconsOn ? '' : 'none';
           } },
-          { label: 'Lock Desktop Items', checked: deskLocked, action: function () { deskLocked = !deskLocked; } },
-          { label: 'Synchronize', action: function () { } },
+          { label: '&Lock Desktop Items', checked: deskLocked, action: function () { deskLocked = !deskLocked; } },
+          { label: 'S&ynchronize', action: function () { } },
           '-',
-          { label: 'Customize My Desktop...', action: displayProperties },
-          { label: 'New Desktop Item...', action: function () {
+          { label: '&Customize My Desktop...', action: displayProperties },
+          { label: '&New Desktop Item...', action: function () {
             APPS.dialog('New Active Desktop Item', 'The computer is not connected to the Internet.');
           } }
         ] },
         '-',
-        { label: 'Arrange Icons', items: [
-          { label: 'by Name', action: function () { arrangeDesktop('name'); } },
-          { label: 'by Type', action: function () { arrangeDesktop('type'); } },
-          { label: 'by Size', action: function () { arrangeDesktop('size'); } },
+        { label: 'Arrange &Icons', items: [
+          { label: 'by &Name', action: function () { arrangeDesktop('name'); } },
+          { label: 'by &Type', action: function () { arrangeDesktop('type'); } },
+          { label: 'by Si&ze', action: function () { arrangeDesktop('size'); } },
           '-',
-          { label: 'Auto Arrange', checked: deskAuto, action: function () {
+          { label: '&Auto Arrange', checked: deskAuto, action: function () {
             deskAuto = !deskAuto;
             if (deskAuto) arrangeDesktop('name');
           } }
         ] },
         /* with Auto Arrange on, the icons are already in line, so this is greyed */
-        { label: 'Line Up Icons', disabled: deskAuto, action: lineUpDesktop },
+        { label: 'Line &Up Icons', disabled: deskAuto, action: lineUpDesktop },
         '-',
-        { label: 'Refresh', action: function () { shellRefresh(); } },
+        { label: 'R&efresh', action: function () { shellRefresh(); } },
         '-',
-        { label: 'Paste',
+        { label: '&Paste',
           disabled: !FS.canPaste(FS.DESKTOP),
           action: function () { if (FS.paste(FS.DESKTOP)) shellRefresh(); } },
-        { label: 'Paste Shortcut', disabled: !FS.clipboard(), action: function () {
+        { label: 'Paste &Shortcut', disabled: !FS.clipboard(), action: function () {
           FS.clipboard().paths.forEach(function (p) { FS.createShortcut(p, FS.DESKTOP); });
           shellRefresh();
         } },
         { label: FS.undoLabel(), disabled: !FS.canUndo(),
           action: function () { if (FS.undo()) shellRefresh(); } },
         '-',
-        { label: 'New', items: [
-          { label: 'Folder', icon: ICON16 + 'folder16.png', action: newOne('folder') },
-          { label: 'Shortcut', icon: ICON16 + 'file16.png', action: function () {
+        { label: 'Ne&w', items: [
+          { label: '&Folder', icon: ICON16 + 'folder16.png', action: newOne('folder') },
+          { label: '&Shortcut', icon: ICON16 + 'file16.png', action: function () {
             SHELL.newShortcut(FS.DESKTOP); } },
           '-',
           { label: 'Bitmap Image', icon: ICON16 + 'file-image16.png', action: newOne('bmp') },
@@ -542,7 +558,7 @@
           { label: 'Wave Sound', icon: ICON16 + 'file-sound16.png', action: newOne('wav') }
         ] },
         '-',
-        { label: 'Properties', action: displayProperties }
+        { label: 'P&roperties', action: displayProperties }
       ]);
     });
   }
@@ -761,16 +777,16 @@
 
   function toolbarItems() {
     var out = [
-      { label: 'Address', checked: bars.address, action: function () { bars.address = !bars.address; buildBands(); } },
-      { label: 'Links', checked: bars.links, action: function () { bars.links = !bars.links; buildBands(); } },
-      { label: 'Desktop', checked: bars.desktop, action: function () { bars.desktop = !bars.desktop; buildBands(); } },
-      { label: 'Quick Launch', checked: bars.quick, action: function () { bars.quick = !bars.quick; buildQuickLaunch(); } }
+      { label: '&Address', checked: bars.address, action: function () { bars.address = !bars.address; buildBands(); } },
+      { label: '&Links', checked: bars.links, action: function () { bars.links = !bars.links; buildBands(); } },
+      { label: '&Desktop', checked: bars.desktop, action: function () { bars.desktop = !bars.desktop; buildBands(); } },
+      { label: '&Quick Launch', checked: bars.quick, action: function () { bars.quick = !bars.quick; buildQuickLaunch(); } }
     ];
     bars.custom.forEach(function (c, i) {
-      out.push({ label: c.title, checked: true, action: function () { bars.custom.splice(i, 1); buildBands(); } });
+      out.push({ label: String(c.title).replace(/&/g, '&&'), checked: true, action: function () { bars.custom.splice(i, 1); buildBands(); } });
     });
     out.push('-');
-    out.push({ label: 'New Toolbar...', action: newToolbar });
+    out.push({ label: '&New Toolbar...', action: newToolbar });
     return out;
   }
 
@@ -816,8 +832,8 @@
       e.stopPropagation();
       var p = toScreen(e);
       Menu.show(p.x, p.y, [
-        { label: 'Open Volume Controls', bold: true, action: function () { SHELL.volumeControl(); } },
-        { label: 'Adjust Audio Properties', action: function () { SHELL.soundsProperties(); } }
+        { label: '&Open Volume Controls', bold: true, action: function () { SHELL.volumeControl(); } },
+        { label: '&Adjust Audio Properties', action: function () { SHELL.soundsProperties(); } }
       ]);
     };
     paintTray();
@@ -841,7 +857,7 @@
       var p = toScreen(e);
       var items = taskbarMenu();
       if (e.target.closest('#clock')) {
-        items = [{ label: 'Adjust Date/Time', action: function () { SHELL.dateTime(); } }, '-'].concat(items);
+        items = [{ label: '&Adjust Date/Time', action: function () { SHELL.dateTime(); } }, '-'].concat(items);
       }
       Menu.show(p.x, p.y, items);
     });
@@ -853,9 +869,9 @@
       StartMenu.hide();
       var p = toScreen(e);
       Menu.show(p.x, p.y, [
-        { label: 'Open', bold: true, action: function () { APPS.explorer(FS.STARTMENU); } },
-        { label: 'Explore', action: function () { SHELL.explore(FS.STARTMENU); } },
-        { label: 'Search...', action: function () { SHELL.search(FS.STARTMENU); } }
+        { label: '&Open', bold: true, action: function () { APPS.explorer(FS.STARTMENU); } },
+        { label: 'E&xplore', action: function () { SHELL.explore(FS.STARTMENU); } },
+        { label: 'S&earch...', action: function () { SHELL.search(FS.STARTMENU); } }
       ]);
     });
 
@@ -866,18 +882,18 @@
   function taskbarMenu() {
     var open = WM.list.filter(function (w) { return !w.minimized; });
     return [
-      { label: 'Toolbars', items: toolbarItems() },
+      { label: '&Toolbars', items: toolbarItems() },
       '-',
-      { label: 'Cascade Windows', disabled: !open.length, action: cascadeWindows },
-      { label: 'Tile Windows Horizontally', disabled: !open.length, action: tileWindows },
-      { label: 'Tile Windows Vertically', disabled: !open.length, action: tileWindowsVertically },
-      { label: 'Minimize All Windows',
+      { label: '&Cascade Windows', disabled: !open.length, action: cascadeWindows },
+      { label: 'Tile Windows &Horizontally', disabled: !open.length, action: tileWindows },
+      { label: 'Tile Windows &Vertically', disabled: !open.length, action: tileWindowsVertically },
+      { label: '&Minimize All Windows',
         disabled: !open.length,
         action: function () { open.forEach(function (w) { WM.minimize(w); }); } },
       '-',
-      { label: 'Task Manager...', action: function () { APPS.run('taskmgr'); } },
+      { label: 'Tas&k Manager...', action: function () { APPS.run('taskmgr'); } },
       '-',
-      { label: 'Properties', action: taskbarProperties }
+      { label: 'P&roperties', action: taskbarProperties }
     ];
   }
 
@@ -1202,14 +1218,14 @@
       var p = path + '\\' + node.name;
       if (node.type === 'folder') {
         return {
-          label: node.name,
+          label: node.name.replace(/&/g, '&&'),
           icon: groupIcon || ICON16 + 'sm-programs16.png',
           items: menuFromFolder(p, groupIcon),
           context: startContext(node, p)
         };
       }
       return {
-        label: node.name,
+        label: node.name.replace(/&/g, '&&'),
         icon: node.icon || FS.iconFor(node),
         tip: APPS.infoTip(node),
         context: startContext(node, p),
@@ -1224,7 +1240,7 @@
     var path = 'C:\\My Documents';
     var f = FS.resolve(path);
     var items = [{
-      label: 'My Documents',
+      label: '&My Documents',
       icon: ICON16 + 'sm-documents16.png',
       action: function () { APPS.explorer(path); }
     }];
@@ -1234,7 +1250,7 @@
       items.push('-');
       files.forEach(function (node) {
         items.push({
-          label: node.name,
+          label: node.name.replace(/&/g, '&&'),
           icon: FS.iconFor(node),
           tip: APPS.infoTip(node),
           context: startContext(node, path + '\\' + node.name),
@@ -1258,7 +1274,7 @@
       .map(function (node) {
         var path = FS.STARTMENU + '\\' + node.name;
         return {
-          label: node.name,
+          label: node.name.replace(/&/g, '&&'),
           icon: FS.menuIconFor(node),
           tip: APPS.infoTip(node),
           context: startContext(node, path),
@@ -1267,29 +1283,29 @@
       });
 
     var fixed = [
-      { label: 'Programs',  icon: I + 'sm-programs.png',
+      { label: '&Programs',  icon: I + 'sm-programs.png',
         items: menuFromFolder(FS.STARTMENU + '\\Programs') },
-      { label: 'Favorites', icon: I + 'sm-favorites.png',
+      { label: 'F&avorites', icon: I + 'sm-favorites.png',
         items: menuFromFolder(FS.STARTMENU + '\\Favorites') },
-      { label: 'Documents', icon: I + 'sm-documents.png', items: documentItems() },
-      { label: 'Settings',  icon: I + 'sm-settings.png', items: [
-        { label: 'Control Panel', icon: I + 'control16.png', action: function () { SHELL.controlPanel(); } },
-        { label: 'Folder Options...', action: function () { SHELL.folderOptions(); } },
-        { label: 'Taskbar & Start Menu...', action: taskbarProperties }
+      { label: '&Documents', icon: I + 'sm-documents.png', items: documentItems() },
+      { label: '&Settings',  icon: I + 'sm-settings.png', items: [
+        { label: '&Control Panel', icon: I + 'control16.png', action: function () { SHELL.controlPanel(); } },
+        { label: '&Folder Options...', action: function () { SHELL.folderOptions(); } },
+        { label: '&Taskbar && Start Menu...', action: taskbarProperties }
       ] },
-      { label: 'Find', icon: I + 'sm-find.png', items: [
-        { label: 'Files or Folders...', icon: I + 'sm-find16.png', action: function () {
+      { label: '&Find', icon: I + 'sm-find.png', items: [
+        { label: '&Files or Folders...', icon: I + 'sm-find16.png', action: function () {
           SHELL.search('C:'); } },
-        { label: 'Computer...', disabled: true }
+        { label: '&Computer...', disabled: true }
       ] },
-      { label: 'Help', icon: I + 'sm-help.png', action: function () { APPS.run('help'); } },
-      { label: 'Run...', icon: I + 'sm-run.png', action: runDialog },
+      { label: '&Help', icon: I + 'sm-help.png', action: function () { APPS.run('help'); } },
+      { label: '&Run...', icon: I + 'sm-run.png', action: runDialog },
       '-',
-      { label: 'Log Off Citrouille...', icon: I + 'sm-logoff.png', action: function () {
+      { label: '&Log Off Citrouille...', icon: I + 'sm-logoff.png', action: function () {
         SND.play('shutdown');
         APPS.dialog('Log Off', 'There is only one user on this machine.',
                     { icon: I + 'sm-logoff.png' }); } },
-      { label: 'Shut Down...', icon: I + 'sm-shutdown.png', action: shutdown }
+      { label: 'Sh&ut Down...', icon: I + 'sm-shutdown.png', action: shutdown }
     ];
 
     return pinned.length ? pinned.concat(['-'], fixed) : fixed;
@@ -1372,6 +1388,120 @@
     });
   }
 
+  /* ---------- the keys the system answers before any program ---------- */
+
+  /* These are looked at first, on the way down to whatever has the focus, the way
+     Windows deals with them before a program's own text box sees them:
+     - while a menu is up, every key goes to it;
+     - Alt+F4 closes the window in front, the same as its close button, and on the
+       desktop it is Shut Down;
+     - Alt+Space drops the window menu;
+     - Alt on its own, or F10, lights the menu bar, and Alt with a letter drops the
+       heading whose access key it is;
+     - a program's own shortcut keys (win.accel), which work wherever its focus is;
+     - Tab and Shift+Tab move between the controls of the window in front and never
+       leave it;
+     - in a dialog, Enter presses the default button and Escape is Cancel.
+     A control that uses one of these keys for itself lists it in _keys, and is left to
+     it; a text area and an editable page keep Enter and Tab without saying so. */
+  var altAlone = false;
+  function owns(t, k, win) {
+    for (var n = t; n && n !== win.el && n.nodeType === 1; n = n.parentNode) {
+      if (n._keys && n._keys.indexOf(k) >= 0) return true;
+      if ((k === 'Enter' || k === 'Tab') && (n.tagName === 'TEXTAREA' || n.isContentEditable)) return true;
+    }
+    return false;
+  }
+  function swallow(e) { e.preventDefault(); e.stopPropagation(); }
+  function machineOn() {
+    var pw = document.getElementById('power');
+    return !(pw && !pw.classList.contains('done'));
+  }
+  function systemKeys(e) {
+    if (!machineOn() || WM.tracking) return;
+    var k = e.key, w = WM.focused, t = e.target;
+    if (k === 'Alt') {
+      /* AltGr arrives as Ctrl and Alt together, and is a typing key, not the menu key */
+      altAlone = !e.ctrlKey;
+      if (altAlone) e.preventDefault();
+      return;
+    }
+    altAlone = false;
+    if (k === 'AltGraph' || k === 'Control' || k === 'Shift') return;
+    var closing = e.altKey && !e.ctrlKey && k === 'F4';
+
+    /* a menu on the screen takes every key, except that Alt+F4 still closes the window */
+    if (Flyout.kbActive) {
+      if (!closing) {
+        if (k === 'F10') { Menu.hide(); StartMenu.hide(); } else Flyout.kbKey(e);
+        swallow(e);
+        return;
+      }
+      Menu.hide(); StartMenu.hide();
+    }
+    if (WM.barArmed) {
+      if (!closing) { WM.barKey(e); swallow(e); return; }
+      WM.disarm();
+    }
+
+    if (closing) {
+      swallow(e);
+      if (w) WM.close(w); else shutdown();
+      return;
+    }
+    if (e.altKey && !e.ctrlKey && (k === ' ' || e.code === 'Space')) {
+      swallow(e);
+      if (w) WM.sysMenuKey(w);
+      return;
+    }
+    if (k === 'F10' && !e.shiftKey && !e.ctrlKey && !e.altKey) {
+      swallow(e);
+      if (w) WM.toggleBar(w);
+      return;
+    }
+    /* Alt and a letter: the menu heading it belongs to, else the program's own use of it.
+       One that means nothing is still kept from the browser, whose own menus would open. */
+    if (e.altKey && !e.ctrlKey && (/^[a-z]$/i.test(k) || /^Key[A-Z]$/.test(e.code || ''))) {
+      var ch = /^[a-z]$/i.test(k) ? k.toLowerCase() : e.code.charAt(3).toLowerCase();
+      if (w && WM.barLetter(w, ch)) { swallow(e); return; }
+      if (w && w.accel && w.accel(e)) { swallow(e); return; }
+      e.preventDefault();
+      return;
+    }
+    if (w && w.accel && w.accel(e)) { swallow(e); return; }
+
+    if (k === 'Tab' && !e.ctrlKey && !e.altKey) {
+      if (w && owns(t, 'Tab', w)) return;
+      swallow(e);
+      if (w) WM.tabNext(w, e.shiftKey ? -1 : 1);
+      return;
+    }
+    /* Escape shuts a drop-down list that is open before it does anything else */
+    if (k === 'Escape') {
+      var pop = document.querySelector('#screen .sh-pop, #screen .fd-pop');
+      if (pop && pop._close) { swallow(e); pop._close(); return; }
+    }
+    if (w && w.dialog && !e.ctrlKey && !e.altKey) {
+      if (k === 'Enter' && !owns(t, 'Enter', w) && !(t.tagName === 'BUTTON' && w.el.contains(t))) {
+        var b = WM.defaultButton(w);
+        if (b) { swallow(e); b.click(); }
+        return;
+      }
+      if (k === 'Escape' && !owns(t, 'Escape', w)) { swallow(e); WM.escape(w); }
+    }
+  }
+  /* Alt pressed and let go with nothing in between lights the menu bar, or puts it out,
+     or closes a menu that is open */
+  function systemKeyUp(e) {
+    if (e.key !== 'Alt') return;
+    var was = altAlone;
+    altAlone = false;
+    if (!was || !machineOn()) return;
+    e.preventDefault();
+    if (Flyout.kbActive) { Menu.hide(); StartMenu.hide(); return; }
+    if (WM.focused) WM.toggleBar(WM.focused);
+  }
+
   /* ---------- go ---------- */
 
   window.addEventListener('DOMContentLoaded', function () {
@@ -1435,12 +1565,17 @@
 
     /* a key counts as a gesture too, for anyone who reaches for the keyboard first */
     document.addEventListener('keydown', function () { SND.gesture(); });
+    document.addEventListener('keydown', systemKeys, true);
+    document.addEventListener('keyup', systemKeyUp, true);
+    document.addEventListener('mousedown', function () { altAlone = false; WM.disarm(); }, true);
     /* The keyboard goes to the window in front, or to the desktop when none is. A program
        with a text box of its own keeps its keys to itself before they reach here, and an
-       open menu or Start menu takes them first. */
+       open menu or Start menu takes them first. A button keeps Enter and Space, which
+       press it. */
     document.addEventListener('keydown', function (e) {
       var t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (t && t.tagName === 'BUTTON' && (e.key === 'Enter' || e.key === ' ')) return;
       if (StartMenu.isOpen || !document.getElementById('ctxmenu').classList.contains('hidden')) return;
       var pw = document.getElementById('power');
       if (pw && !pw.classList.contains('done')) return;     /* the machine is still off */
