@@ -97,8 +97,10 @@ var LANG = (function () {
     } catch (e) { }
     return 'kn';
   }
-  /* the language this session runs in, fixed when the machine starts */
+  /* the language this session runs in, fixed when the machine starts, marked on the page
+     for the CSS that draws a language differently (the boot screen's copyright line) */
   var id = chosen();
+  document.documentElement.setAttribute('data-ui', id);
 
   /* ---------- the dictionaries ---------- */
 

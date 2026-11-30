@@ -11,3 +11,4 @@ New Bitmap Image.bmp
 New Wave Sound.wav
 Starting up...
 1979-2000   Citrouille Corporation
+Copyright ©

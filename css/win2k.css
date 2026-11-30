@@ -131,6 +131,10 @@ html,body{
 #bootcopy img{
   margin-top:3px;
 }
+/* js/lang.js marks the page with the language: Kanish has the picture, the others the text */
+html[data-ui="kn"] #bootsign,
+html[data-ui="kn-AT"] #bootsign,
+html:not([data-ui="kn"]):not([data-ui="kn-AT"]) #bootcopy img{display:none}
 #bootcopy span{
   color:#fff;
   white-space:pre;

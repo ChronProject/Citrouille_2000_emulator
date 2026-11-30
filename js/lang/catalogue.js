@@ -2383,6 +2383,7 @@ var LANG_CATALOGUE = [
   "New Wave Sound.wav", // extra.txt
   "Starting up...", // extra.txt
   "1979-2000   Citrouille Corporation", // extra.txt
+  "Copyright ©", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",

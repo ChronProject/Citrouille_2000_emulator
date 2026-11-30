@@ -5,8 +5,8 @@
 #                                 the language of menus and dialogs
 #   assets/ui/boot-copyright.png  "Copyright (C)" cut from the artwork as it is, because
 #                                 its "y" and its copyright sign are drawn a pixel apart
-#                                 from the UI font's and the words are the same in every
-#                                 language
+#                                 from the UI font's; Kanish shows it, the other languages
+#                                 write their own word for Copyright as text
 # Usage:
 #     python tools/build-boot.py "<path to>\Citrouille Tarte 2000 loading.png"
 # The text that replaces what is taken out is placed by css/win2k.css and js/main.js so

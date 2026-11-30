@@ -93,8 +93,21 @@ Terms after rule 3, Akasoran (invented)
 
 The other languages' rule 3 terms are still to be made, by the same rule.
 
+Copyright (the word, in the boot screen's line and in "(C) Copyright 1979-2000 ..."):
+Chron has no one international language, so each language uses its own word
+    Kagan                Urheberrecht
+    Voseni (both)        Droits d'auteur
+    Cunarian             Diritti d'autore
+    Fellnorian           Opphavsrett
+    Avansch              Ophavsret
+    Krenish              Upphovsrätt (shown in runes)
+    Gweraeg              Hawlfraint (shown in runes)
+    Akasoran             著作権
+    Kanish (both)        Copyright
+
 The boot screen
-    "Starting up..." is what the language's Windows 2000 boot screen said; the copyright
-    line keeps "Copyright (C) 1979-2000" and takes the company name above.
+    "Starting up..." is what the language's Windows 2000 boot screen said. The copyright
+    line is "<Copyright> (C) 1979-2000   <company>", with the words above; only in Kanish
+    is its first part the picture cut from the artwork.
     Kagan                Starten...  (invented: the German Windows 2000 wording was not
                          to hand)
