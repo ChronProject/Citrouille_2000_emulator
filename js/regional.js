@@ -60,7 +60,7 @@ var REGIONAL = (function () {
     ['kn-AT', 'Kanish', 'Athanasia', 'KN', 'cur', '.', ',', 'T$', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
     ['kn-KN', 'Kanish', 'Kanland', 'KN', 'fell', '.', ',', '₭', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['kn-NU', 'Kanish', 'Nunattiavak', 'KN', 'fell', '.', ',', 'NÞ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
-    ['kr-KR', 'Krenish', 'Krenland', 'KR', 'fell', ',', '.', '¤', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy', true],
+    ['kr-KR', 'Krenish', 'Krenland', 'KR', 'fell', ',', '.', 'KÞ', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy', true],
     ['sw-SW', 'Swanish', 'Swanders', 'SW', 'fell', '.', ',', 'Ꞩ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
     ['vn-NC', 'Voseni', 'New Cona', 'VN', 'cur', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', '', '', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
     ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', '', '', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
