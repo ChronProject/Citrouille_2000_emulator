@@ -210,7 +210,7 @@ var REGIONAL = (function () {
 
   /* ---------- Regional Options ---------- */
 
-  var GROUPS = ['Akasoran', 'Emasic', 'Krenish-Gwerinish Runes', 'Western (Curan letters)'];
+  var GROUPS = ['Akasoran', 'Emasic', 'Krenish-Gwerinish Runes', 'Eastern (Curan letters)'];
   function regionalOptions() {
     var I = ICON + 'regional16.png';
     var rebuild = [];

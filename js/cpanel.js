@@ -885,24 +885,47 @@ var CPANEL = (function () {
 
   /* ---------- Phone and Modem Options ---------- */
 
-  /* The countries and their calling codes, as the wiki gives them */
-  var COUNTRIES = [['Akasora', 37], ['Athanasia', 4], ['Cunaria', 20], ['Dimuro', 8], ['Fellnor', 2], ['Gwerinlur', 7],
-                   ['Kaganland', 53], ['Kanland', 19], ['Krenland', 25], ['New Cona', 9], ['Nunattiavak', 141],
-                   ['Swanders', 48], ['Vosennac', 16]];
-  var PHONE = settings('phone', { asked: false, country: 'Kanland', area: '', carrier: '', outside: '', tone: true });
+  /* every country and dependency, with its calling code where the wiki gives one (js/countries.js) */
+  var COUNTRIES = window.CPANEL_COUNTRIES || [['Kanland', '19']];
+  var PHONE = settings('phone', { asked: false, country: 'Kanland', area: '', carrier: '', outside: '', tone: true, locs: [], cur: 0 });
+  /* the locations dialed from, each with its own country, codes and dialing */
+  function newLoc(name, from) {
+    return { name: name, country: from.country || 'Kanland', area: from.area || '', carrier: from.carrier || '', outside: from.outside || '',
+             tone: from.tone !== false };
+  }
+  if (PHONE.asked && !PHONE.locs.length) PHONE.locs = [newLoc('My Location', PHONE)];
   function phoneModem() {
     if (!S.phone.asked) { locationInfo(); return null; }
     var P = ICON + 'telephony16.png';
     return sheet({ id: 'cpl-phone', title: 'Phone And Modem Options', icon: P, w: 404, h: 448, key: 'phone', pages: [
-      ['Dialing Rules', function (p, c, v) {
+      ['Dialing Rules', function (p, c, v, win) {
         p.appendChild(text('The list below shows the locations you have specified. Select the location from which you are dialing.'));
         p.appendChild(text('Locations:'));
-        var t = table(['Location', 'Area Code'], [240, 110], [{ cols: ['My Location', v.area] }], { picked: 0 });
+        var t = table(['Location', 'Area Code'], [240, 110], [], { onPick: function (i) { v.cur = i; win.cp.changed(); here(); } });
         t.style.flex = '1 1 auto';
         p.appendChild(t);
-        right(p, button('New...', function () { editLocation(v, true); }), button('Edit...', function () { editLocation(v, false); }),
-              (function () { var b = button('Delete', null); b.disabled = true; return b; })());
-        p.appendChild(text('Location from which you are dialing: My Location'));
+        /* the list and the line under it are drawn again after every New, Edit and Delete */
+        function draw() {
+          v.cur = Math.max(0, Math.min(v.cur, v.locs.length - 1));
+          t.list.redraw(v.locs.map(function (l) { return { cols: [l.name, l.area] }; }), true);
+          t.list.pick(v.cur);
+          del.disabled = v.locs.length < 2;
+          here();
+        }
+        function here() { info.textContent = 'Location from which you are dialing: ' + (v.locs[v.cur] ? v.locs[v.cur].name : ''); }
+        var del = button('Delete', function () {
+          var l = v.locs[v.cur]; if (!l || v.locs.length < 2) return;
+          dialog('Phone and Modem Options', 'Are you sure you want to delete the location "' + l.name + '"?', { kind: 'question', buttons: ['Yes', 'No'],
+            onPick: function (a) { if (a !== 'Yes') return; v.locs.splice(v.cur, 1); v.cur = 0; win.cp.changed(); draw(); } });
+        });
+        right(p, button('New...', function () {
+          editLocation(null, v, function (l) { v.locs.push(l); v.cur = v.locs.length - 1; win.cp.changed(); draw(); });
+        }), button('Edit...', function () {
+          editLocation(v.locs[v.cur], v, function (l) { v.locs[v.cur] = l; win.cp.changed(); draw(); });
+        }), del);
+        var info = text(''); p.appendChild(info);
+        win.cp.drawLocations = draw;
+        draw();
       }],
       ['Modems', function (p) {
         p.appendChild(text('The following modems are installed:'));
@@ -928,7 +951,7 @@ var CPANEL = (function () {
   }
   function locationFields(d, v, c) {
     d.appendChild(text('What country/region are you in now?'));
-    d.appendChild(c.combo('country', COUNTRIES.map(function (x) { return [x[0], x[0]]; })));
+    d.appendChild(c.combo('country', COUNTRIES.map(function (x) { return [x[0], x[0] + (x[1] ? ' (' + x[1] + ')' : '')]; })));
     d.appendChild(text('What area code (or city code) are you in now?'));
     var a = c.field('area', 80); d.appendChild(a);
     d.appendChild(text('If you need to specify a carrier code, what is it?'));
@@ -940,22 +963,25 @@ var CPANEL = (function () {
     d.appendChild(row(rs[0], rs[1]));
   }
   function locationInfo() {
-    var v = copy(PHONE);
+    var v = copy(S.phone);
     small('locinfo', 'Location Information', ICON + 'telephony16.png', 404, 360, function (d) {
       lead(ICON + 'telephony32.png', 'Before you can make any phone or modem connections, Citrouille needs the following information about your current location.', d);
       locationFields(d, v, controls(v, function () { }));
     }, function () {
       v.asked = true;
+      v.locs = [newLoc('My Location', v)]; v.cur = 0;
       S.phone = v; store('phone');
       setTimeout(phoneModem, 0);
     });
   }
-  function editLocation(v, fresh) {
-    var o = copy(v);
-    small('editloc', fresh ? 'New Location' : 'Edit Location', ICON + 'telephony16.png', 404, 400, function (d) {
+  function editLocation(loc, v, done) {
+    var o = loc ? copy(loc) : newLoc('New Location', v.locs[v.cur] || S.phone);
+    small('editloc', loc ? 'Edit Location' : 'New Location', ICON + 'telephony16.png', 404, 400, function (d) {
+      var c = controls(o, function () { });
       ui.tabs(d, [{ label: 'General', build: function (p) {
-        p.appendChild(row(text('Location name:'), (function () { var f = ui.field('My Location'); f.classList.add('sh-grow'); return f; })()));
-        locationFields(p, o, controls(o, function () { }));
+        var nf = c.field('name'); nf.classList.add('sh-grow');
+        p.appendChild(row(text('Location name:'), nf));
+        locationFields(p, o, c);
       } }, { label: 'Area Code Rules', build: function (p) {
         p.appendChild(text('This location has the area code rules shown below.'));
         var t = table(['Area Code', 'Prefixes'], [120, 200], []); t.style.flex = '1 1 auto'; p.appendChild(t);
@@ -965,7 +991,9 @@ var CPANEL = (function () {
         var l = ui.listBox([{ label: 'None (Direct Dial)' }], { picked: 0 }); l.style.flex = '1 1 auto'; p.appendChild(l);
       } }]);
     }, function () {
-      if (!fresh) { Object.keys(o).forEach(function (k) { v[k] = o[k]; }); var w = WM.find('cpl-phone'); if (w) w.cp.changed(); }
+      o.name = String(o.name || '').trim();
+      if (!o.name) { dialog.error('Phone and Modem Options', 'You must type a name for this location.'); return false; }
+      done(o);
     });
   }
 
@@ -1108,7 +1136,7 @@ var CPANEL = (function () {
       ['General', function (p) {
         var r = el('div', 'cp-sys', p);
         var mon = el('div', 'dp-monitor cp-sysmon', r);
-        var scr = el('div', 'dp-screen', mon); scr.appendChild(img('assets/ui/pumpkin16.png', 'pxm'));
+        var scr = el('div', 'dp-screen', mon); scr.appendChild(img(ICON + 'tarte32.png', 'pxm'));
         r.appendChild(text('System:\n        ' + OS.name + '\n\nRegistered to:\n        ' + OWNER + '\n\n        ' + PRODUCT_ID +
                            '\n\nComputer:\n        x86 Family 6 Model 8 Stepping 3\n        AT/AT COMPATIBLE\n        ' +
                            String(RAM_K).replace(/\B(?=(\d{3})+(?!\d))/g, ',') + ' KB RAM'));

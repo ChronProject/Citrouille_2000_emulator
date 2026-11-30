@@ -1601,7 +1601,7 @@ var SHELL = (function () {
   function displayProperties() {
     var pick = wall ? { path: wall.path, src: wall.src, mode: wall.mode } : null;
     var sv = { kind: saver.kind, wait: saver.wait };
-    return box('desk', 'Display Properties', ICON + 'display16.png', 380, 440, function (d, win) {
+    return box('desk', 'Display Properties', ICON + 'display16.png', 404, 448, function (d, win) {
       var more = CPANEL.more('display');
       tabs(d, [{ label: 'Background', build: function (p) {
         var scr = monitor(p);

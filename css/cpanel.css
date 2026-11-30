@@ -2,6 +2,8 @@
    js/regional.js. The same rules as win2k.css: 11px type on 14px lines, heights that
    add up to whole pixels round them, sunken edges as 2px borders where a box scrolls. */
 
+.sh-tab{white-space:nowrap}
+
 /* a picture beside its paragraph, and the columns the sheets stack controls in */
 .cp-lead{display:flex;align-items:flex-start;gap:10px}
 .cp-lead > img{flex:0 0 auto}
@@ -67,8 +69,11 @@
 
 /* System Properties' General tab */
 .cp-sys{display:flex;gap:22px;align-items:flex-start;padding-top:18px}
-.cp-sysmon{flex:0 0 184px}
-.cp-sysmon .dp-screen{background:#008080;display:flex;align-items:center}
+/* the monitor of the General tab is smaller than Display Properties' one */
+.cp-sysmon{flex:0 0 120px;width:120px;height:110px}
+.cp-sysmon::before{width:120px;height:96px}
+.cp-sysmon::after{left:40px;top:96px;width:40px;height:10px}
+.cp-sysmon .dp-screen{left:12px;top:10px;width:96px;height:72px;background:#008080;display:flex;align-items:center}
 .cp-status{height:64px;padding:2px 4px;white-space:pre-wrap;line-height:14px}
 
 /* Display Properties' Appearance preview: the desktop with sample windows on it */
