@@ -670,21 +670,19 @@ var FS = (function () {
        group omitted  the app is not listed under Programs at all (a namespace such as
                       My Computer, which has no executable)
        group ''       straight into Programs
-       group 'X'      into Programs\X, created on demand */
+       group 'X'      into Programs\X, created on demand
+       group 'X\Y'    into a folder inside that one, such as Accessories\Entertainment */
   function programsFolder(sm, group) {
-    var progs = null;
-    for (var i = 0; i < sm.children.length; i++) {
-      if (sm.children[i].name === 'Programs') { progs = sm.children[i]; break; }
-    }
-    if (!progs) { progs = folder('Programs'); progs.auto = true; sm.children.push(progs); }
-    if (!group) return progs;
-    for (var j = 0; j < progs.children.length; j++) {
-      if (progs.children[j].name === group) return progs.children[j];
-    }
-    var g = folder(group);
-    g.auto = true;
-    progs.children.push(g);
-    return g;
+    var at = sm;
+    ['Programs'].concat(group ? group.split('\\') : []).forEach(function (name) {
+      var next = null;
+      for (var i = 0; i < at.children.length; i++) {
+        if (at.children[i].type === 'folder' && at.children[i].name === name) { next = at.children[i]; break; }
+      }
+      if (!next) { next = folder(name); next.auto = true; at.children.push(next); }
+      at = next;
+    });
+    return at;
   }
 
   /* Everything syncApps puts in is marked auto, so a second run can take out exactly that

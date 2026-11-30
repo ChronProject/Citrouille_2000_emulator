@@ -2431,7 +2431,7 @@ var APPS = (function () {
       icon: ICON + 'file-explorer.png', icon16: ICON + 'file-explorer16.png',
       icon24: ICON + 'file-explorer24.png',
       exe: 'explorer.exe', size: 236, system: true,
-      desktop: true, start: true, quick: true, group: '',
+      desktop: true, start: true, quick: true, group: 'Accessories',
       run: function () { return explorer('C:', 'explorer:main', 'Local Disk (C:)', ICON + 'file-explorer16.png'); }
     },
     'my-computer': {
@@ -2463,7 +2463,7 @@ var APPS = (function () {
     'sound': {
       label: 'Sound',
       icon: ICON + 'file-sound32.png', icon16: ICON + 'file-sound16.png',
-      exe: 'sndrec.exe', size: 64, system: true, group: 'Accessories',
+      exe: 'sndrec.exe', size: 64, system: true, group: 'Accessories\\Entertainment',
       comment: 'Plays sound files',
       run: function (node, path, opts) { return soundPlayer(node, path, opts); }
     },

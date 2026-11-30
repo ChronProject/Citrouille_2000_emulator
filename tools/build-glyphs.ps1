@@ -97,16 +97,18 @@ $defs['tp-undo'] = Rows 2 @(
   '..........KbbK..', '........KKbbK...', '........KbbK....', '........KKK.....')
 
 # ---- Taperlettre's format bar ----
-$defs['tp-bold'] = Rows 3 @(
-  '...KKKKKK.......', '....KK..KK......', '....KK..KK......', '....KKKKK.......',
-  '....KK..KK......', '....KK..KK......', '...KKKKKK.......')
+# B, C and U sit in the middle of their 23x22 buttons, which draw a glyph 3px in from
+# the corner; an 8px-wide letter can only come within half a pixel of the middle
+$defs['tp-bold'] = Rows 4 @(
+  '.....KKKKKK.....', '......KK..KK....', '......KK..KK....', '......KKKKK.....',
+  '......KK..KK....', '......KK..KK....', '.....KKKKKK.....')
 # cunaric, the slanted type, marked with a slanted C
-$defs['tp-cunaric'] = Rows 3 @(
-  '........KKKK....', '.......KK..KK...', '......KK........', '......KK........',
-  '.....KK.........', '.....KK...KK....', '......KKKK......')
-$defs['tp-underline'] = Rows 3 @(
-  '...KKK..KKK.....', '....K....K......', '....K....K......', '....K....K......',
-  '....K....K......', '.....KKKK.......', $blank, '...KKKKKKKK.....')
+$defs['tp-cunaric'] = Rows 4 @(
+  '.......KKKK.....', '......KK..KK....', '.....KK.........', '.....KK.........',
+  '....KK..........', '....KK...KK.....', '.....KKKK.......')
+$defs['tp-underline'] = Rows 4 @(
+  '....KKK..KKK....', '.....K....K.....', '.....K....K.....', '.....K....K.....',
+  '.....K....K.....', '......KKKK......', $blank, '....KKKKKKKK....')
 $full = '..KKKKKKKKKKKK..'
 $defs['tp-left'] = Rows 3 @($full, $blank, '..KKKKKKKK......', $blank, $full, $blank, '..KKKKKKKK......', $blank, $full)
 $defs['tp-center'] = Rows 3 @($full, $blank, '....KKKKKKKK....', $blank, $full, $blank, '....KKKKKKKK....', $blank, $full)
