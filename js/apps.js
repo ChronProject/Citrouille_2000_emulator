@@ -2153,6 +2153,18 @@ var APPS = (function () {
         win.field = field;
         win.zoom = 1;
         win.onResize = function () { if (win.zoom === 'fit') imgPaint(win); };
+        /* Zoom from the keyboard: + and - step the size, Ctrl+B fits the picture to the
+           window and Ctrl+A shows it at its own size, the keys Microsoft's own picture
+           viewer used. Either + key, on the keypad or beside Backspace, works. */
+        win.accel = function (e) {
+          if (!win.img || !win.img.naturalWidth || e.altKey) return false;
+          var k = e.key;
+          if (!e.ctrlKey && (k === '+' || k === '=' || k === 'Add')) { imgStep(win, 1); return true; }
+          if (!e.ctrlKey && (k === '-' || k === 'Subtract')) { imgStep(win, -1); return true; }
+          if (e.ctrlKey && !e.shiftKey && (k === 'b' || k === 'B')) { win.zoom = 'fit'; imgPaint(win); return true; }
+          if (e.ctrlKey && !e.shiftKey && (k === 'a' || k === 'A')) { win.zoom = 1; imgPaint(win); return true; }
+          return false;
+        };
         imgLoad(win, node || null, path || null);
       }
     });
@@ -2233,14 +2245,14 @@ var APPS = (function () {
     var some = !!(win.img && win.img.naturalWidth);
     var s = imgScale(win);
     return [
-      { label: 'Zoom &In', disabled: !some || s >= IMG_ZOOMS[IMG_ZOOMS.length - 1] - 1e-6,
+      { label: 'Zoom &In', key: '+', disabled: !some || s >= IMG_ZOOMS[IMG_ZOOMS.length - 1] - 1e-6,
         action: function () { imgStep(win, 1); } },
-      { label: 'Zoom &Out', disabled: !some || s <= IMG_ZOOMS[0] + 1e-6,
+      { label: 'Zoom &Out', key: '-', disabled: !some || s <= IMG_ZOOMS[0] + 1e-6,
         action: function () { imgStep(win, -1); } },
       '-',
-      { label: '&Best Fit', checked: win.zoom === 'fit', disabled: !some,
+      { label: '&Best Fit', key: 'Ctrl+B', checked: win.zoom === 'fit', disabled: !some,
         action: function () { win.zoom = 'fit'; imgPaint(win); } },
-      { label: '&Actual Size', checked: win.zoom === 1, disabled: !some,
+      { label: '&Actual Size', key: 'Ctrl+A', checked: win.zoom === 1, disabled: !some,
         action: function () { win.zoom = 1; imgPaint(win); } }
     ];
   }
