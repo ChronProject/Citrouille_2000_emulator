@@ -669,10 +669,12 @@ var ACCESSORIES = (function () {
   function paint(node, path) {
     paintCount++;
     var id = 'paint:' + paintCount;
-    var st = { tool: 'pencil', prev: 'pencil', fg: '#000000', bg: '#FFFFFF', zoom: 1,
+    /* zoom is the magnification now; back is the one the Magnifier goes to from normal
+       size, which is Large Size until another is picked */
+    var st = { tool: 'pencil', prev: 'pencil', fg: '#000000', bg: '#FFFFFF', zoom: 1, back: 4, grid: false,
                size: { eraser: 8, brush: 2, airbrush: 8, line: 1, rect: 1, ellipse: 1 },
-               file: null, path: null, dirty: false, undo: [], redo: [] };
-    var cv, ov, ctx, octx, area, wrap, statusXY, curBox, toolEls = {}, optsEl, win;
+               file: null, path: null, dirty: false, undo: [], redo: [], thumb: null };
+    var cv, ov, ctx, octx, area, wrap, gridEl, magEl, statusXY, curBox, toolEls = {}, optsEl, win;
 
     function W() { return cv.width; } function H() { return cv.height; }
     function title() { WM.setTitle(win, (st.file ? st.file.name : 'untitled') + ' - Citrouille Paint'); }
@@ -704,10 +706,119 @@ var ACCESSORIES = (function () {
       layout();
     }
     function layout() {
-      var z = st.zoom;
-      [cv, ov].forEach(function (c) { c.style.width = c.width * z + 'px'; c.style.height = c.height * z + 'px'; });
-      wrap.style.width = cv.width * z + 'px';
-      wrap.style.height = cv.height * z + 'px';
+      var z = st.zoom, w = cv.width * z, h = cv.height * z;
+      [cv, ov].forEach(function (c) { c.style.width = w + 'px'; c.style.height = h + 'px'; });
+      wrap.style.width = w + 'px';
+      wrap.style.height = h + 'px';
+      /* the grid is one cell repeated, a picture pixel across: a dark grey line along its
+         top and left, dotted with light grey. It only shows at 400% and over. */
+      var grid = st.grid && z >= 4;
+      gridEl.style.display = grid ? 'block' : 'none';
+      if (grid && gridEl.cell !== z) {
+        var g = document.createElement('canvas');
+        g.width = g.height = z;
+        var c = g.getContext('2d');
+        c.fillStyle = '#808080'; c.fillRect(0, 0, 1, z); c.fillRect(0, 0, z, 1);
+        c.fillStyle = '#C0C0C0';
+        for (var i = 1; i < z; i += 2) { c.fillRect(i, 0, 1, 1); c.fillRect(0, i, 1, 1); }
+        gridEl.style.backgroundImage = 'url(' + g.toDataURL() + ')';
+        gridEl.style.backgroundSize = z + 'px ' + z + 'px';
+        gridEl.cell = z;
+      }
+      magEl.style.display = 'none';
+      thumbPaint();
+    }
+
+    /* ---- zooming ---- */
+    var MAGS = [1, 2, 6, 8];               /* what the Magnifier's option box offers */
+    var MARGIN = 4;                        /* the grey the picture sits in from the corner */
+    /* Sets the magnification. The picture point at the top left of the view stays there,
+       unless at is given: then that picture point goes to the top left. */
+    function zoomTo(z, at) {
+      if (z === st.zoom && !at) return;
+      var old = st.zoom;
+      var ax = at ? at.x : Math.max(0, area.scrollLeft - MARGIN) / old;
+      var ay = at ? at.y : Math.max(0, area.scrollTop - MARGIN) / old;
+      st.zoom = z;
+      if (z !== 1) st.back = z;
+      layout();
+      area.scrollLeft = ax ? Math.round(ax * z) + MARGIN : 0;
+      area.scrollTop = ay ? Math.round(ay * z) + MARGIN : 0;
+      if (st.tool === 'zoom') drawOpts();
+    }
+    /* the part of the picture the Magnifier would fill the view with: centred on the
+       pointer, and moved, then cut, to stay inside the picture */
+    function magRect(p) {
+      var z = st.back;
+      var w = Math.floor(area.clientWidth / z), h = Math.floor(area.clientHeight / z);
+      var x = Math.max(0, Math.min(W() - w, Math.floor(p.x - w / 2)));
+      var y = Math.max(0, Math.min(H() - h, Math.floor(p.y - h / 2)));
+      return { x: x, y: y, w: Math.min(w, W() - x), h: Math.min(h, H() - y) };
+    }
+    /* at normal size the Magnifier shows that part as an inverted outline */
+    function magHover(e) {
+      if (st.tool !== 'zoom' || st.zoom !== 1) { magEl.style.display = 'none'; return; }
+      var r = magRect(pointOf(e));
+      magEl.style.left = r.x + 'px'; magEl.style.top = r.y + 'px';
+      magEl.style.width = r.w + 'px'; magEl.style.height = r.h + 'px';
+      magEl.style.display = 'block';
+    }
+    /* a click with the Magnifier zooms into the outlined part, or back to normal size */
+    function magnify(p) {
+      if (st.zoom !== 1) { zoomTo(1); return; }
+      zoomTo(st.back, magRect(p));
+    }
+    function toggleGrid() { if (st.zoom < 4) return; st.grid = !st.grid; layout(); }
+    function customZoom() {
+      var u = ui();
+      u.box('ptzoom:' + id, 'Custom Zoom', I + 'paint16.png', 250, 176, function (d, w) {
+        var pick = st.zoom;
+        d.appendChild(u.row(u.text('Current zoom:'), u.text(st.zoom * 100 + '%')));
+        var g = el('fieldset', 'sh-group', d);
+        el('legend', null, g, 'Zoom to');
+        var list = el('div', 'pt-zooms', g);
+        [1, 2, 4, 6, 8].forEach(function (z) {
+          var l = el('label', 'sh-row', list), r = el('input', null, l);
+          r.type = 'radio'; r.name = 'zoom' + id; r.checked = z === st.zoom;
+          r.onchange = function () { pick = z; };
+          l.appendChild(document.createTextNode(z * 100 + '%'));
+        });
+        d.appendChild(u.btnRow(u.button('OK', function () { WM.close(w); zoomTo(pick); }),
+                               u.button('Cancel', function () { WM.close(w); })));
+      });
+    }
+    /* The Thumbnail window shows the picture at normal size while the view is zoomed.
+       When the picture is bigger than it, the part shown follows the scroll bars. */
+    function toggleThumb() {
+      if (st.thumb) { WM.close(st.thumb); return; }
+      var tc = null;
+      st.thumb = WM.open({
+        id: 'ptthumb:' + id, title: 'Thumbnail', icon: I + 'paint16.png',
+        x: parseInt(win.el.style.left, 10) + 90, y: parseInt(win.el.style.top, 10) + 90,
+        width: 124, height: 126, resizable: false, dialog: true,
+        onClose: function () { clearInterval(st.thumbTimer); st.thumb = null; },
+        build: function (body) {
+          var box = el('div', 'pt-thumb', body);
+          tc = el('canvas', null, box);
+          tc.width = 108; tc.height = 92;
+        }
+      });
+      st.thumb.canvas = tc;
+      st.thumbTimer = setInterval(thumbPaint, 150);
+      thumbPaint();
+    }
+    function thumbPaint() {
+      if (!st.thumb || !st.thumb.canvas) return;
+      if (WM.list.indexOf(st.thumb) < 0) { clearInterval(st.thumbTimer); st.thumb = null; return; }
+      var tc = st.thumb.canvas, g = tc.getContext('2d');
+      var sw = Math.max(1, wrap.offsetWidth + MARGIN - area.clientWidth);
+      var sh = Math.max(1, wrap.offsetHeight + MARGIN - area.clientHeight);
+      var vx = Math.floor(Math.max(0, Math.min(1, area.scrollLeft / sw) * (W() - tc.width)));
+      var vy = Math.floor(Math.max(0, Math.min(1, area.scrollTop / sh) * (H() - tc.height)));
+      var cw = Math.min(tc.width, W()), ch = Math.min(tc.height, H());
+      g.fillStyle = '#808080';
+      g.fillRect(0, 0, tc.width, tc.height);
+      g.drawImage(cv, vx, vy, cw, ch, 0, 0, cw, ch);
     }
     function dot(c, x, y, color, s) {
       c.fillStyle = color;
@@ -770,14 +881,23 @@ var ACCESSORIES = (function () {
       var r = cv.getBoundingClientRect();
       return { x: Math.floor((e.clientX - r.left) / r.width * W()), y: Math.floor((e.clientY - r.top) / r.height * H()) };
     }
+    /* Pick Color and the Magnifier hand back to the tool before them once used */
     function setTool(t) {
-      if (t !== 'pick') st.prev = t;
+      if (t !== 'pick' && t !== 'zoom') st.prev = t;
       st.tool = t;
       Object.keys(toolEls).forEach(function (k) { toolEls[k].classList.toggle('on', k === t); });
+      magEl.style.display = 'none';
       drawOpts();
     }
     function drawOpts() {
       optsEl.innerHTML = '';
+      if (st.tool === 'zoom') {
+        MAGS.forEach(function (m) {
+          var o = el('div', 'pt-opt pt-magopt' + (st.zoom === m ? ' on' : ''), optsEl, m + 'x');
+          o.onmousedown = function (ev) { ev.preventDefault(); zoomTo(m); };
+        });
+        return;
+      }
       var list = SIZES[st.tool];
       if (!list) return;
       list.forEach(function (sz) {
@@ -799,7 +919,7 @@ var ACCESSORIES = (function () {
       e.preventDefault();
       var right = e.button === 2, col = right ? st.bg : st.fg;
       var p = pointOf(e), last = p, t = st.tool, spray = null;
-      if (t === 'zoom') { st.zoom = st.zoom === 1 ? 4 : 1; layout(); return; }
+      if (t === 'zoom') { magnify(p); setTool(st.prev); return; }
       if (t === 'pick') {
         var px = ctx.getImageData(Math.max(0, Math.min(W() - 1, p.x)), Math.max(0, Math.min(H() - 1, p.y)), 1, 1).data;
         if (right) st.bg = hex(px[0], px[1], px[2]); else st.fg = hex(px[0], px[1], px[2]);
@@ -988,7 +1108,8 @@ var ACCESSORIES = (function () {
       var k = e.key.toLowerCase(), fn = null;
       if (e.shiftKey) { if (k === 'n') fn = clearImage; }
       else fn = { n: newPic, o: openPic, s: function () { save(); }, p: function () { APPS.noPrinter('Citrouille Paint'); },
-                  z: undo, y: repeat, r: flipDialog, i: invert, e: attributes }[k];
+                  z: undo, y: repeat, r: flipDialog, i: invert, e: attributes, g: toggleGrid,
+                  pageup: function () { zoomTo(1); }, pagedown: function () { zoomTo(4); } }[k];
       if (!fn) return;
       e.preventDefault(); e.stopPropagation();
       fn();
@@ -1043,8 +1164,12 @@ var ACCESSORIES = (function () {
           { label: 'Status Bar', checked: !win.el.classList.contains('pt-nostatus'), action: function () { win.el.classList.toggle('pt-nostatus'); } },
           '-',
           { label: 'Zoom', items: [
-            { label: 'Normal Size', checked: st.zoom === 1, action: function () { st.zoom = 1; layout(); } },
-            { label: 'Large Size', checked: st.zoom === 4, action: function () { st.zoom = 4; layout(); } }
+            { label: 'Normal Size', key: 'Ctrl+PgUp', disabled: st.zoom === 1, action: function () { zoomTo(1); } },
+            { label: 'Large Size', key: 'Ctrl+PgDn', disabled: st.zoom === 4, action: function () { zoomTo(4); } },
+            { label: 'Custom...', action: customZoom },
+            '-',
+            { label: 'Show Grid', key: 'Ctrl+G', disabled: st.zoom < 4, checked: st.grid, action: toggleGrid },
+            { label: 'Show Thumbnail', checked: !!st.thumb, action: toggleThumb }
           ] }
         ]; } },
         { label: 'Image', items: [
@@ -1062,11 +1187,13 @@ var ACCESSORIES = (function () {
         ] }
       ],
       onClose: function (w) {
-        if (!st.dirty || w.closing) return;
-        w.closing = true;
-        guard(function () { st.dirty = false; WM.close(w); });
-        setTimeout(function () { w.closing = false; }, 0);
-        return false;
+        if (st.dirty && !w.closing) {
+          w.closing = true;
+          guard(function () { st.dirty = false; WM.close(w); });
+          setTimeout(function () { w.closing = false; }, 0);
+          return false;
+        }
+        if (st.thumb) WM.close(st.thumb);
       },
       build: function (body) {
         injectCss();
@@ -1088,13 +1215,15 @@ var ACCESSORIES = (function () {
         area = el('div', 'pt-area', main);
         wrap = el('div', 'pt-canvas', area);
         cv = el('canvas', null, wrap); ov = el('canvas', 'pt-over', wrap);
+        gridEl = el('div', 'pt-gridlines', wrap);
+        magEl = el('div', 'pt-magbox', wrap);
         cv.width = ov.width = 400; cv.height = ov.height = 300;
         ctx = cv.getContext('2d', { willReadFrequently: true }); octx = ov.getContext('2d');
         ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, 400, 300);
         ov.addEventListener('mousedown', down);
         ov.addEventListener('contextmenu', function (e) { e.preventDefault(); e.stopPropagation(); });
-        ov.addEventListener('mousemove', function (e) { var q = pointOf(e); statusXY.textContent = q.x + ',' + q.y; });
-        ov.addEventListener('mouseleave', function () { statusXY.textContent = ''; });
+        ov.addEventListener('mousemove', function (e) { var q = pointOf(e); statusXY.textContent = q.x + ',' + q.y; magHover(e); });
+        ov.addEventListener('mouseleave', function () { statusXY.textContent = ''; magEl.style.display = 'none'; });
         var colors = el('div', 'pt-colors', wrapAll);
         curBox = el('div', 'pt-cur', colors);
         el('div', 'pt-bg', curBox); el('div', 'pt-fg', curBox);
@@ -1504,6 +1633,14 @@ var ACCESSORIES = (function () {
       '.pt-area{flex:1 1 auto;min-width:0;position:relative;overflow:auto;background:#808080;' + sunken + '}' +
       '.pt-canvas{position:absolute;left:4px;top:4px}' +
       '.pt-canvas canvas{position:absolute;left:0;top:0;image-rendering:pixelated}' +
+      '.pt-gridlines{position:absolute;inset:0;pointer-events:none;display:none;image-rendering:pixelated}' +
+      '.pt-magbox{position:absolute;display:none;pointer-events:none;box-sizing:border-box;' +
+        'border:1px solid #fff;mix-blend-mode:difference}' +
+      '.pt-magopt{justify-content:flex-start;padding-left:8px;line-height:12px}' +
+      '.pt-magopt.on{color:#fff}' +
+      '.pt-zooms{display:grid;grid-auto-flow:column;grid-template-rows:repeat(3,auto);gap:6px 28px;padding:2px 4px}' +
+      '.pt-thumb{position:absolute;inset:2px;background:#808080;' + sunken + 'padding:2px}' +
+      '.pt-thumb canvas{display:block;width:108px;height:92px;image-rendering:pixelated}' +
       '.pt-colors{flex:0 0 auto;display:flex;gap:6px;padding:4px 4px 2px}' +
       '.pt-cur{position:relative;width:32px;height:32px;background:#fff;' + sunken + '}' +
       '.pt-cur div{position:absolute;width:13px;height:13px;box-shadow:0 0 0 1px #808080,1px 1px 0 1px #fff}' +
