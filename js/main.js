@@ -301,7 +301,7 @@
       function open() { APPS.openNode(node, path); }
       function props() {
         if (node.app === 'recycle-bin') {
-          APPS.dialog(node.name + ' Properties',
+          APPS.dialog.quiet(node.name + ' Properties',
             'Location: ' + FS.RECYCLED + '\nContains: ' + FS.recycleCount() + ' item(s)',
             { icon: node.icon });
         } else SHELL.properties(node, path);
@@ -453,7 +453,7 @@
           deskPos[name] = deskPos[node.name];
           delete deskPos[node.name];
         } else if (FS.lastError === before) {
-          APPS.dialog('Rename', 'Cannot rename "' + node.name + '": a file with that name ' +
+          APPS.dialog.error('Rename', 'Cannot rename "' + node.name + '": a file with that name ' +
                       'already exists, or the name contains a character that is not allowed.');
         }
       }
@@ -530,7 +530,7 @@
       var gone = items.filter(function (it) { return !fixed(it); });
       if (!gone.length) return true;
       if (e.shiftKey) {
-        APPS.dialog('Confirm File Delete', gone.length === 1
+        APPS.dialog.quiet('Confirm File Delete', gone.length === 1
           ? 'Are you sure you want to delete \'' + gone[0].node.name + '\'?'
           : 'Are you sure you want to delete these ' + gone.length + ' items?',
           { buttons: ['Yes', 'No'], onPick: function (a) {
@@ -862,7 +862,7 @@
       var app = APPS.registry[ids[i]];
       if (app.exe && app.exe.toLowerCase().replace(/\.exe$/, '') === low) { APPS.run(ids[i]); return; }
     }
-    APPS.dialog(v, 'Cannot find \'' + v + '\'. Make sure the path or Internet address is correct.');
+    APPS.dialog.error(v, 'Cannot find \'' + v + '\'. Make sure the path or Internet address is correct.');
   }
 
   function toolbarItems() {
@@ -890,7 +890,7 @@
       function go() {
         var node = FS.resolve(f.value.trim());
         if (!node || node.type !== 'folder') {
-          APPS.dialog('New Toolbar', 'Cannot find \'' + f.value.trim() + '\'.');
+          APPS.dialog.error('New Toolbar', 'Cannot find \'' + f.value.trim() + '\'.');
           return;
         }
         bars.custom.push({ title: node.name, path: f.value.trim() });
@@ -907,7 +907,7 @@
     wireQuickLaunch();
 
     document.getElementById('traykn').onclick = function () {
-      APPS.dialog('Keyboard', 'Input locale: KN', { icon: 'assets/icons/keyboard16.png' });
+      APPS.dialog.quiet('Keyboard', 'Input locale: KN', { icon: 'assets/icons/keyboard16.png' });
     };
     var vol = document.getElementById('trayvol');
     vol.onclick = function (e) {
@@ -1453,7 +1453,7 @@
           WM.close(WM.find(id));
           if (APPS.registry[v]) APPS.run(v);
           else if (v === 'explorer') APPS.run('my-computer');
-          else APPS.dialog('Run', 'Cannot find "' + v + '".');
+          else APPS.dialog.error('Run', 'Cannot find "' + v + '".');
         };
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
         row.appendChild(inp); row.appendChild(ok);
@@ -1560,6 +1560,10 @@
       if (w && WM.barLetter(w, ch)) { swallow(e); return; }
       if (w && w.accel && w.accel(e)) { swallow(e); return; }
       e.preventDefault();
+      /* on the desktop, or in a window whose menu bar has no such letter, Windows answers
+         with the default beep. A dialog is left silent: its labels' access keys are not
+         wired here, so the letter might be one that would have meant something. */
+      if (!w || w.bar) SND.play('beep');
       return;
     }
     if (w && w.accel && w.accel(e)) { swallow(e); return; }
@@ -1623,7 +1627,7 @@
     /* whatever the disk refuses, it says why, in the shell's own words */
     FS.onRefuse = function (e) {
       var m = FS.refusalText(e);
-      APPS.dialog(m.title, m.text, { width: 420 });
+      APPS.dialog.error(m.title, m.text, { width: 420 });
     };
     WM.taskMenu = taskButtonMenu;
     /* the windows in shell.js reach the Run box, the tray and the clock through these */

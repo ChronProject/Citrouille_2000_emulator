@@ -13,6 +13,9 @@ var SHELL = (function () {
 
   function refresh() { EXPLORERS.refreshAll(); }
   function dialog(t, m, o) { return APPS.dialog(t, m, o); }
+  dialog.warning = function (t, m, o) { return APPS.dialog.warning(t, m, o); };
+  dialog.error = function (t, m, o) { return APPS.dialog.error(t, m, o); };
+  dialog.quiet = function (t, m, o) { return APPS.dialog.quiet(t, m, o); };
   function esc(s) {
     return String(s).replace(/[&<>"]/g, function (c) {
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c];
@@ -577,7 +580,7 @@ var SHELL = (function () {
 
   function properties(node, path) {
     var where = FS.parentPath(path);
-    dialog(node.name + ' Properties',
+    dialog.quiet(node.name + ' Properties',
            'Type: ' + FS.typeOf(node) +
            '\nLocation: ' + (where || 'My Computer') +
            (node.type === 'file' ? '\nSize: ' + (node.size || 0) + ' KB' : '') +
@@ -590,7 +593,7 @@ var SHELL = (function () {
   /* a CD drive with nothing in it, which is what the real shell says when asked to open
      one */
   function notReady(key, retry) {
-    dialog(key + '\\', key + '\\ is not accessible.' + '\n\n' + 'The device is not ready.',
+    dialog.error(key + '\\', key + '\\ is not accessible.' + '\n\n' + 'The device is not ready.',
            { buttons: ['Retry', 'Cancel'], onPick: function (a) {
              if (a === 'Retry' && retry) retry();
            } });
@@ -612,7 +615,7 @@ var SHELL = (function () {
   function format(key) {
     var drive = FS.resolve(key);
     if (FS.driveKind(key) === 'fixed') {
-      dialog('Format ' + drive.name, 'Citrouille cannot format this drive. Quit any disk utilities ' +
+      dialog.error('Format ' + drive.name, 'Citrouille cannot format this drive. Quit any disk utilities ' +
              'or other programs that are using this drive, and make sure that no window is ' +
              'displaying the contents of the drive. Then try formatting again.', { width: 400 });
       return;
@@ -635,7 +638,7 @@ var SHELL = (function () {
       d.appendChild(g);
       var spacer = document.createElement('div'); spacer.className = 'sh-grow'; d.appendChild(spacer);
       var start = button('Start', function () {
-        dialog('Format ' + drive.name, 'WARNING: Formatting will erase ALL data on this disk.' +
+        dialog.warning('Format ' + drive.name, 'WARNING: Formatting will erase ALL data on this disk.' +
                '\n' + 'To format the disk, click OK. To quit, click CANCEL.',
                { buttons: ['OK', 'Cancel'], onPick: function (a) {
                  if (a !== 'OK') return;
@@ -722,7 +725,7 @@ var SHELL = (function () {
                '\\' + app.exe;
     }
     if (!FS.resolve(target)) {
-      dialog('Problem with Shortcut', 'The item "' + nameOf(target) + '" that this shortcut refers ' +
+      dialog.error('Problem with Shortcut', 'The item "' + nameOf(target) + '" that this shortcut refers ' +
              'to has been changed or moved, so this shortcut will no longer work properly.');
       return;
     }
@@ -741,7 +744,7 @@ var SHELL = (function () {
       f.classList.add('sh-grow');
       function go() {
         if (f.value !== node.name && !FS.rename(path, f.value)) {
-          dialog('Rename', 'Cannot rename "' + node.name + '": a file with that name already exists, ' +
+          dialog.error('Rename', 'Cannot rename "' + node.name + '": a file with that name already exists, ' +
                  'or the name contains a character that is not allowed.');
           return;
         }
@@ -815,7 +818,7 @@ var SHELL = (function () {
           d.appendChild(btnRow(button('< Back', null), button('Next >', function () {
             var t = resolveTarget(f.value);
             if (!t) {
-              dialog('Create Shortcut', 'The file ' + f.value + ' cannot be found.' + '\n' +
+              dialog.error('Create Shortcut', 'The file ' + f.value + ' cannot be found.' + '\n' +
                      'Check the spelling and try again.');
               return;
             }
@@ -1131,7 +1134,7 @@ var SHELL = (function () {
           { label: 'Task Manager &Help Topics', action: function () { APPS.helpTopics('taskmgr'); } },
           '-',
           { label: '&About Task Manager', action: function () {
-            dialog('About Task Manager', 'Citrouille Task Manager' + '\n' + 'Citrouille Tarte 2000'); } }
+            dialog.quiet('About Task Manager', 'Citrouille Task Manager' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
       onClose: function () { clearInterval(timer); SHELL._tmTick = null; },
@@ -1319,11 +1322,11 @@ var SHELL = (function () {
           var pr = processes()[picked(procs)];
           if (!pr) return;
           if (pr.system) {
-            dialog('Unable to Terminate Process', 'This is a critical system process. Task Manager ' +
+            dialog.error('Unable to Terminate Process', 'This is a critical system process. Task Manager ' +
                    'cannot end this process.');
             return;
           }
-          dialog('Task Manager Warning', 'WARNING: Terminating a process can cause undesired results ' +
+          dialog.warning('Task Manager Warning', 'WARNING: Terminating a process can cause undesired results ' +
                  'including loss of data and system instability. The process will not be given the ' +
                  'chance to save its state or data before it is terminated. Are you sure you want to ' +
                  'terminate the process?', { buttons: ['Yes', 'No'], width: 400, onPick: function (a) {
@@ -1357,7 +1360,7 @@ var SHELL = (function () {
           { label: '&Help Topics', action: function () { APPS.helpTopics('sounds'); } },
           '-',
           { label: '&About Volume Control', action: function () {
-            dialog('About Volume Control', 'Citrouille Volume Control' + '\n' + 'Citrouille Tarte 2000'); } }
+            dialog.quiet('About Volume Control', 'Citrouille Volume Control' + '\n' + 'Citrouille Tarte 2000'); } }
         ] }
       ],
       build: function (body, win) {
@@ -1384,12 +1387,20 @@ var SHELL = (function () {
 
   /* ---------- Sounds and Multimedia Properties ---------- */
 
+  /* the events that have a sound, in alphabetical order within each program, as Windows
+     lists them; the keys are the ones SND plays */
   var EVENTS = [
     { head: 'Citrouille' },
-    { label: 'Start Citrouille', key: 'startup', file: 'Citrouille Start.wav' },
+    { label: 'Asterisk', key: 'asterisk', file: 'chord.wav' },
+    { label: 'Critical Stop', key: 'critical', file: 'chord.wav' },
+    { label: 'Default sound', key: 'beep', file: 'ding.wav' },
+    { label: 'Exclamation', key: 'exclamation', file: 'chord.wav' },
     { label: 'Exit Citrouille', key: 'shutdown', file: 'Citrouille Shutdown.wav' },
+    { label: 'New Mail Notification', key: 'mail', file: 'notify.wav' },
+    { label: 'Start Citrouille', key: 'startup', file: 'Citrouille Start.wav' },
     { head: 'Citrouille Explorer' },
-    { label: 'Empty Recycle Bin', key: 'recycle', file: 'Recycle.wav' }
+    { label: 'Empty Recycle Bin', key: 'recycle', file: 'Recycle.wav' },
+    { label: 'Start Navigation', key: 'navigate', file: 'start.wav' }
   ];
 
   function soundsProperties() {
@@ -1629,7 +1640,7 @@ var SHELL = (function () {
         var browse = button('Browse...', function () {
           APPS.fileDialog({ mode: 'open', path: 'C:\\My Documents\\My Pictures', exts: PICS, kind: 'Pictures',
             onPick: function (n, full) {
-              if (!n || !n.src || n.empty) { dialog('Display Properties', 'This picture cannot be used as wallpaper.'); return; }
+              if (!n || !n.src || n.empty) { dialog.error('Display Properties', 'This picture cannot be used as wallpaper.'); return; }
               pick = { path: full, src: n.src, mode: pick ? pick.mode : 'center' };
               draw(); previewWall(scr, pick);
               mode.style.visibility = '';

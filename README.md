@@ -135,8 +135,16 @@ The shell's own folders work like real ones:
 - `C:\Citrouille\Desktop` is the desktop. A file put there shows up as a desktop icon.
 - `C:\Citrouille\Start Menu`, `Start Menu\Programs` and `Quick Launch` are read the same
   way.
-- The startup, shutdown and recycle sounds are the files in `C:\Citrouille\Media`.
-  Replace one, keeping its name, to change the sound.
+- The event sounds are the files in `C:\Citrouille\Media`. Replace one, keeping its name,
+  to change the sound. Starting up, shutting down and the Recycle Bin have the machine's
+  own; the rest are Windows 2000's, from the winsounds.com pack, and play where Windows
+  2000's default scheme played them: `chord.wav` when a message box opens (information,
+  warning and error alike; a question is silent), `ding.wav` when Alt and a letter, or a
+  letter in an open menu, means nothing, `start.wav` when Explorer or Help goes to a
+  folder or topic, and `notify.wav` for new mail. `chimes`, `tada`, `ringin`, `ringout`
+  and the three `ir_` sounds are on the disk as they were on Windows 2000, played by
+  nothing. `start.wav` and `ir_begin.wav` came compressed as Microsoft ADPCM, which
+  browsers do not play, so they are decoded to plain 16-bit PCM, the same samples.
 - The applications put their own `.exe` files and shortcuts in at boot, next to whatever
   the disk holds. They are not files in `drive\`.
 
@@ -297,9 +305,9 @@ with 16px controls sitting 9px down.
 
 - Paint's tools show the arrow instead of their own pointers, and Taperlettre's page shows
   the arrow instead of the I-beam, because the I-beam is set only on text boxes.
-- Only three sounds exist, the three files in `C:\Citrouille\Media`: starting up, shutting
-  down, and putting something in the Recycle Bin or emptying it. Error messages and every
-  other event are silent.
+- Which file each event used in Windows 2000 is from Windows 98's and NT 4.0's schemes and
+  memory, not a Windows 2000 source. New Mail Notification has a sound but nothing
+  plays it, there being no mail program.
 - Minesweeper uses text for the face and mines rather than sprites.
 - The Start menu's "Citrouille 2000" banner is 14px bold, which has no pixel font yet, so
   it is smoothed.

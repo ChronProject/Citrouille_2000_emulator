@@ -255,7 +255,7 @@ var HELP = (function () {
     if (topic && !T[topic]) topic = null;
     var need = 'C:\\Citrouille\\Help\\' + (FILE_OF[topic] || 'tarte.chm');
     if (!fromFile && !FS.resolve(need)) {
-      APPS.dialog('Citrouille Help', 'Cannot find the file ' + need + '.', { icon: I + 'sm-help16.png' });
+      APPS.dialog.error('Citrouille Help', 'Cannot find the file ' + need + '.', { icon: I + 'sm-help16.png' });
       return null;
     }
     if (win && WM.list.indexOf(win) >= 0) {
@@ -539,6 +539,8 @@ var HELP = (function () {
 
   function show(id, fromHistory) {
     if (!T[id] || !page) return;
+    /* the topic pane is a web page, so going to a topic clicks as Explorer does */
+    SND.play('navigate');
     if (!fromHistory && st.cur && st.cur !== id) { st.back.push(st.cur); st.fwd = []; }
     st.cur = id;
     st.at = 't' + id;

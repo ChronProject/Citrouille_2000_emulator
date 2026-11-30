@@ -393,7 +393,8 @@ var WM = (function () {
     } else if (k === 'Escape' || k === 'F10' || k === 'Tab') {
       disarm();
     } else if (k.length === 1 && !e.ctrlKey) {
-      barLetter(win, k);
+      /* a letter that is no heading's access key gets the default beep */
+      if (!barLetter(win, k)) SND.play('beep');
     }
     return true;
   }
