@@ -126,8 +126,16 @@ They have to be embedded: browsers refuse to fetch fonts over `file://`.
 Things worth knowing if you touch this:
 
 - Use `font-size:11px` only. Any other size puts the outlines off the pixel grid.
-- Keep every `line-height` **even**. The font's content box is 12px, so an odd line-height
-  gives a half-pixel of leading and the baseline lands off-grid.
+- Keep every `line-height` **even**. The font's content box is 14px (ascent 12, descent 2),
+  so an odd line-height gives a half-pixel of leading and the baseline lands off-grid. Make
+  heights and paddings add up to whole pixels around the 14px line: a 21px button is 3px +
+  14px + 4px, a 19px field 2px + 14px + 3px.
+- Anything centred in an odd amount of room (`text-align:center`, `margin:auto`, flex or
+  grid centring) lands on a half pixel and blurs. Windows centres with whole numbers and
+  puts the odd pixel on the right or below; `win2k.css` does the same with `.pxc` (for an
+  invisible box such as a button label's span) and `.pxm` (for a visible one such as an
+  icon), described under "whole-pixel centring" there. In a row centred on a 21px button
+  or a 19px field, a 14px label gets a 15px box.
 - Advances come from `GetCharABCWidths`, not `MeasureText`, which pads every string.
 - Side bearings do **not** come from `GetCharABCWidths`. It reports `abcA = -1` for most
   Tahoma glyphs, but that is an overhang allowance, not where ink starts: measured, every
@@ -144,16 +152,34 @@ between, because a fractional scale resamples the sprites and the type. Right-cl
 black space around the screen to switch to stretch-to-fit; the choice is remembered. The
 setting belongs to the page, not the machine, so it is not in any of the machine's menus.
 
-Two traps, both of which produced soft, bumpy sprite edges at 2x before they were fixed:
+Three traps, all of which produced soft or bumpy edges before they were fixed:
 
-- Scale with `zoom`, not `transform`. A transform hands the compositor a texture to
-  stretch, and a real GPU filters it rather than point-sampling. Software rendering does
-  not, so this is invisible in a headless screenshot and obvious on an actual screen.
+- Scale with `zoom`, not `transform`. A transform makes the browser either draw every box
+  and letter again at the new size, each smoothed on its own, or (on a `will-change`
+  layer) stretch the layer's texture with smoothing, on the GPU and in software alike.
   `zoom` re-lays-out at the target size so everything rasterizes natively.
 - What has to land on whole pixels is **device** pixels, not CSS pixels. On a display
   running at 125% or 150%, `devicePixelRatio` is not 1, so an integer CSS scale is still a
   fractional device scale. `fit()` picks the integer device scale first and works back to
   the CSS zoom that produces it.
+- The screen is centred in the window, and an odd number of spare device pixels would put
+  all of it on a half pixel. `fit()` takes the odd pixel off the stage's right or bottom.
+
+Stretch-to-fit works like an emulator: the screen is drawn at 800x600 and that picture is
+enlarged pixel by pixel (nearest neighbour), so each pixel comes out one or two device
+pixels wide, unevenly, but nothing is smoothed. No CSS scaling can do that, because the
+browser ignores `image-rendering` on page layers. It uses the HTML-in-Canvas API instead
+(`drawElementImage` and the canvas `paint` event, present in Edge 158): the screen sits
+inside a canvas as a drawable child, still laid out and clickable, the canvas copies it
+into its 800x600 bitmap whenever it changes, and the canvas is shown at the stretched size
+with `image-rendering:pixelated`. Two limits:
+
+- It needs the page served over http(s), such as GitHub Pages or any local server.
+  Opened straight from disk, the browser treats every picture as another site's and
+  leaves it out of the copy, so there, and in browsers without the API, stretch-to-fit
+  falls back to scaling with a transform, which is smoothed.
+- Switching the setting moves the screen in or out of the canvas, which resets the scroll
+  positions of anything scrolled inside it.
 
 ## Assets
 
@@ -178,7 +204,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/check.png`, `check-dis.png`, `radio.png`, `radio-on.png` | the check mark and option button faces, drawn pixel by pixel so no browser control shows inside the machine |
 | `assets/icons/calc16.png`, `calc32.png`, `cmd16.png`, `cmd32.png`, `paint16.png`, `paint32.png`, `taper16.png`, `taper32.png`, `file-doc16.png`, `file-doc32.png`, `printer16.png` | copied unchanged from the same Windows 98 icon pack (`calculator-1` and `-0`, `console_prompt-1` and `-0`, `paint_old-1` and `-0`, `write_wordpad-0` and `-1`, `write_file-0` and `-1`, `printer-4`) |
 | `assets/icons/control16.png`, `control32.png`, `display16.png`, `display32.png`, `timedate16.png`, `timedate32.png`, `fonts16.png`, `fonts32.png`, `mmsys16.png`, `mmsys32.png`, `help-book16.png`, `help-page16.png`, `file-chm16.png`, `file-chm32.png` | copied unchanged from the same pack (`directory_control_panel-1` and `-2`, `display_properties-0` and `-2`, `time_and_date-1` and `-0`, `directory_fonts-2` and `-1`, `loudspeaker_rays-1` and `-0`, `help_book_small-1`, `help_sheet-1`, `help_sheet-1` and `-0`) |
-| `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons and the glyphs on Taperlettre's toolbar and format bar, drawn pixel by pixel by `tools/build-glyphs.ps1` |
+| `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons, the glyphs on Taperlettre's toolbar and format bar, and Help's Hide, Show and Options buttons (`hp-*.png`), drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 

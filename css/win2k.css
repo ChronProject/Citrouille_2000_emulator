@@ -11,6 +11,15 @@
   --title-inactive:#6080B4;
   --check:repeating-conic-gradient(#fff 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
   --sel:#0A246A;
+  /* The sunken edge of a pane that scrolls, as a border-image (use with a 2px transparent
+     border). Drawn with inset box-shadows like the other bevels, the edge would be the
+     pane's own background, so its content and scrollbars would paint over it and scroll
+     across it; as a real border the content is clipped inside it, the way a Windows
+     client edge is. The 5x5 picture holds the four colours of the edge, with its corners
+     where the box-shadow bevels put them; the 1px middle of each side is stretched. */
+  --sunken-edge:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAANElEQVR42mNsaGj4z4AGWBgYGBgOHDiAKQiVYLxy4cR/bX1zBiaY4JULJ/5jqNTWN4drBwBamA8IFL1YAgAAAABJRU5ErkJggg==) 2;
+  /* the same for a 1px edge, dark above and left, white below and right (border:1px) */
+  --thin-sunken-edge:url(data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAMAAAADCAYAAABWKLW/AAAAHElEQVR42mN0cHD4zwADMM7/////M8EYDAwMDAC+lwt62wWIagAAAABJRU5ErkJggg==) 1;
   --ui:"Citrouille UI",Tahoma,"DejaVu Sans",Verdana,sans-serif;
   --caption:"Citrouille Caption","Microsoft Sans Serif",Tahoma,sans-serif;
 }
@@ -32,6 +41,14 @@ html,body{
   display:flex;
   align-items:center;
   justify-content:center;
+}
+
+/* the canvas the screen is copied into in stretch-to-fit (see fit() in main.js); its
+   800x600 picture is enlarged pixel by pixel */
+#stretchcanvas{
+  display:block;
+  flex:none;
+  image-rendering:pixelated;
 }
 
 #screen{
@@ -107,17 +124,16 @@ html,body{
   text-align:center;
   cursor:default;
 }
+/* the picture and the label are centred on whole pixels by the rule under "whole-pixel
+   centring" below */
 .dicon .art{
   height:34px;
   display:flex;
   align-items:flex-end;
-  justify-content:center;
 }
-.dicon .art img{display:block}
 /* labels always sit on a solid plate, not a shadow: #3B6FA5 normally, selection blue
    when the icon is picked */
 .dicon .cap{
-  display:inline-block;
   max-width:73px;
   margin-top:1px;
   padding:1px 2px;
@@ -287,11 +303,15 @@ html,body{
 
 /* ---------- controls ---------- */
 
+/* The label's 14px line sits 3px down a 21px button, with the odd pixel below it, which is
+   where Windows' whole-number centring puts it. Padding that leaves the line an odd 15px
+   would centre it on a half pixel and blur it. */
 button.w2k{
   background:var(--face);
   border:0;
   font:inherit;
-  padding:3px 10px;
+  line-height:14px;
+  padding:3px 10px 4px;
   min-width:70px;
   min-height:21px;
   box-shadow:
@@ -323,6 +343,45 @@ input.w2k,select.w2k{
 }
 input.w2k:focus{outline:0}
 
+/* ---------- whole-pixel centring ---------- */
+
+/* text-align:center, margin:auto and the flex and grid centring all split an odd amount of
+   spare room into two halves, which puts the content on a half pixel: the type blurs and a
+   1px edge smears over two rows. Windows centres with whole numbers and leaves the odd
+   pixel on the right. Two ways of doing the same here:
+
+   An invisible box, such as the span round a button's label, widens itself by the odd
+   pixel, so the room left either side of it is an even number and halves exactly. The
+   text inside it starts at its left edge. The plain fit-content width comes first for
+   browsers without calc-size(). */
+button.w2k > span,
+.pxc{
+  display:block;
+  width:fit-content;
+  width:calc-size(fit-content,size + mod(100% - size,2px));
+  margin-left:auto;
+  margin-right:auto;
+  text-align:left;
+}
+/* A box that is seen, such as an icon or a label on a coloured plate, keeps its own width
+   and is placed instead: its left edge goes to the middle of the room, rounded down to a
+   whole pixel, then it moves back by half its own width, rounded to a whole pixel. Plain
+   50% values come first for browsers without round(). Its width is its content's, not
+   fit-content, which would only count the half of the room right of the margin and wrap
+   the text there; a box that must wrap sets its own max-width. */
+.pxm,
+.dicon .art img,
+.dicon .cap,
+.ex-list.large .ex-item img,
+.ex-list.large .ex-item span{
+  display:block;
+  width:max-content;
+  margin-left:50%;
+  margin-left:round(down,50%,1px);
+  translate:-50% 0;
+  translate:round(up,-50%,1px) 0;
+}
+
 .statusbar{
   flex:0 0 20px;
   display:flex;
@@ -344,6 +403,12 @@ input.w2k:focus{outline:0}
 
 /* ---------- classic scrollbars ---------- */
 
+/* Every part is drawn on whole pixels. The track is the 1px checker of white and the face
+   colour. The arrows are the 7x4 (or 4x7) black triangles of the real ones, built from 1px
+   rows so nothing is smoothed at any scale, and placed the way Windows centres them, with
+   the odd pixel of room after the arrow: 4px in and 6px down for up and down, 6px in and
+   4px down for left and right. A pressed button goes flat and its arrow moves a pixel down
+   and to the right. */
 *::-webkit-scrollbar{width:16px;height:16px}
 *::-webkit-scrollbar-corner{background:var(--face)}
 *::-webkit-scrollbar-track{
@@ -359,28 +424,31 @@ input.w2k:focus{outline:0}
 }
 *::-webkit-scrollbar-button:single-button{
   display:block;
-  background:var(--face) center/7px 4px no-repeat;
+  width:16px;height:16px;
+  background:var(--face) no-repeat 4px 6px;
   box-shadow:
     inset -1px -1px 0 var(--dark),
     inset  1px  1px 0 var(--hilite),
     inset -2px -2px 0 var(--shadow),
     inset  2px  2px 0 var(--face);
 }
+*::-webkit-scrollbar-button:single-button:horizontal{background-position:6px 4px}
+*::-webkit-scrollbar-button:single-button:active{
+  background-position:5px 7px;
+  box-shadow:inset 0 0 0 1px var(--shadow);
+}
+*::-webkit-scrollbar-button:single-button:horizontal:active{background-position:7px 5px}
 *::-webkit-scrollbar-button:single-button:vertical:decrement{
-  height:16px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M3 0 0 4h7z' fill='%23000'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v1H3zM2 1h3v1H2zM1 2h5v1H1zM0 3h7v1H0z'/%3E%3C/svg%3E");
 }
 *::-webkit-scrollbar-button:single-button:vertical:increment{
-  height:16px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4'%3E%3Cpath d='M0 0h7L3.5 4z' fill='%23000'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E");
 }
 *::-webkit-scrollbar-button:single-button:horizontal:decrement{
-  width:16px;background-size:4px 7px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0v7L0 3.5z' fill='%23000'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v7H3zM2 1h1v5H2zM1 2h1v3H1zM0 3h1v1H0z'/%3E%3C/svg%3E");
 }
 *::-webkit-scrollbar-button:single-button:horizontal:increment{
-  width:16px;background-size:4px 7px;
-  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0v7l4-3.5z' fill='%23000'/%3E%3C/svg%3E");
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'/%3E%3C/svg%3E");
 }
 
 /* ---------- taskbar ---------- */
@@ -580,6 +648,10 @@ input.w2k:focus{outline:0}
   font-weight:bold;
   line-height:21px;
   padding:6px 0;
+  /* 14px type has fractional advances, so the run's length is rounded up to a whole
+     pixel; otherwise the band's top edge, and the centre it is turned about, land between
+     pixels and the turn shifts every pixel of it by that fraction */
+  height:calc-size(max-content,round(up,size,1px));
 }
 #startbanner b{color:#FF7921}
 #startitems{flex:1 1 auto;padding:2px 0}
@@ -696,7 +768,9 @@ input.w2k:focus{outline:0}
   margin-top:-3px;
   width:4px;height:7px;
   background:#000;
-  clip-path:polygon(0 0,100% 50%,0 100%);
+  /* the 4x7 triangle cut in whole-pixel steps, so no edge is smoothed */
+  clip-path:polygon(0 0,1px 0,1px 1px,2px 1px,2px 2px,3px 2px,3px 3px,4px 3px,4px 4px,3px 4px,
+                    3px 5px,2px 5px,2px 6px,1px 6px,1px 7px,0 7px);
 }
 .mitem.has-sub:hover::after,.mitem.has-sub.open::after{background:#fff}
 /* the mark on the entry that is currently in force, such as the chosen view */
@@ -719,10 +793,13 @@ input.w2k:focus{outline:0}
 /* ---------- form controls ---------- */
 
 /* Check boxes and option buttons in the classic faces, sprites drawn pixel by pixel, so
-   no browser control ever shows inside the machine. */
+   no browser control ever shows inside the machine.
+   Windows draws the 13px box one pixel below the top of the line of text beside it, and
+   the 12px option button a pixel down too. A margin above (and below the option button)
+   makes each of them as tall as that 14px line, so centring them on it is whole pixels. */
 #screen input[type=checkbox]{
   -webkit-appearance:none;appearance:none;
-  flex:0 0 13px;width:13px;height:13px;margin:0;vertical-align:-3px;background:#fff;
+  flex:0 0 13px;width:13px;height:13px;margin:1px 0 0;vertical-align:-3px;background:#fff;
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face);
 }
@@ -731,22 +808,30 @@ input.w2k:focus{outline:0}
 #screen input[type=checkbox]:disabled:checked{background-image:url(../assets/ui/check-dis.png)}
 #screen input[type=radio]{
   -webkit-appearance:none;appearance:none;
-  flex:0 0 12px;width:12px;height:12px;margin:0;vertical-align:-2px;
+  flex:0 0 12px;width:12px;height:12px;margin:1px 0;vertical-align:-3px;
   background:url(../assets/ui/radio.png) no-repeat;
 }
 #screen input[type=radio]:checked{background-image:url(../assets/ui/radio-on.png)}
 #screen input[type=checkbox]:focus,#screen input[type=radio]:focus{outline:none}
 
-/* the white sunken field every text box and list uses */
-.w2k-field{height:19px;padding:0 4px;background:#fff;border:0;outline:0;font:inherit;color:#000;
+/* the white sunken field every text box and list uses; its 14px line sits 2px down the
+   19px field, inside the 2px edge, with the odd pixel below */
+.w2k-field{height:19px;padding:2px 4px 3px;line-height:14px;background:#fff;border:0;outline:0;font:inherit;color:#000;
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
 .w2k-field[readonly]{background:var(--face)}
+/* a text box of several lines scrolls, so its edge is a border (see --sunken-edge) */
+textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);box-shadow:none}
 
 /* the panels the shell's own dialogs are laid out with */
 .sh-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;padding:8px;
   background:var(--face)}
 .sh-row{display:flex;align-items:center;gap:6px}
+/* Everything in a row is centred on the tallest thing in it, and buttons (21px) and fields
+   (19px) are odd while a line of text (14px) is even, so a label beside one of them would
+   sit on a half pixel. Beside them a label is given a 15px box with its text at the top,
+   which puts the text at the same height as the text inside the field or button. */
+.sh-row:has(> button.w2k,> .w2k-field,> .sh-combo,> input.w2k) > .sh-text{padding-bottom:1px}
 .sh-grow{flex:1 1 auto;min-width:0}
 .sh-btns{display:flex;justify-content:flex-end;gap:6px}
 .sh-btns button{min-width:75px}
@@ -754,9 +839,8 @@ input.w2k:focus{outline:0}
 .sh-group{border:1px solid var(--shadow);box-shadow:1px 1px 0 var(--hilite),inset 1px 1px 0 var(--hilite);
   padding:4px 8px 8px;display:flex;flex-direction:column;gap:6px}
 .sh-group legend{padding:0 2px}
-.sh-list{background:#fff;overflow:auto;padding:1px;
-  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
-             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+/* a list's rows start right inside its sunken edge, which is a border (see --sunken-edge) */
+.sh-list{background:#fff;overflow:auto;padding:0;border:2px solid transparent;border-image:var(--sunken-edge)}
 .sh-opt{display:flex;align-items:center;gap:4px;padding:1px 3px;white-space:nowrap;line-height:14px;
   cursor:default}
 .sh-opt img{flex:0 0 auto}
@@ -796,12 +880,17 @@ input.w2k:focus{outline:0}
 .sh-combo{height:19px;display:flex;align-items:center;padding:0 2px 0 4px;background:#fff;min-width:0;
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
-.sh-combo span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+/* the choice is a 15px box, so it centres on a whole pixel in the 19px field and its text
+   lands 2px down, where a text box puts its own */
+.sh-combo span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;line-height:14px;padding-bottom:1px}
 .sh-combo .sh-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;
   background:var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat 4px 5px;
   box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),
              inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
-.sh-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000}
+/* The list shows at most eight 16px rows, whole ones, inside its 1px frame, and scrolls
+   the rest with the classic scroll bar, as a Windows 2000 drop-down list does. */
+.sh-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000;
+  max-height:calc(8 * 16px + 2px);overflow-y:auto;overflow-x:hidden}
 .sh-popopt{padding:1px 3px;white-space:nowrap;overflow:hidden;line-height:14px;cursor:default}
 .sh-popopt.sel{background:var(--sel);color:#fff}
 .sh-title{font-weight:bold}
@@ -814,11 +903,16 @@ input.w2k:focus{outline:0}
 .se-res{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:#fff;
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face);padding:2px}
-.se-res .se-list{flex:1 1 auto;box-shadow:none;padding:0}
+.se-res .se-list{flex:1 1 auto;border:0;padding:0}
 .se-wrap + .statusbar{position:absolute;left:0;right:0;bottom:0}
 
 /* Task Manager's meters */
 .tm-meter{flex:0 0 56px;height:60px}
+/* The three totals boxes share their row. Thirds of a width that does not divide by three
+   are fractions, so the first two take the whole pixels below a third and the last takes
+   what is left. */
+.tm-nums > .sh-group{flex:1 1 0}
+.tm-nums > .sh-group:not(:last-child){flex:0 0 round(down,(100% - 12px) / 3,1px)}
 .sh-lcd canvas{display:block;image-rendering:pixelated}
 
 /* the month Date/Time Properties picks the day from */
@@ -852,9 +946,10 @@ input.w2k:focus{outline:0}
 .tr-head{height:20px;display:flex;align-items:center;justify-content:space-between;padding:0 2px 0 4px}
 .tr-head button{width:16px;height:14px;border:0;background:var(--face) url(../assets/ui/btn-close.png) no-repeat center;
   cursor:default}
-.tr-list{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;padding:2px 0;
-  box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
-             inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
+/* the rows start inside the sunken edge, a border (see --sunken-edge), and the whole tree
+   is indented a little from it, as the Folders bar's Desktop is */
+.tr-list{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;padding:0 0 0 3px;
+  border:2px solid transparent;border-image:var(--sunken-edge)}
 .tr-row{display:flex;align-items:center;height:18px;white-space:nowrap;cursor:default}
 .tr-cell{flex:0 0 19px;align-self:stretch;position:relative}
 .tr-cell.v::before,.tr-cell.t::before,.tr-cell.l::before{content:"";position:absolute;left:9px;width:1px;
@@ -927,21 +1022,24 @@ input.w2k:focus{outline:0}
   border:0;padding:0;margin:0;
   background-color:transparent;
   background-repeat:no-repeat;
-  background-position:center center;
+  /* the 4x7 arrow in the 11x14 button, with the odd pixel of room after it */
+  background-position:3px 3px;
   cursor:default;
   font:inherit;
   color:#fff;
   line-height:14px;
   text-align:center;
 }
-.cal-prev{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M4 0v7L0 3.5z' fill='%23fff'/%3E%3C/svg%3E")}
-.cal-next{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7'%3E%3Cpath d='M0 0v7l4-3.5z' fill='%23fff'/%3E%3C/svg%3E")}
+.cal-prev{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v7H3zM2 1h1v5H2zM1 2h1v3H1zM0 3h1v1H0z' fill='%23fff'/%3E%3C/svg%3E")}
+.cal-next{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z' fill='%23fff'/%3E%3C/svg%3E")}
 .cal-body{background:#fff;padding:1px 2px 2px}
 .cal-row{display:flex}
+/* the cell is 13px but its line keeps the font's own 14px, so no half pixel of leading
+   is added above the number; the spare pixel hangs off the bottom */
 .cal-cell{
   width:17px;
   height:13px;
-  line-height:13px;
+  line-height:14px;
   text-align:center;
   box-sizing:border-box;
 }

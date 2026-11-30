@@ -6,7 +6,7 @@
 
 var HELP = (function () {
 
-  var I = 'assets/icons/', UI = 'assets/ui/';
+  var I = 'assets/icons/', UI = 'assets/ui/', GL = 'assets/ui/glyphs/';
 
   /* ---------- the topics ---------- */
 
@@ -277,8 +277,10 @@ var HELP = (function () {
   function tbButton(host, label, glyph, fn) {
     var bt = document.createElement('button');
     bt.className = 'hp-tb';
-    if (glyph) { var im = document.createElement('img'); im.src = glyph; im.alt = ''; bt.appendChild(im); }
-    var sp = document.createElement('span'); sp.textContent = label; bt.appendChild(sp);
+    /* the picture and the label are centred on whole pixels (see .pxm and .pxc in
+       win2k.css), so a button of odd width does not blur them */
+    if (glyph) { var im = document.createElement('img'); im.className = 'pxm'; im.src = glyph; im.alt = ''; bt.appendChild(im); }
+    var sp = document.createElement('span'); sp.className = 'pxc'; sp.textContent = label; bt.appendChild(sp);
     bt.onmousedown = function (e) { e.preventDefault(); };
     bt.onclick = fn;
     host.appendChild(bt);
@@ -295,10 +297,10 @@ var HELP = (function () {
     var bar = document.createElement('div');
     bar.className = 'hp-bar';
     wrap.appendChild(bar);
-    hideBtn = tbButton(bar, 'Hide', null, toggleTabs);
+    hideBtn = tbButton(bar, 'Hide', GL + 'hp-hide.png', toggleTabs);
     backBtn = tbButton(bar, 'Back', UI + 'tb-back.png', back);
     fwdBtn = tbButton(bar, 'Forward', UI + 'tb-fwd.png', forward);
-    var opt = tbButton(bar, 'Options', null, function () {
+    var opt = tbButton(bar, 'Options', GL + 'hp-options.png', function () {
       var r = opt.getBoundingClientRect(), sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
       Menu.show(Math.round((r.left - sr.left) / k), Math.round((r.bottom - sr.top) / k), [
         { label: st.hidden ? 'Show Tabs' : 'Hide Tabs', action: toggleTabs },
@@ -464,18 +466,21 @@ var HELP = (function () {
     st.hidden = !st.hidden;
     left.style.display = st.hidden ? 'none' : '';
     hideBtn.querySelector('span').textContent = st.hidden ? 'Show' : 'Hide';
+    hideBtn.querySelector('img').src = GL + (st.hidden ? 'hp-show.png' : 'hp-hide.png');
   }
 
   function injectCss() {
     if (document.getElementById('help-css')) return;
     var s = document.createElement('style');
     s.id = 'help-css';
-    var sunken = 'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8;';
     s.textContent =
       '.hp-wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:#D4D0C8}' +
-      '.hp-bar{flex:0 0 38px;display:flex;align-items:stretch;gap:2px;padding:2px 4px;border-bottom:1px solid #808080;box-shadow:0 1px 0 #fff}' +
-      '.hp-tb{min-width:50px;border:0;padding:2px 6px 0;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:2px;cursor:default}' +
-      '.hp-tb img{width:16px;height:16px}' +
+      /* A button is its 16px picture over a 14px line of the system font, so every width
+         and height is whole pixels. Without font:inherit a button takes the browser's own
+         font, whose fractional letter widths make the labels and the buttons fractional. */
+      '.hp-bar{flex:0 0 40px;display:flex;align-items:stretch;gap:2px;padding:2px 4px;border-bottom:1px solid #808080;box-shadow:0 1px 0 #fff}' +
+      '.hp-tb{min-width:50px;border:0;padding:2px 6px 1px;font:inherit;line-height:14px;color:#000;background:transparent;display:flex;flex-direction:column;align-items:stretch;justify-content:flex-end;gap:2px;cursor:default}' +
+      '.hp-tb img{flex:0 0 16px;width:16px;height:16px}' +
       '.hp-tb:hover{box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080}' +
       '.hp-tb:active{box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff}' +
       '.hp-tb:disabled{color:#808080;box-shadow:none}' +
@@ -483,12 +488,14 @@ var HELP = (function () {
       '.hp-left{flex:0 0 196px;width:196px;min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}' +
       '.hp-left .sh-page{flex:1 1 auto;min-height:0;min-width:0}' +
       '.hp-list{overflow-x:hidden}' +
-      '.hp-box{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;padding:2px;' + sunken + '}' +
+      /* the panes that scroll draw their sunken edge as a border (win2k.css's
+         --sunken-edge), so what scrolls is clipped inside it */
+      '.hp-box{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;padding:0;border:2px solid transparent;border-image:var(--sunken-edge)}' +
       '.hp-trow,.hp-irow{display:flex;align-items:center;gap:4px;height:18px;white-space:nowrap;cursor:default}' +
       '.hp-trow img{flex:0 0 16px}' +
       '.hp-trow.sel span,.hp-irow.sel span{background:#0A246A;color:#fff}' +
       '.hp-trow span,.hp-irow span{padding:0 2px}' +
-      '.hp-page{flex:1 1 auto;min-width:0;overflow:auto;background:#fff;padding:8px 14px;line-height:16px;' + sunken + '}' +
+      '.hp-page{flex:1 1 auto;min-width:0;overflow:auto;background:#fff;padding:6px 12px;line-height:16px;border:2px solid transparent;border-image:var(--sunken-edge)}' +
       '.hp-page h1{font-size:inherit;font-weight:bold;margin:0 0 10px;padding-bottom:6px;border-bottom:1px solid #C0C0C0}' +
       '.hp-page p{margin:0 0 8px}' +
       '.hp-page ol,.hp-page ul{margin:0 0 8px;padding-left:22px}' +
