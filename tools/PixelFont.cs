@@ -66,6 +66,22 @@ public class PixelFont
                         0x0153, 0x017E, 0x0178,
                         0x2190, 0x2192, 0x25B2, 0x25BC, 0x25C4, 0x25BA };
         foreach (int c in extra) chars.Add(c);
+        BuildChars(fontName, pixelSize, bold, chars, 0, outPath, familyName);
+    }
+
+    // The GDI charset the face is asked for: ANSI_CHARSET (0) for the Western fonts. A
+    // Japanese face is asked for with SHIFTJIS_CHARSET (128), or GDI substitutes another.
+    static int GdiCharSet = 0;
+
+    // The same build over a chosen list of characters, for the extra faces made by
+    // tools/build-script-fonts.ps1: runes, Japanese, and currency signs the Tahoma set
+    // lacks. Characters past U+FFFF get a format 12 cmap beside the format 4 one.
+    public static void BuildChars(string fontName, int pixelSize, bool bold, List<int> chars, int charset,
+                                  string outPath, string familyName)
+    {
+        DESIGN_PPEM = pixelSize;
+        UPEM = pixelSize * PX;
+        GdiCharSet = charset;
         chars = new List<int>(new SortedSet<int>(chars));   // no duplicates
 
         chars.Sort();
@@ -190,7 +206,7 @@ public class PixelFont
         var lf = new LOGFONT();
         font.ToLogFont(lf);
         lf.lfQuality = 3;                       // NONANTIALIASED_QUALITY
-        lf.lfCharSet = 0;                       // ANSI_CHARSET
+        lf.lfCharSet = (byte)GdiCharSet;        // ANSI_CHARSET unless BuildChars asks otherwise
         return CreateFontIndirectW(lf);
     }
 
@@ -363,10 +379,12 @@ public class PixelFont
         // ----- cmap format 4 -----
         var segs = new List<int[]>();
         int i2 = 0;
-        while (i2 < glyphs.Count)
+        int bmp = 0;
+        while (bmp < glyphs.Count && glyphs[bmp].Code <= 0xFFFF) bmp++;
+        while (i2 < bmp)
         {
             int start = glyphs[i2].Code, j = i2;
-            while (j + 1 < glyphs.Count && glyphs[j + 1].Code == glyphs[j].Code + 1) j++;
+            while (j + 1 < bmp && glyphs[j + 1].Code == glyphs[j].Code + 1) j++;
             segs.Add(new int[] { start, glyphs[j].Code, i2 + 1 });
             i2 = j + 1;
         }
@@ -396,10 +414,33 @@ public class PixelFont
         }
         foreach (var s in segs) sub.U16(0);               // idRangeOffset
 
+        // format 12 maps every character, those past U+FFFF included. It is written only
+        // when there are some, so the UI fonts come out exactly as they always have.
+        BE sub12 = null;
+        if (bmp < glyphs.Count)
+        {
+            var groups = new List<int[]>();
+            int g0 = 0;
+            while (g0 < glyphs.Count)
+            {
+                int j = g0;
+                while (j + 1 < glyphs.Count && glyphs[j + 1].Code == glyphs[j].Code + 1) j++;
+                groups.Add(new int[] { glyphs[g0].Code, glyphs[j].Code, g0 + 1 });
+                g0 = j + 1;
+            }
+            sub12 = new BE();
+            sub12.U16(12); sub12.U16(0); sub12.U32(16 + 12 * groups.Count); sub12.U32(0);
+            sub12.U32(groups.Count);
+            foreach (var gr in groups) { sub12.U32(gr[0]); sub12.U32(gr[1]); sub12.U32(gr[2]); }
+        }
+
         var cmap = new BE();
-        cmap.U16(0); cmap.U16(1);
-        cmap.U16(3); cmap.U16(1); cmap.U32(12);
+        cmap.U16(0); cmap.U16(sub12 == null ? 1 : 2);
+        int subAt = 4 + 8 * (sub12 == null ? 1 : 2);
+        cmap.U16(3); cmap.U16(1); cmap.U32(subAt);
+        if (sub12 != null) { cmap.U16(3); cmap.U16(10); cmap.U32(subAt + sub.A.Length); }
         cmap.M.Write(sub.A, 0, sub.A.Length);
+        if (sub12 != null) cmap.M.Write(sub12.A, 0, sub12.A.Length);
 
         // ----- head -----
         var head = new BE();

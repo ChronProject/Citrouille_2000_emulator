@@ -1,0 +1,155 @@
+/* Citrouille Tarte 2000 - the Control Panel applets in js/cpanel.js, js/cpanel2.js and
+   js/regional.js. The same rules as win2k.css: 11px type on 14px lines, heights that
+   add up to whole pixels round them, sunken edges as 2px borders where a box scrolls. */
+
+/* a picture beside its paragraph, and the columns the sheets stack controls in */
+.cp-lead{display:flex;align-items:flex-start;gap:10px}
+.cp-lead > img{flex:0 0 auto}
+.cp-lead > .sh-text{flex:1 1 auto;min-width:0}
+.cp-col{display:flex;flex-direction:column;gap:6px;min-width:0}
+.cp-two{display:flex;gap:8px;align-items:stretch}
+.cp-two > *{flex:1 1 0;min-width:0}
+
+/* a number box and its up and down arrows, 19px high like the box */
+.cp-spin{display:inline-flex;flex:0 0 auto}
+.cp-arrows{display:flex;flex-direction:column;width:16px;height:19px}
+.cp-arrows button{flex:0 0 auto;width:16px;border:0;padding:0;background-color:var(--face);background-repeat:no-repeat;
+  box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
+.cp-arrows .cp-up{height:10px;background-position:5px 3px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='3' shape-rendering='crispEdges'%3E%3Cpath d='M2 0h1v1H2zM1 1h3v1H1zM0 2h5v1H0z'/%3E%3C/svg%3E")}
+.cp-arrows .cp-dn{height:9px;background-position:5px 3px;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='5' height='3' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z'/%3E%3C/svg%3E")}
+.cp-arrows button:active{box-shadow:inset 1px 1px 0 var(--shadow),inset -1px -1px 0 var(--shadow)}
+
+/* a list with columns: the heading row inside the same sunken edge as the rows */
+.cp-table{display:flex;flex-direction:column;min-height:0;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge)}
+.cp-table > .sh-list{border:0;flex:1 1 auto;min-height:32px}
+.cp-table > .sh-cols{flex:0 0 18px;overflow:hidden}
+
+/* the read-only samples Regional Options shows its formats in */
+.cp-sample{display:block;width:200px;background:var(--face);white-space:nowrap;overflow:hidden;cursor:default}
+
+/* lists of check boxes and option buttons */
+.cp-comps{flex:1 1 auto;min-height:48px;padding:1px 2px}
+.cp-comps .sh-row{gap:4px;padding:1px 1px;white-space:nowrap}
+.cp-comps .sh-row.sel > span:not(.sh-num){background:var(--sel);color:#fff}
+#screen input[type=checkbox].part:checked{background-color:var(--face)}
+
+/* rows of big icons, as the Security zones, Scanners and Cameras and Print show them */
+.cp-icons{display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;padding:4px;min-height:76px}
+.cp-icon{flex:0 0 75px;display:flex;flex-direction:column;gap:2px;padding:2px 0;cursor:default}
+.cp-icon span{line-height:14px;max-width:73px;white-space:normal;padding:0 1px}
+.cp-icon.sel span{background:var(--sel);color:#fff}
+.cp-zones{display:flex;gap:6px;padding:4px;flex:0 0 76px}
+.cp-zone{flex:0 0 75px;display:flex;flex-direction:column;gap:2px;cursor:default}
+.cp-zone span{line-height:14px;max-width:73px;padding:0 1px}
+.cp-zone.sel span{background:var(--sel);color:#fff}
+.cp-level{display:flex;gap:14px;align-items:flex-start}
+.cp-prsel{min-height:66px;flex:0 0 auto}
+
+/* Internet Options' Advanced settings */
+.cp-adv{flex:1 1 auto;min-height:0;padding:1px 2px}
+.cp-advh{display:flex;align-items:center;gap:4px;height:16px;white-space:nowrap}
+.cp-advi{padding-left:20px;white-space:nowrap}
+
+/* Keyboard's blinking cursor */
+.cp-caret{flex:0 0 1px;width:1px;height:14px;background:#000;margin-right:12px}
+
+/* Mouse: the buttons' picture, the test area and the pointers */
+.cp-mousefig{display:grid;grid-template-columns:1fr 48px 1fr;gap:8px;align-items:center}
+.cp-test{flex:0 0 96px;display:flex;flex-direction:column;gap:4px}
+.cp-toy{height:64px;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge);display:flex;align-items:center}
+.cp-curprev{width:40px;height:40px;margin-left:auto;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge);
+  display:flex;align-items:flex-start;padding:4px}
+.cp-curs{flex:1 1 auto;min-height:0}
+.cp-curs .sh-opt{height:32px;padding:0 3px}
+.cp-curcell{flex:0 0 32px;height:32px;display:flex;align-items:center}
+
+/* System Properties' General tab */
+.cp-sys{display:flex;gap:22px;align-items:flex-start;padding-top:18px}
+.cp-sysmon{flex:0 0 184px}
+.cp-sysmon .dp-screen{background:#008080;display:flex;align-items:center}
+.cp-status{height:64px;padding:2px 4px;white-space:pre-wrap;line-height:14px}
+
+/* Display Properties' Appearance preview: the desktop with sample windows on it */
+.cp-appear{position:relative;flex:0 0 150px;background:#3A6EA5;border:2px solid transparent;border-image:var(--sunken-edge)}
+.cp-aw{position:absolute;background:var(--face);padding:3px;
+  box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
+.cp-aw .titlebar{position:static;height:18px;display:flex;align-items:center;padding:0 2px;color:#fff;font-weight:bold;
+  font-family:var(--caption)}
+.cp-aw.in{left:10px;top:8px;width:240px;height:60px}
+.cp-aw.in .titlebar{background:#808080;color:#D4D0C8}
+.cp-aw.on{left:20px;top:30px;width:250px;height:96px}
+.cp-aw.on .titlebar{background:linear-gradient(to right,#0A246A,#A6CAF0)}
+.cp-aw.box{left:120px;top:72px;width:170px;height:66px}
+.cp-aw.box .titlebar{background:linear-gradient(to right,#0A246A,#A6CAF0)}
+.cp-amenu{display:flex;gap:10px;padding:1px 4px;height:18px;align-items:center}
+.cp-amenu .dis{color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
+.cp-amenu .sel{background:var(--sel);color:#fff;padding:0 4px}
+.cp-atext{background:#fff;margin:0 2px;height:38px;padding:2px 4px;border:2px solid transparent;border-image:var(--sunken-edge)}
+.cp-amsg{padding:4px 6px}
+.cp-aw.box button{position:absolute;right:62px;bottom:6px;min-width:44px}
+.cp-colorbar{height:12px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
+  border:1px solid var(--shadow)}
+.cp-map{flex:1 1 auto;min-height:120px;background:var(--face);border:2px solid transparent;border-image:var(--sunken-edge)}
+
+/* ---------- wizards ---------- */
+
+.cp-wiz{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--face)}
+.cp-wbody{flex:1 1 auto;min-height:0;display:flex;flex-direction:column}
+.cp-wbody.outer{flex-direction:row;background:#fff}
+.cp-wside{flex:0 0 164px;background:#0A246A;padding:16px 0 0 16px}
+.cp-wouter{flex:1 1 auto;min-width:0;padding:16px 16px 8px 14px;display:flex;flex-direction:column;gap:12px}
+.cp-wtitle{font-weight:bold}
+.cp-whead{flex:0 0 58px;background:#fff;display:flex;align-items:flex-start;justify-content:space-between;padding:8px 8px 0 16px}
+.cp-wht{display:flex;flex-direction:column;gap:2px;min-width:0}
+.cp-wsub{padding-left:16px}
+.cp-wsep{flex:0 0 2px;border-top:1px solid var(--shadow);border-bottom:1px solid var(--hilite)}
+.cp-winner{flex:1 1 auto;min-height:0;padding:12px 32px 8px 46px;display:flex;flex-direction:column;gap:8px}
+.cp-wline{flex:0 0 2px;border-top:1px solid var(--shadow);border-bottom:1px solid var(--hilite)}
+.cp-wbtns{flex:0 0 auto;display:flex;justify-content:flex-end;padding:10px 10px 10px}
+.cp-wbtns button:last-child{margin-left:8px}
+.cp-summary{padding:4px 0 4px 10px;tab-size:16}
+.cp-progress{height:18px;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge);padding:1px}
+.cp-progress > div{height:12px;width:0;background:repeating-linear-gradient(to right,var(--sel) 0 8px,transparent 8px 10px)}
+
+/* ---------- Add/Remove Programs ---------- */
+
+.cp-arp{position:absolute;inset:0;display:flex;background:var(--face);padding:6px;gap:6px}
+.cp-arpbar{flex:0 0 94px;background:var(--shadow);display:flex;flex-direction:column;gap:2px;padding:4px 0}
+.cp-arpbtn{display:flex;flex-direction:column;gap:2px;padding:6px 2px;color:#fff;cursor:default}
+.cp-arpbtn.on{background:var(--face);color:#000;margin:0 2px;
+  box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--hilite)}
+.cp-arppane{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:6px}
+.cp-arplist{flex:1 1 auto;min-height:0}
+.cp-arprow{cursor:default}
+.cp-arph{display:flex;align-items:center;gap:6px;padding:2px 6px;height:20px}
+.cp-arpsz{flex:0 0 auto;color:#000}
+.cp-arpn{flex:0 0 60px;text-align:right}
+.cp-arprow.sel{background:#D4D0C8}
+.cp-arpd{padding:2px 6px 6px 28px;display:flex;flex-direction:column;gap:4px}
+.cp-arpsup{color:#0000FF;text-decoration:underline}
+.cp-arpuse{display:flex;justify-content:space-between;padding-right:66px}
+.cp-arpuse span{width:60px;text-align:right}
+.cp-arpsec{padding:8px;display:flex;flex-direction:column;gap:6px;border-bottom:1px solid var(--shadow)}
+
+/* ---------- the consoles and the printer's queue ---------- */
+
+.cp-mmc{position:absolute;inset:0 0 20px 0;display:flex;gap:4px;padding:2px;background:var(--face)}
+.cp-mtree{flex:0 0 190px}
+.cp-mpane{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}
+.cp-mpane > .cp-table{flex:1 1 auto}
+.cp-mempty{padding:8px;white-space:normal}
+.cp-mtext{flex:1 1 auto;padding:8px;white-space:normal}
+.cp-mmc + .statusbar,.cp-queue + .statusbar{position:absolute;left:0;right:0;bottom:0}
+.cp-queue{position:absolute;inset:0 0 20px 0;display:flex;flex-direction:column;padding:0;background:var(--face)}
+.cp-queue > .cp-table{flex:1 1 auto}
+.cp-console{position:absolute;inset:0;width:100%;height:100%;resize:none;border:0;outline:0;background:#000;color:#C0C0C0;
+  font:12px "Citrouille Mono",monospace;line-height:14px;padding:2px 4px;white-space:pre-wrap}
+
+/* ---------- the smaller pieces ---------- */
+
+.cp-comment{height:46px;resize:none;font:inherit;line-height:14px}
+.cp-paper{align-self:center;flex:0 0 104px;width:80px;background:#fff;box-shadow:0 0 0 1px #000,3px 3px 0 1px #808080}
+.cp-adapter{display:flex;align-items:center;gap:6px;height:22px;padding:0 4px;background:#fff;border:2px solid transparent;
+  border-image:var(--sunken-edge)}

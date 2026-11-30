@@ -74,6 +74,8 @@ var SHELL = (function () {
      Entries are in the order the real menus list them, with the default in bold. */
   function itemMenu(ctx) {
     var node = ctx.node, path = ctx.path, k = kindOf(node, path);
+    /* an item of Control Panel's own folders, such as a printer, has its own menu */
+    if (node && node.menu) return clean(node.menu(ctx));
     var out = [];
     function add(it) { out.push(it); }
     function sep() { if (out.length && out[out.length - 1] !== '-') out.push('-'); }
@@ -109,8 +111,7 @@ var SHELL = (function () {
       cmd('E&xplore', function () { explore(''); });
       cmd('S&earch...', function () { search('C:'); });
       cmd('Mana&ge', function () {
-        dialog('Computer Management', 'Computer Management is not installed.',
-               { icon: ICON + 'my-computer16.png' });
+        CPANEL.computerManagement();
       });
       sep();
       cmd('Create &Shortcut', ctx.shortcut);
@@ -583,6 +584,7 @@ var SHELL = (function () {
   /* ---------- Properties, for places that have no Properties of their own ---------- */
 
   function properties(node, path) {
+    if (node && node.app === 'my-computer' && window.CPANEL) { CPANEL.systemProperties(); return; }
     var where = FS.parentPath(path);
     dialog.quiet(node.name + ' Properties',
            'Type: ' + FS.typeOf(node) +
@@ -1410,6 +1412,7 @@ var SHELL = (function () {
   function soundsProperties() {
     var level = SND.volume(), showIcon = SHELL.trayVolumeShown ? SHELL.trayVolumeShown() : true;
     return box('mmsys', 'Sounds and Multimedia Properties', ICON + 'multimedia16.png', 360, 380, function (d, win) {
+      var more = CPANEL.more('sounds');
       var page = tabs(d, [{ label: 'Sounds', build: function (p) {
         var g = group('Sound Events');
         g.style.flex = '1 1 auto';
@@ -1434,8 +1437,9 @@ var SHELL = (function () {
         cl.appendChild(cb); cl.appendChild(document.createTextNode('Show volume control on the taskbar'));
         vg.appendChild(cl);
         p.appendChild(vg);
-      } }]);
+      } }].concat(more.pages));
       function apply() {
+        more.apply();
         SND.setVolume(level);
         if (SHELL.setTrayVolume) SHELL.setTrayVolume(showIcon);
         if (SHELL.paintTray) SHELL.paintTray();
@@ -1455,6 +1459,7 @@ var SHELL = (function () {
     var y = RUNDEAN.TODAY.year, m = RUNDEAN.TODAY.month, day = RUNDEAN.TODAY.day;
     return box('timedate', 'Date/Time Properties', ICON + 'clock16.png', 440, 290, function (d, win) {
       var cols, timeF;
+      var more = CPANEL.more('datetime');
       tabs(d, [{ label: 'Date & Time', build: function (p) {
         cols = document.createElement('div');
         cols.className = 'sh-row';
@@ -1502,8 +1507,9 @@ var SHELL = (function () {
           }
         }
         grid();
-      } }]);
+      } }].concat(more.pages));
       function apply() {
+        more.apply();
         RUNDEAN.TODAY.year = y; RUNDEAN.TODAY.month = m; RUNDEAN.TODAY.day = day;
         var p = parseClock(timeF.value);
         if (p) RUNDEAN.setTime(p.h, p.m, p.s);
@@ -1516,19 +1522,9 @@ var SHELL = (function () {
   }
 
   function two(n) { return ('0' + n).slice(-2); }
-  function clockText(date) {
-    var h = date.getHours(), half = h >= 12 ? 'MM' : 'PM';
-    h = h % 12; if (h === 0) h = 12;
-    return two(h) + ':' + two(date.getMinutes()) + ':' + two(date.getSeconds()) + ' ' + half;
-  }
-  function parseClock(s) {
-    var m = /^\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(PM|MM)?\s*$/i.exec(s);
-    if (!m) return null;
-    var h = parseInt(m[1], 10) % 12, mi = parseInt(m[2], 10), se = parseInt(m[3] || '0', 10);
-    if ((m[4] || '').toUpperCase() === 'MM') h += 12;
-    if (mi > 59 || se > 59) return null;
-    return { h: h, m: mi, s: se };
-  }
+  /* the time in Regional Options' style, which rundean.js keeps */
+  function clockText(date) { return RUNDEAN.formatTime(date, true); }
+  function parseClock(s) { return RUNDEAN.parseTime(s); }
 
   /* ---------- the desktop background and the screen saver ---------- */
 
@@ -1606,6 +1602,7 @@ var SHELL = (function () {
     var pick = wall ? { path: wall.path, src: wall.src, mode: wall.mode } : null;
     var sv = { kind: saver.kind, wait: saver.wait };
     return box('desk', 'Display Properties', ICON + 'display16.png', 380, 440, function (d, win) {
+      var more = CPANEL.more('display');
       tabs(d, [{ label: 'Background', build: function (p) {
         var scr = monitor(p);
         p.appendChild(text('Select a background picture as Wallpaper:'));
@@ -1685,8 +1682,9 @@ var SHELL = (function () {
         eg.appendChild(row(et, power));
         p.appendChild(eg);
         look();
-      } }]);
+      } }].concat(more.pages));
       function apply() {
+        more.apply();
         setWallpaper(pick ? { path: pick.path, src: pick.src, mode: pick.mode } : null);
         saver.kind = sv.kind; saver.wait = sv.wait;
         idle();
@@ -1748,6 +1746,7 @@ var SHELL = (function () {
         return c;
       }
       var types = null;
+      var more = CPANEL.more('folders');
       tabs(d, [{ label: 'General', build: function general(p) {
         var g1 = group('Active Desktop');
         if (!('deskWeb' in o)) o.deskWeb = !!(SHELL.deskWeb && SHELL.deskWeb());
@@ -1831,8 +1830,9 @@ var SHELL = (function () {
           opens.textContent = 'Opens with:  ' + (t.open && APPS.registry[t.open] ? appLabel(t.open) : '(none)');
         }
         info();
-      } }]);
+      } }].concat(more.pages));
       function apply() {
+        more.apply();
         Object.keys(fopts).forEach(function (k) { if (k in o) fopts[k] = o[k]; });
         if ('deskWeb' in o && SHELL.setDeskWeb) SHELL.setDeskWeb(o.deskWeb);
         applyFolderLook();
@@ -1881,7 +1881,7 @@ var SHELL = (function () {
 
   return {
     displayProperties: displayProperties, controlPanel: controlPanel,
-    folderOptions: folderOptions, folderOpts: fopts, shownName: shownName,
+    folderOptions: folderOptions, folderOpts: fopts, shownName: shownName, applyFolderLook: applyFolderLook,
     deskWeb: null, setDeskWeb: null,
     setWallpaper: setWallpaper, wallpaper: function () { return wall; }, saverOn: saverOn,
     itemMenu: itemMenu, sendToItems: sendToItems, properties: properties,

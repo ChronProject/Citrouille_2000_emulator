@@ -1,0 +1,368 @@
+/* Citrouille Tarte 2000 - Regional Options
+   The locales: how each one writes numbers, money, the time and the date, on the
+   Rundean calendar. A locale's month names are the set its country uses (the Old
+   Fellnorian-derived names in Kanophone and Fellnorophone lands and where North Rundean
+   Neo-Idimism or Haganism holds, the Curance names in Curance lands and where Rundean
+   Neo-Idimism holds), in its own script: Krenish and Gweraeg in the Krenish-Gwerinish
+   runes, Akasoran in Japanese. The menus stay in the installed language; a locale
+   changes only formats. Picking one and pressing OK or Apply sets the machine's clock,
+   its long dates and its short ones. */
+
+var REGIONAL = (function () {
+
+  var C = CPANEL, ui = SHELL._ui, dialog = APPS.dialog;
+  var ICON = 'assets/icons/';
+  var el = C.el, group = C.group, text = ui.text, row = ui.row, button = ui.button, spacer = C.spacer, right = C.right;
+
+  var FELL = ['Mithalvan', 'Sithvan', 'Ungertre', 'Mithaltre', 'Sithtre', 'Ungerbruni', 'Mithalbruni', 'Sithbruni',
+              'Ungergull', 'Mithalgull', 'Sithgull', 'Ungervan'];
+  var FELL_AB = ['Mvan', 'Svan', 'Utre', 'Mtre', 'Stre', 'Ubru', 'Mbru', 'Sbru', 'Ugul', 'Mgul', 'Sgul', 'Uvan'];
+  var CUR = ['Luminary', 'Roriary', 'Atilary', 'Vinace', 'Trenace', 'Consary', 'Juveny', 'Rundany', 'Dosithese', 'Algesceny',
+             'Silenary', 'Ductunary'];
+  /* Akasoran: each Old Fellnorian name translated part by part, the season word after
+     its prefix and 月 (month) after both, as Japanese month names end */
+  var AK = ['仲水月', '晩水月', '若木月', '仲木月', '晩木月',
+            '若熱月', '仲熱月', '晩熱月', '若金月', '仲金月',
+            '晩金月', '若水月'];
+  var DAYS = RUNDEAN.WEEKDAYS.map(function (w) { return w.name; });
+  var DAYS_AB = DAYS.map(function (d) { return d.slice(0, 3); });
+  /* the Akasoran days: the numbered days 一日 to 六日, and 天日 for the sun day */
+  var AK_DAYS = ['一日', '二日', '三日', '四日', '五日', '六日', '天日'];
+  var AK_AB = ['一', '二', '三', '四', '五', '六', '天'];
+
+  /* The Krenish-Gwerinish runes, letter by letter, from the user's script converter
+     (the "krenogwero" table). The script has no case; some letters are two runes. */
+  var RUNE = { a: 'ᛅ', b: 'ᛓ', c: 'ᛋ', d: 'ᚦ', e: 'ᛆ', f: 'ᚨ', g: 'ᚸ', h: 'ᚼ',
+               i: 'ᛁ', j: 'ᛁᛁ', k: 'ᛲ', l: 'ᚴ', m: 'ᛘ', n: 'ᚿ', o: 'ᛰ',
+               p: '𐋐', q: 'ᛩ', r: 'ᚱ', s: 'ᛌ', t: 'ᛐ', u: 'ᚢ', v: 'ᚢᛁ',
+               w: 'ᚢᚢ', x: 'ᛋᛌ', y: 'ᛠ', z: 'ᛁᛌ', 'å': 'ᛅᚼ',
+               'ä': 'ᚯ', 'â': 'ᚯ', 'á': 'ᚯ', 'ê': 'ᚬ', 'é': 'ᚬ',
+               'î': 'ᚮ', 'í': 'ᚮ', 'ö': 'ᛦ', 'ô': 'ᛦ', 'ó': 'ᛦ',
+               'û': 'ᛷ', 'ú': 'ᛷ', 'ŵ': 'ᛷᛷ', 'ŷ': 'ᚩ' };
+  function runes(s) {
+    return String(s).toLowerCase().split('').map(function (c) { return RUNE[c] || c; }).join('');
+  }
+
+  /* id, language, country, indicator, months, decimal, grouping symbol, currency symbol,
+     its position (0 = before, 1 = after, 2 = before with a space, 3 = after with a space),
+     negative currency format, time format, morning and afternoon symbols, short date,
+     long date */
+  var LIST = [
+    ['ak-AK', 'Akasoran', 'Akasora', 'AK', 'ak', '.', ',', '圏', 0, 1, 'H:mm:ss', '', '', 'dd-MM-yyyy', 'yyyy年MMMMd日(dddd)'],
+    ['av-AV', 'Avansch', 'Avanta', 'AV', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
+    ['cu-CU', 'Cunarian', 'Cunaria', 'CU', 'cur', ',', '.', 'CUS', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['cu-DI', 'Cunarian', 'Dimuro', 'CU', 'cur', ',', '.', 'T$', 2, 12, 'HH:mm:ss', '', '', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['fl-FL', 'Fellnorian', 'Fellnor', 'FL', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
+    ['fl-NU', 'Fellnorian', 'Nunattiavak', 'FL', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['gw-GW', 'Gweraeg', 'Gwerinlur', 'GW', 'fell', ',', '.', 'Ψ', 3, 8, 'HH:mm:ss', '', '', 'yyyy-MM-dd', 'dddd, yyyy MMMM d', true],
+    ['gw-NU', 'Gweraeg', 'Nunattiavak', 'GW', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy', true],
+    ['kg-KG', 'Kagan', 'Kaganland', 'KG', 'fell', ',', '.', '¤', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['kn-AT', 'Kanish', 'Athanasia', 'KN', 'cur', '.', ',', 'T$', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['kn-KN', 'Kanish', 'Kanland', 'KN', 'fell', '.', ',', '₭', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['kn-NU', 'Kanish', 'Nunattiavak', 'KN', 'fell', '.', ',', 'NÞ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['kr-KR', 'Krenish', 'Krenland', 'KR', 'fell', ',', '.', '¤', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy', true],
+    ['sw-SW', 'Swanish', 'Swanders', 'SW', 'fell', '.', ',', 'Ꞩ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
+    ['vn-NC', 'Voseni', 'New Cona', 'VN', 'cur', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', '', '', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', '', '', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
+  ];
+  var LOC = {};
+  LIST.forEach(function (x) {
+    var rune = !!x[15];
+    var months = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR : FELL;
+    var ab = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR.map(function (m) { return m.slice(0, 3); }) : FELL_AB;
+    var days = x[4] === 'ak' ? AK_DAYS : DAYS, dab = x[4] === 'ak' ? AK_AB : DAYS_AB;
+    if (rune) { months = months.map(runes); ab = ab.map(runes); days = days.map(runes); dab = dab.map(runes); }
+    LOC[x[0]] = {
+      id: x[0], name: x[1] + ' (' + x[2] + ')', lang: x[1], country: x[2], kb: x[3], set: x[4],
+      months: months, monthsAb: ab, days: days, daysAb: dab,
+      dec: x[5], grp: x[6], digits: 2, grouping: '3', negSign: '-', negNum: 1, lead: 1, list: x[5] === ',' ? ';' : ',',
+      measure: 'metric', cur: x[7], curPos: x[8], curNeg: x[9], curDec: x[5], curGrp: x[6], curDigits: 2, curGrouping: '3',
+      time: x[10], tsep: ':', am: x[11], pm: x[12], short: x[13], dsep: x[13].replace(/[dMy]/g, '').charAt(0), long: x[14]
+    };
+  });
+
+  var S = C.settings('regional', { locale: 'kn-KN', over: {}, groups: {}, sysLocale: 'kn-KN' });
+  var IL = C.settings('inputloc', { list: ['kn-KN'], def: 'kn-KN', indicator: true });
+  function eff(v) {
+    var b = LOC[v.locale] || LOC['kn-KN'], o = {};
+    Object.keys(b).forEach(function (k) { o[k] = b[k]; });
+    Object.keys(v.over || {}).forEach(function (k) { o[k] = v.over[k]; });
+    return o;
+  }
+  function current() { return eff(C.S.regional); }
+
+  /* ---------- formatting ---------- */
+
+  function groupDigits(s, sym, how) {
+    if (how === '0') return s;
+    if (how === '3;2') {
+      if (s.length <= 3) return s;
+      var head = s.slice(0, -3), tail = s.slice(-3);
+      return head.replace(/\B(?=(\d{2})+(?!\d))/g, sym) + sym + tail;
+    }
+    return s.replace(/\B(?=(\d{3})+(?!\d))/g, sym);
+  }
+  function digits(n, dec, places, grp, how, lead) {
+    var s = Math.abs(n).toFixed(places), parts = s.split('.');
+    var whole = groupDigits(parts[0], grp, how);
+    if (whole === '0' && !lead && places) whole = '';
+    return whole + (places ? dec + parts[1] : '');
+  }
+  var NEG_NUM = ['(1)', '-1', '- 1', '1-', '1 -'];
+  function number(n, f) {
+    var s = digits(n, f.dec, f.digits, f.grp, f.grouping, f.lead);
+    if (n >= 0) return s;
+    return NEG_NUM[f.negNum].replace('-', f.negSign).replace('1', s);
+  }
+  var POS_CUR = ['$1', '1$', '$ 1', '1 $'];
+  var NEG_CUR = ['($1)', '-$1', '$-1', '$1-', '(1$)', '-1$', '1-$', '1$-', '-1 $', '-$ 1', '1 $-', '$ 1-', '$ -1', '1- $', '($ 1)', '(1 $)'];
+  function money(n, f) {
+    var s = digits(n, f.curDec, f.curDigits, f.curGrp, f.curGrouping, 1);
+    var pat = n >= 0 ? POS_CUR[f.curPos] : NEG_CUR[f.curNeg];
+    return pat.replace('-', f.negSign).replace('1', s).replace('$', f.cur);
+  }
+  function date(fmt, y, m, d, f) {
+    var wd = RUNDEAN.weekday(y, m, d) - 1, out = '';
+    for (var i = 0; i < fmt.length; ) {
+      var ch = fmt.charAt(i), n = 1;
+      while (fmt.charAt(i + n) === ch) n++;
+      if (ch === "'") { var j = fmt.indexOf("'", i + 1); if (j < 0) j = fmt.length; out += fmt.slice(i + 1, j); i = j + 1; continue; }
+      if (ch === 'd') out += n === 1 ? d : n === 2 ? ('0' + d).slice(-2) : n === 3 ? f.daysAb[wd] : f.days[wd];
+      else if (ch === 'M') out += n === 1 ? m : n === 2 ? ('0' + m).slice(-2) : n === 3 ? f.monthsAb[m - 1] : f.months[m - 1];
+      else if (ch === 'y') out += n <= 2 ? ('0' + y % 100).slice(-2) : String(y);
+      else out += fmt.slice(i, i + n);
+      i += n;
+    }
+    return out;
+  }
+  function T() { return RUNDEAN.TODAY; }
+  function shortDate(y, m, d) { var f = current(), t = T(); return date(f.short, y || t.year, m || t.month, d || t.day, f); }
+  function longDate(y, m, d) { var f = current(); return date(f.long, y, m, d, f); }
+
+  /* The machine follows the locale: the clocks through rundean.js's time style, and the
+     long dates the tray and the calendar show through formatLong. */
+  function applyLocale() {
+    var f = current();
+    RUNDEAN.setTimeStyle({ format: f.time, sep: f.tsep, am: f.am, pm: f.pm });
+    RUNDEAN.formatLong = longDate;
+    if (SHELL.tickClock) SHELL.tickClock();
+  }
+  applyLocale();
+
+  /* ---------- Input Locales, shared with Keyboard ---------- */
+
+  function inputLocalesPage(p, win) {
+    var v = C.copy(C.S.inputloc);
+    (win.cpExtra = win.cpExtra || []).push(function () { C.S.inputloc = C.copy(v); C.store('inputloc'); });
+    var g = group('Installed input locales', p);
+    g.style.flex = '1 1 auto';
+    var t = C.table(['Input language', 'Keyboard layout/IME'], [190, 140], [], { picked: 0 });
+    t.style.flex = '1 1 auto';
+    g.appendChild(t);
+    function draw() {
+      t.list.redraw(v.list.map(function (id) { var l = LOC[id]; return { cols: [l.kb + '  ' + l.name, l.lang] }; }), true);
+      deflt.textContent = 'Default input locale:  ' + LOC[v.def].name;
+    }
+    var rm = button('Remove', function () {
+      var i = t.list.picked();
+      if (i < 0) return;
+      if (v.list.length < 2) { dialog.error('Input Locales', 'Cannot remove the only installed input locale.'); return; }
+      var id = v.list[i]; v.list.splice(i, 1);
+      if (v.def === id) v.def = v.list[0];
+      win.cp.changed(); draw();
+    });
+    g.appendChild(right(g, button('Add...', function () { addLocale(v, function () { win.cp.changed(); draw(); }); }), rm,
+                        button('Properties...', function () {
+                          var l = LOC[v.list[Math.max(0, t.list.picked())]];
+                          dialog.quiet('Input Locale Properties', 'Input locale:  ' + l.name + '\nKeyboard layout/IME:  ' + l.lang);
+                        })));
+    var deflt = text('');
+    g.appendChild(row(deflt, spacer(), button('Set as Default', function () {
+      var i = t.list.picked(); if (i < 0) return; v.def = v.list[i]; win.cp.changed(); draw();
+    })));
+    var hk = group('Hot keys for input locales', p);
+    var h = C.table(['Item', 'Key sequence'], [220, 110], [{ cols: ['Switch between input locales', 'Left Alt+Shift'] }], { picked: 0 });
+    h.style.flex = '0 0 60px';
+    hk.appendChild(h);
+    hk.appendChild(right(hk, button('Change Key Sequence...', function () {
+      C.small('hotkey', 'Change Key Sequence', ICON + 'keyboard16.png', 300, 160, function (d) {
+        var c = C.controls({ on: true, k: 'alt' }, function () { });
+        d.appendChild(c.check('Switch input locales', 'on'));
+        var rs = c.radios('k', [['ctrl', 'Ctrl'], ['alt', 'Left Alt']]);
+        d.appendChild(row(rs[0], rs[1], text('+ Shift')));
+      });
+    })));
+    p.appendChild(C.controls(v, function () { win.cp.changed(); }).check('Enable indicator on taskbar', 'indicator'));
+    draw();
+  }
+  function addLocale(v, done) {
+    var pick = 'kn-KN';
+    C.small('addloc', 'Add Input Locale', ICON + 'keyboard16.png', 330, 150, function (d) {
+      d.appendChild(text('Input locale:'));
+      d.appendChild(ui.combo(LIST.map(function (x) { return { value: x[0], label: LOC[x[0]].name }; }), pick, function (x) { pick = x; }));
+      d.appendChild(text('Keyboard layout/IME:'));
+      d.appendChild(ui.combo([{ value: 'x', label: 'Same as the input locale\'s language' }], 'x'));
+    }, function () {
+      if (v.list.indexOf(pick) >= 0) { dialog.error('Add Input Locale', 'This input locale is already installed.'); return false; }
+      v.list.push(pick); done();
+    });
+  }
+
+  /* ---------- Regional Options ---------- */
+
+  var GROUPS = ['Akasoran', 'Emasic', 'Krenish-Gwerinish Runes', 'Western (Curan letters)'];
+  function regionalOptions() {
+    var I = ICON + 'regional16.png';
+    var rebuild = [];
+    return C.sheet({ id: 'cpl-regional', title: 'Regional Options', icon: I, w: 404, h: 478, key: 'regional', pages: [
+      ['General', function (p, c, v, win) {
+        var g = group('Settings for the current user', p);
+        g.style.flex = '1 1 auto';
+        g.appendChild(text('Many programs support international settings for numbers, currencies, times, and dates. Set the locale in order to use the standard settings.'));
+        g.appendChild(text('Your locale (location):'));
+        g.appendChild(c.combo('locale', LIST.map(function (x) { return [x[0], LOC[x[0]].name]; }), 0, function () {
+          v.over = {};
+          rebuild.forEach(function (f) { f(); });
+        }));
+        var g2 = group('Language settings for the system', p);
+        g2.appendChild(text('Your system is configured to read and write documents in multiple languages.'));
+        var l = el('div', 'sh-list cp-comps', g2);
+        GROUPS.forEach(function (n, i) {
+          var r = el('label', 'sh-row', l); var b = el('input', null, r); b.type = 'checkbox';
+          var west = i === GROUPS.length - 1;
+          b.checked = west || !!v.groups[n]; b.disabled = west;
+          b.onchange = function () { v.groups[n] = b.checked; win.cp.changed(); };
+          r.appendChild(document.createTextNode(n));
+        });
+        g2.appendChild(row(button('Set default...', function () { setDefault(v, win); }), spacer(), button('Advanced...', advanced)));
+      }],
+      ['Numbers', function (p, c, v, win) { page(p, v, win, numbers); }],
+      ['Currency', function (p, c, v, win) { page(p, v, win, currency); }],
+      ['Time', function (p, c, v, win) { page(p, v, win, timeTab); }],
+      ['Date', function (p, c, v, win) { page(p, v, win, dateTab); }],
+      ['Input Locales', function (p, c, v, win) { inputLocalesPage(p, win); }]
+    ], apply: function () { applyLocale(); } });
+    /* a tab whose fields edit the locale's values; picking another locale builds it again */
+    function page(p, v, win, build) {
+      function make() {
+        p.innerHTML = '';
+        var f = eff(v), samples = [];
+        function set(k, x) { v.over[k] = x; win.cp.changed(); f = eff(v); samples.forEach(function (s) { s(); }); }
+        function combo(k, opts, w) {
+          var cb = ui.editCombo(opts.map(function (o) { return typeof o === 'string' ? { value: o, label: o } : { value: o[0], label: o[1] }; }),
+                                f[k], function (x) { set(k, x); }, { max: 80 });
+          cb.style.width = (w || 140) + 'px';
+          return cb;
+        }
+        function pick(k, opts, w) {
+          var cb = ui.combo(opts.map(function (o, i) { return { value: o[0], label: o[1] }; }), f[k], function (x) { set(k, x); });
+          cb.style.width = (w || 140) + 'px';
+          return cb;
+        }
+        function line(label, ctl) { var r = row(text(label), spacer(), ctl); p.appendChild(r); return r; }
+        function sample(label, fn, host) {
+          var fl = el('div', 'w2k-field cp-sample');
+          (host || p).appendChild(row(text(label), spacer(), fl));
+          var s = function () { fl.textContent = fn(f); };
+          samples.push(s); s();
+        }
+        build(p, f, { combo: combo, pick: pick, line: line, sample: sample, group: function (t) { return group(t, p); } });
+      }
+      rebuild.push(make);
+      make();
+    }
+  }
+  var N = 123456789;
+  function numbers(p, f, u) {
+    var g = u.group('Appearance samples');
+    u.sample('Positive:', function (f) { return number(N, f); }, g);
+    u.sample('Negative:', function (f) { return number(-N, f); }, g);
+    u.line('Decimal symbol:', u.combo('dec', ['.', ',']));
+    u.line('No. of digits after decimal:', u.pick('digits', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return [n, String(n)]; })));
+    u.line('Digit grouping symbol:', u.combo('grp', [',', '.', ' ']));
+    u.line('Digit grouping:', u.pick('grouping', [['0', '123456789'], ['3', groupDigits('123456789', f.grp, '3')], ['3;2', groupDigits('123456789', f.grp, '3;2')]]));
+    u.line('Negative sign symbol:', u.combo('negSign', ['-']));
+    u.line('Negative number format:', u.pick('negNum', NEG_NUM.map(function (x, i) { return [i, x.replace('1', '1' + f.dec + '1')]; })));
+    u.line('Display leading zeros:', u.pick('lead', [[0, f.dec + '7'], [1, '0' + f.dec + '7']]));
+    u.line('List separator:', u.combo('list', [',', ';']));
+    u.line('Measurement system:', u.pick('measure', [['metric', 'Metric'], ['imperial', 'Imperial']]));
+  }
+  function currency(p, f, u) {
+    var g = u.group('Appearance samples');
+    u.sample('Positive:', function (f) { return money(N, f); }, g);
+    u.sample('Negative:', function (f) { return money(-N, f); }, g);
+    u.line('Currency symbol:', u.combo('cur', [f.cur]));
+    u.line('Position of currency symbol:', u.pick('curPos', POS_CUR.map(function (x, i) { return [i, x.replace('$', f.cur).replace('1', '1' + f.curDec + '1')]; })));
+    u.line('Negative number format:', u.pick('curNeg', NEG_CUR.map(function (x, i) { return [i, x.replace('$', f.cur).replace('1', '1' + f.curDec + '1')]; })));
+    u.line('Decimal symbol:', u.combo('curDec', ['.', ',']));
+    u.line('No. of digits after decimal:', u.pick('curDigits', [0, 1, 2, 3, 4, 5, 6, 7, 8, 9].map(function (n) { return [n, String(n)]; })));
+    u.line('Digit grouping symbol:', u.combo('curGrp', [',', '.', ' ']));
+    u.line('Digit grouping:', u.pick('curGrouping', [['0', '123456789'], ['3', groupDigits('123456789', f.curGrp, '3')], ['3;2', groupDigits('123456789', f.curGrp, '3;2')]]));
+  }
+  function timeTab(p, f, u) {
+    var g = u.group('Appearance samples');
+    u.sample('Time sample:', function () { return withStyle(f, function () { return RUNDEAN.formatTime(RUNDEAN.now(), true); }); }, g);
+    var tf = f.time.indexOf('t') >= 0 ? ['h:mm:ss tt', 'hh:mm:ss tt', 'H:mm:ss', 'HH:mm:ss'] : ['H:mm:ss', 'HH:mm:ss', 'h:mm:ss tt', 'hh:mm:ss tt'];
+    u.line('Time format:', u.combo('time', tf));
+    u.line('Time separator:', u.combo('tsep', [':', '.']));
+    u.line('PM symbol (morning):', u.combo('am', ['PM', '']));
+    u.line('MM symbol (afternoon):', u.combo('pm', ['MM', '']));
+    var n = group('', p); n.querySelector('legend').remove();
+    n.appendChild(text('Time format notation\nh = hour   m = minute   s = second   t = PM or MM\n\nh = 12 hour      H = 24 hour\nhh, mm, ss = leading zero     h, m, s = no leading zero'));
+  }
+  function withStyle(f, fn) {
+    var was = {}; Object.keys(RUNDEAN.timeStyle).forEach(function (k) { was[k] = RUNDEAN.timeStyle[k]; });
+    RUNDEAN.setTimeStyle({ format: f.time, sep: f.tsep, am: f.am, pm: f.pm });
+    try { return fn(); } finally { RUNDEAN.setTimeStyle(was); }
+  }
+  function dateTab(p, f, u) {
+    var t = T();
+    var g = u.group('Calendar');
+    g.appendChild(row(text('Calendar type:'), (function () { var c = ui.combo([{ value: 'r', label: 'Rundean calendar' }], 'r'); c.style.width = '170px'; return c; })()));
+    var c2 = C.controls({ y: 2029 }, function () { });
+    g.appendChild(row(text('When a two digit year is entered, interpret as a year between:')));
+    g.appendChild(row(text('1930    and'), c2.spin('y', 99, 9999, 40)));
+    var s = u.group('Short date');
+    u.sample('Short date sample:', function (f) { return date(f.short, t.year, t.month, t.day, f); }, s);
+    var shorts = [f.short, 'd/M/yyyy', 'dd/MM/yy', 'MM/dd/yyyy', 'yyyy-MM-dd', 'dd-MM-yyyy', 'dd.MM.yyyy'].filter(function (x, i, a) { return a.indexOf(x) === i; });
+    s.appendChild(row(text('Short date format:'), spacer(), u.combo('short', shorts)));
+    s.appendChild(row(text('Date separator:'), spacer(), u.combo('dsep', ['/', '-', '.'], 60)));
+    var l = u.group('Long date');
+    u.sample('Long date sample:', function (f) { return date(f.long, t.year, t.month, t.day, f); }, l);
+    var longs = [f.long, 'dddd, d MMMM yyyy', 'd MMMM yyyy', 'dddd, MMMM d, yyyy', 'MMMM d, yyyy'].filter(function (x, i, a) { return a.indexOf(x) === i; });
+    l.appendChild(row(text('Long date format:'), spacer(), u.combo('long', longs, 160)));
+    p.querySelectorAll('.cp-sample').forEach(function (x) { x.style.width = '200px'; });
+  }
+  function setDefault(v, win) {
+    var pick = v.sysLocale;
+    C.small('sysloc', 'Select System Locale', ICON + 'regional16.png', 340, 150, function (d) {
+      d.appendChild(text('Select the appropriate locale to enable the corresponding code pages and fonts for programs that do not use Unicode.'));
+      d.appendChild(ui.combo(LIST.map(function (x) { return { value: x[0], label: LOC[x[0]].name }; }), pick, function (x) { pick = x; }));
+    }, function () {
+      if (pick !== v.sysLocale) {
+        v.sysLocale = pick; win.cp.changed();
+        dialog('Change Regional Options', 'You must restart your computer for the new settings to take effect.');
+      }
+    });
+  }
+  function advanced() {
+    C.small('advreg', 'Advanced Regional Options', ICON + 'regional16.png', 340, 300, function (d) {
+      d.appendChild(text('Code page conversion tables'));
+      var l = el('div', 'sh-list cp-comps', d);
+      ['850 (OEM - Multilingual Curan letters)', '932 (ANSI/OEM - Akasoran Shift-JIS)', '1252 (ANSI - Curan letters)'].forEach(function (n) {
+        var r = el('label', 'sh-row', l); var b = el('input', null, r); b.type = 'checkbox'; b.checked = true; b.disabled = n.indexOf('1252') === 0;
+        r.appendChild(document.createTextNode(n));
+      });
+    });
+  }
+
+  APPS.registry['cpl-regional'] = { label: 'Regional Options', icon: ICON + 'regional32.png', icon16: ICON + 'regional16.png', cpl: true,
+    comment: 'Customizes settings for the display of languages, numbers, times, and dates.', run: regionalOptions };
+
+  return {
+    LOCALES: LOC, current: current, shortDate: function () { return shortDate(); }, longDate: longDate, applyLocale: applyLocale,
+    time: function (d) { return RUNDEAN.formatTime(d, true); }, number: function (n) { return number(n, current()); },
+    money: function (n) { return money(n, current()); }, date: function (fmt, y, m, d, id) { return date(fmt, y, m, d, id ? LOC[id] : current()); },
+    runes: runes, inputLocalesPage: inputLocalesPage
+  };
+})();

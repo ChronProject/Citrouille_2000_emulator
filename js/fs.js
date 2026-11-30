@@ -99,6 +99,16 @@ var FS = (function () {
       var a = reg[id];
       if (!applets[id]) applets[id] = { type: 'file', name: a.label, app: id, applet: true, size: 0,
                                         icon: a.icon16 || a.icon, icon32: a.icon };
+      /* an applet that is a folder of its own, such as Printers, holds what its
+         program lists, made fresh each time the folder is read */
+      if (a.folder && !applets[id].inner) applets[id].inner = (function (a) {
+        var f = null;
+        return function () {
+          if (!f) { f = folder(a.label); f.virtual = true; f.icon = a.icon16; f.icon32 = a.icon; }
+          f.children = a.folder();
+          return f;
+        };
+      })(a);
       return applets[id];
     });
     return controlFolder;
@@ -691,6 +701,7 @@ var FS = (function () {
         if (node.children[j].name.toLowerCase() === parts[i].toLowerCase()) { next = node.children[j]; break; }
       }
       if (!next) return null;
+      if (next.inner) next = next.inner();
       node = next;
     }
     return node;
@@ -780,6 +791,7 @@ var FS = (function () {
 
   function typeOf(node) {
     if (node.virtual) return 'System Folder';
+    if (node.typeText) return node.typeText;
     if (node.applet) return '';
     return node.type === 'folder' ? 'File Folder' : assoc(node).type;
   }
@@ -817,6 +829,7 @@ var FS = (function () {
     var z = big ? '32' : '16';
     if (!path) return I + (big ? 'my-computer.png' : 'my-computer16.png');
     if (locked(path) && path.indexOf('\\') < 0) return I + (big ? 'control32.png' : 'control16.png');
+    if (locked(path)) { var pn = resolve(path); if (pn && pn.icon) return big ? pn.icon32 || pn.icon : pn.icon; }
     if (path === RECYCLED) {
       var bin = recycleCount() ? 'recycle-full' : 'recycle-empty';
       return I + bin + (big ? '.png' : '16.png');

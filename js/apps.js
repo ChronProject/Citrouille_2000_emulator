@@ -34,7 +34,8 @@ var APPS = (function () {
 
   /* There is no printer on the machine, so Page Setup and Print say what the real system
      says when none is installed. */
-  function noPrinter(app) {
+  function noPrinter(app, what) {
+    if (window.CPANEL && CPANEL.printTo && CPANEL.printTo(app, what)) return;
     dialog.warning(app, 'Before you can set up a page or print a document, you need to install ' +
                 'a printer.');
   }
@@ -53,6 +54,9 @@ var APPS = (function () {
      opens in a new Explorer window unless inFolder is given, which is how an Explorer
      window browses into it in place. */
   function openNode(node, path, inFolder) {
+    /* the items of Control Panel's own folders, such as a printer, open themselves */
+    if (node.onOpen) return node.onOpen(node, path);
+    if (node.inner && inFolder) { inFolder(path); return null; }
     if (node.target) {
       var t = FS.resolve(node.target);
       if (!t) {
@@ -98,6 +102,7 @@ var APPS = (function () {
      A folder has only the comment Customize This Folder gave it, if any. */
   function infoTip(node) {
     if (!node) return '';
+    if (node.tip) return node.tip;
     if (node.type === 'folder') return node.comment || '';
     var app = node.app && registry[node.app];
     if (app && node.kind === 'exe') {
@@ -693,6 +698,7 @@ var APPS = (function () {
                    { icon: state.path ? FS.iconFor(it.node) : FS.iconForPath(it.path) });
             return;
           }
+          if (!state.path) { CPANEL.systemProperties(); return; }
           var here = state.path ? FS.resolve(state.path) : null;
           dialog.quiet((here ? here.name : 'My Computer') + ' Properties',
                  state.path
@@ -1107,7 +1113,7 @@ var APPS = (function () {
               { label: 'R&efresh', action: function () { render(); } },
               '-',
               { label: 'P&roperties', action: function () {
-                dialog.quiet('System Properties', 'Citrouille Tarte 2000'); } }
+                CPANEL.systemProperties(); } }
             ]);
             return;
           }
@@ -1578,7 +1584,7 @@ var APPS = (function () {
       { label: '&Save', key: 'Ctrl+S', action: function () { padSaveNow(win); } },
       { label: 'Save &As...', action: function () { padSaveAs(win); } },
       '-',
-      { label: 'Page Se&tup...', action: function () { noPrinter('Notepad'); } },
+      { label: 'Page Se&tup...', action: function () { noPrinter('Notepad', 'setup'); } },
       { label: '&Print', key: 'Ctrl+P', action: function () { noPrinter('Notepad'); } },
       '-',
       { label: 'E&xit', action: function () { WM.close(win); } }

@@ -709,11 +709,8 @@ var ACCESSORIES = (function () {
   }
 
   function two(n) { return ('0' + n).slice(-2); }
-  function clockText(date) {
-    var h = date.getHours(), half = h >= 12 ? 'MM' : 'PM';
-    h = h % 12; if (h === 0) h = 12;
-    return two(h) + ':' + two(date.getMinutes()) + ':' + two(date.getSeconds()) + ' ' + half;
-  }
+  /* the time in Regional Options' style, which rundean.js keeps */
+  function clockText(date) { return RUNDEAN.formatTime(date, true); }
 
   /* ================= Citrouille Paint ================= */
 
@@ -2055,7 +2052,7 @@ var ACCESSORIES = (function () {
           { label: 'Save &As...', action: function () { saveAs(); } },
           '-',
           { label: '&Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Taperlettre'); } },
-          { label: 'Page Set&up...', action: function () { APPS.noPrinter('Taperlettre'); } },
+          { label: 'Page Set&up...', action: function () { APPS.noPrinter('Taperlettre', 'setup'); } },
           '-',
           { label: 'E&xit', action: function () { WM.close(win); } }
         ] },
