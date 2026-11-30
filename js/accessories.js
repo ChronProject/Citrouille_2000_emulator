@@ -1662,7 +1662,7 @@ var ACCESSORIES = (function () {
       var plain = FS.extOf(st.file.name) !== 'doc';
       st.file.body = plain ? ed.innerText.replace(/\n$/, '') : ed.innerHTML;
       if (plain) delete st.file.rich; else st.file.rich = true;
-      st.file.size = Math.max(1, Math.ceil(st.file.body.length / 1024));
+      st.file.size = plain ? Math.ceil(st.file.body.length / 1024) : Math.max(1, Math.ceil(st.file.body.length / 1024));
       delete st.file.empty;
       st.dirty = false;
       EXPLORERS.refreshAll();

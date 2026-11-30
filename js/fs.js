@@ -6,7 +6,7 @@ var FS = (function () {
 
   function folder(name, children) { return { type: 'folder', name: name, children: children || [] }; }
   function file(name, kind, size, body) {
-    return { type: 'file', name: name, kind: kind || 'txt', size: size || 1, body: body || '' };
+    return { type: 'file', name: name, kind: kind || 'txt', size: size == null ? 1 : size, body: body || '' };
   }
 
   /* A wave file that really is one. The key names an entry in the sound module, which
@@ -197,7 +197,13 @@ var FS = (function () {
   var VERB_TITLES = { 'delete': 'Error Deleting File or Folder', rename: 'Error Renaming File or Folder',
                       move: 'Error Moving File or Folder', copy: 'Error Copying File or Folder',
                       create: 'Error Creating File or Folder', restore: 'Error Restoring File or Folder' };
+  /* the two refusals of a name that Windows 2000 put in a box of the Rename command's own */
+  var NAME_SAYS = {
+    noname: 'You must type a filename.',
+    badname: 'A filename cannot contain any of the following characters:\n\\ / : * ? " < > |'
+  };
   function refusalText(e) {
+    if (NAME_SAYS[e.kind]) return { title: 'Rename', text: NAME_SAYS[e.kind] };
     var head = 'Cannot ' + e.verb + ' ' + e.name + ': ';
     var body = {
       denied: 'Access is denied.\n\nMake sure the disk is not full or write-protected and that the file is not currently in use.',
@@ -256,7 +262,9 @@ var FS = (function () {
     if (locked(path)) return null;
     var why = takeBlock(path);
     if (why) { refuse(why, String(path).split('\\').pop(), 'delete'); return null; }
-    return detach(path);
+    var gone = detach(path);
+    if (gone && within(path, RECYCLED)) dropGone();
+    return gone;
   }
   function detach(path) {
     var parent = resolve(parentPath(path));
@@ -333,12 +341,29 @@ var FS = (function () {
     var origin = parentPath(fromPath), was = node.name;
     node.name = uniqueName(dest, node.name);
     dest.children.push(node);
-    record({ label: label || 'Move', revert: function () {
+    record({ label: label || 'Move', node: node, deleting: deleting, revert: function () {
       if (!move(destPath + '\\' + node.name, origin)) return;
       delete node.from;
+      delete node.fromName;
       if (node.name !== was) rename(origin + '\\' + node.name, was);
     } });
     return true;
+  }
+
+  /* whether a node is still anywhere on the disks */
+  function onDisk(node) {
+    var found = false;
+    Object.keys(root).forEach(function (k) { if (!found) walk(root[k], function (n) { if (n === node) found = true; }); });
+    return found;
+  }
+  /* Once something in the bin is deleted for good, Undo Delete has nothing to bring back,
+     so the deletes of items no longer on the disk come off the list, and a command left
+     with nothing to undo goes with them. */
+  function dropGone() {
+    undoStack = undoStack.filter(function (e) {
+      e.steps = e.steps.filter(function (st) { return !st.deleting || onDisk(st.node); });
+      return e.steps.length > 0;
+    });
   }
 
   /* ---------- clipboard ---------- */
@@ -405,14 +430,17 @@ var FS = (function () {
 
   /* ---------- renaming ---------- */
 
+  /* A name that is empty, has a character a name cannot have, or is taken by something
+     else in the folder is refused, each for its own reason. */
   function rename(path, name) {
     name = String(name || '').trim();
-    if (!name || /[\/:*?"<>|]/.test(name) || locked(path)) return false;
-    if (name.indexOf('\\') >= 0) return false;
+    if (locked(path)) return false;
     var node = resolve(path);
     var parent = resolve(parentPath(path));
     if (!node || !parent) return false;
-    if (name.toLowerCase() !== node.name.toLowerCase() && indexIn(parent, name) >= 0) return false;
+    if (!name) return refuse('noname', node.name, 'rename');
+    if (/[\\/:*?"<>|]/.test(name)) return refuse('badname', node.name, 'rename');
+    if (name.toLowerCase() !== node.name.toLowerCase() && indexIn(parent, name) >= 0) return refuse('exists', node.name, 'rename');
     var why = takeBlock(path);
     if (why) return refuse(why, node.name, 'rename');
     var was = node.name, dir = parentPath(path);
@@ -586,14 +614,16 @@ var FS = (function () {
     var node = resolve(path);
     if (!node) return false;
     if (!resolve(RECYCLED)) ensureFolder(RECYCLED);
+    var name = node.name;
     var moved = move(path, RECYCLED, 'Delete');
-    if (moved) node.from = parentPath(path);
+    if (moved) { node.from = parentPath(path); node.fromName = name; }
     if (moved && onRecycle) onRecycle(path, 'delete');
     return moved;
   }
 
-  /* Puts things in the bin back where they were deleted from, making the folder again if
-     it has gone since, the way the real bin does. */
+  /* Puts things in the bin back where they were deleted from, under the name each had
+     there, making the folder again if it has gone since, the way the real bin does. A
+     name taken since by something else keeps the one the bin gave it. */
   function restore(paths) {
     var done = 0, was = undoing;
     undoing = true;                  /* putting something back is not itself undoable */
@@ -606,7 +636,11 @@ var FS = (function () {
         /* a file now using the name of a folder on the way back blocks it */
         if (!resolve(to) && !ensureFolder(to)) { refuse('exists', node.name, 'restore'); return; }
         if (resolve(to).type !== 'folder') { refuse('exists', node.name, 'restore'); return; }
-        if (move(p, to)) { delete node.from; done++; }
+        if (move(p, to)) {
+          var back = node.fromName, dest = resolve(to);
+          if (back && back !== node.name && indexIn(dest, back) < 0) node.name = back;
+          delete node.from; delete node.fromName; done++;
+        }
       });
     } finally { undoing = was; }
     return done;
@@ -617,6 +651,7 @@ var FS = (function () {
     if (!bin) return 0;
     var n = bin.children.length;
     bin.children = [];
+    dropGone();
     if (n && onRecycle) onRecycle(RECYCLED, 'empty');
     return n;
   }

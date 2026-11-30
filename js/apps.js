@@ -1252,9 +1252,7 @@ var APPS = (function () {
             if (commit && name !== it.name) {
               /* the disk has already said why when it refused for a reason of its own */
               if (!FS.rename(it.path, name) && FS.lastError === before) {
-                dialog.error('Rename', 'Cannot rename "' + it.name + '": a file with that name ' +
-                       'already exists, or the name contains a character that is not allowed.',
-                       { symbol: ICON + 'msg-info32.png' });
+                dialog.error('Rename', 'Cannot rename ' + it.name + ': Access is denied.');
               }
             }
             EXPLORERS.refreshAll();
@@ -1585,7 +1583,7 @@ var APPS = (function () {
     if (!t) return false;
     win.file = t;
     win.file.body = win.pad.value;
-    win.file.size = Math.max(1, Math.ceil(win.pad.value.length / 1024));
+    win.file.size = Math.ceil(win.pad.value.length / 1024);
     win.dirty = false;
     padTitle(win);
     EXPLORERS.refreshAll();
@@ -2402,7 +2400,7 @@ var APPS = (function () {
           }
         }
         if (win.file.src) target.src = win.file.src; else delete target.src;
-        target.size = win.file.size || 1;
+        target.size = win.file.size || 0;
         win.file = target;
         win.path = dir + '\\' + target.name;
         WM.setTitle(win, imgName(win) + ' - Image Viewer');

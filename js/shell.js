@@ -749,9 +749,10 @@ var SHELL = (function () {
       d.appendChild(row(text('New name:'), f));
       f.classList.add('sh-grow');
       function go() {
+        var before = FS.lastError;
         if (f.value !== node.name && !FS.rename(path, f.value)) {
-          dialog.error('Rename', 'Cannot rename "' + node.name + '": a file with that name already exists, ' +
-                 'or the name contains a character that is not allowed.');
+          /* the disk has already said why when it refused for a reason of its own */
+          if (FS.lastError === before) dialog.error('Rename', 'Cannot rename ' + node.name + ': Access is denied.');
           return;
         }
         WM.close(win);

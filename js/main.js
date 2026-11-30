@@ -458,8 +458,7 @@
           deskPos[name] = deskPos[node.name];
           delete deskPos[node.name];
         } else if (FS.lastError === before) {
-          APPS.dialog.error('Rename', 'Cannot rename "' + node.name + '": a file with that name ' +
-                      'already exists, or the name contains a character that is not allowed.');
+          APPS.dialog.error('Rename', 'Cannot rename ' + node.name + ': Access is denied.');
         }
       }
       shellRefresh();
@@ -1467,11 +1466,12 @@
         ok.className = 'w2k';
         ok.appendChild(document.createElement('span')).textContent = 'OK';
         ok.onclick = function () {
-          var v = inp.value.trim().toLowerCase().replace(/\.exe$/, '');
+          /* the name is matched without regard to case, and said back as it was typed */
+          var typed = inp.value.trim(), v = typed.toLowerCase().replace(/\.exe$/, '');
           WM.close(WM.find(id));
           if (APPS.registry[v]) APPS.run(v);
           else if (v === 'explorer') APPS.run('my-computer');
-          else APPS.dialog.error('Run', 'Cannot find "' + v + '".');
+          else APPS.dialog.error('Run', 'Cannot find "' + typed + '".');
         };
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });
         row.appendChild(inp); row.appendChild(ok);
