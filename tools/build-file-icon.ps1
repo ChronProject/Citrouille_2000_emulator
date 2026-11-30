@@ -77,12 +77,13 @@ $big = Page $src32 (Opaque $src32) (New-Object System.Drawing.Rectangle 1, 10, 2
 }
 $big.Save((Join-Path $Out 'file32.png'), [System.Drawing.Imaging.ImageFormat]::Png); $big.Dispose()
 
-# 16px: the flag filled rows 6 to 11 of the white columns 3 to 12
+# 16px: the flag filled rows 6 to 11 of the white columns 3 to 12; the 7px pumpkin takes
+# columns 5 to 11, which centres it on the page between its outline and its shadow
 $small16 = Page (Join-Path $pack 'file_windows-1.png') $null (New-Object System.Drawing.Rectangle 3, 6, 10, 6) {
   param($b)
   for ($y = 0; $y -lt $small.Count; $y++) { for ($x = 0; $x -lt 7; $x++) {
     $ch = [string]$small[$y][$x]
-    if ($ch -ne '.') { $b.SetPixel(4 + $x, 5 + $y, $pal[$ch]) } } }
+    if ($ch -ne '.') { $b.SetPixel(5 + $x, 5 + $y, $pal[$ch]) } } }
 }
 $small16.Save((Join-Path $Out 'file16.png'), [System.Drawing.Imaging.ImageFormat]::Png); $small16.Dispose()
 Write-Output "file16.png and file32.png written to $Out"
