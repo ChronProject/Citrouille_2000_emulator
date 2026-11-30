@@ -1503,7 +1503,7 @@ var CPANEL = (function () {
                  ['cwmt', '(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana', 0, false],
                  ['ekmt', '(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa', 0, false],
                  ['ekst', '(CUT) East Kontarian Standard Time : Urumangan Kontaria', 0, false],
-                 ['tst', '(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Senga Island, Subeny, Swanders, Vosennac', 0, true],
+                 ['tst', '(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Subeny, Swanders, Vosennac', 0, true],
                  ['etst', '(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia', 60, true],
                  ['wpst', '(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda', 60, false],
                  ['kct', '(CUT+01:30) Kupenyan Central Time : Kupenya', 90, false],
