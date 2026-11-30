@@ -409,6 +409,7 @@ var REGIONAL = (function () {
   return {
     LOCALES: LOC, current: current, shortDate: function () { return shortDate(); }, longDate: longDate, applyLocale: applyLocale,
     time: function (d) { return RUNDEAN.formatTime(d, true); }, number: function (n) { return number(n, current()); },
+    monthName: function (m) { return current().months[m - 1]; },
     money: function (n) { return money(n, current()); }, date: function (fmt, y, m, d, id) { return date(fmt, y, m, d, id ? LOC[id] : current()); },
     runes: runes, inputLocalesPage: inputLocalesPage,
     inputLocale: function () { return cur; }, setInputLocale: setInput, inputMenu: inputMenu

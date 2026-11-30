@@ -1937,10 +1937,9 @@ var APPS = (function () {
   function padCut(win) { var s = padSelected(win); if (!s) return; padClip = s; padReplace(win, ''); }
   function padCopy(win) { var s = padSelected(win); if (s) padClip = s; win.pad.focus(); }
   function padPaste(win) { if (padClip) padReplace(win, padClip); }
-  /* what Time/Date types: the time, two spaces, the date */
+  /* what Time/Date types: the time, two spaces, the short date of the current locale */
   function padStamp() {
-    return RUNDEAN.clock(RUNDEAN.now()) + '  ' +
-           RUNDEAN.format(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day);
+    return RUNDEAN.clock(RUNDEAN.now()) + '  ' + REGIONAL.shortDate();
   }
 
   function padEdit(id) {

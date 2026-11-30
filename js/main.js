@@ -1189,7 +1189,7 @@
        whole pixels (.pxc in win2k.css) */
     var title = document.createElement('span'); title.className = 'cal-title';
     var tt = document.createElement('span'); tt.className = 'pxc';
-    tt.textContent = RUNDEAN.monthName(m) + ' ' + y;
+    tt.textContent = REGIONAL.monthName(m) + ' ' + y;
     title.appendChild(tt);
     var next = document.createElement('button'); next.className = 'cal-next';
     prev.onclick = function (e) { e.stopPropagation(); calStep(-1); };
@@ -1257,7 +1257,8 @@
 
     var foot = document.createElement('div');
     foot.className = 'cal-foot';
-    foot.textContent = 'Today: ' + RUNDEAN.format(RUNDEAN.TODAY.year, RUNDEAN.TODAY.month, RUNDEAN.TODAY.day);
+    /* the short date, the way the month calendar writes today */
+    foot.textContent = 'Today: ' + REGIONAL.shortDate();
     foot.onclick = function (e) {
       e.stopPropagation();
       calShown = { year: RUNDEAN.TODAY.year, month: RUNDEAN.TODAY.month };

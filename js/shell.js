@@ -1466,7 +1466,7 @@ var SHELL = (function () {
         cols.style.alignItems = 'stretch';
         p.appendChild(cols);
         var dg = group('Date');
-        var months = RUNDEAN.MONTHS.map(function (mo, i) { return { value: i + 1, label: mo.name }; });
+        var months = RUNDEAN.MONTHS.map(function (mo, i) { return { value: i + 1, label: REGIONAL.monthName(i + 1) }; });
         var mc = combo(months, m, function (v) { m = v; clampDay(); grid(); });
         mc.style.width = '100px';
         var yf = field(String(y));

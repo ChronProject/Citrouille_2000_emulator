@@ -42,6 +42,16 @@ var ACCESSORIES = (function () {
       paint();
     }
     function fail(msg) { s.shown = msg; s.err = true; s.acc = null; s.op = null; s.fresh = true; paint(); }
+    /* The number is kept with a point; the display writes it with the decimal and digit
+       grouping symbols of the current locale, as the real one follows Regional Options. */
+    function symbols() {
+      var f = window.REGIONAL ? REGIONAL.current() : null;
+      return { dec: f ? f.dec : '.', grp: f ? f.grp : ',' };
+    }
+    function localised(t) {
+      var y = symbols();
+      return t.replace(/[.,]/g, function (c) { return c === '.' ? y.dec : y.grp; });
+    }
     function paint() {
       var t = s.shown;
       if (!s.err) {
@@ -52,6 +62,7 @@ var ACCESSORIES = (function () {
           body = group3(body.slice(0, dot)) + body.slice(dot);
           t = (neg ? '-' : '') + body;
         }
+        t = localised(t);
       }
       disp.textContent = t;
       memMark.textContent = s.mem !== 0 ? 'M' : '';
@@ -134,9 +145,11 @@ var ACCESSORIES = (function () {
       else if (/^M/.test(k)) memory(k);
     }
 
-    function copy() { APPS.setClip(s.err ? '' : s.shown); }
+    function copy() { APPS.setClip(s.err ? '' : localised(s.shown)); }
     function paste() {
-      var v = parseFloat(String(APPS.getClip()).replace(/,/g, ''));
+      var y = symbols(), t = String(APPS.getClip());
+      if (y.grp && y.grp !== y.dec) t = t.split(y.grp).join('');
+      var v = parseFloat(t.split(y.dec).join('.'));
       if (!isNaN(v)) { setNum(v); s.fresh = true; }
     }
 
@@ -186,7 +199,7 @@ var ACCESSORIES = (function () {
           r.forEach(function (label, i) {
             var blue = /^[0-9.]$/.test(label) || label === '+/-' || label === 'sqrt' || label === '%' || label === '1/x';
             var b = el('button', 'w2k calc-btn ' + (blue ? 'blue' : 'red') + (i === 0 ? ' calc-m' : ''), row);
-            el('span', null, b, label);
+            el('span', null, b, label === '.' ? symbols().dec : label);
             b.onclick = function () { press(keyOf[label] || label); w.focus(); };
           });
         });
@@ -1733,8 +1746,10 @@ var ACCESSORIES = (function () {
     }
     function dateDialog() {
       var u = ui(), T = RUNDEAN.TODAY, now = RUNDEAN.now();
-      var forms = [RUNDEAN.format(T.year, T.month, T.day), RUNDEAN.formatLong(T.year, T.month, T.day),
-                   T.day + '/' + T.month + '/' + T.year, RUNDEAN.clock(now), clockText(now)];
+      /* the dates are written the current locale's way, in its month names */
+      var cur = REGIONAL.current();
+      var forms = [REGIONAL.date('d MMMM yyyy', T.year, T.month, T.day), RUNDEAN.formatLong(T.year, T.month, T.day),
+                   REGIONAL.date(cur.short, T.year, T.month, T.day), RUNDEAN.clock(now), clockText(now)];
       u.box('tldate:' + id, 'Date and Time', I + 'clock16.png', 260, 220, function (d, w) {
         var pick = 0;
         d.appendChild(u.text('Available formats:'));

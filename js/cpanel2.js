@@ -451,15 +451,17 @@
   function eventsNode() {
     var ev = ['Type', 'Date', 'Time', 'Source', 'Category', 'Event', 'User', 'Computer'], ew = [80, 70, 70, 70, 60, 40, 40, 100];
     function sys() {
-      return [['Information', today(), REGIONAL.time(BOOT), 'eventlog', 'None', '6005', 'N/A', C.computerName()],
-              ['Warning', today(), REGIONAL.time(BOOT), 'Tcpip', 'None', '4202', 'N/A', C.computerName()]];
+      return [['Information', bootDate(), REGIONAL.time(BOOT), 'eventlog', 'None', '6005', 'N/A', C.computerName()],
+              ['Warning', bootDate(), REGIONAL.time(BOOT), 'Tcpip', 'None', '4202', 'N/A', C.computerName()]];
     }
     return { label: 'Event Viewer', icon: ICON + 'eventlog16.png', kids: [
       { label: 'Application Log', icon: ICON + 'eventlog16.png', cols: ev, widths: ew, rows: [] },
       { label: 'Security Log', icon: ICON + 'eventlog16.png', cols: ev, widths: ew, rows: [] },
       { label: 'System Log', icon: ICON + 'eventlog16.png', cols: ev, widths: ew, rows: sys }] };
   }
+  /* when the machine started, which is when the startup events were logged */
   var BOOT = RUNDEAN.now();
+  function bootDate() { return REGIONAL.date(REGIONAL.current().short, BOOT.getFullYear(), BOOT.getMonth() + 1, BOOT.getDate()); }
   var SERVICES = [['Alerter', 'Notifies selected users and computers of administrative alerts.', '', 'Manual'],
                   ['Computer Browser', 'Maintains an up-to-date list of computers on your network.', 'Started', 'Automatic'],
                   ['DHCP Client', 'Manages network configuration by registering and updating IP addresses.', 'Started', 'Automatic'],
