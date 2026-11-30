@@ -961,7 +961,7 @@
       m.appendChild(row(text('Left:'), c.field('l', 36), text('Right:'), c.field('r', 36)));
       m.appendChild(row(text('Top:'), c.field('t', 36), text('Bottom:'), c.field('b', 36)));
       if (app === 'Notepad') {
-        d.appendChild(row(text('Header:'), ui.field('&f'))); d.appendChild(row(text('Footer:'), ui.field('Page &p')));
+        d.appendChild(row(text('Header:'), ui.field(LANG.coded('&f')))); d.appendChild(row(text('Footer:'), ui.field(LANG.coded('Page &p'))));
       }
     }, null, [button('Printer...', function () { printDialog(app); })]);
   }

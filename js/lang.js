@@ -226,6 +226,14 @@ var LANG = (function () {
     var r = ctx && has(WORDS, ctx + '|' + s) ? WORDS[ctx + '|' + s] : LETTERS.test(s) ? translate(s) : s;
     return RUNIC[id] ? runeText(r) : id === 'ak' ? kana(r) : r;
   }
+  /* A page header or footer, "Page &p", for a text box, whose value does not pass
+     through the page's translation: translated whole, its codes (&f for the file's name,
+     &p for the page number, && for an &) kept as they are. They are not access keys, and
+     in the runes they stay in Latin letters, as Notepad reads them. */
+  function coded(s) {
+    if (id === 'kn' || typeof s !== 'string') return s;
+    return translate(s).split(/(&[A-Za-z&])/).map(function (p, i) { return i % 2 ? p : script(p); }).join('');
+  }
 
   /* ---------- the page ---------- */
 
@@ -316,6 +324,7 @@ var LANG = (function () {
     runes: runes,
     add: add,
     t: t,
+    coded: coded,
     /* A menu label with its access key, translated whole before it is cut up. ctx is
        the menu it is in: a key "start|&Help" words the Start menu's Help apart from a
        menu bar's, which German Windows called "?". */
