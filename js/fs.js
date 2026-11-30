@@ -721,7 +721,7 @@ var FS = (function () {
     doc:  { icon: I + 'file-doc16.png',   big: I + 'file-doc32.png',   type: 'Taperlettre Document',   open: 'taperlettre', binary: true },
     chm:  { icon: I + 'file-chm16.png',   big: I + 'file-chm32.png',   type: 'Compiled HTML Help file', open: 'help', binary: true },
     /* a batch file runs when opened, in Command Prompt; Edit opens it in Notepad */
-    bat:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'MS-DOS Batch File',      open: 'cmd' },
+    bat:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'CT-DOS Batch File',      open: 'cmd' },
     ini:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Configuration Settings', open: 'notepad' },
     log:  { icon: I + 'file-text16.png',  big: I + 'file-text32.png',  type: 'Text Document',          open: 'notepad' },
     inf:  { icon: I + 'file-ini16.png',   big: I + 'file-ini32.png',   type: 'Setup Information',      open: 'notepad' },
