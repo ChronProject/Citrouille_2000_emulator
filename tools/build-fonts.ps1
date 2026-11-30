@@ -48,15 +48,23 @@ Write-Output ("css/fonts.css rebuilt, {0} bytes" -f (Get-Item "$root\css\fonts.c
 # WordPad offers a TrueType font in the sizes below, in points. The screen is 96 dots to
 # the inch and a point is 1/72 of an inch, so a size is drawn pt * 96 / 72 pixels high,
 # rounded the way GDI's MulDiv rounds: 8 pt is the 11 px the rest of the UI is set in.
+# A size can also be typed into the size box, 13 or 10.5 say, so every pixel height from
+# 4 to 48 (3 to 36 pt) is built as well as the listed ones. Above 48 px Taperlettre draws
+# a size that is not in the list from the installed outline instead, cut to whole pixels
+# (see js/accessories.js); at that size the cut outline is close to GDI's own pixels,
+# while below it the strokes come out uneven, and every pixel size up to 96 would cost
+# another 4.5 MB. Keep hasPixelFont() in js/accessories.js in step with this list.
 # A pixel font is only sharp at the size it was traced at, so every size is a font of its
 # own and carries its pixel size in its family name: "Citrouille UI 21" is Tahoma at
 # 16 pt. A size css/fonts.css already has keeps that font's own family name, and only the
 # weights it lacks are built here.
 # These are not embedded. css/font-sizes.css loads them by url(), so a browser fetches
-# only the sizes a document uses. Where fonts cannot be fetched, as over file:// in most
+# only the sizes a document uses. Where fonts cannot be fetched, as over file:// in some
 # browsers, each size falls back to the installed Tahoma or Consolas at the same size.
 # They are packed as WOFF, which is the same font compressed; see PixelFont.ToWoff.
 $points = 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72
+$pixels = @(4..48) + @($points | ForEach-Object { [int][Math]::Round($_ * 96 / 72, [MidpointRounding]::AwayFromZero) })
+$pixels = $pixels | Sort-Object -Unique
 $faces = @(
   # system font, family, file prefix, the pixel size css/fonts.css has, the weights it has
   @('Tahoma',   'Citrouille UI',   'CitrouilleUI',   11, @('Regular', 'Bold')),
@@ -72,10 +80,19 @@ $css = New-Object System.Text.StringBuilder
 [void]$css.AppendLine('   Taperlettre''s font sizes: one pixel font per size, used only at the font-size its')
 [void]$css.AppendLine('   family name ends in. "Citrouille Mono" bold has no number because it is the bold of')
 [void]$css.AppendLine('   the 12px face in css/fonts.css. Loaded by url(), so over file:// a browser that')
-[void]$css.AppendLine('   refuses to fetch fonts draws them in the installed Tahoma or Consolas instead. */')
+[void]$css.AppendLine('   refuses to fetch fonts draws them in the installed Tahoma or Consolas instead.')
+[void]$css.AppendLine('   The Scalable families are the installed outlines themselves, for a size that has no')
+[void]$css.AppendLine('   pixel font; Taperlettre cuts them to whole pixels with an SVG filter. */')
+foreach ($f in @(@('Citrouille UI Scalable', 'Tahoma'), @('Citrouille Mono Scalable', 'Consolas'))) {
+  foreach ($w in @(@('400', $f[1]), @('700', "$($f[1]) Bold"))) {
+    [void]$css.AppendLine('@font-face{')
+    [void]$css.AppendLine('  font-family:"' + $f[0] + '";')
+    [void]$css.AppendLine('  font-weight:' + $w[0] + ';font-style:normal;src:local("' + $w[1] + '");')
+    [void]$css.AppendLine('}')
+  }
+}
 foreach ($f in $faces) {
-  foreach ($pt in $points) {
-    $px = [int][Math]::Round($pt * 96 / 72, [MidpointRounding]::AwayFromZero)
+  foreach ($px in $pixels) {
     foreach ($w in 'Regular', 'Bold') {
       if ($px -eq $f[3] -and $f[4] -contains $w) { continue }
       $family = if ($px -eq $f[3]) { $f[1] } else { "$($f[1]) $px" }
