@@ -13,7 +13,7 @@ import os
 from PIL import Image
 
 HEIGHT = 46     # the banner is 64px tall, which leaves 9px above and below
-GAP = 100       # between the pumpkin and the lettering, in the artwork's pixels
+GAP = 50        # between the pumpkin and the lettering, in the artwork's pixels
 
 here = os.path.dirname(os.path.abspath(__file__))
 root = os.path.dirname(here)
