@@ -1212,14 +1212,14 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover * {
   cursor: url(../assets/cursors/hand.png) 5 0, pointer; }
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
-#screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover * {
   cursor: url(../assets/cursors/hand@2x.png) 10 0, pointer; }
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
-#screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
