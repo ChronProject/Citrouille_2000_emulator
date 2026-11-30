@@ -140,7 +140,7 @@ Kanish                                 Cunarian                            Vosen
 Emasic                                 Emasico                             Emasique
 Eastern (Curan letters)                Orientale (alfabeto curano)         Oriental (alphabet curan)
 Rundean calendar                       Calendario rundeano                 Calendrier rundéen
-Krenish-Gwerinish Runes                Rune krenico-gwerinesi              Runes krenish-gwerinish (the translator's weakest)
+Krenish-Gwerinish Runes                Rune krenico-gwerinesi              Runes kréno-gwérinoises (krénois, gwérinois after suédois, gallois)
 850 (OEM - Multilingual Curan letters) 850 (OEM - Multilingue curano)      850 (OEM - Alphabet curan multilingue)
 932 (ANSI/OEM - Akasoran Shift-JIS)    932 (ANSI/OEM - Akasorano Shift-JIS)   932 (ANSI/OEM - Akasoran Shift-JIS)
 1252 (ANSI - Curan letters)            1252 (ANSI - Curano)                1252 (ANSI - Alphabet curan)

@@ -1930,7 +1930,7 @@ LANG.add('vn', {
   "Same as the input locale's language": "Identique à la langue des paramètres régionaux d'entrée",
   "This input locale is already installed.": "Ces paramètres régionaux d'entrée sont déjà installés.",
   "Emasic": "Emasique",
-  "Krenish-Gwerinish Runes": "Runes krenish-gwerinish",
+  "Krenish-Gwerinish Runes": "Runes kréno-gwérinoises",
   "Eastern (Curan letters)": "Oriental (alphabet curan)",
   "Regional Options": "Options régionales",
   "Settings for the current user": "Paramètres de l'utilisateur actuel",
