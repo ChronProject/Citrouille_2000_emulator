@@ -721,7 +721,7 @@ var CPANEL = (function () {
           r.style.paddingLeft = '40px';
           g.appendChild(r);
         });
-        p.appendChild(row(text('You can reset Internet Explorer defaults for home and search pages.'.replace('Internet Explorer', 'Citrouille Search'))));
+        p.appendChild(row(text('You can reset Citrouille Search defaults for home and search pages.')));
         right(p, button('Reset Web Settings...', function () {
           dialog('Reset Web Settings', 'You can reset your home and search pages to their defaults.', { kind: 'question', buttons: ['Yes', 'No'] });
         }));

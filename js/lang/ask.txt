@@ -1,0 +1,3 @@
+# Chron names and terms the user is to translate into each language: they stay in
+# Kanish until a dictionary has them. tools/lang-coverage.py lists them apart from
+# the missing text. One per line; \n stands for a line break.

@@ -104,6 +104,34 @@ html,body{
   height:6px;
   background:#FF7921;
 }
+/* The artwork's text, in the UI font where the artwork had it, so that in Kanish the
+   screen is the artwork pixel for pixel. "Starting up..." ends where the artwork's does,
+   before the bar, whatever its length. The copyright line is centred on whole pixels
+   (.pxc): the Kanish one is 225px wide, which puts it at 287 as in the artwork. */
+#bootmsg{
+  position:absolute;
+  right:482px;
+  top:505px;
+  color:#fff;
+  white-space:pre;
+}
+#bootcopy{
+  position:absolute;
+  left:0;
+  top:528px;
+  width:800px;
+}
+#bootcopy .pxc > div{
+  display:flex;
+  align-items:flex-start;
+}
+#bootcopy img{
+  margin-top:3px;
+}
+#bootcopy span{
+  color:#fff;
+  white-space:pre;
+}
 
 /* ---------- desktop ---------- */
 

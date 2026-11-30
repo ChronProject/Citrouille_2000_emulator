@@ -1,0 +1,100 @@
+The Chron names in each language of menus and dialogs
+======================================================
+
+For whoever writes a dictionary in js/lang/. These are the user's rules for the names and
+terms that have no real-world wording to copy, and the forms decided so far. A form
+marked (invented) was worked out from a rule and still waits for the user's review.
+Kanish (Kanland) is the text in the scripts; Kanish (Athanasia) is the same with the
+American spelling and needs none of this.
+
+Rules
+-----
+
+1. Citrouille Search: "Search" is translated the way the language translates "Windows
+   Search". Citrouille stays as it is (but see rules 6 and 7).
+
+2. Cunaric is the emulator's word for italic, from Cunaria (Italy). Where the language's
+   real word for italic comes from "Italy", use a Cunaria form (French italique becomes
+   Cunarique, Welsh italig becomes Cunarig); otherwise use the real word.
+
+3. The other Chron terms are made up after the real word each replaces: the wiki links
+   Emasic to Greek, Curan to Latin and Curance to Romance, and the Rundean calendar stands
+   in for the Gregorian. Take the language's real Windows 2000 string for the real term
+   and put the Chron name in, built the way the language builds such words. Akasoran
+   names a language after its country with 語, as in ギリシャ語; the Emasic country is
+   Emasen, so Emasic is エマセン語.
+
+4. The company name is translated, after the user's French: Société Citrouille.
+
+5. Kept as they are in every language: Tarte, Tarte Actualisation, Taperlettre,
+   Citrouille, Finder, and everything js/lang/keep.txt lists (but see rules 6 and 7).
+
+6. Akasoran writes the kept Chron names in katakana, after their French pronunciation,
+   wherever they appear, inside other text too ("Citrouille Tarte 2000" is
+   "シトルイユ タルト 2000"). js/lang.js does this itself as the text is shown, so the
+   Akasoran dictionary may write either form. Only these names change:
+       Citrouille           シトルイユ
+       Tarte                タルト
+       Taperlettre          タペレットル
+       Tarte Actualisation  タルト・アクチュアリザシオン
+       Finder               ファインダー
+
+7. Krenish and Gweraeg show everything in the Krenish-Gwerinish runes, the kept names
+   and everything in keep.txt included: nothing in Latin letters is left on the screen
+   but digits and markup. js/lang.js turns the text into runes as it is shown; their
+   dictionaries are written in Latin letters, Swedish and Welsh.
+
+Forms
+-----
+
+Citrouille Search
+    Kagan                Citrouille-Suche
+    Voseni (both)        Recherche Citrouille
+    Cunarian             Ricerca Citrouille
+    Fellnorian           Citrouille-søk
+    Avansch              Citrouille-søgning
+    Krenish              Citrouille-sökning
+    Gweraeg              Chwilio Citrouille
+    Akasoran             シトルイユ検索
+    Kanish (Athanasia)   Citrouille Search
+
+Cunaric / Bold Cunaric
+    Kagan                Kursiv / Fett Kursiv
+    Voseni (both)        Cunarique / Gras cunarique
+    Cunarian             Corsivo / Grassetto corsivo
+    Fellnorian           Kursiv / Fet kursiv
+    Avansch              Kursiv / Fed kursiv
+    Krenish              Kursiv / Fet kursiv
+    Gweraeg              Cunarig / Trwm Cunarig
+    Akasoran             斜体 / 太字 斜体
+
+Citrouille Corporation (also inside the copyright lines, About boxes, Register Now)
+    Kagan                Citrouille-Gesellschaft
+    Voseni (both)        Société Citrouille
+    Cunarian             Società Citrouille
+    Fellnorian           Citrouille-selskapet
+    Avansch              Citrouille-selskabet
+    Krenish              Citrouille-bolaget
+    Gweraeg              Cwmni Citrouille
+    Akasoran             シトルイユ社
+    Kanish (both)        Citrouille Corporation
+
+Terms after rule 3, Kagan (invented)
+    Emasic                                   Emasisch
+    Eastern (Curan letters)                  Östlich (curanische Schrift)
+    Rundean calendar                         Rundeanischer Kalender
+    Krenish-Gwerinish Runes                  Krenisch-gwerinische Runen
+    850 (OEM - Multilingual Curan letters)   850 (OEM - Multilingual Curanisch)
+    932 (ANSI/OEM - Akasoran Shift-JIS)      932 (ANSI/OEM - Akasoranisch Shift-JIS)
+    1252 (ANSI - Curan letters)              1252 (ANSI - Curanisch)
+
+Terms after rule 3, Akasoran (invented)
+    Emasic                                   エマセン語
+
+The other languages' rule 3 terms are still to be made, by the same rule.
+
+The boot screen
+    "Starting up..." is what the language's Windows 2000 boot screen said; the copyright
+    line keeps "Copyright (C) 1979-2000" and takes the company name above.
+    Kagan                Starten...  (invented: the German Windows 2000 wording was not
+                         to hand)

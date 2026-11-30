@@ -1,0 +1,187 @@
+# The catalogue keys that stay as they are in every language: country, place and
+# time zone names, the calendar's months and days (the locale gives those), the
+# language names of the Menus and dialogs list, the Chron names already French
+# (Tarte, Tarte Actualisation, Taperlettre, Citrouille, Finder), and names such as
+# fonts, ports and file names. tools/lang-coverage.py does not count them as missing.
+# One per line; \n stands for a line break.
+Citrouille Tarte 2000
+Citrouille Paint
+Tahoma
+Citrouille UI
+Citrouille Mono
+Taperlettre
+Citrouille
+Citrouille Explorer
+AaBbYyZz
+IEEE Float
+A-Law
+u-Law
+IMA ADPCM
+MPEG Layer-3
+Tarlen Ashbrow
+Kanland
+ASHBROW-7Q4K2M
+"{0}" /fastdetect
+%TARTE%\Minidump
+(CUT-13:00) Ainahanau Time : Ainahanau
+(CUT-12:00) Ainahanau Outpost Time : Ainahanau
+(CUT-11:00) Abaland Standard Time : Abaland
+(CUT-10:00) West Ditokian Time : Hokan Islands, Powles' Island, Tefania, Tetaari, Vosennac
+(CUT-09:00) Arany Islands Time : Nuteamryn
+(CUT-09:00) West Central Ditokian Time : Isesifoa, Marzon Islands, Nodavanua
+(CUT-08:00) East Central Ditokian Time : Fellnoro-Avantan Chiliadnesia, Karatan
+(CUT-08:00) Far Western Sakanese Time : Hunmea, Nuteamryn, Sirsenritkuni
+(CUT-07:00) Central Amryn Time : Nuteamryn
+(CUT-07:00) East Ditokian Time : Karatan, Tanahosi
+(CUT-07:00) West Mosiran Time : Mosira
+(CUT-06:00) Dagisland Mean Time : Dagisland
+(CUT-06:00) East Mosiran Time : Mosira
+(CUT-06:00) Endrovic Standard Time : Amargigurun, Nuteamryn
+(CUT-06:00) Soalangi Standard Time : Soalang
+(CUT-05:30) Akasoran Mean Time : Akasora, Nanpowan
+(CUT-05:00) Andakland Mean Time : Andakland, Continental Confederation
+(CUT-05:00) Angese Civil Time : Great Quan, Weilian
+(CUT-05:00) Chaidenlek Economic Time : Prathesmiksu
+(CUT-05:00) East Endrovic Standard Time : Amargigurun, Nuteamryn
+(CUT-05:00) Newkingsland Mean Time : Newkingsland
+(CUT-04:00) Manganian Standard Time : Mangania
+(CUT-04:00) Southwestern Sakanese Time : Fuinam, Henuland, Kaltaina, Prathesmiksu, Ukhiava
+(CUT-04:00) Vortopagan Standard Time : Asaria, Brunland, Cooldanning, Lanyde, Latoma, Looluen, Nova Lopan, Odelago, Steensen, Terrimine, Trallwng
+(CUT-03:45) Trans-Tsenkher Time : Fuinam, Zuungazar
+(CUT-03:00) Attraverso Standard Time : Attraverso Islands
+(CUT-03:00) Central Sakanese Standard Time : Bakatt, Marimaa, Salwav, Sava, Tangmon, Tanmoia, Thidanook, Ukhiava, Zuungazar
+(CUT-03:00) East Atinpan Time : Atinpania, Bachdan Islands, Quoccao, Trenia
+(CUT-03:00) West Kenyon Time : Kenyon Islands, South Kenyon Islands
+(CUT-02:30) Afanese Mean Time : Afanagi
+(CUT-02:00) Eastern Sakanese Standard Time : Apastara, Buravetia, Gotzmenistan, Gozetkara, Kansilnatu, Karanfold, Karudesa, Lanizemin, Majamina, Marimaa, Mattidesh, Nadhina, Nekotistan, Qorgastan, Saamarria, Vokanda, Zania
+(CUT-02:00) Wrightsland Mean Time : Wrightsland
+(CUT-01:00) Alittar Central Time : Gozetkara, Ilitaria, Jashastan, Mijinzeh, Six Sisters, Timakana
+(CUT-01:00) West Keronsari Mean Time : Cribuchel, Gioimoi, Owerchisia, Six Sisters, Visiwa
+(CUT-01:00) West Kontarian Standard Time : Fellnor-Avanta, Urumangan Kontaria
+(CUT-01:00) West Therundian Standard Time : Azaluria, Curonia, Jenensavez, Krenland, Krevocoll, Omarbat, Rystokia
+(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana
+(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa
+(CUT) East Kontarian Standard Time : Urumangan Kontaria
+(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Subeny, Swanders, Vosennac
+(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia
+(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda
+(CUT+01:30) Kupenyan Central Time : Kupenya
+(CUT+02:00) Central Panathran Standard Time : Abahodia, Abantokuomu, Agalur, Akhan, Azansiland, Blaland, Bonderland, Cidiama, Costa Acero, East Mubbanga, Ekuti Union, Eniya, Hather, Kantu, Lacaludo, Lavosuma, Moradzar, Mubbanga, Nahabatho, New Duncreig, Nuova Campania, Senga Island, Thaphakwe, Werikia
+(CUT+02:00) West Lusatean Time : Gwerinlur
+(CUT+03:00) East Lusatean Time : Gwerinlur
+(CUT+03:00) East Panathran Standard Time : Aldiocha, Gwerinlur, Hangoia, Voseni Hangoa
+(CUT+03:00) Saint Richard Island Time : Nunattiavak
+(CUT+03:00) Torre de Coina Time : Torre de Coina
+(CUT+04:00) Central Anatanic Time : Nunattiavak, Vaughan Islands
+(CUT+05:00) Narhammer Time : Nunattiavak
+(CUT+05:00) Vasetan Standard Time : Casalina, Dobranada, Hullet, Mellumren, New Levamart, Palatia
+(CUT+06:00) God Vind Mean Time : God Vind
+(CUT+06:00) Nye-Nord Fellnor Time : Nye Nord-Fellnor
+(CUT+07:00) Chevaho Time : Chevaho
+(CUT+07:00) Skogen Mean Time : Skogen Island
+(CUT+07:00) Skramstad Time : Nunattiavak
+(CUT+08:00) Hetland Island Time : Hetland Island
+(CUT+08:00) Los Pican Time : Los Picos
+(CUT+08:00) West Nunattiavaki Time : Nunattiavak
+(CUT+08:30) Arveland Standard Time : Arveland
+(CUT+09:00) Central Nunattiavaki Time : Nunattiavak
+(CUT+09:00) Mytosi Central Time : Mantrear, Rosombe, Saint Anne, Vackero
+(CUT+10:00) East Nunattiavaki Time : Nunattiavak
+(CUT+10:00) West Meridon Time : Agnarland, Dimuro, Nova Aheria, Tavociel, Yunkallpa
+(CUT+11:00) Central Meridon Time : Aoiwa, Athanasia, New Cona, Sukuishima
+(CUT+11:00) West Meridon Time : Giorgia, Shinchi
+(CUT+12:00) East Meridon Time : Tirgoyan
+(CUT+13:00) Ringanese Standard Time : Ringa
+Citrouille Video Adapter
+Tarte
+Tarte Actualisation
+Tcpip
+ADMIN$
+IPC$
+ODBCJT32.DLL
+ODBC32.DLL
+ODBCAD32.EXE
+ODBCCP32.CPL
+LPT1:
+LPT2:
+LPT3:
+COM1:
+COM2:
+COM3:
+COM4:
+FILE:
+Mithalvan
+Sithvan
+Ungertre
+Mithaltre
+Sithtre
+Ungerbruni
+Mithalbruni
+Sithbruni
+Ungergull
+Mithalgull
+Sithgull
+Ungervan
+Mvan
+Svan
+Utre
+Mtre
+Stre
+Ubru
+Mbru
+Sbru
+Ugul
+Mgul
+Sgul
+Uvan
+Luminary
+Roriary
+Atilary
+Vinace
+Trenace
+Consary
+Juveny
+Rundany
+Dosithese
+Algesceny
+Silenary
+Ductunary
+Akasoran
+Akasora
+Avansch
+Avanta
+Cunarian
+Cunaria
+Dimuro
+Fellnorian
+Fellnor
+Nunattiavak
+NÞ
+Gweraeg
+Gwerinlur
+Kagan
+Kaganland
+Kanish
+Athanasia
+Krenish
+Krenland
+KÞ
+Swanish
+Swanders
+Voseni
+New Cona
+Vosennac
+Protadag
+Pr
+Deftdag
+De
+Tritosdag
+Tr
+Tetardag
+Te
+Pempdag
+Pe
+Ektosdag
+Ek
+Iliosdag
+Il

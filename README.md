@@ -342,7 +342,8 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/welcome-banner.png` | the logo on Getting Started's banner, cut from `assets/tarte-logo.png` by `tools/build-welcome-banner.py`: the pumpkin (from column 1113, where the "e" of Tarte ends) moved in front of the "Tarte / Citrouille / 2000" lettering with 50px between them, then reduced to 46px tall by area averaging, since it is smooth art and not pixel art. It stays transparent over the banner's black-to-orange gradient |
 | `assets/tarte-logo.png` | `Tarte 2000 logo.png` from the Chron artwork, unchanged: the source for the banner above |
 | `assets/icons/register32.png`, `tour32.png`, `connworld32.png` | Getting Started's Register Now, Discover Tarte and Connect to the Internet: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`registration-0`, `help_book_computer-0`, `connected_world-0`) |
-| `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
+| `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared and its two lines of text taken out, by `tools/build-boot.py`; the text is written over it in the UI font, so that it follows the language (see **Languages**), and in Kanish it lands on the artwork's pixels |
+| `assets/ui/boot-copyright.png` | "Copyright ©" cut at 1:1 from `Citrouille Tarte 2000 loading.png` by `tools/build-boot.py`, since its "y" and its copyright sign are not the UI font's |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
 | `assets/icons/` `access16.png`, `access32.png`, `joystick16.png`, `joystick32.png`, `inetopt16.png`, `inetopt32.png`, `keyboard32.png`, `mouse16.png`, `mouse32.png`, `telephony16.png`, `telephony32.png`, `power16.png`, `power32.png`, `scanner16.png`, `scanner32.png`, `system16.png`, `system32.png`, `users16.png`, `users32.png`, `hardware16.png`, `hardware32.png`, `appwiz16.png`, `appwiz32.png`, `admintools16.png`, `admintools32.png`, `netconn16.png`, `netconn32.png`, `printers16.png`, `printers32.png`, `schedtasks16.png`, `schedtasks32.png`, `regional16.png`, `regional32.png`, `printer32.png`, `addprinter16.png`, `addprinter32.png`, `netwiz16.png`, `netwiz32.png`, `inetconn32.png`, `lan16.png`, `lan32.png`, `lan-unplugged16.png`, `netproto16.png`, `addtask16.png`, `addtask32.png`, `task16.png`, `task32.png`, `components16.png`, `components32.png`, `cdinstall32.png`, `folder-open32.png`, `kbdelay32.png`, `kbrate32.png`, `mousespeed32.png`, `mousesnap32.png`, `settings16.png`, `key16.png`, `compmgmt16.png`, `compmgmt32.png`, `tools16.png`, `eventlog16.png`, `eventlog32.png`, `services16.png`, `services32.png`, `perf16.png`, `perf32.png`, `secpol16.png`, `secpol32.png`, `odbc16.png`, `odbc32.png`, `comsvc16.png`, `comsvc32.png` | the Control Panel applets, their folders' items, wizards and consoles: copied unchanged from the Windows 98 icon pack in `assets/win98_icons`, in the same order (`accessibility-5`, `accessibility-3`, `joystick-1`, `joystick-3`, `internet_options-3`, `internet_options-4`, `keyboard-4`, `mouse-3`, `mouse-1`, `telephony-5`, `telephony-3`, `ac_plug-1`, `ac_plug-0`, `scanner_camera-5`, `scanner_camera-3`, `computer-1`, `computer-3`, `users_key-5`, `users_key-3`, `hardware-1`, `hardware-3`, `appwizard-1`, `appwizard-3`, `directory_admin_tools-1`, `directory_admin_tools-3`, `directory_network_conn-1`, `directory_network_conn-3`, `template_printer-3`, `template_printer-4`, `template_sched_task-2`, `template_sched_task-3`, `globe_map-4`, `globe_map-5`, `printer-5`, `printer_feeding_slot-1`, `printer_feeding_slot-0`, `internet_connection_wiz-5`, `internet_connection_wiz-3`, `internet_connection_wiz-3`, `network_normal_two_pcs-1`, `network_normal_two_pcs-2`, `conn_pcs_no_network`, `network-1`, `template_sched_task-0`, `template_sched_task-1`, `template_sched_task-0`, `sched_tasks`, `package-0`, `package-1`, `installer-2`, `directory_open_cool-5`, `keyboard_delay`, `keyboard_repeat_rate`, `mouse_speed`, `mouse_snap`, `settings_gear-5`, `key_padlock-1`, `computer-1`, `computer_gear`, `tools_gear-1`, `catalog-0`, `event_log`, `gears-1`, `gears-0`, `bar_graph-0`, `bar_graph-1`, `certificate_seal_lock-0`, `certificate_seal_lock-1`, `odbc-1`, `odbc-3`, `gears_3-1`, `gears_3-0`) |
@@ -392,6 +393,64 @@ The browser chrome is measured, not guessed: a 20px tab strip running `#000000` 
 `#616161` over a 1px `#1E1E1E` line, then a 30px toolbar running `#F3F2F0` to `#D8D4CD`
 with 16px controls sitting 9px down.
 
+## Languages
+
+Regional Options' General tab has a **Menus and dialogs** list, as Windows 2000 had with
+the Multilingual User Interface. The choice is kept with the other settings
+(`localStorage` `c2k.cpl.language`) and, like the real one, takes effect at the next
+startup: the machine says so when it is applied. Shut down and click the screen to start
+again in the new language.
+
+| In the list | Translated as | Dictionary |
+| --- | --- | --- |
+| Kanish (Kanland) | British English, the text in the scripts | none |
+| Kanish (Athanasia) | American English | `js/lang/kn-AT.js`, made by `tools/build-lang-kn-AT.py` |
+| Kagan | German | `js/lang/kg.js` |
+| Fellnorian | Norwegian Bokmål | `js/lang/fl.js` |
+| Avansch | Danish | `js/lang/av.js` |
+| Cunarian | Italian | `js/lang/cu.js` |
+| Voseni (Vosennac) | French | `js/lang/vn.js` |
+| Voseni (New Cona) | Quebec French | `js/lang/vn-NC.js`, only where Quebec differs |
+| Akasoran | Japanese | `js/lang/ak.js` |
+| Krenish | Swedish, shown in the Krenish-Gwerinish runes | `js/lang/kr.js` |
+| Gweraeg | Welsh, shown in the runes | `js/lang/gw.js` |
+
+How it works, in `js/lang.js`:
+
+- Every piece of text the system shows is listed in `js/lang/catalogue.js`, keyed by its
+  Kanish wording. Text built from parts is a template: `Cannot find "{0}".`. A menu label
+  keeps its access key, `E&xit`. `help:<id>` is a whole Help topic.
+- A dictionary maps those keys to the translation. A translated label carries its own
+  access key, which must be unique in its menu. `start|&Help` is a key for one menu only,
+  here the Start menu, for a label worded differently there.
+- With any language but Kanish (Kanland), whatever the scripts write into the page goes
+  through the dictionary as it is written, so no call site needs changing and the code
+  still works on the Kanish text. What is missing stays in Kanish. A variety names its
+  parent in `js/lang.js` and holds only its differences: New Cona falls back to Vosennac,
+  Athanasia to Kanland.
+- What is never translated: the names and contents of what is on the disk (Explorer,
+  the desktop and the Start menu show them as they are), documents, what the user types,
+  and `js/lang/keep.txt`: countries, places, time zones, the calendar's months and days,
+  the Chron names already French, and the language names in the list.
+- `js/lang/names.txt` holds the rules for the Chron names and terms and the forms decided
+  for each language. Akasoran writes the Chron names in katakana and Krenish and Gweraeg
+  show everything in runes; `js/lang.js` does both as the text is shown.
+
+To add or finish a language:
+
+1. After changing any wording in the scripts, rebuild the catalogue and the Athanasian
+   spelling: `python tools/build-lang-catalogue.py`, then `python tools/build-lang-kn-AT.py`.
+   Text the scripts build out of other text goes in `js/lang/extra.txt`; strings the
+   builder takes for text but the system never shows go in `js/lang/skip.txt`.
+2. Fill the language's file in `js/lang/`, `LANG.add('<id>', { strings }, { help })`, in
+   the form `js/lang/kg.js` has: every key and string in double quotes. A new language
+   also needs a row in `LIST` in `js/lang.js` and a `<script>` line in `index.html`.
+3. List what is still missing: `python tools/lang-coverage.py <id>`, or with `--count`
+   for the numbers only. It exits 1 while anything is missing.
+4. For Akasoran, run `powershell -File "tools\build-script-fonts.ps1"` afterwards: it
+   takes every Japanese character `js/lang/ak.js` uses from MS UI Gothic. The pixel fonts
+   already cover the Latin letters the other languages need, and the runes.
+
 ## Known gaps
 
 - Paint's tools show the arrow instead of their own pointers, and Taperlettre's page shows
@@ -418,3 +477,8 @@ with 16px controls sitting 9px down.
   change nothing, the machine having nothing they could change.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
+- A new language of menus and dialogs takes effect only at the next startup, since Log
+  Off logs nobody off. The Help viewer's Alt+C, Alt+N and Alt+S keep their Kanish letters
+  in every language, its tabs drawing no access keys. Taperlettre's B, C and U buttons
+  are pictures and stay as drawn. The German wording follows
+  German Windows 2000 where it was known; see the dictionary for the rest.

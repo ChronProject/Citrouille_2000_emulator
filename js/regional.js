@@ -4,9 +4,10 @@
    Fellnorian-derived names in Kanophone and Fellnorophone lands and where North Rundean
    Neo-Idimism or Haganism holds, the Curance names in Curance lands and where Rundean
    Neo-Idimism holds), in its own script: Krenish and Gweraeg in the Krenish-Gwerinish
-   runes, Akasoran in Japanese. The menus stay in the installed language; a locale
-   changes only formats. Picking one and pressing OK or Apply sets the machine's clock,
-   its long dates and its short ones. */
+   runes, Akasoran in Japanese. A locale changes only formats. Picking one and pressing
+   OK or Apply sets the machine's clock, its long dates and its short ones. The language
+   of the menus is the General tab's other list, Menus and dialogs, which js/lang.js
+   reads when the machine starts. */
 
 var REGIONAL = (function () {
 
@@ -30,18 +31,9 @@ var REGIONAL = (function () {
   var AK_DAYS = ['一日', '二日', '三日', '四日', '五日', '六日', '天日'];
   var AK_AB = ['一', '二', '三', '四', '五', '六', '天'];
 
-  /* The Krenish-Gwerinish runes, letter by letter, from the user's script converter
-     (the "krenogwero" table). The script has no case; some letters are two runes. */
-  var RUNE = { a: 'ᛅ', b: 'ᛓ', c: 'ᛋ', d: 'ᚦ', e: 'ᛆ', f: 'ᚨ', g: 'ᚸ', h: 'ᚼ',
-               i: 'ᛁ', j: 'ᛁᛁ', k: 'ᛲ', l: 'ᚴ', m: 'ᛘ', n: 'ᚿ', o: 'ᛰ',
-               p: '𐋐', q: 'ᛩ', r: 'ᚱ', s: 'ᛌ', t: 'ᛐ', u: 'ᚢ', v: 'ᚢᛁ',
-               w: 'ᚢᚢ', x: 'ᛋᛌ', y: 'ᛠ', z: 'ᛁᛌ', 'å': 'ᛅᚼ',
-               'ä': 'ᚯ', 'â': 'ᚯ', 'á': 'ᚯ', 'ê': 'ᚬ', 'é': 'ᚬ',
-               'î': 'ᚮ', 'í': 'ᚮ', 'ö': 'ᛦ', 'ô': 'ᛦ', 'ó': 'ᛦ',
-               'û': 'ᛷ', 'ú': 'ᛷ', 'ŵ': 'ᛷᛷ', 'ŷ': 'ᚩ' };
-  function runes(s) {
-    return String(s).toLowerCase().split('').map(function (c) { return RUNE[c] || c; }).join('');
-  }
+  /* The Krenish-Gwerinish runes, from the user's script converter (the "krenogwero"
+     table), which js/lang.js holds, since the Krenish and Gweraeg menus use it too. */
+  var runes = LANG.runes;
 
   /* id, language, country, indicator, months, decimal, grouping symbol, currency symbol,
      its position (0 = before, 1 = after, 2 = before with a space, 3 = after with a space),
@@ -89,6 +81,8 @@ var REGIONAL = (function () {
 
   var S = C.settings('regional', { locale: 'kn-KN', over: {}, groups: {}, sysLocale: 'kn-KN' });
   var IL = C.settings('inputloc', { list: ['kn-KN'], def: 'kn-KN', indicator: true });
+  /* the language of menus and dialogs from the next startup on */
+  C.settings('language', { ui: LANG.chosen() });
   function eff(v) {
     var b = LOC[v.locale] || LOC['kn-KN'], o = {};
     Object.keys(b).forEach(function (k) { o[k] = b[k]; });
@@ -273,6 +267,17 @@ var REGIONAL = (function () {
           v.over = {};
           rebuild.forEach(function (f) { f(); });
         }));
+        /* Menus and dialogs, the list the Multilingual User Interface added. Like it, a new
+           choice waits for the next startup, and says so when it is applied. */
+        var menus = C.S.language.ui;
+        g.appendChild(text('Menus and dialogs:'));
+        g.appendChild(ui.combo(LANG.LIST.map(function (x) { return { value: x[0], label: x[1] }; }), menus,
+                               function (x) { menus = x; win.cp.changed(); }));
+        (win.cpExtra = win.cpExtra || []).push(function () {
+          if (menus === C.S.language.ui) return;
+          C.S.language.ui = menus; C.store('language');
+          dialog('Change Regional Options', 'You must log off or restart your computer for the new settings to take effect.');
+        });
         var g2 = group('Language settings for the system', p);
         g2.appendChild(text('Your system is configured to read and write documents in multiple languages.'));
         var l = el('div', 'sh-list cp-comps', g2);

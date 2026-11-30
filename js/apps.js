@@ -775,7 +775,7 @@ var APPS = (function () {
             .filter(function (c) { return c.type === 'folder'; })
             .map(function (c) {
               return { key: n.key + '\\' + c.name, label: c.name, path: n.path + '\\' + c.name,
-                       folder: true };
+                       folder: true, node: c };
             });
         }
 
@@ -846,7 +846,7 @@ var APPS = (function () {
             im.alt = '';
             im.src = r.n.folder ? ICON + (here ? 'folder-open16.png' : 'folder16.png') : r.n.icon;
             var lab = document.createElement('span');
-            lab.textContent = r.n.label;
+            LANG.name(lab, r.n.label, r.n.node);
             d.appendChild(im); d.appendChild(lab);
             if (here) d.classList.add('sel');
             d.onmousedown = function () { if (r.n.path !== state.path) go(r.n.path); };
@@ -916,7 +916,8 @@ var APPS = (function () {
             /* the bin is titled by what it is, not by the folder it happens to live in */
             WM.setTitle(win, state.path === FS.RECYCLED ? 'Recycle Bin'
                                                         : SHELL.folderOpts.fullTitle ? state.path
-                                                        : (node ? node.name : state.path));
+                                                        : (node ? node.name : state.path),
+                        state.path !== FS.RECYCLED && LANG.keeps(node));
             if (!node || node.type !== 'folder') { items = []; }
             else items = FS.sortBy(node.children, state.sort, state.desc).map(function (c) {
               return { name: c.name, node: c, path: state.path + '\\' + c.name,
@@ -935,7 +936,7 @@ var APPS = (function () {
             d.className = 'ex-item' + (state.sel[it.name] ? ' sel' : '');
             var im = document.createElement('img'); im.src = it.icon; im.alt = '';
             var sp = document.createElement('span');
-            sp.textContent = state.path ? SHELL.shownName(it.node) : it.name;
+            if (state.path) LANG.name(sp, SHELL.shownName(it.node), it.node); else sp.textContent = it.name;
             if (big) {
               var band = document.createElement('div');
               band.className = 'exicon';
@@ -2664,7 +2665,7 @@ var APPS = (function () {
             var im = document.createElement('img');
             im.src = FS.iconFor(node); im.alt = '';
             var sp = document.createElement('span');
-            sp.textContent = node.name;
+            LANG.name(sp, node.name, node);
             d.appendChild(im); d.appendChild(sp);
             d.onmousedown = function () {
               list.querySelectorAll('.fd-item.sel').forEach(function (x) { x.classList.remove('sel'); });

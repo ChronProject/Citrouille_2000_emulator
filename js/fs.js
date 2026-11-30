@@ -31,8 +31,10 @@ var FS = (function () {
 
   function fromDisk(list) {
     return (list || []).map(function (n) {
-      if (n.children) return folder(n.name, fromDisk(n.children));
+      /* marked as the disk's, so its name is shown as it is in every language */
+      if (n.children) { var d = folder(n.name, fromDisk(n.children)); d.disk = true; return d; }
       var f = file(n.name, extOf(n.name), n.size, n.text);
+      f.disk = true;
       if (n.src) f.src = urlOf(n.src);
       if (n.wave) f.wave = n.wave;          /* a sound's format, for Sound's Properties */
       if (n.rich) f.rich = true;            /* a document whose text is marked up, for Taperlettre */
@@ -204,7 +206,11 @@ var FS = (function () {
   };
   function refusalText(e) {
     if (NAME_SAYS[e.kind]) return { title: 'Rename', text: NAME_SAYS[e.kind] };
-    var head = 'Cannot ' + e.verb + ' ' + e.name + ': ';
+    /* each verb's message whole, so that a dictionary can translate it (js/lang.js) */
+    var HEADS = { 'delete': 'Cannot delete {0}: {1}', rename: 'Cannot rename {0}: {1}', move: 'Cannot move {0}: {1}',
+                  copy: 'Cannot copy {0}: {1}', create: 'Cannot create {0}: {1}', restore: 'Cannot restore {0}: {1}' };
+    var head = HEADS[e.verb] ? HEADS[e.verb].split('{1}')[0].replace('{0}', function () { return e.name; })
+                             : 'Cannot ' + e.verb + ' ' + e.name + ': ';
     var body = {
       denied: 'Access is denied.\n\nMake sure the disk is not full or write-protected and that the file is not currently in use.',
       inuse: 'It is being used by another person or program.\n\nClose any programs that might be using the file and try again.',
@@ -446,18 +452,20 @@ var FS = (function () {
     var was = node.name, dir = parentPath(path);
     if (was === name) return true;
     node.name = name;
+    node.user = true;
     record({ label: 'Rename', revert: function () { rename(dir + '\\' + node.name, was); } });
     return true;
   }
 
-  /* A new empty item in a folder, named the way the shell names them. A new picture or
-     sound is an empty file of that type: it opens, but there is nothing in it. */
+  /* A new empty item in a folder, named the way the shell names them, in the language of
+     menus and dialogs (js/lang.js). A new picture or sound is an empty file of that
+     type: it opens, but there is nothing in it. */
   var NEW_KINDS = {
-    folder: function () { return folder('New Folder'); },
-    txt: function () { return file('New Text Document.txt', 'txt', 0, ''); },
-    doc: function () { var f = file('New Taperlettre Document.doc', 'doc', 1, ''); f.rich = true; return f; },
-    bmp: function () { var f = file('New Bitmap Image.bmp', 'bmp', 0); f.empty = true; return f; },
-    wav: function () { var f = file('New Wave Sound.wav', 'wav', 1); f.empty = true; return f; }
+    folder: function () { return folder(LANG.t('New Folder')); },
+    txt: function () { return file(LANG.t('New Text Document.txt'), 'txt', 0, ''); },
+    doc: function () { var f = file(LANG.t('New Taperlettre Document.doc'), 'doc', 1, ''); f.rich = true; return f; },
+    bmp: function () { var f = file(LANG.t('New Bitmap Image.bmp'), 'bmp', 0); f.empty = true; return f; },
+    wav: function () { var f = file(LANG.t('New Wave Sound.wav'), 'wav', 1); f.empty = true; return f; }
   };
 
   function createIn(destPath, kind) {
@@ -465,6 +473,7 @@ var FS = (function () {
     var dest = resolve(destPath);
     if (!dest || dest.type !== 'folder' || !NEW_KINDS[kind]) return null;
     var node = NEW_KINDS[kind]();
+    node.user = true;                     /* the user's own, named from now on by the user */
     var why = putBlock(destPath, 0);
     if (why) { refuse(why, node.name, 'create'); return null; }
     node.name = uniqueName(dest, node.name);
@@ -710,7 +719,7 @@ var FS = (function () {
       s = { type: 'file', kind: 'lnk', size: 1, target: path,
             icon: iconFor(node), icon32: largeIconFor(node) };
     }
-    s.name = 'Shortcut to ' + node.name;
+    s.name = LANG.t('Shortcut to ' + node.name);
     return add(where, s) ? s.name : null;
   }
 

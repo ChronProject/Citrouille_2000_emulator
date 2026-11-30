@@ -71,7 +71,7 @@ var DRAG = (function () {
         im.src = item.icon;
         ghost.appendChild(im);
         var sp = document.createElement('span');
-        sp.textContent = item.name;
+        LANG.name(sp, item.name, item.node);
         ghost.appendChild(sp);
         document.getElementById('screen').appendChild(ghost);
         if (opts.onStart) opts.onStart();

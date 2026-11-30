@@ -21,8 +21,15 @@ var Flyout = (function () {
   /* A label carries its access key the way Windows menu text does, with an ampersand
      before the letter: "Save &As..." is Save As with the A underlined. "&&" is an
      ampersand itself. The letter is only drawn underlined while the keyboard is driving
-     the menus. Returns the access key in lower case, or '' when there is none. */
-  function setLabel(el, text) {
+     the menus. Returns the access key in lower case, or '' when there is none. The label
+     is put in the language of menus and dialogs first (see js/lang.js), whole, so the
+     translation's own access key is the one underlined; keep leaves it as it is, for a
+     file's name. ctx names the menu, such as 'start', for a label a language words
+     differently there. */
+  function setLabel(el, text, keep, ctx) {
+    return LANG.raw(function () { return cut(el, keep ? LANG.kept(text) : LANG.menu(text, ctx)); });
+  }
+  function cut(el, text) {
     el.textContent = '';
     var s = String(text == null ? '' : text), run = '', key = '';
     for (var i = 0; i < s.length; i++) {
@@ -83,7 +90,7 @@ var Flyout = (function () {
 
       var sp = document.createElement('span');
       sp.className = 'mlabel';
-      d._mn = setLabel(sp, it.label);
+      d._mn = setLabel(sp, it.label, it.keep, variant);
       d.appendChild(sp);
       /* a keyboard shortcut, set off to the right, as in "Close  Alt+F4" */
       if (it.key) {

@@ -286,7 +286,7 @@ var ACCESSORIES = (function () {
   function cmdPrompt(node, path) {
     cmdCount++;
     var id = 'cmd:' + cmdCount;
-    var lines = ['Citrouille Tarte 2000', '(C) Copyright 1979-2000 Citrouille Corporation.', ''];
+    var lines = ['Citrouille Tarte 2000', '(C) Copyright 1979-2000 Citrouille Corporation.', ''].map(LANG.t);
     var drive = 'C:', dirs = { 'A:': 'A:', 'C:': 'C:', 'D:': 'D:' };
     var input = '', hist = [], hpos = -1, echo = true;
     var env = { COMSPEC: 'C:\\Citrouille\\System\\cmd.exe', PATH: 'C:\\Citrouille;C:\\Citrouille\\System',
@@ -296,12 +296,16 @@ var ACCESSORIES = (function () {
     function cwd() { return dirs[drive]; }
     function show(p) { return /^[A-Za-z]:$/.test(p) ? p + '\\' : p; }
     function prompt() { return show(cwd()) + '>'; }
-    function out(s) { String(s).split('\n').forEach(function (l) { lines.push(l); }); }
+    /* What the commands say is in the language of menus and dialogs, line by line as it
+       is said; a file's own text (keep) and what was typed stay as they are. */
+    function out(s, keep) { String(s).split('\n').forEach(function (l) { lines.push(keep ? l : LANG.t(l)); }); }
     function paint() {
       if (lines.length > 400) lines = lines.slice(lines.length - 400);
-      screenEl.textContent = '';
-      el('span', null, screenEl, lines.join('\n') + '\n' + (echo ? prompt() : '') + input);
-      el('span', 'cmd-caret', screenEl, '_');
+      LANG.raw(function () {
+        screenEl.textContent = '';
+        el('span', null, screenEl, lines.join('\n') + '\n' + (echo ? prompt() : '') + input);
+        el('span', 'cmd-caret', screenEl, '_');
+      });
       screenEl.scrollTop = screenEl.scrollHeight;
     }
 
@@ -468,10 +472,10 @@ var ACCESSORIES = (function () {
       },
       echo: function (a, raw) {
         var t = raw.trim();
-        if (!t) { out('ECHO is ' + (echo ? 'on' : 'off') + '.'); return; }
+        if (!t) { out(echo ? 'ECHO is on.' : 'ECHO is off.'); return; }
         if (/^off$/i.test(t)) { echo = false; return; }
         if (/^on$/i.test(t)) { echo = true; return; }
-        out(raw.replace(/^\s/, ''));
+        out(raw.replace(/^\s/, ''), true);
       },
       exit: function () { WM.close(win); },
       help: function () { HELP.forEach(out); },
@@ -551,7 +555,7 @@ var ACCESSORIES = (function () {
           var n = FS.resolve(p);
           if (n.type === 'folder') { out('Access is denied.'); return; }
           if (list.length > 1) { out(''); out(p.split('\\').pop()); out(''); }
-          out(String(APPS.fileText(n)).replace(/\r/g, ''));
+          out(String(APPS.fileText(n)).replace(/\r/g, ''), true);
         });
       },
       ver: function () { out(''); out('Citrouille Tarte 2000'); },
@@ -605,7 +609,7 @@ var ACCESSORIES = (function () {
         var line = l.trim(), quiet = false;
         if (!line || /^(rem\b|::)/i.test(line)) return;
         if (line.charAt(0) === '@') { quiet = true; line = line.slice(1).trim(); }
-        if (echo && !quiet) out(prompt() + line);
+        if (echo && !quiet) out(prompt() + line, true);
         exec(line);
       });
       echo = keepEcho;
@@ -1638,7 +1642,7 @@ var ACCESSORIES = (function () {
           }
           var f = picked();
           if (!f) {
-            dialog.error('Insert Object', 'Cannot find ' + (fileF.value.trim() || 'the file') + '.' + '\n' +
+            dialog.error('Insert Object', (fileF.value.trim() ? 'Cannot find ' + fileF.value.trim() + '.' : 'Cannot find the file.') + '\n' +
                    'Check the file name, or use Browse to find the file.');
             return;
           }

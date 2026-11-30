@@ -1,0 +1,64 @@
+# Text the catalogue builder picks up that the system never shows as text: class
+# names, markup, file signatures, key names. tools/build-lang-catalogue.py leaves
+# these out. One per line; \n stands for a line break.
+0B21-14F3
+1C5E-3A07
+3F0A-9C42
+$P$G
+<DIR>          .
+<DIR>          ..
+<DIR>          {0}
+PATH={0}
+{0}px {1}px
+image/png
+"{0} Scalable", "{1} {2}", {3}
+&amp;
+&lt;
+&gt;
+&quot;
+data-kind="bmp" data-obj="{0}" data-src="{1}"
+data-link="{0}"
+data-path="{0}"
+data-kind="bmp"
+ContextMenu
+desk|docs
+desk|mc
+desk|bin
+desk|mc|{0}
+desk|mc|cp
+ÀÁÂÄÇÉÊËÎÑÓÖØÛÜÝÞßàâåæèêìïðñõöøûýþÿ¡¢£¥¦§©«¬®°±µ¶·»¿×÷ŒœŠšŸŽžƒˆ˜†‡•…‰‹›€™@#$%&*+=~^|<>[]{}
+Document Citrouille
+Times New Curan
+Root Entry
+SummaryInformation
+Normal.dot
+1Table
+CompObj
+"Citrouille UI"
+"Citrouille Mono"
+{0},monospace
+Subtract
+Accessories\Entertainment
+drive/C/Citrouille/Media/
+Cannot {0} {1}:
+Whole-pixel scaling
+Stretch to fit
+tbsep ql
+{0}\Favourites\Links
+{0}\Programs
+{0}\Favourites
+Pause
+Space
+FullYear
+Month
+Day
+Hours
+Minutes
+Seconds
+Milliseconds
+11px "Citrouille UI"
+Accessories\System Tools
+tbtn min
+tbtn max
+tbtn max dis
+tbtn close

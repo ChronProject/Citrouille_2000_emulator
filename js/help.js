@@ -221,6 +221,13 @@ var HELP = (function () {
       ['control']]
   };
 
+  /* A topic the dictionary of the language of menus and dialogs translates is shown in
+     it, title, index words and body alike (see js/lang.js); the related topics stay. */
+  var HT = LANG.help();
+  Object.keys(HT).forEach(function (id) {
+    if (T[id]) T[id] = [HT[id][0], HT[id][1], HT[id][2], T[id][3]];
+  });
+
   var BOOKS = [
     ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'taskbar', 'shutdown']],
     ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'delete', 'find', 'shortcuts']],

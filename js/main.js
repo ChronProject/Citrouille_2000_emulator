@@ -296,7 +296,7 @@
 
       var cap = document.createElement('span');
       cap.className = 'cap';
-      cap.textContent = SHELL.shownName(node);
+      LANG.name(cap, SHELL.shownName(node), node);
 
       d.appendChild(art);
       d.appendChild(cap);
@@ -482,7 +482,8 @@
   function renameDeskByName(name) {
     var icons = document.querySelectorAll('#icons .dicon');
     for (var i = 0; i < icons.length; i++) {
-      if (icons[i].querySelector('.cap').textContent !== name) continue;
+      var shown = icons[i].querySelector('.cap').textContent;
+      if (shown !== name && shown !== LANG.t(name)) continue;
       select(icons[i]);
       var node = FS.resolve(FS.DESKTOP + '\u005C' + name);
       if (node) beginDeskRename(icons[i], node, FS.DESKTOP + '\u005C' + name);
@@ -1328,14 +1329,14 @@
       var p = path + '\\' + node.name;
       if (node.type === 'folder') {
         return {
-          label: node.name.replace(/&/g, '&&'),
+          label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
           icon: groupIcon || ICON16 + 'sm-programs16.png',
           items: menuFromFolder(p, groupIcon),
           context: startContext(node, p)
         };
       }
       return {
-        label: node.name.replace(/&/g, '&&'),
+        label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
         icon: node.icon || FS.iconFor(node),
         tip: APPS.infoTip(node),
         context: startContext(node, p),
@@ -1360,7 +1361,7 @@
       items.push('-');
       files.forEach(function (node) {
         items.push({
-          label: node.name.replace(/&/g, '&&'),
+          label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
           icon: FS.iconFor(node),
           tip: APPS.infoTip(node),
           context: startContext(node, path + '\\' + node.name),
@@ -1384,7 +1385,7 @@
       .map(function (node) {
         var path = FS.STARTMENU + '\\' + node.name;
         return {
-          label: node.name.replace(/&/g, '&&'),
+          label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
           icon: FS.menuIconFor(node),
           tip: APPS.infoTip(node),
           context: startContext(node, path),

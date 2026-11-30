@@ -3,8 +3,9 @@
 # written out as rectangles (see tools/PixelFont.cs).
 #   - the Krenish-Gwerinish runes, from Segoe UI Historic: every rune the converter's
 #     "krenogwero" table writes, U+102D0 (its P) included
-#   - the Japanese that Akasoran dates use, from MS UI Gothic, the Japanese Windows 2000
-#     UI font, asked for with SHIFTJIS_CHARSET; at 11px GDI draws its embedded bitmaps
+#   - the Japanese that Akasoran dates and menus use, from MS UI Gothic, the Japanese
+#     Windows 2000 UI font, asked for with SHIFTJIS_CHARSET; at 11px GDI draws its
+#     embedded bitmaps
 #   - the currency signs the Tahoma set in css/fonts.css lacks, from Tahoma itself
 # Each one joins the "Citrouille UI" family through unicode-range, so any text in the UI
 # font that holds those characters is drawn with them and nothing else changes.
@@ -34,6 +35,19 @@ $jp = @(0x5929,0x65E5,0x4E00,0x4E8C,0x4E09,0x56DB,0x4E94,0x516D,0x5E74,0x6708,0x
         0x6669,0x82E5,0x6728,0x71B1,0x91D1,0x570F,
         # morning and afternoon on the 12-hour clock, as Japanese Windows wrote them
         0x5348,0x524D,0x5F8C)
+# and every Japanese character the Akasoran menus and dialogs use: what js/lang/ak.js
+# translates to, and the katakana js/lang.js writes the Chron names in, comments left out
+foreach ($f in @("$root\js\lang\ak.js", "$root\js\lang.js")) {
+  if (-not (Test-Path $f)) { continue }
+  $src = [System.IO.File]::ReadAllText($f, [System.Text.Encoding]::UTF8)
+  $src = [regex]::Replace($src, '/\*[\s\S]*?\*/|//[^\n]*', '')
+  foreach ($ch in $src.ToCharArray()) {
+    $c = [int]$ch
+    if (($c -ge 0x3000 -and $c -le 0x9FFF) -or ($c -ge 0xFF00 -and $c -le 0xFFEF)) {
+      if ($jp -notcontains $c) { $jp += $c }
+    }
+  }
+}
 # Kanish krone, Greek capital psi (the pysau), Latin capital S with oblique stroke (scilling)
 $signs = @(0x20AD, 0x03A8, 0xA7A8)
 

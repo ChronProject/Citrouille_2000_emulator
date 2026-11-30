@@ -1,0 +1,13 @@
+# Text the system shows that the catalogue builder cannot find in the scripts,
+# because it is cut out of other text: the Start menu folders named by part of a
+# program's path; and a label a language words differently in one menu, written
+# with the menu's name and a bar, as start|&Help for the Start menu's Help; and the
+# boot screen's text, which index.html holds. One per line; a backslash and n stand
+# for a line break.
+Entertainment
+System Tools
+start|&Help
+New Bitmap Image.bmp
+New Wave Sound.wav
+Starting up...
+1979-2000   Citrouille Corporation

@@ -271,8 +271,10 @@ var WM = (function () {
     }
   }
 
-  function setTitle(win, t) {
+  /* keep writes the title as it is, untranslated, as for a folder named on the disk */
+  function setTitle(win, t, keep) {
     win.title = t;
+    if (keep) { LANG.put(win.titleEl, t); LANG.put(win.taskLabel, t); return; }
     win.titleEl.textContent = t;
     win.taskLabel.textContent = t;
   }
@@ -443,7 +445,8 @@ var WM = (function () {
   }
 
   /* The button Enter presses: the one the window names, or the one that says yes to the
-     dialog, OK before Apply and Open or Save before Cancel. */
+     dialog, OK before Apply and Open or Save before Cancel. The buttons are known by
+     their labels, in the language of menus and dialogs. */
   var DEFAULTS = ['OK', 'Yes', 'Open', 'Save', 'Find Next', 'Start', 'Next >', 'Finish',
                   'Display', 'Search Now', 'Retry'];
   function usable(b) { return b && !b.disabled && b.isConnected && b.getClientRects().length > 0; }
@@ -451,7 +454,7 @@ var WM = (function () {
     if (usable(win.defButton)) return win.defButton;
     var btns = Array.prototype.filter.call(win.body.querySelectorAll('button.w2k'), usable);
     for (var i = 0; i < DEFAULTS.length; i++) {
-      for (var j = 0; j < btns.length; j++) if (btns[j].textContent === DEFAULTS[i]) return btns[j];
+      for (var j = 0; j < btns.length; j++) if (btns[j].textContent === LANG.t(DEFAULTS[i])) return btns[j];
     }
     return null;
   }
@@ -460,8 +463,8 @@ var WM = (function () {
   function escape(win) {
     if (win.onEscape) { win.onEscape(); return; }
     var btns = Array.prototype.filter.call(win.body.querySelectorAll('button.w2k'), usable);
-    var pick = btns.filter(function (b) { return b.textContent === 'Cancel'; })[0] ||
-               btns.filter(function (b) { return b.textContent === 'Close'; })[0];
+    var pick = btns.filter(function (b) { return b.textContent === LANG.t('Cancel'); })[0] ||
+               btns.filter(function (b) { return b.textContent === LANG.t('Close'); })[0];
     if (pick) pick.click();
     else if (btns.length) close(win);
   }
