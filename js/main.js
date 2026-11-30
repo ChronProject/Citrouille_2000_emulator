@@ -1201,11 +1201,12 @@
 
     var names = document.createElement('div');
     names.className = 'cal-row cal-names';
-    RUNDEAN.WEEKDAYS.forEach(function (w) {
+    var loc = REGIONAL.current();
+    RUNDEAN.WEEKDAYS.forEach(function (w, i) {
       var c = document.createElement('div');
       c.className = 'cal-cell';
-      var ct = document.createElement('span'); ct.className = 'pxc'; ct.textContent = w.ab; c.appendChild(ct);
-      c.setAttribute('data-tip', w.name);
+      var ct = document.createElement('span'); ct.className = 'pxc'; ct.textContent = loc.daysMin[i]; c.appendChild(ct);
+      c.setAttribute('data-tip', loc.days[i]);
       names.appendChild(c);
     });
     body.appendChild(names);

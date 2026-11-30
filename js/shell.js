@@ -1491,9 +1491,10 @@ var SHELL = (function () {
         function grid() {
           cal.innerHTML = '';
           /* the day names and numbers are in spans centred on whole pixels (.pxc) */
-          RUNDEAN.WEEKDAYS.forEach(function (w) {
+          var dmin = REGIONAL.current().daysMin;
+          RUNDEAN.WEEKDAYS.forEach(function (w, i) {
             var c = document.createElement('div'); c.className = 'dt-c dt-h'; cal.appendChild(c);
-            var t = document.createElement('span'); t.className = 'pxc'; t.textContent = w.ab; c.appendChild(t);
+            var t = document.createElement('span'); t.className = 'pxc'; t.textContent = dmin[i]; c.appendChild(t);
           });
           var first = RUNDEAN.weekday(y, m, 1);
           for (var i = 1; i < first; i++) { var e = document.createElement('div'); e.className = 'dt-c'; cal.appendChild(e); }

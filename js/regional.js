@@ -74,10 +74,13 @@ var REGIONAL = (function () {
     var months = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR : FELL;
     var ab = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR.map(function (m) { return m.slice(0, 3); }) : FELL_AB;
     var days = x[4] === 'ak' ? AK_DAYS : DAYS, dab = x[4] === 'ak' ? AK_AB : DAYS_AB;
-    if (rune) { months = months.map(runes); ab = ab.map(runes); days = days.map(runes); dab = dab.map(runes); }
+    /* the shortest names, over the calendars' columns: the first character of an
+       Akasoran day, the first two letters of the others */
+    var dmin = x[4] === 'ak' ? AK_AB : DAYS.map(function (d) { return d.slice(0, 2); });
+    if (rune) { months = months.map(runes); ab = ab.map(runes); days = days.map(runes); dab = dab.map(runes); dmin = dmin.map(runes); }
     LOC[x[0]] = {
       id: x[0], name: x[1] + ' (' + x[2] + ')', lang: x[1], country: x[2], kb: x[3], set: x[4],
-      months: months, monthsAb: ab, days: days, daysAb: dab,
+      months: months, monthsAb: ab, days: days, daysAb: dab, daysMin: dmin,
       dec: x[5], grp: x[6], digits: 2, grouping: '3', negSign: '-', negNum: 1, lead: 1, list: x[5] === ',' ? ';' : ',',
       measure: 'metric', cur: x[7], curPos: x[8], curNeg: x[9], curDec: x[5], curGrp: x[6], curDigits: 2, curGrouping: '3',
       time: x[10], tsep: ':', am: rune ? runes(x[11]) : x[11], pm: rune ? runes(x[12]) : x[12], short: x[13], dsep: x[13].replace(/[dMy]/g, '').charAt(0), long: x[14]
