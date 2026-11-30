@@ -140,7 +140,8 @@ var APPS = (function () {
     /* view is large, small, list or details; sort and desc are Arrange Icons and the
        Details headings; back and fwd are the places Back and Forward go to; tree is the
        Folders bar and open the branches of it that are expanded */
-    var state = { path: FS.canon(path || ''), view: (opts && opts.view) || 'small', sel: {}, anchor: -1,
+    var fo = window.SHELL ? SHELL.folderOpts : {};
+    var state = { path: FS.canon(path || ''), view: (opts && opts.view) || fo.view || 'small', sel: {}, anchor: -1,
                   sort: 'name', desc: false, back: [], fwd: [],
                   tree: !!(opts && opts.tree), open: {} };
     var cleanups = [];      /* drop targets for the rows on show, replaced every render */
@@ -164,6 +165,13 @@ var APPS = (function () {
         { label: 'File', items: function () { return state.fileItems(); } },
         { label: 'Edit', items: function () { return state.editItems(); } },
         { label: 'View', items: function () { return state.viewItems(); } },
+        { label: 'Tools', items: function () { return [
+          { label: 'Map Network Drive...', disabled: true },
+          { label: 'Disconnect Network Drive...', disabled: true },
+          { label: 'Synchronize...', disabled: true },
+          '-',
+          { label: 'Folder Options...', action: function () { SHELL.folderOptions({ view: function () { return state.view; } }); } }
+        ]; } },
         { label: 'Help', items: function () { return state.helpItems(); } }
       ],
       build: function (body, win) {
@@ -470,8 +478,13 @@ var APPS = (function () {
 
         /* A folder, or a shortcut to one, opens in this window. In the bin a file cannot
            be opened, so double clicking it shows its Properties, as in the real bin. */
-        function openItem(it) {
+        /* A folder opens in this window or a new one as Folder Options says; Ctrl swaps
+           the two, the way it does in the real Explorer. */
+        function openItem(it, ctrl) {
           if (inBin()) { propertiesOf(); return; }
+          var t = it.node.target ? FS.resolve(it.node.target) : it.node;
+          var newWin = !!SHELL.folderOpts.ownWindow !== !!ctrl;
+          if (newWin && t && t.type === 'folder') { openNode(t, it.node.target || it.path); return; }
           openNode(it.node, it.path, go);
         }
 
@@ -613,7 +626,9 @@ var APPS = (function () {
         }
 
         function showPath() {
-          pathEl.value = state.path || 'My Computer';
+          var n = state.path && FS.resolve(state.path);
+          pathEl.value = !state.path ? 'My Computer'
+                       : SHELL.folderOpts.fullAddress || !n || /^[A-Za-z]:$/.test(state.path) ? state.path : n.name;
         }
 
         /* ---- the Folders bar ---- */
@@ -780,6 +795,7 @@ var APPS = (function () {
             showPath();
             /* the bin is titled by what it is, not by the folder it happens to live in */
             WM.setTitle(win, state.path === FS.RECYCLED ? 'Recycle Bin'
+                                                        : SHELL.folderOpts.fullTitle ? state.path
                                                         : (node ? node.name : state.path));
             if (!node || node.type !== 'folder') { items = []; }
             else items = FS.sortBy(node.children, state.sort, state.desc).map(function (c) {
@@ -798,7 +814,8 @@ var APPS = (function () {
             var d = document.createElement('div');
             d.className = 'ex-item' + (state.sel[it.name] ? ' sel' : '');
             var im = document.createElement('img'); im.src = it.icon; im.alt = '';
-            var sp = document.createElement('span'); sp.textContent = it.name;
+            var sp = document.createElement('span');
+            sp.textContent = state.path ? SHELL.shownName(it.node) : it.name;
             if (big) {
               var band = document.createElement('div');
               band.className = 'exicon';
@@ -825,12 +842,15 @@ var APPS = (function () {
             /* The pop-up description, and the whole name first when the list has had to
                cut it short. Drives in My Computer have no description. */
             d._tip = function () {
-              var info = state.path ? infoTip(it.node) : '';
+              var info = state.path && SHELL.folderOpts.tips ? infoTip(it.node) : '';
               var cut = sp.scrollWidth > sp.clientWidth || sp.scrollHeight > sp.clientHeight;
               return cut ? it.name + (info ? '\n' + info : '') : info;
             };
 
-            d.ondblclick = function () { openItem(it); };
+            d.ondblclick = function (e) { if (!SHELL.folderOpts.singleClick) openItem(it, e.ctrlKey); };
+            d.addEventListener('click', function (e) {
+              if (SHELL.folderOpts.singleClick && !e.shiftKey && !e.ctrlKey && !d.querySelector('input')) openItem(it);
+            });
 
             d.onmousedown = function (e) {
               var collapse = false;
@@ -1001,7 +1021,8 @@ var APPS = (function () {
           if (!span || row.querySelector('input')) return;
           var input = document.createElement('input');
           input.className = 'ex-rename';
-          input.value = it.name;
+          var keepExt = SHELL.shownName(it.node) !== it.name ? it.name.slice(SHELL.shownName(it.node).length) : '';
+          input.value = it.name.slice(0, it.name.length - keepExt.length);
           span.style.display = 'none';
           /* the field takes the name's place, which in Details is inside the first column */
           span.parentNode.insertBefore(input, span.nextSibling);
@@ -1014,11 +1035,12 @@ var APPS = (function () {
           function finish(commit) {
             if (done) return;
             done = true;
-            var name = input.value;
+            var name = input.value + keepExt, before = FS.lastError;
             input.remove();
             span.style.display = '';
             if (commit && name !== it.name) {
-              if (!FS.rename(it.path, name)) {
+              /* the disk has already said why when it refused for a reason of its own */
+              if (!FS.rename(it.path, name) && FS.lastError === before) {
                 dialog('Rename', 'Cannot rename "' + it.name + '": a file with that name ' +
                        'already exists, or the name contains a character that is not allowed.',
                        { symbol: ICON + 'msg-info32.png' });

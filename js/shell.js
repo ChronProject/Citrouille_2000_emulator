@@ -1590,6 +1590,167 @@ var SHELL = (function () {
     });
   }
 
+  /* ---------- Folder Options ---------- */
+
+  /* How folders open and what they show, for every Explorer window and the desktop.
+     The machine's owner shows file extensions, which is why they are not hidden here
+     the way a fresh installation hides them. */
+  var FOLDER_DEFAULTS = { ownWindow: false, singleClick: false, underline: 'point', fullAddress: true,
+                          fullTitle: false, hidden: false, hideExt: false, hideProtected: true, tips: true, view: null };
+  var fopts = {};
+  Object.keys(FOLDER_DEFAULTS).forEach(function (k) { fopts[k] = FOLDER_DEFAULTS[k]; });
+
+  /* the name a file is shown under: without its extension when known ones are hidden */
+  function shownName(node) {
+    if (!fopts.hideExt || !node || node.type !== 'file' || node.kind === 'lnk') return node ? node.name : '';
+    var dot = node.name.lastIndexOf('.');
+    return dot > 0 && FS.knownType(node.name) ? node.name.slice(0, dot) : node.name;
+  }
+
+  /* single-click opening shows on the screen as underlined names, always or on pointing */
+  function applyFolderLook() {
+    var scr = document.getElementById('screen');
+    scr.classList.toggle('fo-single', fopts.singleClick);
+    scr.classList.toggle('fo-ul-always', fopts.singleClick && fopts.underline === 'always');
+    EXPLORERS.refreshAll();
+  }
+
+  /* fromWin is the Explorer window it was opened from, if any; only then does Like
+     Current Folder have a folder to copy */
+  function folderOptions(fromWin) {
+    var o = {};
+    Object.keys(fopts).forEach(function (k) { o[k] = fopts[k]; });
+    return box('folderopts', 'Folder Options', ICON + 'folderopt16.png', 400, 440, function (d, win) {
+      function radios(g, name, opts, value, onPick, disabled) {
+        opts.forEach(function (op) {
+          var l = document.createElement('label'); l.className = 'sh-row';
+          var r = document.createElement('input'); r.type = 'radio'; r.name = name + win.id;
+          r.checked = op[0] === value; r.disabled = !!disabled || !!op[2];
+          r.onchange = function () { onPick(op[0]); };
+          l.appendChild(r); l.appendChild(document.createTextNode(op[1]));
+          g.appendChild(l);
+        });
+      }
+      function check(host, label, key, indent) {
+        var l = document.createElement('label'); l.className = 'sh-row';
+        if (indent) l.style.paddingLeft = indent + 'px';
+        var c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!o[key];
+        c.onchange = function () { o[key] = c.checked; };
+        l.appendChild(c); l.appendChild(document.createTextNode(label));
+        host.appendChild(l);
+        return c;
+      }
+      var types = null;
+      tabs(d, [{ label: 'General', build: function general(p) {
+        var g1 = group('Active Desktop');
+        if (!('deskWeb' in o)) o.deskWeb = !!(SHELL.deskWeb && SHELL.deskWeb());
+        radios(g1, 'ad', [[true, 'Enable Web content on my desktop'], [false, 'Use Windows classic desktop']],
+               o.deskWeb, function (v) { o.deskWeb = v; });
+        p.appendChild(g1);
+        /* this machine has no Web view for folders, so only the classic one can be had */
+        var g2 = group('Web View');
+        radios(g2, 'wv', [[true, 'Enable Web content in folders', true], [false, 'Use Windows classic folders']],
+               false, function () { });
+        p.appendChild(g2);
+        var g3 = group('Browse Folders');
+        radios(g3, 'bf', [[false, 'Open each folder in the same window'], [true, 'Open each folder in its own window']],
+               o.ownWindow, function (v) { o.ownWindow = v; });
+        p.appendChild(g3);
+        var g4 = group('Click items as follows');
+        var sub = document.createElement('div'); sub.style.paddingLeft = '18px';
+        radios(g4, 'ck', [[true, 'Single-click to open an item (point to select)']], o.singleClick,
+               function () { o.singleClick = true; ul(); });
+        radios(sub, 'ul', [['always', 'Underline icon titles consistent with my browser'],
+                           ['point', 'Underline icon titles only when I point at them']],
+               o.underline, function (v) { o.underline = v; }, !o.singleClick);
+        g4.appendChild(sub);
+        radios(g4, 'ck', [[false, 'Double-click to open an item (single-click to select)']], o.singleClick,
+               function () { o.singleClick = false; ul(); });
+        function ul() { Array.prototype.forEach.call(sub.querySelectorAll('input'), function (r) { r.disabled = !o.singleClick; }); }
+        p.appendChild(g4);
+        /* puts this tab's choices back as a new installation has them; OK or Apply
+           still has to be pressed for them to take effect */
+        var rd = button('Restore Defaults', function () {
+          ['ownWindow', 'singleClick', 'underline'].forEach(function (k) { o[k] = FOLDER_DEFAULTS[k]; });
+          o.deskWeb = false;
+          p.innerHTML = '';
+          general(p);
+        });
+        var rr = btnRow(rd); p.appendChild(rr);
+      } }, { label: 'View', build: function (p) {
+        var g = group('Folder views');
+        var t = text('You can set all of your folders to the same view.');
+        g.appendChild(t);
+        var like = button('Like Current Folder', function () { o.view = fromWin.view(); });
+        like.disabled = !fromWin;
+        g.appendChild(row(like, button('Reset All Folders', function () { o.view = null; })));
+        p.appendChild(g);
+        p.appendChild(text('Advanced settings:'));
+        var adv = document.createElement('div');
+        adv.className = 'sh-list fo-adv';
+        p.appendChild(adv);
+        check(adv, 'Display the full path in the address bar', 'fullAddress');
+        check(adv, 'Display the full path in title bar', 'fullTitle');
+        var hl = document.createElement('div'); hl.className = 'sh-row'; hl.textContent = 'Hidden files and folders';
+        adv.appendChild(hl);
+        var hs = document.createElement('div'); hs.style.paddingLeft = '18px'; adv.appendChild(hs);
+        radios(hs, 'hf', [[false, 'Do not show hidden files and folders'], [true, 'Show hidden files and folders']],
+               o.hidden, function (v) { o.hidden = v; });
+        check(adv, 'Hide file extensions for known file types', 'hideExt');
+        check(adv, 'Hide protected operating system files (Recommended)', 'hideProtected');
+        check(adv, 'Show pop-up description for folder and desktop items', 'tips');
+      } }, { label: 'File Types', build: function (p) {
+        p.appendChild(text('Registered file types:'));
+        var W2 = [80, 220];
+        p.appendChild(colHead(['Extensions', 'File Types'], W2));
+        var list = FS.fileTypes(), pick = 0;
+        var lb = listBox(list.map(function (t) { return { cols: [t.ext.toUpperCase(), t.type] }; }),
+                         { widths: W2, picked: 0, onPick: function (i) { pick = i; info(); } });
+        lb.style.flex = '1 1 auto';
+        p.appendChild(lb);
+        var dg = group('Details for \'' + (list[0] ? list[0].ext.toUpperCase() : '') + '\' extension');
+        var leg = dg.querySelector('legend');
+        var opens = text('');
+        var change = button('Change...', function () {
+          var t = list[pick];
+          if (t) pickOpener(t.ext, function () { list = FS.fileTypes(); info(); });
+        });
+        dg.appendChild(row(opens, change));
+        p.appendChild(dg);
+        function info() {
+          var t = list[pick];
+          if (!t) return;
+          leg.textContent = 'Details for \'' + t.ext.toUpperCase() + '\' extension';
+          opens.textContent = 'Opens with:  ' + (t.open && APPS.registry[t.open] ? appLabel(t.open) : '(none)');
+        }
+        info();
+      } }]);
+      function apply() {
+        Object.keys(fopts).forEach(function (k) { if (k in o) fopts[k] = o[k]; });
+        if ('deskWeb' in o && SHELL.setDeskWeb) SHELL.setDeskWeb(o.deskWeb);
+        applyFolderLook();
+      }
+      d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),
+                           button('Cancel', function () { WM.close(win); }),
+                           button('Apply', apply)));
+    });
+  }
+
+  /* Change... on the File Types tab: the programs that can open a document */
+  function pickOpener(ext, done) {
+    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound'].filter(function (id) { return APPS.registry[id]; });
+    var at = 0;
+    box('fopick', 'Open With', ICON + 'folderopt16.png', 300, 260, function (d, win) {
+      d.appendChild(text('Choose the program you want to use to open this file type:'));
+      var lb = listBox(ids.map(function (id) { return { label: appLabel(id), icon: appIcon(id) }; }),
+                       { picked: 0, onPick: function (i) { at = i; }, onOpen: ok });
+      lb.style.flex = '1 1 auto';
+      d.appendChild(lb);
+      function ok() { FS.setOpener(ext, ids[at]); WM.close(win); EXPLORERS.refreshAll(); done(); }
+      d.appendChild(btnRow(button('OK', ok), button('Cancel', function () { WM.close(win); })));
+    });
+  }
+
   /* ---------- Control Panel ---------- */
 
   function controlPanel() {
@@ -1602,6 +1763,9 @@ var SHELL = (function () {
                         comment: 'Sets the date and time on your computer.', run: function () { return dateTime(); } };
   R['cpl-display'] = { label: 'Display', icon: ICON + 'display32.png', icon16: ICON + 'display16.png', cpl: true,
                        comment: 'Changes the desktop background and the screen saver.', run: function () { return displayProperties(); } };
+  R['cpl-folders'] = { label: 'Folder Options', icon: ICON + 'folderopt32.png', icon16: ICON + 'folderopt16.png', cpl: true,
+                       comment: 'Changes how folders open and what they show, and which program opens each type of file.',
+                       run: function () { return folderOptions(); } };
   R['cpl-fonts'] = { label: 'Fonts', icon: ICON + 'fonts32.png', icon16: ICON + 'fonts16.png', cpl: true,
                      comment: 'Displays and manages the fonts on your computer.',
                      run: function () { return APPS.explorer('C:\\Citrouille\\Fonts'); } };
@@ -1610,6 +1774,8 @@ var SHELL = (function () {
 
   return {
     displayProperties: displayProperties, controlPanel: controlPanel,
+    folderOptions: folderOptions, folderOpts: fopts, shownName: shownName,
+    deskWeb: null, setDeskWeb: null,
     setWallpaper: setWallpaper, wallpaper: function () { return wall; }, saverOn: saverOn,
     itemMenu: itemMenu, sendToItems: sendToItems, properties: properties,
     notReady: notReady, explore: explore, search: function (p) { return search(p); },

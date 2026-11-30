@@ -47,8 +47,12 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time.
 - **Control Panel**: Start > Settings, or My Computer. Date/Time, Display (wallpaper and a
-  Blank screen saver), Fonts, and Sounds and Multimedia. Its applets can be opened and
+  Blank screen saver), Folder Options, Fonts, and Sounds and Multimedia. Its applets can be opened and
   given shortcuts, but not deleted, renamed or added to.
+- **Folder Options**: Start > Settings, Control Panel, or Explorer's Tools menu. Folders
+  open in the same window or their own (Ctrl+double-click does the other), by single or
+  double click; the full path in the title or address bar; hidden extensions; pop-up
+  descriptions; and File Types, where Change... picks the program for a type.
 - **Help**: Start > Help, F1, any program's Help Topics, or a `.chm` file in
   `C:\Citrouille\Help`. Contents, Index and Search over topics about the machine's own
   programs; the topics are in `js/help.js`.

@@ -796,6 +796,13 @@ var FS = (function () {
 
   /* Open With's "Always use this program": the type now opens in that program. A type
      the machine did not know becomes one, named the way the shell names unknown types. */
+  /* every registered type of file, for Folder Options' File Types tab */
+  function fileTypes() {
+    return Object.keys(ASSOC).sort().map(function (k) { return { ext: k, type: ASSOC[k].type, open: ASSOC[k].open || null }; });
+  }
+  /* a type the machine knows, whose extension Folder Options can hide */
+  function knownType(name) { return !!ASSOC[extOf(name)]; }
+
   function setOpener(ext, appId) {
     ext = String(ext || '').toLowerCase();
     if (!ext) return;
@@ -959,6 +966,7 @@ var FS = (function () {
     recycleAt: recycleAt, restore: restore, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
     set onRecycle(fn) { onRecycle = fn; },
     updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED, CONTROL: CONTROL, locked: locked,
+    fileTypes: fileTypes, knownType: knownType,
     same: same, within: within, canon: canon, drop: drop, saveTarget: saveTarget, quietly: quietly,
     addBusy: addBusy, busy: busy, refusalText: refusalText, sizeKB: sizeKB, FLOPPY_KB: FLOPPY_KB,
     inBin: function (p) { return within(p, RECYCLED) && !same(p, RECYCLED); },

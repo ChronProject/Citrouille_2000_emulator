@@ -201,12 +201,12 @@
 
       var cap = document.createElement('span');
       cap.className = 'cap';
-      cap.textContent = node.name;
+      cap.textContent = SHELL.shownName(node);
 
       d.appendChild(art);
       d.appendChild(cap);
       /* the same pop-up description Explorer gives the file */
-      d._tip = function () { return APPS.infoTip(node); };
+      d._tip = function () { return SHELL.folderOpts.tips ? APPS.infoTip(node) : ''; };
 
       function open() { APPS.openNode(node, path); }
 
@@ -222,7 +222,11 @@
           icon: small, from: FS.DESKTOP
         });
       });
-      d.addEventListener('dblclick', open);
+      d.addEventListener('dblclick', function () { if (!SHELL.folderOpts.singleClick) open(); });
+      /* with single-click opening set in Folder Options, a plain click opens it */
+      d.addEventListener('click', function (e) {
+        if (SHELL.folderOpts.singleClick && !e.ctrlKey && !e.shiftKey && !d.querySelector('input')) open();
+      });
       if (node.type === 'folder') {
         deskDrops.push(DRAG.target(
           d,
@@ -336,7 +340,8 @@
     if (!cap || iconEl.querySelector('input')) return;
     var input = document.createElement('input');
     input.className = 'cap-edit';
-    input.value = node.name;
+    var keepExt = SHELL.shownName(node) !== node.name ? node.name.slice(SHELL.shownName(node).length) : '';
+    input.value = node.name.slice(0, node.name.length - keepExt.length);
     cap.style.display = 'none';
     iconEl.appendChild(input);
     input.focus();
@@ -347,7 +352,7 @@
     function finish(commit) {
       if (done) return;
       done = true;
-      var name = input.value;
+      var name = input.value + keepExt, before = FS.lastError;
       input.remove();
       cap.style.display = '';
       if (commit && name !== node.name) {
@@ -355,7 +360,7 @@
           /* the icon keeps its spot under the new name */
           deskPos[name] = deskPos[node.name];
           delete deskPos[node.name];
-        } else {
+        } else if (FS.lastError === before) {
           APPS.dialog('Rename', 'Cannot rename "' + node.name + '": a file with that name ' +
                       'already exists, or the name contains a character that is not allowed.');
         }
@@ -1205,7 +1210,7 @@
       { label: 'Documents', icon: I + 'sm-documents.png', items: documentItems() },
       { label: 'Settings',  icon: I + 'sm-settings.png', items: [
         { label: 'Control Panel', icon: I + 'control16.png', action: function () { SHELL.controlPanel(); } },
-        { label: 'Folder Options...', disabled: true },
+        { label: 'Folder Options...', action: function () { SHELL.folderOptions(); } },
         { label: 'Taskbar & Start Menu...', action: taskbarProperties }
       ] },
       { label: 'Find', icon: I + 'sm-find.png', items: [
@@ -1335,6 +1340,8 @@
     WM.taskMenu = taskButtonMenu;
     /* the windows in shell.js reach the Run box, the tray and the clock through these */
     SHELL.runDialog = runDialog;
+    SHELL.deskWeb = function () { return deskWeb; };
+    SHELL.setDeskWeb = function (v) { deskWeb = !!v; };
     SHELL.paintTray = paintTray;
     SHELL.tickClock = tickClock;
     SHELL.trayVolumeShown = function () { return document.getElementById('trayvol').style.display !== 'none'; };

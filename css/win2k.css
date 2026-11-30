@@ -1118,3 +1118,11 @@ input.w2k:focus{outline:0}
   border-width:0 2px 2px 0;
   transform:rotate(40deg);
 }
+
+/* Folder Options: with single-click opening, names are underlined, always or when
+   pointed at, as links are */
+#screen.fo-single .ex-item:hover span,#screen.fo-single .dicon:hover .cap,
+#screen.fo-ul-always .ex-item span,#screen.fo-ul-always .dicon .cap{text-decoration:underline}
+.fo-adv{flex:1 1 auto;min-height:0;padding:2px 4px}
+/* an option that cannot be chosen is greyed, its words embossed like a disabled button */
+label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
