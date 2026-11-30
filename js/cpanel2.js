@@ -32,7 +32,7 @@
     ['p', 'Cannot find server or DNS Error\nCitrouille Search']
   ];
   function actualisation() {
-    return box('actualisation', 'Cannot find server - Citrouille Search', ICON + 'tarte16.png', 480, 340, function (d) {
+    return box('actualisation', 'Cannot find server - Citrouille Search', 'assets/ui/pumpkin16.png', 480, 340, function (d) {
       var page = el('div', 'cp-dnserr', d);
       DNS_ERROR.forEach(function (x) {
         var t = el('div', 'cp-dnserr-' + x[0], page);
