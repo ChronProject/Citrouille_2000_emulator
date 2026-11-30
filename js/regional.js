@@ -48,9 +48,10 @@ var REGIONAL = (function () {
      negative currency format, time format, morning and afternoon symbols, short date,
      long date. Every locale has Chron's PM (morning) and MM (afternoon), even those that
      keep a 24-hour clock, so a 12-hour style chosen on the Time tab always shows one; a
-     locale written in runes writes them in runes, like its month and day names */
+     locale written in runes writes them in runes, like its month and day names, and
+     Akasoran, being Japanese, has 午前 and 午後, as Japanese Windows did */
   var LIST = [
-    ['ak-AK', 'Akasoran', 'Akasora', 'AK', 'ak', '.', ',', '圏', 0, 1, 'H:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'yyyy年MMMMd日(dddd)'],
+    ['ak-AK', 'Akasoran', 'Akasora', 'AK', 'ak', '.', ',', '圏', 0, 1, 'H:mm:ss', '午前', '午後', 'dd-MM-yyyy', 'yyyy年MMMMd日(dddd)'],
     ['av-AV', 'Avansch', 'Avanta', 'AV', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
     ['cu-CU', 'Cunarian', 'Cunaria', 'CU', 'cur', ',', '.', 'CUS', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['cu-DI', 'Cunarian', 'Dimuro', 'CU', 'cur', ',', '.', 'T$', 2, 12, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
