@@ -1397,7 +1397,7 @@ var CPANEL = (function () {
           '<div class="cp-atext">Window Text</div></div>' +
           '<div class="cp-aw box"><div class="titlebar"><span class="ttext">Message Box</span></div>' +
           '<div class="cp-amsg">Message Text</div><button class="w2k"><span>OK</span></button></div>';
-        var r = row(text('Scheme:'), c.combo('scheme', SCHEMES_D, 200), button('Save As...', null), button('Delete', null));
+        var r = row(text('Scheme:'), c.combo('scheme', SCHEMES_D, 160), button('Save As...', null), button('Delete', null));
         p.appendChild(r);
         var sz = ui.combo([{ value: '', label: '' }], ''); sz.style.width = '44px';
         p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160), text('Size:'), sz, text('Color:'), button('', null)));
