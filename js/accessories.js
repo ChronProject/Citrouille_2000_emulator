@@ -1344,19 +1344,31 @@ var ACCESSORIES = (function () {
   /* ================= Taperlettre ================= */
 
   /* Citrouille's word processor, in the cut-down form that comes with the system: a
-     toolbar, a format bar, a ruler, and a page that keeps fonts, bold, cunaric, underline,
-     alignment and bullets. Its documents are .doc files. */
+     toolbar, a format bar, a ruler, and a page that keeps fonts, sizes, bold, cunaric,
+     underline, alignment and bullets. Its documents are .doc files. */
   var taperCount = 0;
+  /* Each font comes in the sizes WordPad offers any TrueType font, in points. The screen
+     is 96 dots to the inch and a point is 1/72 of an inch, so a size is drawn pt * 96 / 72
+     pixels high, rounded: 8 pt is the 11 px the rest of the machine is set in. Every size
+     is a pixel font of its own, sharp only at its own pixel size, so the family a piece of
+     text is set in follows its size: "Citrouille UI 21" is Tahoma at 16 pt. The size each
+     font was first made in keeps the plain family name (css/fonts.css), and the others are
+     in css/font-sizes.css. */
+  var SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
   var FONTS = [
-    { name: 'Tahoma', css: 'Citrouille UI', pt: 8 },
-    { name: 'Citrouille Mono', css: 'Citrouille Mono', pt: 9 }
+    { name: 'Tahoma', css: 'Citrouille UI', px: 11, generic: 'sans-serif' },
+    { name: 'Citrouille Mono', css: 'Citrouille Mono', px: 12, generic: 'monospace' }
   ];
+  function ptToPx(pt) { return Math.round(pt * 96 / 72); }
+  function familyAt(f, pt) { var px = ptToPx(pt); return px === f.px ? f.css : f.css + ' ' + px; }
 
   function taperlettre(node, path) {
     taperCount++;
     var id = 'taper:' + taperCount;
     var st = { file: null, path: null, dirty: false, find: '' };
     var ed, win, fontCombo, sizeCombo, saved = null;
+    /* a font or size picked with nothing selected waits at the caret for what is typed */
+    var pending = null;
 
     function name() { return st.file ? st.file.name : 'Document'; }
     function title() { WM.setTitle(win, name() + ' - Taperlettre'); }
@@ -1672,25 +1684,177 @@ var ACCESSORIES = (function () {
         d.appendChild(u.btnRow(u.button('OK', go), u.button('Cancel', function () { WM.close(w); })));
       });
     }
+    /* ---- fonts and sizes ---- */
+    /* the font and size a piece of the page is drawn in, read back from the page; a font
+       the machine does not have counts as Tahoma, and a size off the list as the nearest */
+    function formatOf(node) {
+      var e = node.nodeType === 1 ? node : node.parentNode;
+      var cs = getComputedStyle(e), fam = cs.fontFamily.replace(/["']/g, ''), px = parseFloat(cs.fontSize), font = 0;
+      FONTS.forEach(function (f, i) { if (fam.indexOf(f.css) === 0) font = i; });
+      var pt = SIZES.reduce(function (a, b) { return Math.abs(ptToPx(b) - px) < Math.abs(ptToPx(a) - px) ? b : a; });
+      return { font: font, pt: pt };
+    }
+    /* the pieces of text a range covers, each with the stretch of it that is covered. The
+       caption under an object belongs to the object, and the blank text between paragraphs
+       is not text of the page. */
+    function textIn(r) {
+      var out = [], walk = document.createTreeWalker(ed, NodeFilter.SHOW_TEXT), t;
+      while ((t = walk.nextNode())) {
+        if (!r.intersectsNode(t) || t.parentNode.closest('.tl-obj')) continue;
+        if (!/\S/.test(t.nodeValue) && /^(DIV|UL|OL)$/.test(t.parentNode.nodeName)) continue;
+        var a = t === r.startContainer ? r.startOffset : 0, b = t === r.endContainer ? r.endOffset : t.length;
+        if (a < b) out.push({ t: t, a: a, b: b });
+      }
+      return out;
+    }
+    /* the font and size of a selection: the font index, or -1 when it holds more than one
+       font, and the same for the size, which is how WordPad blanks its boxes */
+    function formatAcross(r) {
+      var parts = r.collapsed ? [] : textIn(r);
+      if (!parts.length) return formatOf(r.startContainer);
+      var out = formatOf(parts[0].t);
+      parts.forEach(function (x) {
+        var f = formatOf(x.t);
+        if (f.font !== out.font) out.font = -1;
+        if (f.pt !== out.pt) out.pt = -1;
+      });
+      return out;
+    }
+    function pendingHere(r) {
+      return pending && r.collapsed && r.startContainer === pending.node && r.startOffset === pending.at ? pending : null;
+    }
+    function currentFormat() {
+      var s = window.getSelection();
+      if (!s.rangeCount || !ed.contains(s.anchorNode)) return { font: 0, pt: SIZES[0] };
+      var r = s.getRangeAt(0);
+      return pendingHere(r) || formatAcross(r);
+    }
+    /* a span that says nothing but a font and a size, which is what this puts in */
+    function isFontSpan(e) {
+      if (!e || e.nodeName !== 'SPAN' || e.attributes.length !== 1 || !e.style.length) return false;
+      for (var i = 0; i < e.style.length; i++) if (e.style[i] !== 'font-family' && e.style[i] !== 'font-size') return false;
+      return true;
+    }
+    /* Sets one piece of text in a font and size, in the span around it when that span
+       holds it alone, or else in a new span. A new span inside another font span is
+       lifted out of it, splitting the outer one, so restyling the same words again and
+       again does not nest spans ever deeper. */
+    function restyle(t, fi, pt) {
+      var f = FONTS[fi], p = t.parentNode, sp = p;
+      if (!isFontSpan(p) || p.childNodes.length !== 1) {
+        sp = document.createElement('span');
+        p.insertBefore(sp, t);
+        sp.appendChild(t);
+        if (isFontSpan(p)) {
+          var rest = p.cloneNode(false);
+          while (sp.nextSibling) rest.appendChild(sp.nextSibling);
+          p.parentNode.insertBefore(sp, p.nextSibling);
+          if (rest.firstChild) p.parentNode.insertBefore(rest, sp.nextSibling);
+          if (!p.firstChild) p.parentNode.removeChild(p);
+        }
+      }
+      /* the generic family is what draws the text if no Citrouille font can be had */
+      sp.style.fontFamily = '"' + familyAt(f, pt) + '", ' + f.generic;
+      sp.style.fontSize = ptToPx(pt) + 'px';
+      return sp;
+    }
+    /* Puts what is selected in a font, a size or both; null leaves that one as it is. As
+       in WordPad, each piece keeps what it is not given, so a new size leaves every piece
+       in its own font. With nothing selected, the choice waits at the caret and applies
+       to what is typed there next. */
+    function setFormat(fi, pt) {
+      focusEd();
+      var s = window.getSelection();
+      if (!s.rangeCount || !ed.contains(s.anchorNode)) return;
+      var r = s.getRangeAt(0);
+      if (r.collapsed) {
+        var cur = pendingHere(r) || formatOf(r.startContainer);
+        pending = { font: fi == null ? cur.font : fi, pt: pt == null ? cur.pt : pt, node: r.startContainer, at: r.startOffset };
+        syncBar();
+        return;
+      }
+      /* every piece's format is read before any piece is changed */
+      var parts = textIn(r);
+      parts.forEach(function (x) { x.f = formatOf(x.t); });
+      var texts = [], spans = [];
+      parts.forEach(function (x) {
+        var t = x.t;
+        if (x.b < t.length) t.splitText(x.b);
+        if (x.a > 0) t = t.splitText(x.a);
+        texts.push(t);
+        spans.push(restyle(t, fi == null ? x.f.font : fi, pt == null ? x.f.pt : pt));
+      });
+      /* neighbouring pieces that have ended up alike become one span */
+      spans.forEach(function (sp) {
+        var prev = sp.previousSibling;
+        if (sp.parentNode && isFontSpan(prev) && prev.getAttribute('style') === sp.getAttribute('style')) {
+          while (sp.firstChild) prev.appendChild(sp.firstChild);
+          sp.parentNode.removeChild(sp);
+        }
+      });
+      if (texts.length) {
+        var nr = document.createRange(), last = texts[texts.length - 1];
+        nr.setStart(texts[0], 0);
+        nr.setEnd(last, last.length);
+        s.removeAllRanges();
+        s.addRange(nr);
+      }
+      st.dirty = true;
+      keepSel();
+      syncBar();
+    }
+    /* what has just been typed at a caret holding a choice is put in that font and size,
+       and the caret stays inside it so the typing goes on in the same format */
+    function typedWithPending(data) {
+      var p = pending, s = window.getSelection();
+      pending = null;
+      if (!s.rangeCount) return;
+      var t = s.focusNode, o = s.focusOffset, n = data.length;
+      if (!t || t.nodeType !== 3 || o < n || t.nodeValue.slice(o - n, o) !== data) return;
+      if (o < t.length) t.splitText(o);
+      if (o > n) t = t.splitText(o - n);
+      restyle(t, p.font, p.pt);
+      var r = document.createRange();
+      r.setStart(t, t.length);
+      r.collapse(true);
+      s.removeAllRanges();
+      s.addRange(r);
+      keepSel();
+    }
+
+    /* Font: the font, its style and its size, as WordPad's dialog has them, opened on
+       what the selection is in now. A box left with nothing picked, because the selection
+       holds more than one font or size, leaves that alone. */
     function fontDialog() {
-      var u = ui();
-      u.box('tlfont:' + id, 'Font', I + 'taper16.png', 300, 230, function (d, w) {
-        var font = 0, style = 0, under = false;
+      var u = ui(), now = currentFormat();
+      var isB0 = document.queryCommandState('bold'), isI0 = document.queryCommandState('italic');
+      var under = document.queryCommandState('underline');
+      u.box('tlfont:' + id, 'Font', I + 'taper16.png', 360, 230, function (d, w) {
+        var font = now.font, size = SIZES.indexOf(now.pt), style = (isB0 ? 2 : 0) + (isI0 ? 1 : 0);
         var styles = ['Regular', 'Cunaric', 'Bold', 'Bold Cunaric'];
         var cols = el('div', 'sh-row', d); cols.style.alignItems = 'flex-start';
-        var c1 = el('div', 'sh-grow', cols), c2 = el('div', 'sh-grow', cols);
+        var c1 = el('div', 'sh-grow', cols), c2 = el('div', 'sh-grow', cols), c3 = el('div', 'tl-sizecol', cols);
         c1.appendChild(u.text('Font:'));
-        var fl = u.listBox(FONTS.map(function (f) { return { label: f.name }; }), { picked: 0, onPick: function (i) { font = i; } });
+        var fl = u.listBox(FONTS.map(function (f) { return { label: f.name }; }), { picked: font, onPick: function (i) { font = i; } });
         fl.style.height = '80px'; c1.appendChild(fl);
         c2.appendChild(u.text('Font style:'));
-        var sl = u.listBox(styles.map(function (s) { return { label: s }; }), { picked: 0, onPick: function (i) { style = i; } });
+        var sl = u.listBox(styles.map(function (s) { return { label: s }; }), { picked: style, onPick: function (i) { style = i; } });
         sl.style.height = '80px'; c2.appendChild(sl);
+        c3.appendChild(u.text('Size:'));
+        var zl = u.listBox(SIZES.map(function (p) { return { label: String(p) }; }), { picked: size, onPick: function (i) { size = i; } });
+        zl.style.height = '80px'; c3.appendChild(zl);
+        /* the size it opens on is scrolled to the top of the list */
+        setTimeout(function () {
+          var o = zl.children[size];
+          if (o) zl.scrollTop = o.offsetTop - zl.firstChild.offsetTop;
+        }, 0);
         var ul = el('label', 'sh-row', d), cb = el('input', null, ul); cb.type = 'checkbox';
+        cb.checked = under;
         cb.onchange = function () { under = cb.checked; };
         ul.appendChild(document.createTextNode('Underline'));
         d.appendChild(u.btnRow(u.button('OK', function () {
           WM.close(w);
-          cmd('fontName', FONTS[font].css);
+          setFormat(font < 0 ? null : font, size < 0 ? null : SIZES[size]);
           var isB = document.queryCommandState('bold'), isI = document.queryCommandState('italic'), isU = document.queryCommandState('underline');
           if (isB !== (style >= 2)) cmd('bold');
           if (isI !== (style === 1 || style === 3)) cmd('italic');
@@ -1710,13 +1874,16 @@ var ACCESSORIES = (function () {
                                u.button('Cancel', function () { WM.close(w); })));
       });
     }
-    /* the format bar shows the font, size and styles where the caret is */
+    /* The format bar shows the font, size and styles where the caret is, or of what is
+       selected; a box is blank when the selection holds more than one. A choice waiting
+       at the caret is dropped once the caret moves away from where it was made. */
     function syncBar() {
       if (!fontCombo) return;
-      var f = String(document.queryCommandValue('fontName') || '').replace(/["']/g, '');
-      var hit = FONTS.filter(function (x) { return f.indexOf(x.css) >= 0; })[0] || FONTS[0];
-      fontCombo.set(hit.name);
-      sizeCombo.setOptions([{ value: hit.pt, label: String(hit.pt) }], hit.pt);
+      var s = window.getSelection();
+      if (pending && s.rangeCount && ed.contains(s.anchorNode) && !pendingHere(s.getRangeAt(0))) pending = null;
+      var fmt = currentFormat();
+      fontCombo.set(fmt.font < 0 ? null : FONTS[fmt.font].name);
+      sizeCombo.set(fmt.pt < 0 ? null : fmt.pt);
       ['bold', 'italic', 'underline', 'justifyLeft', 'justifyCenter', 'justifyRight', 'insertUnorderedList'].forEach(function (c) {
         var b = win.el.querySelector('[data-cmd="' + c + '"]');
         if (b) b.classList.toggle('on', document.queryCommandState(c));
@@ -1811,12 +1978,13 @@ var ACCESSORIES = (function () {
 
         var fb = tbar('tl-fmt');
         fontCombo = ui().combo(FONTS.map(function (f) { return { value: f.name, label: f.name }; }), 'Tahoma', function (v) {
-          var f = FONTS.filter(function (x) { return x.name === v; })[0];
-          cmd('fontName', f.css); syncBar();
+          setFormat(FONTS.map(function (f) { return f.name; }).indexOf(v), null);
         });
         fontCombo.classList.add('tl-font');
         fb.appendChild(fontCombo);
-        sizeCombo = ui().combo([{ value: 8, label: '8' }], 8);
+        sizeCombo = ui().combo(SIZES.map(function (p) { return { value: p, label: String(p) }; }), SIZES[0], function (v) {
+          setFormat(null, v);
+        });
         sizeCombo.classList.add('tl-size');
         fb.appendChild(sizeCombo);
         sep(fb);
@@ -1839,7 +2007,10 @@ var ACCESSORIES = (function () {
         ed.spellcheck = false;
         ed.innerHTML = '<p><br></p>';
         document.execCommand('defaultParagraphSeparator', false, 'p');
-        ed.addEventListener('input', function () { st.dirty = true; });
+        ed.addEventListener('input', function (e) {
+          st.dirty = true;
+          if (pending && e.inputType === 'insertText' && e.data) typedWithPending(e.data);
+        });
         ed.addEventListener('dblclick', function (e) {
           var o = e.target.closest && e.target.closest('.tl-obj');
           if (!o || !ed.contains(o)) return;
@@ -1951,7 +2122,7 @@ var ACCESSORIES = (function () {
       '.tl-btn.on{background-color:#E8E8E8}' +
       '.tl-sep{flex:0 0 2px;height:20px;margin:0 4px;box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
       '.tl-fmt .sh-combo{margin-right:4px}' +
-      '.tl-font{width:140px}.tl-size{width:44px}' +
+      '.tl-font{width:140px}.tl-size{width:44px}.tl-sizecol{flex:0 0 52px}' +
       '.tl-ruler{flex:0 0 20px;position:relative;margin:2px 2px 0;background:#fff;' + sunken + '}' +
       '.tl-marks{position:absolute;left:8px;right:4px;top:3px;bottom:3px;' +
         'background:repeating-linear-gradient(to right,#000 0 1px,transparent 1px 9px) 0 100%/100% 3px no-repeat}' +
@@ -1959,6 +2130,9 @@ var ACCESSORIES = (function () {
       '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;' + sunken + '}' +
       '.tl-edit{min-height:100%;padding:4px 8px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
       '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding-left:24px}' +
+      /* text in another size makes its line as tall as that font, as WordPad's lines are;
+         the font's height is a whole, even number of pixels, so the type stays on the grid */
+      '.tl-edit span[style]{line-height:normal}' +
       '.tl-edit img.tl-obj{vertical-align:bottom;cursor:default}' +
       '.tl-icon{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;padding:2px 4px;cursor:default}' +
       '.tl-icon img{margin-bottom:2px}' +

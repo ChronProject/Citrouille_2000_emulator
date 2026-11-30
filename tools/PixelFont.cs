@@ -557,6 +557,84 @@ public class PixelFont
         File.WriteAllBytes(path, file);
     }
 
+    // Packs a finished TrueType file as WOFF 1.0: the same tables in the same order, each
+    // compressed with zlib, which every browser unpacks back into the identical font.
+    // A traced glyph is a long list of rectangles that differ only in their coordinates,
+    // so the glyph table of a big size shrinks to about an eighth of its size.
+    public static void ToWoff(string ttfPath, string woffPath)
+    {
+        byte[] ttf = File.ReadAllBytes(ttfPath);
+        int numTables = (ttf[4] << 8) | ttf[5];
+        var tags = new byte[numTables][];
+        var sums = new long[numTables];
+        var raw = new byte[numTables][];
+        var packed = new byte[numTables][];
+        for (int i = 0; i < numTables; i++)
+        {
+            int e = 12 + i * 16;
+            tags[i] = new byte[] { ttf[e], ttf[e + 1], ttf[e + 2], ttf[e + 3] };
+            sums[i] = U32At(ttf, e + 4);
+            int off = (int)U32At(ttf, e + 8), len = (int)U32At(ttf, e + 12);
+            raw[i] = new byte[len];
+            Array.Copy(ttf, off, raw[i], 0, len);
+            byte[] z = Zlib(raw[i]);
+            // a table that does not get smaller is stored as it is, as WOFF requires
+            packed[i] = z.Length < len ? z : raw[i];
+        }
+
+        var offsets = new int[numTables];
+        int at = 44 + numTables * 20;
+        for (int i = 0; i < numTables; i++) { offsets[i] = at; at += (packed[i].Length + 3) & ~3; }
+
+        var w = new BE();
+        w.Tag("wOFF");
+        w.U32(0x00010000);                // flavor: TrueType outlines
+        w.U32(at);                        // length of the whole WOFF file
+        w.U16(numTables);
+        w.U16(0);                         // reserved
+        w.U32(ttf.Length);                // totalSfntSize: the unpacked font, padding included
+        w.U16(1); w.U16(0);               // version 1.0
+        w.U32(0); w.U32(0); w.U32(0);     // no metadata
+        w.U32(0); w.U32(0);               // no private data
+        for (int i = 0; i < numTables; i++)
+        {
+            w.M.Write(tags[i], 0, 4);
+            w.U32(offsets[i]);
+            w.U32(packed[i].Length);
+            w.U32(raw[i].Length);
+            w.U32(sums[i]);
+        }
+        for (int i = 0; i < numTables; i++)
+        {
+            w.M.Write(packed[i], 0, packed[i].Length);
+            w.Pad4();
+        }
+        if (w.M.Length != at) throw new Exception("WOFF is " + w.M.Length + " bytes, expected " + at);
+        File.WriteAllBytes(woffPath, w.A);
+    }
+
+    static long U32At(byte[] d, int i)
+    {
+        return ((long)d[i] << 24) | ((long)d[i + 1] << 16) | ((long)d[i + 2] << 8) | d[i + 3];
+    }
+
+    // A zlib stream: the two-byte header, raw deflate data, then the Adler-32 checksum of
+    // the uncompressed bytes. .NET only writes the raw deflate part.
+    static byte[] Zlib(byte[] data)
+    {
+        var ms = new MemoryStream();
+        ms.WriteByte(0x78); ms.WriteByte(0xDA);
+        using (var z = new System.IO.Compression.DeflateStream(ms,
+                   System.IO.Compression.CompressionLevel.Optimal, true))
+            z.Write(data, 0, data.Length);
+        uint a = 1, b = 0;
+        foreach (byte x in data) { a = (a + x) % 65521; b = (b + a) % 65521; }
+        uint adler = (b << 16) | a;
+        ms.WriteByte((byte)(adler >> 24)); ms.WriteByte((byte)(adler >> 16));
+        ms.WriteByte((byte)(adler >> 8)); ms.WriteByte((byte)adler);
+        return ms.ToArray();
+    }
+
     static long Checksum(byte[] d)
     {
         long sum = 0;
