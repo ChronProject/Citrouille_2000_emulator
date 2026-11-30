@@ -434,6 +434,7 @@ var SHELL = (function () {
     c.value = function () { return current; };
     c.set = function (v) { current = v; show(); };
     c.setOptions = function (o, v) { options = o; current = v; show(); };
+    c.close = close;
     return c;
   }
 
@@ -469,8 +470,12 @@ var SHELL = (function () {
     if (opts.max) field.maxLength = opts.max;
     field.value = labelOf(value);
     c.replaceChild(field, c.firstChild);
-    /* a press in the text box puts the caret there; anywhere else opens the list */
-    c.onmousedown = function (e) { if (e.target !== field) open.call(c, e); };
+    /* a press in the text box puts the caret there and shuts the list if it is open, as a
+       press anywhere outside an open list does; a press on the arrow opens or shuts it */
+    c.onmousedown = function (e) {
+      if (e.target === field) c.close();
+      else open.call(c, e);
+    };
     field.addEventListener('input', function () { edited = true; });
     field.addEventListener('blur', commit);
     field.addEventListener('keydown', function (e) {

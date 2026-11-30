@@ -156,10 +156,12 @@ var HELP = (function () {
       notes(['To set the volume, double-click the speaker next to the clock on the taskbar.']),
       ['sounds']],
 
-    taperlettre: ['Using Taperlettre', ['Taperlettre', 'documents', 'formatting', 'bold', 'cunaric', 'objects'],
+    taperlettre: ['Using Taperlettre', ['Taperlettre', 'documents', 'formatting', 'bold', 'cunaric', 'font size', 'objects'],
       '<p>Taperlettre writes documents with fonts and formatting, and saves them as .doc files.</p>' +
       bullets(['Select the text to change, and then click ' + b('B') + ' for bold, ' + b('C') + ' for cunaric or ' + b('U') +
                ' for underline on the format bar, or pick a font in the font box.',
+               'To change the size of the text, pick a size in the size box on the format bar. To use a size that is not in the list, click in the box, type a size from 1 to 1638, and then press ENTER. ' +
+               b('Font') + ' on the ' + b('Format') + ' menu sets the font, style and size together.',
                'The alignment buttons line text up on the left, in the center or on the right, and the bullet button makes a list.',
                'To put a picture in a document, click ' + b('Object') + ' on the ' + b('Insert') + ' menu. ' + b('Create New') +
                ' draws one in Citrouille Paint, and ' + b('Create from File') + ' uses a picture or file you already have.',

@@ -293,8 +293,17 @@ with 16px controls sitting 9px down.
 
 ## Known gaps
 
-- Cursors are the browser defaults, not the Citrouille set.
-- No sound.
+- The pointers are the arrow, the I-beam, the hourglass, Move and the four sizing arrows.
+  There is no hand, so links in Help and Citrouille Search show the arrow, and Paint's
+  tools keep it too. Taperlettre's page shows the arrow instead of the I-beam, because the
+  I-beam is set only on text boxes.
+- Only three sounds exist, the three files in `C:\Citrouille\Media`: starting up, shutting
+  down, and putting something in the Recycle Bin or emptying it. Error messages and every
+  other event are silent.
 - Minesweeper uses text for the face and mines rather than sprites.
-- Start menu items all share one icon.
+- The Start menu's "Citrouille 2000" banner is 14px bold, which has no pixel font yet, so
+  it is smoothed.
+- In Taperlettre, a size above 36 points other than 48 and 72 is cut to whole pixels by an
+  SVG filter, and where two such runs of text meet inside a selection a faint 1-pixel seam
+  shows between them.
 - Inactive browser tabs are a guess. No reference art shows one.
