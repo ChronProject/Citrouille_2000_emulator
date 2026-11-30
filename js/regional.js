@@ -61,6 +61,8 @@ var REGIONAL = (function () {
     ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
   ];
   var LOC = {};
+  /* the locale names, and the languages alone, stay in Latin letters in the runes */
+  LANG.latin(LIST.map(function (x) { return x[1] + ' (' + x[2] + ')'; }), LIST.map(function (x) { return x[1]; }));
   LIST.forEach(function (x) {
     var rune = !!x[15];
     var months = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR : FELL;

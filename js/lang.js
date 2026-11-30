@@ -57,8 +57,28 @@ var LANG = (function () {
                'î': 'ᚮ', 'í': 'ᚮ', 'ö': 'ᛦ', 'ô': 'ᛦ', 'ó': 'ᛦ',
                'û': 'ᛷ', 'ú': 'ᛷ', 'ŵ': 'ᛷᛷ', 'ŷ': 'ᚩ' };
   function runes(s) {
-    return String(s).toLowerCase().split('').map(function (c) { return RUNE[c] || c; }).join('');
+    s = String(s);
+    if (LATIN_RE) return s.split(LATIN_RE).map(function (p, i) { return i % 2 ? p : letters(p); }).join('');
+    return letters(s);
   }
+  function letters(s) {
+    return s.toLowerCase().split('').map(function (c) { return RUNE[c] || c; }).join('');
+  }
+  /* The language and locale names stay in Latin letters in the runes: they are Kanish
+     words, and the runes would only spell them out letter by letter (the user's ruling).
+     A full name with its country, "Kanish (Kanland)", is kept wherever it appears; a bare
+     language name only when it is the whole text, so that a translation using the word,
+     such as the Welsh "Rwnau Kreneg-Gweraeg", is still in runes. regional.js adds the
+     locale names. */
+  var LATIN_RE = null, LATIN_PARTS = [], LATIN_WHOLE = {};
+  function latin(parts, wholes) {
+    (parts || []).forEach(function (n) { if (LATIN_PARTS.indexOf(n) < 0) LATIN_PARTS.push(n); });
+    (wholes || []).forEach(function (n) { LATIN_WHOLE[n] = true; });
+    LATIN_PARTS.sort(function (a, b) { return b.length - a.length; });
+    LATIN_RE = LATIN_PARTS.length ? new RegExp('(' + LATIN_PARTS.map(esc).join('|') + ')') : null;
+  }
+  latin(LIST.map(function (x) { return x[1]; }).filter(function (n) { return n.indexOf(' (') > 0; }),
+        LIST.map(function (x) { return x[1]; }));
   /* Runes for the words of a translation only: its markup, its entities, its {0}
      placeholders and its access key stay as they are. */
   function runeText(s) {
@@ -116,11 +136,7 @@ var LANG = (function () {
     var d = raw[lang] = raw[lang] || { strings: {}, help: {} };
     Object.keys(strings || {}).forEach(function (k) { d.strings[k] = strings[k]; });
     Object.keys(help || {}).forEach(function (k) { d.help[k] = help[k]; });
-    if (chain(id).indexOf(lang) >= 0) {
-      compile();
-      /* what index.html wrote, once, when the first of the language's files comes in */
-      if (installed && !walked && document.getElementById('screen')) { walked = true; walk(document.getElementById('screen')); }
-    }
+    if (chain(id).indexOf(lang) >= 0) compile();
   }
   /* the language and its parents, the language itself last */
   function chain(lang) {
@@ -199,6 +215,7 @@ var LANG = (function () {
   function script(s) { return RUNIC[id] ? runePlain(s) : id === 'ak' ? kana(s) : s; }
   function t(s) {
     if (id === 'kn' || typeof s !== 'string' || !LETTERS.test(s)) return s;
+    if (RUNIC[id] && LATIN_WHOLE[s.trim()] && !has(WORDS, s)) return s;
     return script(translate(s));
   }
   /* a menu label: translated, then put in the script with its access key */
@@ -268,12 +285,20 @@ var LANG = (function () {
     };
     var mk = Document.prototype.createTextNode;
     Document.prototype.createTextNode = function (s) { return mk.call(this, off ? s : t(String(s))); };
-    /* what index.html wrote before any script ran */
-    var scr = document.getElementById('screen');
-    if (scr) walk(scr);
   }
-  var installed = false, walked = false;
-  if (id !== 'kn') { install(); installed = true; }
+  /* What index.html wrote before any script ran is walked once, after the dictionaries
+     have all come in (they are loaded straight after this file, before any other script
+     writes to the page). Walked any earlier, a line not yet in the dictionary would be put
+     into katakana or runes as it stood, and then no longer match its entry. */
+  function walkPage() {
+    var scr = document.getElementById('screen');
+    if (scr && !walkPage.done) { walkPage.done = true; walk(scr); }
+  }
+  if (id !== 'kn') {
+    install();
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', walkPage);
+    else walkPage();
+  }
 
   /* ---------- for the scripts ---------- */
 
@@ -298,6 +323,9 @@ var LANG = (function () {
     help: function () { return HELP; },
     put: put,
     raw: quiet,
+    /* names kept in Latin letters in the runes: latin(names kept anywhere, names kept
+       when they are the whole text) */
+    latin: latin,
     /* writes the name a file or folder is shown under: what came off the disk (marked
        disk by fs.js) or was named by the user (marked user) keeps its name; what the
        system made, such as the drives, Control Panel's applets and the shortcuts the
