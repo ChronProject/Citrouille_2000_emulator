@@ -1,14 +1,15 @@
-/* Getting Started (js/welcome.js): a black banner like the boot screen, a white page of
-   three options, and a strip of button face along the bottom. Everything sits at whole
-   pixel offsets, and every line is the 14px line of the UI font. */
+/* Getting Started (js/welcome.js): a banner fading from black into the boot screen's
+   orange, a white page of three options, and a strip of button face along the bottom.
+   Everything sits at whole pixel offsets, and every line is the 14px line of the UI font. */
 
 .wl{position:absolute;inset:0;display:flex;flex-direction:column;background:#fff;color:#000}
 
-/* The logo is 80px tall, 8px of black above and below it. "Getting Started" sits on the
-   banner's middle: (96 - 14) / 2 = 41. */
-.wl-banner{flex:0 0 96px;position:relative;background:#000}
-.wl-logo{position:absolute;left:12px;top:8px}
-.wl-head{position:absolute;right:16px;top:41px;color:#fff;line-height:14px;white-space:nowrap}
+/* The banner is black for its first 40%, then fades to #F07000 at the right edge. The
+   logo (pumpkin, then lettering) is 46px tall, 9px above and below it, on the black.
+   "Getting Started" sits on the banner's middle, on the orange: (64 - 14) / 2 = 25. */
+.wl-banner{flex:0 0 64px;position:relative;background:linear-gradient(to right,#000 40%,#F07000)}
+.wl-logo{position:absolute;left:12px;top:9px}
+.wl-head{position:absolute;right:16px;top:25px;color:#fff;font-weight:bold;line-height:14px;white-space:nowrap}
 
 /* each option: the 32px icon, and beside it the title over its description */
 .wl-body{flex:1 1 auto;position:relative;padding:18px 20px 0;background:#fff}
