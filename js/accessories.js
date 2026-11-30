@@ -215,6 +215,18 @@ var ACCESSORIES = (function () {
      name starts the program, a document's name opens it, and a batch file is run line by
      line. Anything else is not recognised, in the real wording. */
   var cmdCount = 0;
+  /* a console's current folder is in use while the console is open, so it cannot be
+     deleted, renamed or moved out from under it */
+  var consoles = {};
+  FS.addBusy(function () { return Object.keys(consoles).map(function (k) { return consoles[k](); }); });
+  /* what the disk said when it refused, in Command Prompt's own words */
+  var CMD_SAYS = {
+    denied: 'Access is denied.',
+    inuse: 'The process cannot access the file because it is being used by another process.',
+    notready: 'The device is not ready.',
+    space: 'There is not enough space on the disk.',
+    sub: 'The process cannot access the file because it is being used by another process.'
+  };
   var SERIALS = { 'A:': '0B21-14F3', 'C:': '1C5E-3A07', 'D:': '3F0A-9C42' };
   var TOTAL = { 'A:': 1457664, 'C:': 4293918720 };
   function used(list) {
@@ -338,17 +350,22 @@ var ACCESSORIES = (function () {
         var src = expand(a[0]);
         if (!src.length) { out('The system cannot find the file specified.'); return; }
         var dst = abs(a[1] || '.'), dn = FS.resolve(dst), done = 0;
-        /* copying onto a file that is already there replaces it */
+        /* Copying onto a file that is already there replaces it. The copy is made first,
+           under a spare name, so a copy that fails leaves the old file as it was. */
         function into(dir, name, sp) {
-          if (sp.toLowerCase() === (dir + '\\' + name).toLowerCase()) {
-            out('The file cannot be copied onto itself.'); return;
-          }
+          if (FS.same(sp, dir + '\\' + name)) { out('The file cannot be copied onto itself.'); return; }
+          if (!FS.resolve(dir)) { out('The system cannot find the path specified.'); return; }
           var old = FS.resolve(dir + '\\' + name);
           if (old && old.type === 'folder') { out('Access is denied.'); return; }
-          if (old) FS.removeAt(dir + '\\' + name);
-          if (!FS.copyTo(sp, dir)) return;
+          var before = FS.lastError;
+          if (!FS.copyTo(sp, dir)) { why(before, 'Access is denied.'); return; }
           var d = FS.resolve(dir), made = d.children[d.children.length - 1];
-          if (made.name !== name) made.name = name;
+          if (old && !FS.removeAt(dir + '\\' + old.name)) {
+            d.children.splice(d.children.indexOf(made), 1);
+            why(before, 'Access is denied.');
+            return;
+          }
+          made.name = name;
           done++;
         }
         src.forEach(function (sp) {
@@ -365,7 +382,10 @@ var ACCESSORIES = (function () {
         if (!a.length) { out('The syntax of the command is incorrect.'); return; }
         var list = expand(a[0]);
         if (!list.length) { out('Could Not Find ' + show(abs(a[0]))); return; }
-        list.forEach(function (p) { var n = FS.resolve(p); if (n && n.type === 'file') FS.removeAt(p); });
+        list.forEach(function (p) {
+          var n = FS.resolve(p), before = FS.lastError;
+          if (n && n.type === 'file' && !FS.removeAt(p)) { out(show(p)); why(before, 'Access is denied.'); }
+        });
       },
       dir: function (a) {
         /* /W lists the names across the screen and /B lists the bare names; the other
@@ -436,18 +456,35 @@ var ACCESSORIES = (function () {
         if (!a.length) { out('The syntax of the command is incorrect.'); return; }
         var p = abs(a[0]);
         if (FS.resolve(p)) { out('A subdirectory or file ' + a[0] + ' already exists.'); return; }
-        if (!FS.add(FS.parentPath(p), FS.folder(p.split('\\').pop()))) out('The system cannot find the path specified.');
+        if (!FS.resolve(FS.parentPath(p))) { out('The system cannot find the path specified.'); return; }
+        var before = FS.lastError;
+        if (!FS.add(FS.parentPath(p), FS.folder(p.split('\\').pop()), 'create')) why(before, 'Access is denied.');
       },
       move: function (a) {
         if (a.length < 2) { out('The syntax of the command is incorrect.'); return; }
         var src = expand(a[0]);
         if (!src.length) { out('The system cannot find the file specified.'); return; }
-        var dst = abs(a[1]), dn = FS.resolve(dst);
+        var dst = abs(a[1]), dn = FS.resolve(dst), before = FS.lastError, bad = false;
+        /* Moving onto a file that is already there replaces it. The file is moved first,
+           and whatever spare name it was given is replaced once the old file is gone. */
         src.forEach(function (sp) {
-          if (dn && dn.type === 'folder') FS.move(sp, dst);
-          else if (FS.parentPath(sp).toLowerCase() === FS.parentPath(dst).toLowerCase()) FS.rename(sp, dst.split('\\').pop());
-          else if (FS.move(sp, FS.parentPath(dst))) FS.rename(FS.parentPath(dst) + '\\' + sp.split('\\').pop(), dst.split('\\').pop());
+          var n = FS.resolve(sp);
+          if (!n) return;
+          if (dn && dn.type === 'folder') { if (!FS.move(sp, dst)) bad = true; return; }
+          var dir = FS.parentPath(dst), name = dst.split('\\').pop();
+          if (!FS.resolve(dir)) { out('The system cannot find the path specified.'); return; }
+          var there = FS.resolve(dst);
+          if (there && there.type === 'folder') { bad = true; return; }
+          if (FS.same(FS.parentPath(sp), dir)) {
+            if (there && there !== n && !FS.removeAt(dst)) { bad = true; return; }
+            if (!FS.rename(sp, name)) bad = true;
+            return;
+          }
+          if (!FS.move(sp, dir)) { bad = true; return; }
+          if (there && !FS.removeAt(dir + '\\' + there.name)) { bad = true; return; }
+          if (n.name !== name && !FS.rename(dir + '\\' + n.name, name)) bad = true;
         });
+        if (bad) why(before, 'Access is denied.');
       },
       path: function (a, raw) {
         var t = raw.trim();
@@ -459,14 +496,15 @@ var ACCESSORIES = (function () {
         var p = abs(a[0]), n = FS.resolve(p);
         if (!n || n.type !== 'folder') { out('The system cannot find the file specified.'); return; }
         if (n.children.length) { out('The directory is not empty.'); return; }
-        if (p.toLowerCase() === cwd().toLowerCase()) { out('The process cannot access the file because it is being used by another process.'); return; }
-        FS.removeAt(p);
+        var before = FS.lastError;
+        if (!FS.removeAt(p)) why(before, 'Access is denied.');
       },
       ren: function (a) {
         if (a.length < 2) { out('The syntax of the command is incorrect.'); return; }
         var p = abs(a[0]);
         if (!FS.resolve(p)) { out('The system cannot find the file specified.'); return; }
-        if (!FS.rename(p, a[1])) out('A duplicate file name exists, or the file cannot be found.');
+        var before = FS.lastError;
+        if (!FS.rename(p, a[1])) why(before, 'A duplicate file name exists, or the file cannot be found.');
       },
       set: function (a, raw) {
         var t = raw.trim();
@@ -504,6 +542,11 @@ var ACCESSORIES = (function () {
     CMDS.chdir = CMDS.cd; CMDS.erase = CMDS.del; CMDS.mkdir = CMDS.md; CMDS.rmdir = CMDS.rd; CMDS.rename = CMDS.ren;
 
     function pad(v, w) { v = String(v); return new Array(Math.max(1, w - v.length + 1)).join(' ') + v; }
+    /* prints why the disk refused, when it said, and the console's usual line when not */
+    function why(before, fallback) {
+      var e = FS.lastError;
+      out(e && e !== before && CMD_SAYS[e.kind] || fallback);
+    }
 
     /* a name that is not a command: a program, a batch file, or a document */
     function launch(name, viaStart) {
@@ -574,7 +617,8 @@ var ACCESSORIES = (function () {
       out((echo ? prompt() : '') + line);
       if (line.trim()) { hist.push(line); hpos = hist.length; }
       input = '';
-      exec(line);
+      FS.quietly(function () { exec(line); });
+      EXPLORERS.refreshAll();
       if (WM.find(id)) { out(''); paint(); }
     }
 
@@ -597,6 +641,7 @@ var ACCESSORIES = (function () {
     win = WM.open({
       id: id, app: 'cmd', title: 'Command Prompt', icon: I + 'cmd16.png',
       width: 600, height: 360, minWidth: 240, minHeight: 120,
+      onClose: function () { delete consoles[id]; },
       build: function (body) {
         injectCss();
         screenEl = el('div', 'cmd-body', body);
@@ -625,10 +670,12 @@ var ACCESSORIES = (function () {
     if (node && FS.extOf(node.name) === 'bat') {
       var dir = FS.parentPath(path || '');
       if (dir) { drive = dir.split('\\')[0].toUpperCase(); dirs[drive] = dir; }
-      runBatch(node);
+      FS.quietly(function () { runBatch(node); });
+      EXPLORERS.refreshAll();
       out('');
       paint();
     }
+    consoles[id] = cwd;
     /* types a line and presses Enter, for anything that drives the window from outside */
     win.run = function (line) { input = line; submit(); };
     return win;
@@ -1002,9 +1049,11 @@ var ACCESSORIES = (function () {
       catch (e) { return null; }      /* a picture opened straight off disk may not be readable back */
     }
     function save(after) {
-      if (!st.file || !st.path || !FS.resolve(st.path)) { saveAs(after); return; }
       var url = picture();
       if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
+      var t = FS.saveTarget(st.path);
+      if (!t) { saveAs(after); return; }
+      st.file = t;
       st.file.src = url;
       st.file.size = Math.max(1, Math.ceil((W() * H() * 3 + 54) / 1024));
       delete st.file.empty;
@@ -1520,7 +1569,9 @@ var ACCESSORIES = (function () {
       });
     }
     function save(after) {
-      if (!st.file || !st.path || !FS.resolve(st.path)) { saveAs(after); return; }
+      var t = FS.saveTarget(st.path);
+      if (!t) { saveAs(after); return; }
+      st.file = t;
       var plain = FS.extOf(st.file.name) !== 'doc';
       st.file.body = plain ? ed.innerText.replace(/\n$/, '') : ed.innerHTML;
       if (plain) delete st.file.rich; else st.file.rich = true;

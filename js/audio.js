@@ -12,11 +12,18 @@ var SND = (function () {
   /* The scheme sounds are the files in the machine's own C:\Citrouille\Media, the way
      Windows plays its sounds out of C:\Windows\Media. Replace one in drive\ to change it. */
   var DIR = 'drive/C/Citrouille/Media/';
-  var FILES = {
-    startup:  encodeURI(DIR + 'Citrouille Start.wav'),
-    recycle:  encodeURI(DIR + 'Recycle.wav'),
-    shutdown: encodeURI(DIR + 'Citrouille Shutdown.wav')
-  };
+  var NAMES = { startup: 'Citrouille Start.wav', recycle: 'Recycle.wav', shutdown: 'Citrouille Shutdown.wav' };
+  var FILES = {};
+  Object.keys(NAMES).forEach(function (k) { FILES[k] = encodeURI(DIR + NAMES[k]); });
+
+  /* An event plays whatever file is at its name in C:\Citrouille\Media now: nothing once
+     the file has been deleted or renamed, and another sound if another was put there. */
+  function sourceOf(name) {
+    if (!FILES[name]) return null;
+    if (!window.FS) return FILES[name];
+    var n = FS.resolve('C:\\Citrouille\\Media\\' + NAMES[name]);
+    return n && n.src && !n.empty ? n.src : null;
+  }
 
   /* How long a refused startup sound stays armed. It has to outlast someone watching
      the boot bar before touching anything, so it is generous; past that the machine has
@@ -39,13 +46,13 @@ var SND = (function () {
   level = Math.max(0, Math.min(1, parseFloat(readPref('volume', '0.7')) || 0));
   muted = readPref('muted', '0') === '1';
 
-  function element(name) {
-    if (!cache[name]) {
-      var a = new Audio(FILES[name]);
+  function element(src) {
+    if (!cache[src]) {
+      var a = new Audio(src);
       a.preload = 'auto';
-      cache[name] = a;
+      cache[src] = a;
     }
-    return cache[name];
+    return cache[src];
   }
 
   function apply(a) {
@@ -56,8 +63,9 @@ var SND = (function () {
   /* Plays a sound and reports whether it actually started. Never throws: a refused or
      missing sound must not take the shell down with it. */
   function play(name) {
-    if (!FILES[name]) return Promise.resolve(false);
-    var a = element(name);
+    var src = sourceOf(name);
+    if (!src) return Promise.resolve(false);
+    var a = element(src);
     apply(a);
     if (muted || level === 0) return Promise.resolve(false);
     try { a.currentTime = 0; } catch (e) { }
@@ -87,8 +95,7 @@ var SND = (function () {
   /* An element of its own for the player, so scrubbing a file does not disturb the
      shell's own sounds. Returns null for a name it does not have. */
   function open(name) {
-    if (!FILES[name]) return null;
-    return openSrc(FILES[name]);
+    return openSrc(sourceOf(name));
   }
 
   /* the same, for any sound file on the disk, by its address */

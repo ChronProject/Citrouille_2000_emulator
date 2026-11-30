@@ -61,18 +61,24 @@ var FS = (function () {
     'C:\\Citrouille\\Quick Launch', 'C:\\Program Files', 'C:\\Recycled'
   ];
 
+  /* Makes the folders on a path that are missing. A file already using one of the names
+     stops it, since a folder cannot share a name with a file; that gives null. */
   function ensureFolder(path) {
     var parts = path.split('\\');
-    var node = root[parts[0]];
+    var node = root[parts[0].toUpperCase()];
+    if (!node) return null;
     for (var i = 1; i < parts.length; i++) {
       var next = null;
       for (var j = 0; j < node.children.length; j++) {
         var c = node.children[j];
-        if (c.type === 'folder' && c.name.toLowerCase() === parts[i].toLowerCase()) { next = c; break; }
+        if (c.name.toLowerCase() !== parts[i].toLowerCase()) continue;
+        if (c.type !== 'folder') return null;
+        next = c; break;
       }
       if (!next) { next = folder(parts[i]); node.children.push(next); }
       node = next;
     }
+    return node;
   }
   SHELL_FOLDERS.forEach(ensureFolder);
 
@@ -102,6 +108,105 @@ var FS = (function () {
     return p === c || p.indexOf(c + '\\') === 0;
   }
 
+  /* ---------- what the disk refuses ---------- */
+
+  /* Paths are compared without regard to case, the way the real file system compares
+     them, so C:\My Documents and c:\my documents are one place. */
+  function same(a, b) { return String(a || '').toLowerCase() === String(b || '').toLowerCase(); }
+  function within(path, top) {
+    var p = String(path || '').toLowerCase(), t = String(top || '').toLowerCase();
+    return !!t && (p === t || p.indexOf(t + '\\') === 0);
+  }
+  function driveOf(path) { return String(path || '').split('\\')[0].toUpperCase(); }
+  /* a path spelled the way the disk spells it, however it was typed */
+  function canon(path) {
+    var parts = String(path || '').split('\\').filter(function (x) { return x.length; });
+    if (!parts.length) return '';
+    parts[0] = parts[0].toLowerCase() === CONTROL.toLowerCase() ? CONTROL : parts[0].toUpperCase();
+    var at = parts[0], node = resolve(at);
+    for (var i = 1; i < parts.length; i++) {
+      var j = node && node.type === 'folder' ? indexIn(node, parts[i]) : -1;
+      if (j < 0) return at + '\\' + parts.slice(i).join('\\');
+      node = node.children[j];
+      at += '\\' + node.name;
+    }
+    return at;
+  }
+
+  /* The folders the system lives in cannot be deleted, renamed or moved, and nor can the
+     files it has open: its own program and libraries, the fonts on the screen, and
+     whatever the shell says is in use (a running program, a console's folder). */
+  var PROTECTED = SHELL_FOLDERS.concat(['C:\\My Documents', 'C:\\Citrouille\\Fonts', 'C:\\Citrouille\\Help',
+    'C:\\Citrouille\\Media', 'C:\\Citrouille\\System', 'C:\\Citrouille\\Temp', 'C:\\Citrouille\\Web']);
+  var IN_USE = ['C:\\Citrouille\\explorer.exe', 'C:\\Citrouille\\tarte.dll', 'C:\\Citrouille\\System',
+                'C:\\Citrouille\\Fonts\\tahoma.ttf', 'C:\\Citrouille\\Fonts\\citmono.ttf'];
+  var busyFns = [];
+  function addBusy(fn) { busyFns.push(fn); }
+  function busy(path) {
+    var all = IN_USE.slice();
+    busyFns.forEach(function (fn) { all = all.concat(fn() || []); });
+    /* a folder is in use when anything inside it is */
+    return all.some(function (b) { return within(b, path); });
+  }
+
+  /* A floppy holds 1.44 MB, which is 1,423 KB once the disk's own tables are taken off. */
+  var FLOPPY_KB = 1423;
+  function sizeKB(node) {
+    if (!node) return 0;
+    if (node.type !== 'folder') return node.size || 0;
+    return node.children.reduce(function (n, c) { return n + sizeKB(c); }, 0);
+  }
+
+  /* why something cannot be taken from where it is, or null */
+  function takeBlock(path) {
+    if (driveKind(driveOf(path)) === 'cd') return notReady(path) ? 'notready' : 'denied';
+    if (PROTECTED.some(function (x) { return same(x, path); })) return 'denied';
+    if (busy(path)) return 'inuse';
+    return null;
+  }
+  /* why kb more cannot go into a folder, or null. Only deleting puts things in the bin. */
+  function putBlock(destPath, kb, fromPath, deleting) {
+    var d = driveOf(destPath);
+    if (driveKind(d) === 'cd') return notReady(destPath) ? 'notready' : 'denied';
+    if (!deleting && within(destPath, RECYCLED)) return 'denied';
+    if (driveKind(d) === 'floppy' && !(fromPath && same(driveOf(fromPath), d)) &&
+        root[d] && sizeKB(root[d]) + kb > FLOPPY_KB) return 'space';
+    return null;
+  }
+
+  /* Every refusal is noted, so Command Prompt can word it its own way, and handed to the
+     shell to put up the dialog, unless it happened quietly. */
+  var lastError = null, onRefuse = null, quiet = 0;
+  function refuse(kind, name, verb) {
+    lastError = { kind: kind, name: name, verb: verb };
+    if (!quiet && onRefuse) onRefuse(lastError);
+    return false;
+  }
+  var VERB_TITLES = { 'delete': 'Error Deleting File or Folder', rename: 'Error Renaming File or Folder',
+                      move: 'Error Moving File or Folder', copy: 'Error Copying File or Folder',
+                      create: 'Error Creating File or Folder', restore: 'Error Restoring File or Folder' };
+  function refusalText(e) {
+    var head = 'Cannot ' + e.verb + ' ' + e.name + ': ';
+    var body = {
+      denied: 'Access is denied.\n\nMake sure the disk is not full or write-protected and that the file is not currently in use.',
+      inuse: 'It is being used by another person or program.\n\nClose any programs that might be using the file and try again.',
+      notready: 'The device is not ready.',
+      space: 'There is not enough free disk space.\n\nDelete one or more files to free disk space, and then try again.',
+      sub: 'The destination folder is a subfolder of the source folder.',
+      exists: 'A file with the name you specified already exists. Specify a different file name.'
+    }[e.kind] || 'Access is denied.';
+    return { title: VERB_TITLES[e.verb] || 'Citrouille', text: head + body };
+  }
+  /* Runs fn with no dialogs and nothing on Explorer's Undo, which is how Command Prompt
+     works on the disk: its commands are not the shell's to take back. */
+  function quietly(fn) {
+    quiet++;
+    var was = undoing;
+    undoing = true;
+    try { return fn(); }
+    finally { quiet--; undoing = was; }
+  }
+
   /* ---------- moving things about ---------- */
 
   function indexIn(parent, name) {
@@ -123,17 +228,25 @@ var FS = (function () {
     return name;
   }
 
-  function add(destPath, node) {
+  function add(destPath, node, verb) {
     if (locked(destPath)) return false;
     var dest = resolve(destPath);
     if (!dest || dest.type !== 'folder') return false;
+    var why = putBlock(destPath, sizeKB(node));
+    if (why) return refuse(why, node.name, verb || 'create');
     node.name = uniqueName(dest, node.name);
     dest.children.push(node);
     return true;
   }
 
+  /* takes an item off the disk for good, unless it is one the disk will not give up */
   function removeAt(path) {
     if (locked(path)) return null;
+    var why = takeBlock(path);
+    if (why) { refuse(why, String(path).split('\\').pop(), 'delete'); return null; }
+    return detach(path);
+  }
+  function detach(path) {
     var parent = resolve(parentPath(path));
     if (!parent || parent.type !== 'folder') return null;
     var name = path.split('\\').pop();
@@ -181,9 +294,10 @@ var FS = (function () {
   function undo() {
     var e = undoStack.pop();
     if (!e) return false;
+    var was = undoing;
     undoing = true;
     try { e.steps.slice().reverse().forEach(function (s) { s.revert(); }); }
-    finally { undoing = false; }
+    finally { undoing = was; }
     return true;
   }
 
@@ -192,12 +306,17 @@ var FS = (function () {
   function move(fromPath, destPath, label) {
     if (!fromPath || !destPath) return false;
     if (locked(fromPath) || locked(destPath)) return false;
-    if (fromPath === destPath) return false;
-    if (parentPath(fromPath) === destPath) return false;
-    if ((destPath + '\\').indexOf(fromPath + '\\') === 0) return false;
-    var dest = resolve(destPath);
-    if (!dest || dest.type !== 'folder') return false;
-    var node = removeAt(fromPath);
+    if (same(fromPath, destPath) || same(parentPath(fromPath), destPath)) return false;
+    /* putting something in the bin by dragging or pasting is deleting it */
+    var deleting = label === 'Delete';
+    if (!deleting && same(destPath, RECYCLED)) return recycleAt(fromPath);
+    var verb = deleting ? 'delete' : 'move', leaf = String(fromPath).split('\\').pop();
+    if (within(destPath, fromPath)) return refuse('sub', leaf, verb);
+    var dest = resolve(destPath), src = resolve(fromPath);
+    if (!dest || dest.type !== 'folder' || !src) return false;
+    var why = takeBlock(fromPath) || putBlock(destPath, sizeKB(src), fromPath, deleting);
+    if (why) return refuse(why, leaf, verb);
+    var node = detach(fromPath);
     if (!node) return false;
     var origin = parentPath(fromPath), was = node.name;
     node.name = uniqueName(dest, node.name);
@@ -236,13 +355,14 @@ var FS = (function () {
      anything beneath it */
   function canPasteOne(from, destPath, mode) {
     if (!resolve(from)) return false;
-    if ((destPath + '\\').indexOf(from + '\\') === 0) return false;
-    if (mode === 'cut' && parentPath(from) === destPath) return false;
+    if (within(destPath, from)) return false;
+    if (mode === 'cut' && same(parentPath(from), destPath)) return false;
     return true;
   }
 
+  /* nothing is pasted into the bin; things go in by being deleted */
   function canPaste(destPath) {
-    if (!clip || !destPath) return false;
+    if (!clip || !destPath || within(destPath, RECYCLED)) return false;
     var dest = resolve(destPath);
     if (!dest || dest.type !== 'folder') return false;
     return clip.paths.some(function (p) { return canPasteOne(p, destPath, clip.mode); });
@@ -256,7 +376,8 @@ var FS = (function () {
         if (!canPasteOne(from, destPath, mode)) return;
         if (mode === 'cut') { if (move(from, destPath)) done++; return; }
         var made = cloneNode(resolve(from));
-        if (!add(destPath, made)) return;
+        delete made.from;
+        if (!add(destPath, made, 'copy')) return;
         done++;
         /* undoing a copy takes the copy away again, wherever it is still sitting */
         record({ label: 'Copy', revert: function () {
@@ -280,6 +401,8 @@ var FS = (function () {
     var parent = resolve(parentPath(path));
     if (!node || !parent) return false;
     if (name.toLowerCase() !== node.name.toLowerCase() && indexIn(parent, name) >= 0) return false;
+    var why = takeBlock(path);
+    if (why) return refuse(why, node.name, 'rename');
     var was = node.name, dir = parentPath(path);
     if (was === name) return true;
     node.name = name;
@@ -302,6 +425,8 @@ var FS = (function () {
     var dest = resolve(destPath);
     if (!dest || dest.type !== 'folder' || !NEW_KINDS[kind]) return null;
     var node = NEW_KINDS[kind]();
+    var why = putBlock(destPath, 0);
+    if (why) { refuse(why, node.name, 'create'); return null; }
     node.name = uniqueName(dest, node.name);
     dest.children.push(node);
     return node.name;
@@ -313,16 +438,47 @@ var FS = (function () {
     if (locked(fromPath) || locked(destPath)) return false;
     var src = resolve(fromPath), dest = resolve(destPath);
     if (!src || !dest || dest.type !== 'folder') return false;
-    if ((destPath + '\\').indexOf(fromPath + '\\') === 0) return false;
+    var leaf = String(fromPath).split('\\').pop();
+    if (within(destPath, fromPath)) return refuse('sub', leaf, 'copy');
+    if (notReady(fromPath)) return refuse('notready', leaf, 'copy');
     var made = cloneNode(src);
     delete made.from;
-    if (!add(destPath, made)) return false;
+    if (!add(destPath, made, 'copy')) return false;
     record({ label: 'Copy', revert: function () {
       var d = resolve(destPath);
       var i = d ? d.children.indexOf(made) : -1;
       if (i >= 0) d.children.splice(i, 1);
     } });
     return true;
+  }
+
+  /* A drag within a drive moves and a drag across drives copies, as the real shell does.
+     Gives back the item as it now sits in the folder, or null. */
+  function drop(fromPath, destPath) {
+    var src = resolve(fromPath);
+    if (!src) return null;
+    if (same(driveOf(fromPath), driveOf(destPath)) || same(destPath, RECYCLED)) {
+      return move(fromPath, destPath) ? src : null;
+    }
+    if (!copyTo(fromPath, destPath)) return null;
+    var d = resolve(destPath);
+    return d.children[d.children.length - 1];
+  }
+
+  /* Save writes to the path a window was opened from, the way a real program saves:
+     into whatever file has that name now, or into a new one when the name is free and
+     its folder is still there. null means Save has to become Save As. */
+  function saveTarget(path, kind) {
+    if (!path) return null;
+    var n = resolve(path);
+    if (n && n.type !== 'file') return null;
+    if (n) {
+      var why = driveKind(driveOf(path)) === 'cd' ? (notReady(path) ? 'notready' : 'denied') : null;
+      if (why) { refuse(why, n.name, 'create'); return null; }
+      return n;
+    }
+    var made = file(String(path).split('\\').pop(), kind || extOf(path), 1, '');
+    return add(parentPath(path), made, 'create') ? made : null;
   }
 
   /* everything under a folder whose name has the words in it, and whose text has the
@@ -411,9 +567,13 @@ var FS = (function () {
   /* A deleted item remembers the folder it came from, which is what Restore puts it back
      into and what its Properties give as the origin. */
   function recycleAt(path) {
-    if (!path) return false;
-    if (path.indexOf(RECYCLED + '\\') === 0) return !!removeAt(path);
+    if (!path || locked(path)) return false;
+    /* deleting from the bin, or from a floppy, which has no bin, is for good */
+    if (within(path, RECYCLED) && !same(path, RECYCLED)) return !!removeAt(path);
+    if (driveKind(driveOf(path)) !== 'fixed') return !!removeAt(path);
     var node = resolve(path);
+    if (!node) return false;
+    if (!resolve(RECYCLED)) ensureFolder(RECYCLED);
     var moved = move(path, RECYCLED, 'Delete');
     if (moved) node.from = parentPath(path);
     if (moved && onRecycle) onRecycle(path, 'delete');
@@ -423,18 +583,20 @@ var FS = (function () {
   /* Puts things in the bin back where they were deleted from, making the folder again if
      it has gone since, the way the real bin does. */
   function restore(paths) {
-    var done = 0;
+    var done = 0, was = undoing;
     undoing = true;                  /* putting something back is not itself undoable */
     try {
       paths.forEach(function (p) {
         var node = resolve(p);
-        if (!node || parentPath(p) !== RECYCLED) return;
+        if (!node || !same(parentPath(p), RECYCLED)) return;
         var to = node.from || 'C:';
-        if (!root[to.split('\\')[0]]) to = 'C:';
-        if (!resolve(to)) ensureFolder(to);
+        if (!root[driveOf(to)]) to = 'C:';
+        /* a file now using the name of a folder on the way back blocks it */
+        if (!resolve(to) && !ensureFolder(to)) { refuse('exists', node.name, 'restore'); return; }
+        if (resolve(to).type !== 'folder') { refuse('exists', node.name, 'restore'); return; }
         if (move(p, to)) { delete node.from; done++; }
       });
-    } finally { undoing = false; }
+    } finally { undoing = was; }
     return done;
   }
 
@@ -590,8 +752,10 @@ var FS = (function () {
   }
 
   /* 16px icons, used at 16px. Nothing here is scaled. */
+  /* a program's file shows the program's icon, unless it has been renamed away from .exe */
+  function ownArt(node) { return node.kind !== 'exe' || extOf(node.name) === 'exe'; }
   function iconFor(node) {
-    if (node.icon) return node.icon;            /* an app's executable uses the app's icon */
+    if (node.icon && ownArt(node)) return node.icon;   /* an app's executable uses the app's icon */
     if (node.type === 'folder') return I + 'folder16.png';
     return assoc(node).icon;
   }
@@ -599,7 +763,7 @@ var FS = (function () {
   /* 32px icons, for the desktop. A node that carries its own art gives both sizes:
      icon is the 16px used in lists, icon32 the large one used here. */
   function largeIconFor(node) {
-    if (node.icon32) return node.icon32;
+    if (node.icon32 && ownArt(node)) return node.icon32;
     if (node.type === 'folder') return I + 'folder32.png';
     return assoc(node).big || assoc(node).icon;
   }
@@ -782,6 +946,11 @@ var FS = (function () {
     recycleAt: recycleAt, restore: restore, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
     set onRecycle(fn) { onRecycle = fn; },
     updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED, CONTROL: CONTROL, locked: locked,
+    same: same, within: within, canon: canon, drop: drop, saveTarget: saveTarget, quietly: quietly,
+    addBusy: addBusy, busy: busy, refusalText: refusalText, sizeKB: sizeKB, FLOPPY_KB: FLOPPY_KB,
+    inBin: function (p) { return within(p, RECYCLED) && !same(p, RECYCLED); },
+    get lastError() { return lastError; },
+    set onRefuse(fn) { onRefuse = fn; },
     DESKTOP: DESKTOP, STARTMENU: STARTMENU, QUICKLAUNCH: QUICKLAUNCH,
     syncApps: syncApps
   };

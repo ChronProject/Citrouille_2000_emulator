@@ -227,7 +227,7 @@
         deskDrops.push(DRAG.target(
           d,
           function (item) { return item.path !== path; },
-          function (item) { if (FS.move(item.path, path)) shellRefresh(); }
+          function (item) { if (FS.drop(item.path, path)) shellRefresh(); }
         ));
       }
       /* dropping a file on the bin deletes it, which is the whole point of the thing
@@ -235,7 +235,7 @@
       if (node.app === 'recycle-bin') {
         deskDrops.push(DRAG.target(
           d,
-          function (item) { return item.node.app !== 'recycle-bin'; },
+          function (item) { return item.node.app !== 'recycle-bin' && !FS.inBin(item.path); },
           function (item) {
             if (FS.recycleAt(item.path)) { delete deskPos[item.node.name]; shellRefresh(); }
           }
@@ -318,10 +318,11 @@
           buildIcons();
           return;
         }
-        if (FS.move(item.path, FS.DESKTOP)) {
-          /* move() renames to keep the name unique in the folder, so take the name
-             back off the node rather than trusting the one we picked it up under */
-          deskPos[item.node.name] = pos;
+        /* across drives this is a copy; either way the name may have changed to stay
+           unique, so it is taken from the item as it now sits on the desktop */
+        var placed = FS.drop(item.path, FS.DESKTOP);
+        if (placed) {
+          deskPos[placed.name] = pos;
           shellRefresh();
         }
       }
@@ -677,7 +678,7 @@
     v = String(v || '').trim().replace(/^"|"$/g, '');
     if (!v) return;
     var node = FS.resolve(v);
-    if (node) { APPS.openNode(node, v); return; }
+    if (node) { APPS.openNode(node, FS.canon(v)); return; }
     var low = v.toLowerCase().replace(/\.exe$/, '');
     if (APPS.registry[low]) { APPS.run(low); return; }
     if (low === 'explorer') { APPS.run('my-computer'); return; }
@@ -1326,6 +1327,11 @@
     wireDesktopDrop();
     wireStageMenu();
     FS.onRecycle = function () { SND.play('recycle'); };
+    /* whatever the disk refuses, it says why, in the shell's own words */
+    FS.onRefuse = function (e) {
+      var m = FS.refusalText(e);
+      APPS.dialog(m.title, m.text, { width: 420 });
+    };
     WM.taskMenu = taskButtonMenu;
     /* the windows in shell.js reach the Run box, the tray and the clock through these */
     SHELL.runDialog = runDialog;

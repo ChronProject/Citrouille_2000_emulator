@@ -72,7 +72,9 @@ var APPS = (function () {
       if (inFolder) { inFolder(path); return null; }
       return explorer(path);
     }
-    if (node.app) {
+    /* a program's file renamed to, say, notes.txt is opened as what its name says */
+    var program = node.app && !(node.kind === 'exe' && FS.extOf(node.name) !== 'exe');
+    if (program) {
       /* A program's own file runs wherever it is. A shortcut to a program needs the
          file where the program was installed, the same as a shortcut to anything else. */
       if (node.kind === 'lnk' && !installed(node.app)) {
@@ -138,7 +140,7 @@ var APPS = (function () {
     /* view is large, small, list or details; sort and desc are Arrange Icons and the
        Details headings; back and fwd are the places Back and Forward go to; tree is the
        Folders bar and open the branches of it that are expanded */
-    var state = { path: path || '', view: (opts && opts.view) || 'small', sel: {}, anchor: -1,
+    var state = { path: FS.canon(path || ''), view: (opts && opts.view) || 'small', sel: {}, anchor: -1,
                   sort: 'name', desc: false, back: [], fwd: [],
                   tree: !!(opts && opts.tree), open: {} };
     var cleanups = [];      /* drop targets for the rows on show, replaced every render */
@@ -263,7 +265,7 @@ var APPS = (function () {
           upBtn,
           function () { return !!FS.parentPath(state.path); },
           function (item) {
-            if (FS.move(item.path, FS.parentPath(state.path))) EXPLORERS.refreshAll();
+            if (FS.drop(item.path, FS.parentPath(state.path))) EXPLORERS.refreshAll();
           }
         ));
 
@@ -478,11 +480,22 @@ var APPS = (function () {
         function deleteSelection() {
           var paths = selectedPaths();
           if (!paths.length) return;
-          FS.batch('Delete', function () {
-            paths.forEach(function (p) { FS.recycleAt(p); });
-          });
-          state.sel = {};
-          EXPLORERS.refreshAll();
+          function go() {
+            FS.batch('Delete', function () {
+              paths.forEach(function (p) { FS.recycleAt(p); });
+            });
+            state.sel = {};
+            EXPLORERS.refreshAll();
+          }
+          /* the bin and a floppy keep nothing back, so deleting there asks first */
+          if (FS.inBin(paths[0]) || /^A:/i.test(paths[0])) {
+            dialog('Confirm File Delete', paths.length === 1
+              ? 'Are you sure you want to delete \'' + paths[0].split('\\').pop() + '\'?'
+              : 'Are you sure you want to delete these ' + paths.length + ' items?',
+              { buttons: ['Yes', 'No'], onPick: function (a) { if (a === 'Yes') go(); } });
+            return;
+          }
+          go();
         }
 
         function restoreSelection() {
@@ -715,6 +728,7 @@ var APPS = (function () {
 
         /* Going somewhere is remembered for Back, unless it is Back or Forward doing it */
         function go(p, fromHistory) {
+          p = FS.canon(p);
           /* a drive with no disc in it says so and stays where it was */
           var empty = FS.notReady(p);
           if (empty) { SHELL.notReady(empty, function () { go(p, fromHistory); }); return; }
@@ -875,9 +889,9 @@ var APPS = (function () {
             /* a folder in the list takes a drop, moving the file into it */
             if (it.node.type === 'folder') {
               var un = DRAG.target(d,
-                function (item) { return item.path !== it.path; },
+                function (item) { return !FS.same(item.path, it.path); },
                 function (item) {
-                  if (FS.move(item.path, it.path)) EXPLORERS.refreshAll();
+                  if (FS.drop(item.path, it.path)) EXPLORERS.refreshAll();
                 });
               cleanups.push(un);
             }
@@ -1046,7 +1060,7 @@ var APPS = (function () {
           list,
           function () { return !!state.path; },
           function (item) {
-            if (FS.move(item.path, state.path)) EXPLORERS.refreshAll();
+            if (FS.drop(item.path, state.path)) EXPLORERS.refreshAll();
           }
         ));
 
@@ -1182,7 +1196,7 @@ var APPS = (function () {
      it as gibberish either way. */
   function fileText(node) {
     if (!node) return '';
-    if (FS.isBinary(node)) return mojibake(node);
+    if (FS.isBinary(node) || node.kind === 'exe') return mojibake(node);
     if (typeof node.body === 'string' && node.body.length) return node.body;
     return '';
   }
@@ -1291,7 +1305,9 @@ var APPS = (function () {
   /* Writes the buffer into the file the window is showing. Returns false when there is
      nowhere to write it yet, which is when Save has to become Save As. */
   function padSave(win) {
-    if (!win.file || !win.path || !FS.resolve(win.path)) return false;
+    var t = FS.saveTarget(win.path);
+    if (!t) return false;
+    win.file = t;
     win.file.body = win.pad.value;
     win.file.size = Math.max(1, Math.ceil(win.pad.value.length / 1024));
     win.dirty = false;
@@ -2540,6 +2556,12 @@ var APPS = (function () {
     }
     return a.run(node, path, opts);
   }
+
+  FS.addBusy(function () {
+    var out = [];
+    WM.list.forEach(function (w) { var p = w.app && exePath(w.app); if (p) out.push(p); });
+    return out;
+  });
 
   /* Where a program's file belongs: C:\Citrouille for the system's own programs and a
      folder under Program Files for the rest, which is where syncApps puts them. A program

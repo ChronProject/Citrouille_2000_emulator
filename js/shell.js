@@ -239,8 +239,8 @@ var SHELL = (function () {
         var docs = 'C:\\My Documents';
         FS.batch('Move', function () {
           paths.forEach(function (p) {
-            if (FS.parentPath(p) === docs) return;
-            if (driveOf(p) === 'C:') FS.move(p, docs); else FS.copyTo(p, docs);
+            if (FS.same(FS.parentPath(p), docs)) return;
+            FS.drop(p, docs);
           });
         });
         refresh();
@@ -925,7 +925,10 @@ var SHELL = (function () {
         res.appendChild(colHead(['Name', 'In Folder', 'Size', 'Type'], W));
         var list = listBox([], {
           widths: W, align: [0, 0, 'r', 0],
-          onOpen: function (i) { var r = found[i]; if (r) APPS.openNode(r.node, r.path); },
+          onOpen: function (i) {
+            var r = found[i];
+            if (r && FS.resolve(r.path) === r.node) APPS.openNode(r.node, r.path);
+          },
           onContext: function (i, r, ev) {
             var f = found[i];
             if (!f) return;
@@ -965,6 +968,10 @@ var SHELL = (function () {
             if (FS.notReady(r)) return;
             found = found.concat(FS.search(r, named.value, has.value));
           });
+          draw();
+          WM.setTitle(win, 'Search Results' + (named.value ? ' - ' + named.value : ''));
+        }
+        function draw() {
           list.redraw(found.map(function (f) {
             return { icon: FS.iconFor(f.node), cols: [
               f.node.name, FS.parentPath(f.path),
@@ -972,8 +979,14 @@ var SHELL = (function () {
             ] };
           }));
           stat.textContent = found.length + ' file(s) found';
-          WM.setTitle(win, 'Search Results' + (named.value ? ' - ' + named.value : ''));
         }
+        /* a result that has since been deleted, moved or renamed drops off the list, the
+           way the real one keeps up with the disk */
+        EXPLORERS.add(id, function () {
+          var kept = found.filter(function (f) { return FS.resolve(f.path) === f.node; });
+          if (kept.length !== found.length) { found = kept; draw(); }
+        });
+        win.onClose = function () { EXPLORERS.remove(id); };
         [named, has].forEach(function (f) {
           f.addEventListener('keydown', function (e) { if (e.key === 'Enter') run(); });
         });

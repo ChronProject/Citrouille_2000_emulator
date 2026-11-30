@@ -244,8 +244,18 @@ var HELP = (function () {
 
   var win = null, st = null;
 
-  function open(topic) {
+  /* Each program's help is a file in C:\Citrouille\Help, and the rest is in tarte.chm. A
+     help file that has been deleted or renamed cannot be shown; one opened directly, from
+     wherever it is, can. */
+  var FILE_OF = { calc: 'calc.chm', paint: 'citpaint.chm', cmd: 'cmd.chm', notepad: 'notepad.chm',
+                  imageview: 'imgview.chm', sound: 'sndrec.chm', taskmgr: 'taskmgr.chm', taperlettre: 'taperlettre.chm' };
+  function open(topic, fromFile) {
     if (topic && !T[topic]) topic = null;
+    var need = 'C:\\Citrouille\\Help\\' + (FILE_OF[topic] || 'tarte.chm');
+    if (!fromFile && !FS.resolve(need)) {
+      APPS.dialog('Citrouille Help', 'Cannot find the file ' + need + '.', { icon: I + 'sm-help16.png' });
+      return null;
+    }
     if (win && WM.list.indexOf(win) >= 0) {
       WM.restore(win); WM.focus(win);
       if (topic || !st.cur) show(topic || HOME);
@@ -490,12 +500,13 @@ var HELP = (function () {
 
   /* The help files in C:\Citrouille\Help open at their program's page. The viewer is a
      program of its own, so it sits beside explorer.exe like the real one did. */
-  var CHM = { 'tarte.chm': HOME, 'calc.chm': 'calc', 'citpaint.chm': 'paint', 'cmd.chm': 'cmd',
-              'notepad.chm': 'notepad', 'imgview.chm': 'imageview', 'sndrec.chm': 'sound', 'taskmgr.chm': 'taskmgr' };
+  var CHM = {};
+  CHM['tarte.chm'] = HOME;
+  Object.keys(FILE_OF).forEach(function (t) { CHM[FILE_OF[t]] = t; });
   APPS.registry.help = {
     label: 'Help', icon: I + 'sm-help.png', icon16: I + 'sm-help16.png',
     exe: 'help.exe', size: 18, system: true,
-    run: function (node) { return open(node && CHM[node.name.toLowerCase()] || null); }
+    run: function (node) { return open(node && CHM[node.name.toLowerCase()] || null, !!node); }
   };
 
   return { open: open, TOPICS: T };
