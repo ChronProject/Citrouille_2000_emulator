@@ -46,24 +46,26 @@ var REGIONAL = (function () {
   /* id, language, country, indicator, months, decimal, grouping symbol, currency symbol,
      its position (0 = before, 1 = after, 2 = before with a space, 3 = after with a space),
      negative currency format, time format, morning and afternoon symbols, short date,
-     long date */
+     long date. Every locale has Chron's PM (morning) and MM (afternoon), even those that
+     keep a 24-hour clock, so a 12-hour style chosen on the Time tab always shows one; a
+     locale written in runes writes them in runes, like its month and day names */
   var LIST = [
-    ['ak-AK', 'Akasoran', 'Akasora', 'AK', 'ak', '.', ',', '圏', 0, 1, 'H:mm:ss', '', '', 'dd-MM-yyyy', 'yyyy年MMMMd日(dddd)'],
-    ['av-AV', 'Avansch', 'Avanta', 'AV', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
-    ['cu-CU', 'Cunarian', 'Cunaria', 'CU', 'cur', ',', '.', 'CUS', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
-    ['cu-DI', 'Cunarian', 'Dimuro', 'CU', 'cur', ',', '.', 'T$', 2, 12, 'HH:mm:ss', '', '', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
-    ['fl-FL', 'Fellnorian', 'Fellnor', 'FL', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
-    ['fl-NU', 'Fellnorian', 'Nunattiavak', 'FL', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
-    ['gw-GW', 'Gweraeg', 'Gwerinlur', 'GW', 'fell', ',', '.', 'Ψ', 3, 8, 'HH:mm:ss', '', '', 'yyyy-MM-dd', 'dddd, yyyy MMMM d', true],
-    ['gw-NU', 'Gweraeg', 'Nunattiavak', 'GW', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy', true],
-    ['kg-KG', 'Kagan', 'Kaganland', 'KG', 'fell', ',', '.', '¤', 3, 8, 'HH:mm:ss', '', '', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['ak-AK', 'Akasoran', 'Akasora', 'AK', 'ak', '.', ',', '圏', 0, 1, 'H:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'yyyy年MMMMd日(dddd)'],
+    ['av-AV', 'Avansch', 'Avanta', 'AV', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
+    ['cu-CU', 'Cunarian', 'Cunaria', 'CU', 'cur', ',', '.', 'CUS', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['cu-DI', 'Cunarian', 'Dimuro', 'CU', 'cur', ',', '.', 'T$', 2, 12, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['fl-FL', 'Fellnorian', 'Fellnor', 'FL', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
+    ['fl-NU', 'Fellnorian', 'Nunattiavak', 'FL', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['gw-GW', 'Gweraeg', 'Gwerinlur', 'GW', 'fell', ',', '.', 'Ψ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d', true],
+    ['gw-NU', 'Gweraeg', 'Nunattiavak', 'GW', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy', true],
+    ['kg-KG', 'Kagan', 'Kaganland', 'KG', 'fell', ',', '.', '¤', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['kn-AT', 'Kanish', 'Athanasia', 'KN', 'cur', '.', ',', 'T$', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
     ['kn-KN', 'Kanish', 'Kanland', 'KN', 'fell', '.', ',', '₭', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['kn-NU', 'Kanish', 'Nunattiavak', 'KN', 'fell', '.', ',', 'NÞ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
-    ['kr-KR', 'Krenish', 'Krenland', 'KR', 'fell', ',', '.', 'KÞ', 3, 8, 'HH:mm:ss', '', '', 'dd-MM-yyyy', 'dddd, d MMMM yyyy', true],
+    ['kr-KR', 'Krenish', 'Krenland', 'KR', 'fell', ',', '.', 'KÞ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy', true],
     ['sw-SW', 'Swanish', 'Swanders', 'SW', 'fell', '.', ',', 'Ꞩ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
-    ['vn-NC', 'Voseni', 'New Cona', 'VN', 'cur', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', '', '', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
-    ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', '', '', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
+    ['vn-NC', 'Voseni', 'New Cona', 'VN', 'cur', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
   ];
   var LOC = {};
   LIST.forEach(function (x) {
@@ -77,7 +79,7 @@ var REGIONAL = (function () {
       months: months, monthsAb: ab, days: days, daysAb: dab,
       dec: x[5], grp: x[6], digits: 2, grouping: '3', negSign: '-', negNum: 1, lead: 1, list: x[5] === ',' ? ';' : ',',
       measure: 'metric', cur: x[7], curPos: x[8], curNeg: x[9], curDec: x[5], curGrp: x[6], curDigits: 2, curGrouping: '3',
-      time: x[10], tsep: ':', am: x[11], pm: x[12], short: x[13], dsep: x[13].replace(/[dMy]/g, '').charAt(0), long: x[14]
+      time: x[10], tsep: ':', am: rune ? runes(x[11]) : x[11], pm: rune ? runes(x[12]) : x[12], short: x[13], dsep: x[13].replace(/[dMy]/g, '').charAt(0), long: x[14]
     };
   });
 
