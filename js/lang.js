@@ -44,7 +44,7 @@ var LANG = (function () {
      Fellnorsk, Avansk, Cunariano, Vosenais, 赤空語, and Krenish and Gweraeg in their runes. */
   var LIST = [['kn', 'Kanish (Kanland)'], ['kn-AT', 'Kanish (Athanasia)', 'kn'], ['kg', 'Kagansch'],
               ['fl', 'Fellnorsk'], ['av', 'Avansk'], ['cu', 'Cunariano'], ['vn', 'Vosenais (Vosennac)'],
-              ['vn-NC', 'Vosenais (New Cona)', 'vn'], ['ak', '\u8d64\u7a7a\u8a9e'], ['kr', '\u16f2\u16b1\u16c6\u16bf\u16cc\u16f2\u16c5'], ['gw', '\u16b8\u16a2\u16a2\u16c6\u16b1\u16c5\u16c6\u16b8']];
+              ['vn-NC', 'Vosenais (Nouvelle Cona)', 'vn'], ['ak', '\u8d64\u7a7a\u8a9e'], ['kr', '\u16f2\u16b1\u16c6\u16bf\u16cc\u16f2\u16c5'], ['gw', '\u16b8\u16a2\u16a2\u16c6\u16b1\u16c5\u16c6\u16b8']];
   var PARENT = {};
   LIST.forEach(function (x) { if (x[2]) PARENT[x[0]] = x[2]; });
   var RUNIC = { kr: true, gw: true };

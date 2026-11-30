@@ -180,5 +180,11 @@ Starting up...                         起動しています...
     Weltenzyklopädie:Lang, the same in every language: Kanish, Kagansch, Fellnorsk, Avansk,
     Cunariano, Vosenais, 赤空語, ᛲᚱᛆᚿᛌᛲᛅ (Krenish), ᚸᚢᚢᛆᚱᛅᛆᚸ (Gweraeg).
 
+11. The locales are listed by their language's and country's own names, the same in every
+    language: Avansk (Avand) after Fellnor-Avanta's etymology, Vosenais (Nouvelle Cona),
+    ᚸᚢᚢᛆᚱᛅᛆᚸ (ᚸᚢᚢᛆᚱᛁᚿᚴᚴᚢᚱ) for Gwerinllur, Sƿanisc (Sƿanders) as the user gave it, and
+    ᛲᚱᛆᚿᛌᛲᛅ (ᛲᚱᛆᚿᚱᛁᚸᛆ): Krenland as Krenrige, made up after Swedish Sverige (Svea rike),
+    for review. The Menus and dialogs list uses Vosenais (Nouvelle Cona) too.
+
 Gweraeg has no rune for ï or ë, so its dictionary writes Copio, copiau, Polisiau and
 Dilewch without the diaeresis.

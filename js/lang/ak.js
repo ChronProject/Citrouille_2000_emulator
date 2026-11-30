@@ -11,7 +11,6 @@ LANG.add('ak', {
   /* Akasoran's own names for itself, after the wiki: 赤空国 (Akasora-koku) */
   "Akasoran": "赤空語",
   "Akasora": "赤空",
-  "Akasoran (Akasora)": "赤空語 (赤空)",
   "Cannot divide by zero.": "0 で割ることはできません。",
   "Invalid input for function.": "関数の入力が無効です。",
   "Calculator": "電卓",

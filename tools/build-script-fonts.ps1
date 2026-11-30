@@ -48,8 +48,9 @@ foreach ($f in @("$root\js\lang\ak.js", "$root\js\lang.js")) {
     }
   }
 }
-# Kanish krone, Greek capital psi (the pysau), Latin capital S with oblique stroke (scilling)
-$signs = @(0x20AD, 0x03A8, 0xA7A8)
+# Kanish krone, Greek capital psi (the pysau), Latin capital S with oblique stroke (scilling),
+# and the wynn of Swanish's own name for itself and Swanders (Sƿanisc, Sƿanders)
+$signs = @(0x20AD, 0x03A8, 0xA7A8, 0x01BF)
 
 function ListOf($a) { $l = New-Object 'System.Collections.Generic.List[int]'; foreach ($c in $a) { $l.Add([int]$c) }; return ,$l }
 

@@ -60,9 +60,33 @@ var REGIONAL = (function () {
     ['vn-NC', 'Voseni', 'New Cona', 'VN', 'cur', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
     ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
   ];
+  /* Each locale is listed by its language's and its country's own names, the same in every
+     language of menus and dialogs: the languages after the wiki's Weltenzyklopädie:Lang,
+     the countries after their articles (Avand from Fellnor-Avanta's etymology, Nouvelle
+     Cona, and Gwerinllur and Nunattiavak in Gweraeg from the infoboxes), Swanders as the
+     user gave it, and Krenland as Krenrige, after Swedish Sverige (Svea rike). */
+  var NATIVE = {
+    'ak-AK': '\u8d64\u7a7a\u8a9e (\u8d64\u7a7a)',
+    'av-AV': 'Avansk (Avand)',
+    'cu-CU': 'Cunariano (Cunaria)',
+    'cu-DI': 'Cunariano (Dimuro)',
+    'fl-FL': 'Fellnorsk (Fellnor)',
+    'fl-NU': 'Fellnorsk (Nunattiavak)',
+    'gw-GW': '\u16b8\u16a2\u16a2\u16c6\u16b1\u16c5\u16c6\u16b8 (\u16b8\u16a2\u16a2\u16c6\u16b1\u16c1\u16bf\u16b4\u16b4\u16a2\u16b1)',
+    'gw-NU': '\u16b8\u16a2\u16a2\u16c6\u16b1\u16c5\u16c6\u16b8 (\u16bf\u16a2\u16bf\u16c5\u16d0\u16d0\u16c1\u16c5\u16a2\u16c1\u16c5\u16f2)',
+    'kg-KG': 'Kagansch (Kaganland)',
+    'kn-AT': 'Kanish (Athanasia)',
+    'kn-KN': 'Kanish (Kanland)',
+    'kn-NU': 'Kanish (Nunattiavak)',
+    'kr-KR': '\u16f2\u16b1\u16c6\u16bf\u16cc\u16f2\u16c5 (\u16f2\u16b1\u16c6\u16bf\u16b1\u16c1\u16b8\u16c6)',
+    'sw-SW': 'S\u01bfanisc (S\u01bfanders)',
+    'vn-NC': 'Vosenais (Nouvelle Cona)',
+    'vn-VO': 'Vosenais (Vosennac)'
+  };
   var LOC = {};
-  /* the locale names, and the languages alone, stay in Latin letters in the runes */
-  LANG.latin(LIST.map(function (x) { return x[1] + ' (' + x[2] + ')'; }), LIST.map(function (x) { return x[1]; }));
+  /* the locale names, and the languages alone, are left as they are written, in the
+     runes too */
+  LANG.latin(LIST.map(function (x) { return NATIVE[x[0]]; }), LIST.map(function (x) { return x[1]; }));
   LIST.forEach(function (x) {
     var rune = !!x[15];
     var months = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR : FELL;
@@ -73,7 +97,7 @@ var REGIONAL = (function () {
     var dmin = x[4] === 'ak' ? AK_AB : DAYS.map(function (d) { return d.slice(0, 2); });
     if (rune) { months = months.map(runes); ab = ab.map(runes); days = days.map(runes); dab = dab.map(runes); dmin = dmin.map(runes); }
     LOC[x[0]] = {
-      id: x[0], name: x[1] + ' (' + x[2] + ')', lang: x[1], country: x[2], kb: x[3], set: x[4],
+      id: x[0], name: NATIVE[x[0]], lang: x[1], country: x[2], kb: x[3], set: x[4],
       months: months, monthsAb: ab, days: days, daysAb: dab, daysMin: dmin,
       dec: x[5], grp: x[6], digits: 2, grouping: '3', negSign: '-', negNum: 1, lead: 1, list: x[5] === ',' ? ';' : ',',
       measure: 'metric', cur: x[7], curPos: x[8], curNeg: x[9], curDec: x[5], curGrp: x[6], curDigits: 2, curGrouping: '3',

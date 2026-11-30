@@ -185,4 +185,15 @@ Ektosdag
 Ek
 Iliosdag
 Il
-Akasoran (Akasora)
+Avansk (Avand)
+Cunariano (Cunaria)
+Cunariano (Dimuro)
+Fellnorsk (Fellnor)
+Fellnorsk (Nunattiavak)
+Kagansch (Kaganland)
+Kanish (Athanasia)
+Kanish (Kanland)
+Kanish (Nunattiavak)
+Sƿanisc (Sƿanders)
+Vosenais (Nouvelle Cona)
+Vosenais (Vosennac)
