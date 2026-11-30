@@ -1181,12 +1181,14 @@ var ACCESSORIES = (function () {
     /* The keys the menus list, which work wherever the window's focus is. Ctrl+T, for
        the Tool Box, never arrives in a browser, which keeps it for a new tab. */
     function keys(e) {
+      /* Repeat is F4, as Paint had it until Windows XP moved it to Ctrl+Y */
+      if (e.key === 'F4' && !e.ctrlKey && !e.altKey && !e.shiftKey) { repeat(); return true; }
       if (!e.ctrlKey || e.altKey) return false;
       var k = e.key.toLowerCase(), fn = null;
       if (e.shiftKey) { if (k === 'n') fn = clearImage; }
       else fn = { n: embed ? null : newPic, o: embed ? null : openPic, s: function () { if (embed) update(); else save(); },
                   p: function () { APPS.noPrinter('Citrouille Paint'); },
-                  z: undo, y: repeat, r: flipDialog, i: invert, e: attributes, g: toggleGrid,
+                  z: undo, r: flipDialog, i: invert, e: attributes, g: toggleGrid,
                   t: function () { bar('pt-notools'); }, l: function () { bar('pt-nocolors'); },
                   pageup: function () { zoomTo(1); }, pagedown: function () { zoomTo(4); } }[k];
       if (!fn) return false;
@@ -1275,7 +1277,7 @@ var ACCESSORIES = (function () {
         ]; } },
         { label: '&Edit', items: function () { return [
           { label: '&Undo', key: 'Ctrl+Z', disabled: !st.undo.length, action: undo },
-          { label: '&Repeat', key: 'Ctrl+Y', disabled: !st.redo.length, action: repeat }
+          { label: '&Repeat', key: 'F4', disabled: !st.redo.length, action: repeat }
         ]; } },
         { label: '&View', items: function () { return [
           { label: '&Tool Box', key: 'Ctrl+T', checked: barShown('pt-notools'), action: function () { bar('pt-notools'); } },
