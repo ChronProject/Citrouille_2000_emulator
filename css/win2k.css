@@ -723,11 +723,15 @@ button.w2k > span,
 
 /* ---------- start menu ---------- */
 
+/* 216px, or as wide as its longest item needs, as Windows 2000 sized it: in the other
+   languages of menus and dialogs a longer label would push the submenu arrows onto the
+   edge. Kanish fits in the 216px. */
 #startmenu{
   position:absolute;
   left:2px;
   bottom:30px;
-  width:216px;
+  min-width:216px;
+  width:max-content;
   background:var(--face);
   padding:3px;
   display:flex;
