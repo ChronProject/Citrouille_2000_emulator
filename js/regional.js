@@ -347,7 +347,8 @@ var REGIONAL = (function () {
   }
   function timeTab(p, f, u) {
     var g = u.group('Appearance samples');
-    u.sample('Time sample:', function () { return withStyle(f, function () { return RUNDEAN.formatTime(RUNDEAN.now(), true); }); }, g);
+    /* the sample takes the tab's current values each time it is redrawn, as the others do */
+    u.sample('Time sample:', function (f) { return withStyle(f, function () { return RUNDEAN.formatTime(RUNDEAN.now(), true); }); }, g);
     var tf = f.time.indexOf('t') >= 0 ? ['h:mm:ss tt', 'hh:mm:ss tt', 'H:mm:ss', 'HH:mm:ss'] : ['H:mm:ss', 'HH:mm:ss', 'h:mm:ss tt', 'hh:mm:ss tt'];
     u.line('Time format:', u.combo('time', tf));
     u.line('Time separator:', u.combo('tsep', [':', '.']));
