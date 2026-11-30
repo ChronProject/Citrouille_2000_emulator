@@ -264,10 +264,11 @@ var SHELL = (function () {
     return WM.open(o);
   }
 
+  /* The label is in a span so it can be centred on whole pixels (see win2k.css). */
   function button(label, fn, cls) {
     var b = document.createElement('button');
     b.className = 'w2k' + (cls ? ' ' + cls : '');
-    b.textContent = label;
+    b.appendChild(document.createElement('span')).textContent = label;
     b.onclick = fn;
     return b;
   }
@@ -425,6 +426,9 @@ var SHELL = (function () {
       });
       pop._close = close;                   /* Escape shuts it, as it does a real list */
       scr.appendChild(pop);
+      /* a long list opens scrolled so the current choice is its top row */
+      var cur = pop.querySelector('.sel');
+      if (cur && cur.offsetTop + cur.offsetHeight > pop.clientHeight) pop.scrollTop = cur.offsetTop;
       document.addEventListener('mousedown', outside, true);
     };
     c.value = function () { return current; };
@@ -898,7 +902,7 @@ var SHELL = (function () {
           d.appendChild(text('Type the comment you want to appear when the pointer rests on this folder:'));
           var ta = document.createElement('textarea');
           ta.className = 'w2k-field';
-          ta.style.cssText = 'flex:1 1 auto;height:auto;resize:none;padding:2px 4px;line-height:14px';
+          ta.style.cssText = 'flex:1 1 auto;height:auto;resize:none;padding:0 2px;line-height:14px';
           ta.value = comment;
           ta.addEventListener('input', function () { comment = ta.value; });
           ta.addEventListener('keydown', function (e) { e.stopPropagation(); });
@@ -1186,7 +1190,8 @@ var SHELL = (function () {
             nums.className = 'sh-row tm-nums';
             nums.style.alignItems = 'flex-start';
             var tot = group('Totals'), phys = group('Physical Memory (K)'), com = group('Commit Charge (K)');
-            [tot, phys, com].forEach(function (g) { g.style.flex = '1 1 0'; nums.appendChild(g); });
+            /* the three boxes share the row in whole pixels: see .tm-nums in win2k.css */
+            [tot, phys, com].forEach(function (g) { nums.appendChild(g); });
             p.appendChild(nums);
             lcd.tot = tot; lcd.phys = phys; lcd.com = com;
             drawPerf();
@@ -1459,8 +1464,10 @@ var SHELL = (function () {
         function clampDay() { day = Math.min(day, RUNDEAN.monthDays(m, y)); }
         function grid() {
           cal.innerHTML = '';
+          /* the day names and numbers are in spans centred on whole pixels (.pxc) */
           RUNDEAN.WEEKDAYS.forEach(function (w) {
-            var c = document.createElement('div'); c.className = 'dt-c dt-h'; c.textContent = w.ab; cal.appendChild(c);
+            var c = document.createElement('div'); c.className = 'dt-c dt-h'; cal.appendChild(c);
+            var t = document.createElement('span'); t.className = 'pxc'; t.textContent = w.ab; c.appendChild(t);
           });
           var first = RUNDEAN.weekday(y, m, 1);
           for (var i = 1; i < first; i++) { var e = document.createElement('div'); e.className = 'dt-c'; cal.appendChild(e); }
@@ -1468,7 +1475,7 @@ var SHELL = (function () {
             (function (n) {
               var c = document.createElement('div');
               c.className = 'dt-c dt-d' + (n === day ? ' sel' : '');
-              c.textContent = n;
+              var t = document.createElement('span'); t.className = 'pxc'; t.textContent = n; c.appendChild(t);
               c.onmousedown = function () { day = n; grid(); };
               cal.appendChild(c);
             })(dd);

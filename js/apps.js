@@ -1233,28 +1233,35 @@ var APPS = (function () {
         'box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
       /* the address bar is a field, but it keeps the shell's own face and the same
          sunken frame it had as a label */
-      '.ex-path{flex:1 1 auto;min-width:0;height:19px;padding:0 4px;background:#fff;' +
+      /* It is 19px in a 24px bar, so the odd pixel of room goes under it (as Windows'
+         whole-number centring puts it) rather than half a pixel either side. Its text
+         sits 2px down, like a .w2k-field's. */
+      '.ex-path{flex:1 1 auto;min-width:0;height:19px;margin-bottom:1px;padding:2px 4px 3px;' +
+        'line-height:14px;background:#fff;' +
         'border:0;outline:0;font:inherit;color:#000;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
       '.ex-path::selection{background:#0A246A;color:#fff}' +
       '.ex-main{flex:1 1 auto;min-height:0;display:flex}' +
       '.ex-main .tr-pane{margin-left:2px}' +
+      /* The lists that scroll here (this one, and the Open and Save list, the Find and Font
+         lists, Notepad's page and the picture) draw their sunken edge as a border, from
+         win2k.css's --sunken-edge, so what scrolls is clipped inside it rather than
+         painting over it. */
       '.ex-list{background-repeat:repeat;' +
-      'flex:1 1 auto;min-height:0;min-width:0;margin:0 2px;background-color:#fff;overflow:auto;padding:4px;' +
-        'display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;' +
-        'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
-        'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
+      'flex:1 1 auto;min-height:0;min-width:0;margin:0 2px;background-color:#fff;overflow:auto;padding:2px;' +
+        'display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;border:2px solid transparent;border-image:var(--sunken-edge)}' +
       '.ex-item{width:96px;display:flex;align-items:center;gap:4px;padding:2px 3px;cursor:default}' +
       '.ex-item img{width:auto;height:auto;max-width:16px;max-height:16px;flex:0 0 16px}' +
       '.ex-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
       '.ex-item.sel{background:#0A246A;color:#fff}' +
       /* large icons: the picture sits above a centred label, the way Explorer draws it */
       '.ex-list.large{gap:0;align-content:flex-start}' +
-      '.ex-list.large .ex-item{width:76px;flex-direction:column;align-items:center;gap:2px;' +
+      /* the picture and the label are centred on whole pixels by win2k.css (under
+         "whole-pixel centring"), so the item only stretches them across its width */
+      '.ex-list.large .ex-item{width:76px;flex-direction:column;align-items:stretch;gap:2px;' +
         'padding:4px 1px 3px;text-align:center}' +
-      '.ex-list.large .ex-item .exicon{height:34px;display:flex;align-items:flex-end;' +
-        'justify-content:center}' +
+      '.ex-list.large .ex-item .exicon{height:34px;display:flex;align-items:flex-end}' +
       '.ex-list.large .ex-item img{max-width:32px;max-height:34px;flex:0 0 auto}' +
       '.ex-list.large .ex-item span{white-space:normal;word-wrap:break-word;max-width:72px;' +
         'line-height:12px;text-overflow:clip}' +
@@ -1380,10 +1387,9 @@ var APPS = (function () {
         ta.spellcheck = false;
         ta.wrap = 'off';
         ta.style.cssText = 'position:absolute;inset:0;background:#fff;border:0;resize:none;' +
-          'outline:0;padding:2px 3px;font-size:12px;line-height:14px;' +
+          'outline:0;padding:0 1px;font-size:12px;line-height:14px;' +
           'font-family:"Citrouille Mono",monospace;white-space:pre;overflow:auto;' +
-          'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
-          'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8';
+          'border:2px solid transparent;border-image:var(--sunken-edge)';
         body.appendChild(ta);
 
         win.pad = ta;
@@ -1641,13 +1647,13 @@ var APPS = (function () {
         d.innerHTML =
           '<div class="df-row"><span>Find what:</span>' +
           '<input class="df-text w2k-field" spellcheck="false">' +
-          '<button class="w2k df-next">Find Next</button></div>' +
+          '<button class="w2k df-next"><span>Find Next</span></button></div>' +
           '<div class="df-row"><label class="df-check"><input type="checkbox" class="df-case">' +
           ' Match case</label>' +
           '<fieldset class="df-dir"><legend>Direction</legend>' +
           '<label><input type="radio" name="dir' + did + '" class="df-up"> Up</label>' +
           '<label><input type="radio" name="dir' + did + '" class="df-down"> Down</label></fieldset>' +
-          '<button class="w2k df-cancel">Cancel</button></div>';
+          '<button class="w2k df-cancel"><span>Cancel</span></button></div>';
         body.appendChild(d);
         var text = d.querySelector('.df-text'), mc = d.querySelector('.df-case');
         var up = d.querySelector('.df-up'), down = d.querySelector('.df-down');
@@ -1728,8 +1734,8 @@ var APPS = (function () {
           '<div class="df-list df-styles"></div></div>' +
           '<div class="df-col df-narrow"><span>Size:</span><div class="df-box w2k-field df-zname"></div>' +
           '<div class="df-list df-sizes"></div></div>' +
-          '<div class="df-btns"><button class="w2k df-ok">OK</button>' +
-          '<button class="w2k df-cancel">Cancel</button></div></div>' +
+          '<div class="df-btns"><button class="w2k df-ok"><span>OK</span></button>' +
+          '<button class="w2k df-cancel"><span>Cancel</span></button></div></div>' +
           '<fieldset class="df-sample"><legend>Sample</legend>' +
           '<div class="df-show"><span>AaBbYyZz</span></div></fieldset>';
         body.appendChild(d);
@@ -1783,17 +1789,18 @@ var APPS = (function () {
     if (document.getElementById('df-css')) return;
     var s = document.createElement('style');
     s.id = 'df-css';
-    var sunken = 'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
-                 'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8;';
     s.textContent =
       '.df-wrap{position:absolute;inset:0;display:flex;flex-direction:column;gap:8px;' +
         'padding:10px;background:#D4D0C8}' +
       '.df-row{display:flex;align-items:center;gap:8px}' +
       '.df-row button{flex:0 0 76px}' +
-      '.w2k-field{height:19px;padding:0 4px;background:#fff;border:0;outline:0;font:inherit;' +
-        'color:#000;' + sunken + '}' +
+      /* the fields themselves are .w2k-field, from win2k.css */
       '.df-text{flex:1 1 auto;min-width:0}' +
-      '.df-check{flex:1 1 auto;display:flex;align-items:center;gap:4px}' +
+      /* A row is centred on its tallest part, the 21px button or the 33px Direction box,
+         both odd. The label and the check box line are 14px, so each takes a 15px box
+         with the text at the top and centres on a whole pixel. */
+      '.df-row > span{line-height:14px;padding-bottom:1px}' +
+      '.df-check{flex:1 1 auto;display:flex;align-items:center;gap:4px;padding-bottom:1px}' +
       '.df-dir{border:1px solid #808080;box-shadow:1px 1px 0 #fff,inset 1px 1px 0 #fff;' +
         'padding:0 8px 4px;display:flex;gap:10px}' +
       '.df-dir legend,.df-sample legend{padding:0 2px}' +
@@ -1802,7 +1809,7 @@ var APPS = (function () {
       '.df-col{display:flex;flex-direction:column;gap:2px;width:118px}' +
       '.df-col.df-narrow{width:52px}' +
       '.df-box{display:flex;align-items:center;overflow:hidden;white-space:nowrap}' +
-      '.df-list{height:84px;overflow:auto;background:#fff;padding:2px;' + sunken + '}' +
+      '.df-list{height:84px;overflow:auto;background:#fff;padding:0;border:2px solid transparent;border-image:var(--sunken-edge)}' +
       '.df-opt{padding:1px 2px;white-space:nowrap;line-height:14px;cursor:default}' +
       '.df-opt.sel{background:#0A246A;color:#fff}' +
       '.df-btns{display:flex;flex-direction:column;gap:6px;padding-top:14px;margin-left:auto}' +
@@ -1905,8 +1912,8 @@ var APPS = (function () {
           '<div class="snd-scope"><div class="snd-line"></div></div>' +
           '<div class="snd-bar"><div class="snd-fill"></div></div>' +
           '<div class="snd-btns">' +
-          '<button class="w2k snd-play">Play</button>' +
-          '<button class="w2k snd-stop">Stop</button></div>';
+          '<button class="w2k snd-play"><span>Play</span></button>' +
+          '<button class="w2k snd-stop"><span>Stop</span></button></div>';
         body.appendChild(el);
 
         win.snd = {
@@ -2103,7 +2110,8 @@ var APPS = (function () {
       '.snd-scope{flex:1 1 auto;min-height:0;position:relative;background:#000;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
-      '.snd-line{position:absolute;left:3px;right:3px;top:50%;height:1px;background:#00FF00}' +
+      /* the trace is 1px, so its halfway point is rounded down to a whole pixel */
+      '.snd-line{position:absolute;left:3px;right:3px;top:50%;top:round(down,50%,1px);height:1px;background:#00FF00}' +
       '.snd-line.live{box-shadow:0 -2px 0 #006000,0 2px 0 #006000}' +
       /* the position bar */
       '.snd-bar{flex:0 0 10px;background:#fff;' +
@@ -2321,7 +2329,7 @@ var APPS = (function () {
     s.textContent =
       '.img-field{position:absolute;inset:0;overflow:auto;background:#808080;' +
         'display:flex;align-items:safe center;justify-content:safe center;' +
-        'box-shadow:inset 1px 1px 0 #404040,inset -1px -1px 0 #fff}' +
+        'border:1px solid transparent;border-image:var(--thin-sunken-edge)}' +
       '.img-field img{display:block;flex:none;image-rendering:pixelated}' +
       '.img-none{color:#fff}';
     document.head.appendChild(s);
@@ -2383,7 +2391,7 @@ var APPS = (function () {
         labels.forEach(function (label) {
           var b = document.createElement('button');
           b.className = 'w2k';
-          b.textContent = label;
+          b.appendChild(document.createElement('span')).textContent = label;
           b.onclick = function () { answer(label); };
           bar.appendChild(b);
           if (!first) first = b;
@@ -2442,21 +2450,21 @@ var APPS = (function () {
         el.innerHTML =
           '<div class="fd-top"><span class="fd-label"></span>' +
           '<input class="fd-where" spellcheck="false" readonly>' +
-          '<button class="w2k fd-up">Up</button></div>' +
+          '<button class="w2k fd-up"><span>Up</span></button></div>' +
           '<div class="fd-list"></div>' +
           '<div class="fd-row"><span class="fd-nlabel">File name:</span>' +
           '<input class="fd-name" spellcheck="false">' +
-          '<button class="w2k fd-go"></button></div>' +
+          '<button class="w2k fd-go"><span></span></button></div>' +
           '<div class="fd-row"><span class="fd-nlabel">Files of type:</span>' +
           '<div class="fd-combo"><span class="fd-kind"></span><button class="fd-drop"></button></div>' +
-          '<button class="w2k fd-cancel">Cancel</button></div>';
+          '<button class="w2k fd-cancel"><span>Cancel</span></button></div>';
         body.appendChild(el);
 
         var list = el.querySelector('.fd-list');
         var where = el.querySelector('.fd-where');
         var nameEl = el.querySelector('.fd-name');
         el.querySelector('.fd-label').textContent = save ? 'Save in:' : 'Look in:';
-        el.querySelector('.fd-go').textContent = save ? 'Save' : 'Open';
+        el.querySelector('.fd-go span').textContent = save ? 'Save' : 'Open';
         nameEl.value = opts.name || '';
 
         /* Files of type is a drop-down list: pressing it opens the list under it, and
@@ -2507,6 +2515,9 @@ var APPS = (function () {
           });
           pop._close = closePop;            /* Escape shuts it, as it does a real list */
           scr.appendChild(pop);
+          /* a long list opens scrolled so the current choice is its top row */
+          var cur = pop.querySelector('.sel');
+          if (cur && cur.offsetTop + cur.offsetHeight > pop.clientHeight) pop.scrollTop = cur.offsetTop;
           document.addEventListener('mousedown', outside, true);
         };
         showKind();
@@ -2627,21 +2638,23 @@ var APPS = (function () {
       '.fd-wrap{position:absolute;inset:0;display:flex;flex-direction:column;' +
         'padding:8px;gap:6px;background:#D4D0C8}' +
       '.fd-top{display:flex;align-items:center;gap:6px}' +
-      '.fd-label{flex:0 0 auto}' +
-      '.fd-where{flex:1 1 auto;min-width:0;height:19px;padding:0 4px;background:#fff;' +
+      /* The labels share rows with 21px buttons and 19px fields, so each is a 15px box
+         with its text at the top: odd like them, it centres on a whole pixel, and its
+         text lands level with the text in the field. The fields hold their text 2px
+         down, like a .w2k-field. */
+      '.fd-label{flex:0 0 auto;line-height:14px;padding-bottom:1px}' +
+      '.fd-where{flex:1 1 auto;min-width:0;height:19px;padding:2px 4px 3px;line-height:14px;background:#fff;' +
         'border:0;outline:0;font:inherit;color:#000;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
-      '.fd-list{flex:1 1 auto;min-height:0;background:#fff;overflow:auto;padding:3px;outline:0;' +
-        'display:flex;flex-direction:column;align-content:flex-start;' +
-        'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
-        'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
+      '.fd-list{flex:1 1 auto;min-height:0;background:#fff;overflow:auto;padding:1px;outline:0;' +
+        'display:flex;flex-direction:column;align-content:flex-start;border:2px solid transparent;border-image:var(--sunken-edge)}' +
       '.fd-item{display:flex;align-items:center;gap:4px;padding:1px 3px;cursor:default}' +
       '.fd-item img{width:auto;height:auto;max-width:16px;max-height:16px;flex:0 0 16px}' +
       '.fd-item.sel{background:#0A246A;color:#fff}' +
       '.fd-row{display:flex;align-items:center;gap:6px}' +
-      '.fd-nlabel{flex:0 0 74px}' +
-      '.fd-name{flex:1 1 auto;min-width:0;height:19px;padding:0 4px;background:#fff;' +
+      '.fd-nlabel{flex:0 0 74px;line-height:14px;padding-bottom:1px}' +
+      '.fd-name{flex:1 1 auto;min-width:0;height:19px;padding:2px 4px 3px;line-height:14px;background:#fff;' +
         'border:0;outline:0;font:inherit;color:#000;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
@@ -2651,12 +2664,14 @@ var APPS = (function () {
         'padding:0 2px 0 4px;background:#fff;' +
         'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,' +
         'inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8}' +
-      '.fd-kind{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}' +
+      '.fd-kind{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;line-height:14px;padding-bottom:1px}' +
       '.fd-row .fd-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;' +
         'background:#D4D0C8 ' + DROP_ARROW + ' no-repeat 4px 5px;' +
         'box-shadow:inset -1px -1px 0 #404040,inset 1px 1px 0 #D4D0C8,' +
         'inset -2px -2px 0 #808080,inset 2px 2px 0 #fff}' +
-      '.fd-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000;padding:0}' +
+      /* at most eight whole 16px rows, the rest scrolled, like .sh-pop in win2k.css */
+      '.fd-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000;padding:0;' +
+        'max-height:calc(8 * 16px + 2px);overflow-y:auto;overflow-x:hidden}' +
       '.fd-opt{padding:1px 3px;white-space:nowrap;overflow:hidden;line-height:14px}' +
       '.fd-opt.sel{background:#0A246A;color:#fff}';
     document.head.appendChild(s);

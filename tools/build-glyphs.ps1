@@ -116,6 +116,25 @@ $defs['tp-right'] = Rows 3 @($full, $blank, '......KKKKKKKK..', $blank, $full, $
 $defs['tp-bullets'] = Rows 3 @('..KK.KKKKKKKKK..', '..KK............', $blank, $blank,
   '..KK.KKKKKKKKK..', '..KK............', $blank, $blank, '..KK.KKKKKKKKK..', '..KK............')
 
+# ---- Help's toolbar ----
+# Hide and Show are a window split into the tabs pane and the topic pane, with an arrow
+# over the topic pane: pointing left to fold the tabs away, right to bring them back.
+# Options is a sheet of paper with lines of writing. They are grey like the Back and
+# Forward buttons beside them, which are Explorer's.
+$defs['hp-hide'] = Rows 2 @(
+  '.KKKKKKKKKKKKKK.', '.KGGGGGGGGGGGGK.', '.KKKKKKKKKKKKKK.', '.KLLLLKWWWWWWWK.',
+  '.KLLLLKWWKWWWWK.', '.KLLLLKWKKWWWWK.', '.KLLLLKKKKKKKWK.', '.KLLLLKWKKWWWWK.',
+  '.KLLLLKWWKWWWWK.', '.KLLLLKWWWWWWWK.', '.KKKKKKKKKKKKKK.')
+$defs['hp-show'] = Rows 2 @(
+  '.KKKKKKKKKKKKKK.', '.KGGGGGGGGGGGGK.', '.KKKKKKKKKKKKKK.', '.KLLLLKWWWWWWWK.',
+  '.KLLLLKWWWWKWWK.', '.KLLLLKWWWWKKWK.', '.KLLLLKWKKKKKKK.', '.KLLLLKWWWWKKWK.',
+  '.KLLLLKWWWWKWWK.', '.KLLLLKWWWWWWWK.', '.KKKKKKKKKKKKKK.')
+$defs['hp-options'] = Rows 1 @(
+  '...KKKKKKK......', '...KWWWWWKK.....', '...KWWWWWKWK....', '...KWWWWWKKKK...',
+  '...KWGGGGWWWK...', '...KWWWWWWWWK...', '...KWGGGGGGWK...', '...KWWWWWWWWK...',
+  '...KWGGGGGGWK...', '...KWWWWWWWWK...', '...KWGGGGGGWK...', '...KWWWWWWWWK...',
+  '...KWGGGGWWWK...', '...KKKKKKKKKK...')
+
 foreach ($name in $defs.Keys) {
   $rows = $defs[$name]
   $bmp = New-Object System.Drawing.Bitmap -ArgumentList 16, 16, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)

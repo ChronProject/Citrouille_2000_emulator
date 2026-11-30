@@ -28,7 +28,7 @@ var ACCESSORIES = (function () {
     var id = 'calc:' + calcCount;
     var s = { shown: '0', acc: null, op: null, fresh: true, lastOp: null, lastArg: null,
               mem: 0, err: false, group: false };
-    var disp, memBox;
+    var disp, memBox, memMark;
 
     function val() { return s.err ? 0 : (parseFloat(s.shown) || 0); }
     function setNum(v) {
@@ -51,7 +51,7 @@ var ACCESSORIES = (function () {
         }
       }
       disp.textContent = t;
-      memBox.textContent = s.mem !== 0 ? 'M' : '';
+      memMark.textContent = s.mem !== 0 ? 'M' : '';
     }
     function compute(a, op, b) {
       if (op === '+') return a + b;
@@ -164,9 +164,11 @@ var ACCESSORIES = (function () {
         disp = el('div', 'calc-disp', w);
         var top = el('div', 'calc-row', w);
         memBox = el('div', 'calc-mem', top);
+        memMark = el('span', 'pxc', memBox);
         var wide = el('div', 'calc-wide', top);
         [['Backspace', 'Backspace'], ['CE', 'CE'], ['C', 'C']].forEach(function (b) {
-          var x = el('button', 'w2k calc-btn red', wide, b[0]);
+          var x = el('button', 'w2k calc-btn red', wide);
+          el('span', null, x, b[0]);
           x.onclick = function () { press(b[1]); };
         });
         var rows = [
@@ -180,7 +182,8 @@ var ACCESSORIES = (function () {
           var row = el('div', 'calc-row', w);
           r.forEach(function (label, i) {
             var blue = /^[0-9.]$/.test(label) || label === '+/-' || label === 'sqrt' || label === '%' || label === '1/x';
-            var b = el('button', 'w2k calc-btn ' + (blue ? 'blue' : 'red') + (i === 0 ? ' calc-m' : ''), row, label);
+            var b = el('button', 'w2k calc-btn ' + (blue ? 'blue' : 'red') + (i === 0 ? ' calc-m' : ''), row);
+            el('span', null, b, label);
             b.onclick = function () { press(keyOf[label] || label); w.focus(); };
           });
         });
@@ -805,7 +808,7 @@ var ACCESSORIES = (function () {
 
     /* ---- zooming ---- */
     var MAGS = [1, 2, 6, 8];               /* what the Magnifier's option box offers */
-    var MARGIN = 4;                        /* the grey the picture sits in from the corner */
+    var MARGIN = 2;                        /* the grey the picture sits in, inside the edge */
     /* Sets the magnification. The picture point at the top left of the view stays there,
        unless at is given: then that picture point goes to the top left. */
     function zoomTo(z, at) {
@@ -1984,7 +1987,8 @@ var ACCESSORIES = (function () {
         }
         var fontF = column('sh-grow', 'Font:', now.name || '', names,
                            now.name ? lower(names).indexOf(now.name.toLowerCase()) : -1, function () {}, 31);
-        column('sh-grow', 'Font style:', styles[style], styles, style, function (i) { style = i; }, 31);
+        /* only the Font column stretches, so no two columns split an odd width into halves */
+        column('tl-stylecol', 'Font style:', styles[style], styles, style, function (i) { style = i; }, 31);
         var sizeF = column('tl-sizecol', 'Size:', now.pt < 0 ? '' : ptLabel(now.pt), SIZES, SIZES.indexOf(now.pt),
                            function () {}, 4);
         var ul = el('label', 'sh-row', d), cb = el('input', null, ul); cb.type = 'checkbox';
@@ -2241,12 +2245,19 @@ var ACCESSORIES = (function () {
     s.textContent =
       /* Calculator */
       '.calc-wrap{position:absolute;inset:0;padding:6px 8px;background:#D4D0C8;display:flex;flex-direction:column;gap:5px;outline:none}' +
-      '.calc-disp{height:21px;line-height:17px;padding:2px 6px;text-align:right;background:#fff;white-space:nowrap;overflow:hidden;' + sunken + '}' +
+      /* Every line of text is the font's own 14px, placed by padding: a taller line-height
+         would add an odd amount of leading and put the type on a half pixel. In the 21px
+         display and on the 29px keys the odd pixel of room goes below the text. */
+      '.calc-disp{height:21px;line-height:14px;padding:3px 6px 4px;text-align:right;background:#fff;white-space:nowrap;overflow:hidden;' + sunken + '}' +
       '.calc-row{display:flex;gap:4px;align-items:stretch}' +
-      '.calc-mem{flex:0 0 36px;height:29px;margin-right:5px;text-align:center;line-height:27px;' + sunken + '}' +
+      '.calc-mem{flex:0 0 36px;height:29px;margin-right:5px;line-height:14px;padding:7px 0 8px;' + sunken + '}' +
       '.calc-wide{flex:1 1 auto;display:flex;gap:4px}' +
-      'button.w2k.calc-btn{min-width:0;flex:0 0 36px;height:29px;padding:0}' +
-      '.calc-wide button.w2k.calc-btn{flex:1 1 0}' +
+      'button.w2k.calc-btn{min-width:0;flex:0 0 36px;height:29px;padding:7px 0 8px}' +
+      /* The three wide keys share the row. Sharing it with flex:1 gives each a third of
+         an odd width, so the first two take the whole pixels below a third and the last
+         takes what is left. */
+      '.calc-wide button.w2k.calc-btn{flex:1 1 0;flex:0 0 round(down,(100% - 8px) / 3,1px)}' +
+      '.calc-wide button.w2k.calc-btn:last-child{flex:1 1 0}' +
       'button.w2k.calc-btn.calc-m{margin-right:5px}' +
       '.calc-btn.red{color:#FF0000}.calc-btn.blue{color:#0000FF}' +
       /* Command Prompt */
@@ -2265,8 +2276,10 @@ var ACCESSORIES = (function () {
       '.pt-opt{width:34px;height:12px;display:flex;align-items:center;justify-content:center;cursor:default}' +
       '.pt-opt i{background:#000;display:block}' +
       '.pt-opt.on{background:#0A246A}.pt-opt.on i{background:#fff}' +
-      '.pt-area{flex:1 1 auto;min-width:0;position:relative;overflow:auto;background:#808080;' + sunken + '}' +
-      '.pt-canvas{position:absolute;left:4px;top:4px}' +
+      /* The picture area and Taperlettre's page scroll, so their sunken edge is a border
+         (win2k.css's --sunken-edge) that what scrolls is clipped inside. */
+      '.pt-area{flex:1 1 auto;min-width:0;position:relative;overflow:auto;background:#808080;border:2px solid transparent;border-image:var(--sunken-edge)}' +
+      '.pt-canvas{position:absolute;left:2px;top:2px}' +
       '.pt-canvas canvas{position:absolute;left:0;top:0;image-rendering:pixelated}' +
       '.pt-gridlines{position:absolute;inset:0;pointer-events:none;display:none;image-rendering:pixelated}' +
       '.pt-magbox{position:absolute;display:none;pointer-events:none;box-sizing:border-box;' +
@@ -2289,19 +2302,22 @@ var ACCESSORIES = (function () {
       /* Taperlettre */
       '.tl-wrap{position:absolute;inset:0;display:flex;flex-direction:column;background:#D4D0C8}' +
       '.tl-bar{flex:0 0 26px;display:flex;align-items:center;gap:0;padding:0 2px;border-bottom:1px solid #808080;box-shadow:0 1px 0 #fff}' +
-      '.tl-btn{width:23px;height:22px;border:0;padding:0;cursor:default;background:transparent no-repeat 3px 3px}' +
+      /* The bar leaves 25px for its contents. The buttons (22px) and separators (20px) are
+         even, so each takes a 1px margin below and the odd pixel of room goes under it,
+         where Windows' whole-number centring puts it, instead of half a pixel either side. */
+      '.tl-btn{width:23px;height:22px;margin-bottom:1px;border:0;padding:0;cursor:default;background:transparent no-repeat 3px 3px}' +
       '.tl-btn:hover{box-shadow:inset 1px 1px 0 #fff,inset -1px -1px 0 #808080}' +
       '.tl-btn:active,.tl-btn.on{box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff;background-position:4px 4px}' +
       '.tl-btn.on{background-color:#E8E8E8}' +
-      '.tl-sep{flex:0 0 2px;height:20px;margin:0 4px;box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
+      '.tl-sep{flex:0 0 2px;height:20px;margin:0 4px 1px;box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
       '.tl-fmt .sh-combo{margin-right:4px}' +
-      '.tl-font{width:140px}.tl-size{width:44px}.tl-sizecol{flex:0 0 52px}' +
+      '.tl-font{width:140px}.tl-size{width:44px}.tl-sizecol{flex:0 0 52px}.tl-stylecol{flex:0 0 104px}' +
       '.tl-ruler{flex:0 0 20px;position:relative;margin:2px 2px 0;background:#fff;' + sunken + '}' +
       '.tl-marks{position:absolute;left:8px;right:4px;top:3px;bottom:3px;' +
         'background:repeating-linear-gradient(to right,#000 0 1px,transparent 1px 9px) 0 100%/100% 3px no-repeat}' +
       '.tl-marks span{position:absolute;top:-1px;line-height:12px}' +
-      '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;' + sunken + '}' +
-      '.tl-edit{min-height:100%;padding:4px 8px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
+      '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge)}' +
+      '.tl-edit{min-height:100%;padding:2px 6px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
       '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding-left:24px}' +
       '.tl-tab{white-space:pre;tab-size:36px}' +
       /* text in another size makes its line as tall as that font, as WordPad's lines are;

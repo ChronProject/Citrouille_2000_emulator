@@ -23,16 +23,92 @@
     try { localStorage.setItem('c2k.' + k, v); } catch (e) { }
   }
 
+  /* Stretch to fit, the way an emulator does it: the screen is drawn at its own 800x600,
+     and that finished picture is enlarged with every pixel copied whole (nearest
+     neighbour), so a source pixel comes out 1 or 2 device pixels wide but never blurred.
+     Scaling the page itself cannot do that. A transform, or a fractional zoom, makes the
+     browser draw every box, line and letter again at the new size, each smoothed on its
+     own; and when a layer is kept at its first size and stretched by the compositor, the
+     compositor smooths it (it ignores image-rendering on page layers).
+     A canvas can do it. With the HTML-in-Canvas API (drawElementImage and the canvas
+     paint event, which Edge 158 has), the screen goes inside a canvas as a "drawable"
+     child: it is laid out and takes input as usual but is not drawn itself. Whenever its
+     rendering changes, the canvas gets a paint event and copies it into its own 800x600
+     bitmap, and the canvas is shown at the stretched size with image-rendering:pixelated.
+     The browser also maps the screen's hit testing onto where the canvas shows it, so
+     clicks land on the right element and getBoundingClientRect reports the stretched
+     size, which is what the pointer code divides by.
+     A page opened straight from disk cannot use it: the browser counts every file://
+     picture as another site's and leaves it out of what the canvas copies, so the
+     wallpaper, icons and sprites would vanish. There, and in browsers without the API,
+     the page itself is scaled instead (see fit()). */
+  var stretchCanvas = null;
+  function canDrawElements() {
+    if (location.protocol === 'file:') return false;
+    var c = document.createElement('canvas');
+    var g = c.getContext && c.getContext('2d');
+    return !!(g && g.drawElementImage && 'onpaint' in c);
+  }
+  /* Moves the screen into the canvas, or back out. Moving it resets the scroll positions
+     inside it, so this happens once at start and when the setting changes. */
+  function stretchInto(el) {
+    if (stretchCanvas) return stretchCanvas;
+    var c = document.createElement('canvas');
+    c.id = 'stretchcanvas';
+    c.width = SCREEN_W;
+    c.height = SCREEN_H;
+    /* the attribute names of the API's first and current drafts */
+    c.setAttribute('layoutsubtree', '');
+    c.setAttribute('content', 'drawable');
+    el.setAttribute('drawable', '');
+    var g = c.getContext('2d');
+    c.onpaint = function () {
+      g.reset();
+      g.drawElementImage(el, 0, 0, SCREEN_W, SCREEN_H);
+    };
+    el.parentNode.insertBefore(c, el);
+    c.appendChild(el);
+    stretchCanvas = c;
+    return c;
+  }
+  function stretchOut(el) {
+    if (!stretchCanvas) return;
+    stretchCanvas.parentNode.insertBefore(el, stretchCanvas);
+    stretchCanvas.parentNode.removeChild(stretchCanvas);
+    stretchCanvas = null;
+    el.removeAttribute('drawable');
+  }
+
   function fit() {
     var el = document.getElementById('screen');
     var raw = Math.min(window.innerWidth / SCREEN_W, window.innerHeight / SCREEN_H);
+    var dpr = window.devicePixelRatio || 1;
 
     if (pref('stretch', '0') === '1') {
       el.style.zoom = '';
-      el.style.transform = (raw === 1) ? 'none' : 'scale(' + raw + ')';
+      el.style.transform = 'none';
       setPointerScale(raw);
+      if (canDrawElements()) {
+        /* The screen is drawn one device pixel per pixel of it, so what the canvas copies
+           is the exact 800x600 picture; at 125% or 150% that takes a zoom of 1/dpr, or
+           the browser would draw it at that scale and the copy would be resampled. The
+           canvas is a whole number of device pixels each way, so its edges are sharp. */
+        el.style.zoom = 1 / dpr;
+        var c = stretchInto(el);
+        var w = Math.floor(SCREEN_W * raw * dpr), h = Math.floor(SCREEN_H * raw * dpr);
+        c.style.width = w / dpr + 'px';
+        c.style.height = h / dpr + 'px';
+        centreOnWholePixels(w, h, dpr);
+        c.requestPaint();
+        return;
+      }
+      /* Without the API the best left is to scale the page, which the browser redraws at
+         the new size: sharp in places, smoothed in others. */
+      el.style.transform = (raw === 1) ? 'none' : 'scale(' + raw + ')';
+      centreOnWholePixels(0, 0, dpr);
       return;
     }
+    stretchOut(el);
 
     /* Whole-pixel mode.
        Two things have to be right, and transform gets both wrong.
@@ -43,11 +119,25 @@
           running at 125% or 150%, devicePixelRatio is not 1, so an integer CSS scale is
           still a fractional device scale. Pick the integer device scale first, then work
           back to the CSS zoom that produces it. */
-    var dpr = window.devicePixelRatio || 1;
     var device = Math.max(1, Math.floor(raw * dpr + 0.001));
     el.style.transform = 'none';
     el.style.zoom = device / dpr;
     setPointerScale(device / dpr);
+    centreOnWholePixels(SCREEN_W * device, SCREEN_H * device, dpr);
+  }
+
+  /* The stage centres the screen in the window, putting half the spare room either side.
+     When the spare room is an odd number of device pixels, that half is not whole and the
+     entire screen lands between pixels, blurring all of it. The stage then gives up the
+     odd pixel at its right or bottom edge, so the halves are whole. w and h are the
+     screen's size on the display in device pixels, or 0 when it is not known. */
+  function centreOnWholePixels(w, h, dpr) {
+    var stage = document.getElementById('stage');
+    var vr = document.documentElement.getBoundingClientRect();
+    var dx = w ? Math.abs(Math.round(vr.width * dpr) - w) % 2 : 0;
+    var dy = h ? Math.abs(Math.round(vr.height * dpr) - h) % 2 : 0;
+    stage.style.right = dx / dpr + 'px';
+    stage.style.bottom = dy / dpr + 'px';
   }
 
   /* A custom cursor is not scaled by the page, whether the screen is zoomed to whole
@@ -1080,8 +1170,12 @@
     var head = document.createElement('div');
     head.className = 'cal-head';
     var prev = document.createElement('button'); prev.className = 'cal-prev';
+    /* the month's name, the day names and the day numbers are each in a span centred on
+       whole pixels (.pxc in win2k.css) */
     var title = document.createElement('span'); title.className = 'cal-title';
-    title.textContent = RUNDEAN.monthName(m) + ' ' + y;
+    var tt = document.createElement('span'); tt.className = 'pxc';
+    tt.textContent = RUNDEAN.monthName(m) + ' ' + y;
+    title.appendChild(tt);
     var next = document.createElement('button'); next.className = 'cal-next';
     prev.onclick = function (e) { e.stopPropagation(); calStep(-1); };
     next.onclick = function (e) { e.stopPropagation(); calStep(1); };
@@ -1096,7 +1190,7 @@
     RUNDEAN.WEEKDAYS.forEach(function (w) {
       var c = document.createElement('div');
       c.className = 'cal-cell';
-      c.textContent = w.ab;
+      var ct = document.createElement('span'); ct.className = 'pxc'; ct.textContent = w.ab; c.appendChild(ct);
       c.setAttribute('data-tip', w.name);
       names.appendChild(c);
     });
@@ -1130,7 +1224,7 @@
         if (it.y === calSel.year && it.m === calSel.month && it.d === calSel.day) {
           cell.className += ' sel';
         }
-        cell.textContent = it.d;
+        var dt = document.createElement('span'); dt.className = 'pxc'; dt.textContent = it.d; cell.appendChild(dt);
         cell.setAttribute('data-tip', RUNDEAN.formatLong(it.y, it.m, it.d));
         (function (pick) {
           cell.onclick = function (e) {
@@ -1353,7 +1447,7 @@
         inp.style.flex = '1 1 auto';
         var ok = document.createElement('button');
         ok.className = 'w2k';
-        ok.textContent = 'OK';
+        ok.appendChild(document.createElement('span')).textContent = 'OK';
         ok.onclick = function () {
           var v = inp.value.trim().toLowerCase().replace(/\.exe$/, '');
           WM.close(WM.find(id));
