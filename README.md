@@ -36,6 +36,9 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   satisfied number to chord. Three difficulties.
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad.
+- **Keyboard in Explorer and on the desktop**: Ctrl+C, Ctrl+X, Ctrl+V, Ctrl+Z, Ctrl+A,
+  Delete, Shift+Delete, F2, F5, F4, Enter, Alt+Enter, Backspace, Alt+Left and Alt+Right,
+  Shift+F10, the arrow keys, and typing the start of a name to pick it.
 - **Calculator**: the standard calculator, with memory, percent, square root, reciprocal
   and keyboard entry.
 - **Command Prompt**: DIR, CD, COPY, MOVE, DEL, REN, MD, RD, TYPE, ECHO, SET, PATH, START

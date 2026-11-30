@@ -372,7 +372,7 @@ var APPS = (function () {
         }
 
         function undoItem() {
-          return { label: FS.undoLabel(), disabled: !FS.canUndo(),
+          return { label: FS.undoLabel(), key: 'Ctrl+Z', disabled: !FS.canUndo(),
                    action: function () { if (FS.undo()) EXPLORERS.refreshAll(); } };
         }
 
@@ -412,14 +412,14 @@ var APPS = (function () {
           return [
             undoItem(),
             '-',
-            { label: 'Cut', disabled: !picked || !editable(),
+            { label: 'Cut', key: 'Ctrl+X', disabled: !picked || !editable(),
               action: function () { FS.setClip(selectedPaths(), 'cut'); } },
-            { label: 'Copy', disabled: !picked || !editable(),
+            { label: 'Copy', key: 'Ctrl+C', disabled: !picked || !editable(),
               action: function () { FS.setClip(selectedPaths(), 'copy'); } },
-            { label: 'Paste', disabled: !FS.canPaste(state.path),
+            { label: 'Paste', key: 'Ctrl+V', disabled: !FS.canPaste(state.path),
               action: function () { if (FS.paste(state.path)) EXPLORERS.refreshAll(); } },
             '-',
-            { label: 'Select All', disabled: !shown.length, action: selectAll },
+            { label: 'Select All', key: 'Ctrl+A', disabled: !shown.length, action: selectAll },
             { label: 'Invert Selection', disabled: !shown.length, action: invertSelection }
           ];
         }
@@ -556,6 +556,115 @@ var APPS = (function () {
           var one = selected()[0];
           if (one) beginRename(one.el, one);
         }
+
+        /* Shift+Delete: gone for good, after asking, without passing through the bin */
+        function deleteForGood() {
+          var paths = selectedPaths();
+          if (!paths.length) return;
+          dialog('Confirm File Delete', paths.length === 1
+            ? 'Are you sure you want to delete \'' + paths[0].split('\\').pop() + '\'?'
+            : 'Are you sure you want to delete these ' + paths.length + ' items?',
+            { buttons: ['Yes', 'No'], onPick: function (a) {
+              if (a !== 'Yes') return;
+              paths.forEach(function (p) { FS.removeAt(p); });
+              state.sel = {};
+              EXPLORERS.refreshAll();
+            } });
+        }
+
+        /* ---- the keyboard: the keys the real Explorer takes ---- */
+
+        function pickOnly(i, extend) {
+          var it = shown[i];
+          if (!it) return;
+          if (extend && state.anchor >= 0) {
+            var a = Math.min(state.anchor, i), b = Math.max(state.anchor, i);
+            state.sel = {};
+            for (var k = a; k <= b; k++) state.sel[shown[k].name] = true;
+          } else { state.sel = {}; state.sel[it.name] = true; state.anchor = i; }
+          state.cursor = i;
+          paintSelection();
+          if (it.el && it.el.scrollIntoView) it.el.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+        }
+        /* the next item in a direction, found by where the items sit, so the arrows move
+           the way they look in every view */
+        function neighbour(i, key) {
+          if (key === 'Home') return 0;
+          if (key === 'End') return shown.length - 1;
+          if (i < 0 || !shown[i] || !shown[i].el) return shown.length ? 0 : -1;
+          var a = shown[i].el.getBoundingClientRect(), best = i, bestD = Infinity;
+          var vertical = key === 'ArrowUp' || key === 'ArrowDown';
+          shown.forEach(function (it, j) {
+            if (j === i || !it.el) return;
+            var b = it.el.getBoundingClientRect();
+            var dx = (b.left + b.width / 2) - (a.left + a.width / 2);
+            var dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+            var ok = key === 'ArrowDown' ? dy > 2 : key === 'ArrowUp' ? dy < -2 : key === 'ArrowRight' ? dx > 2 : dx < -2;
+            if (!ok) return;
+            var d = vertical ? Math.abs(dy) + Math.abs(dx) * 4 : Math.abs(dx) + Math.abs(dy) * 4;
+            if (d < bestD) { bestD = d; best = j; }
+          });
+          return best;
+        }
+        function cursor() {
+          if (state.cursor != null && shown[state.cursor] && state.sel[shown[state.cursor].name]) return state.cursor;
+          var s = selected();
+          return s.length ? shown.indexOf(s[s.length - 1]) : -1;
+        }
+        var typed = '', typedAt = 0;
+        win.onKey = function (e) {
+          var k = e.key, lk = k.toLowerCase(), picked = selected();
+          if (e.ctrlKey && !e.altKey) {
+            if (lk === 'c') { if (editable() && picked.length) FS.setClip(selectedPaths(), 'copy'); return true; }
+            if (lk === 'x') { if (editable() && picked.length) FS.setClip(selectedPaths(), 'cut'); return true; }
+            if (lk === 'v') { if (FS.canPaste(state.path) && FS.paste(state.path)) EXPLORERS.refreshAll(); return true; }
+            if (lk === 'z') { if (FS.undo()) EXPLORERS.refreshAll(); return true; }
+            if (lk === 'a') { selectAll(); return true; }
+            return false;
+          }
+          if (e.altKey) {
+            if (k === 'ArrowLeft') { if (state.back.length) jump(true, 1); return true; }
+            if (k === 'ArrowRight') { if (state.fwd.length) jump(false, 1); return true; }
+            if (k === 'Enter') { propertiesOf(); return true; }
+            return false;
+          }
+          if (k === 'Delete') {
+            if (picked.length && editable()) { if (e.shiftKey && !inBin()) deleteForGood(); else deleteSelection(); }
+            return true;
+          }
+          if (k === 'F2') { if (editable() && !inBin() && picked.length === 1) renameSelection(); return true; }
+          if (k === 'F5') { render(); return true; }
+          if (k === 'F4') { pathEl.focus(); pathEl.select(); return true; }
+          if (k === 'Backspace') { if (state.path) go(FS.parentPath(state.path)); return true; }
+          if (k === 'Enter') { if (picked.length) openItem(picked[0]); return true; }
+          if ((k === 'F10' && e.shiftKey) || k === 'ContextMenu') {
+            var at = picked[0], sr = document.getElementById('screen').getBoundingClientRect(), sc = sr.width / 800;
+            var r = (at && at.el ? at.el : list).getBoundingClientRect();
+            var x = Math.round((r.left - sr.left) / sc) + 8, y = Math.round((r.top - sr.top) / sc) + 8;
+            if (at) Menu.show(x, y, itemMenu(at));
+            else list.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true,
+                                                                   clientX: r.left + 8 * sc, clientY: r.top + 8 * sc }));
+            return true;
+          }
+          if (/^Arrow/.test(k) || k === 'Home' || k === 'End') {
+            var to = neighbour(cursor(), k);
+            if (to >= 0) pickOnly(to, e.shiftKey);
+            return true;
+          }
+          /* typing the start of a name picks the first item it fits, as in a real folder */
+          if (k.length === 1 && k !== ' ' && !e.metaKey) {
+            var now = Date.now();
+            typed = now - typedAt < 1000 ? typed + lk : lk;
+            typedAt = now;
+            var from = typed.length === 1 ? cursor() + 1 : Math.max(0, cursor());
+            for (var n = 0; n < shown.length; n++) {
+              var j = (from + n) % shown.length;
+              if (shown[j].name.toLowerCase().indexOf(typed) === 0) { pickOnly(j); break; }
+            }
+            return true;
+          }
+          return false;
+        };
 
         function propertiesOf() {
           var picked = selected();
@@ -853,6 +962,7 @@ var APPS = (function () {
             });
 
             d.onmousedown = function (e) {
+              state.cursor = index;
               var collapse = false;
               if (e.shiftKey && state.anchor >= 0) {
                 var a = Math.min(state.anchor, index), b = Math.max(state.anchor, index);

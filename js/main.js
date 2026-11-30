@@ -209,6 +209,7 @@
       d._tip = function () { return SHELL.folderOpts.tips ? APPS.infoTip(node) : ''; };
 
       function open() { APPS.openNode(node, path); }
+      d._item = { node: node, path: path, open: open, rename: function () { beginDeskRename(d, node, path); } };
 
       /* the drag chip is 16px, so hand it the list-size artwork rather than letting
          the 32px desktop icon be resampled down to half size */
@@ -397,6 +398,69 @@
   function select(d) {
     document.querySelectorAll('.dicon.sel').forEach(function (x) { x.classList.remove('sel'); });
     if (d) d.classList.add('sel');
+    if (d) deskCursor = d;
+  }
+
+  /* The desktop takes the same keys a folder does, for the icons on it. My Computer and
+     the Recycle Bin cannot be deleted from it, the same as on the real desktop. */
+  var deskCursor = null;
+  function deskKey(e) {
+    var icons = Array.prototype.slice.call(document.querySelectorAll('#icons .dicon'));
+    var sel = icons.filter(function (d) { return d.classList.contains('sel') && d._item; });
+    var items = sel.map(function (d) { return d._item; });
+    var paths = items.map(function (it) { return it.path; });
+    var k = e.key, lk = k.toLowerCase();
+    function fixed(it) { return it.node.app === 'my-computer' || it.node.app === 'recycle-bin'; }
+    if (e.ctrlKey && !e.altKey) {
+      if (lk === 'c') { if (paths.length) FS.setClip(paths, 'copy'); return true; }
+      if (lk === 'x') { if (paths.length) FS.setClip(paths, 'cut'); return true; }
+      if (lk === 'v') { if (FS.canPaste(FS.DESKTOP) && FS.paste(FS.DESKTOP)) shellRefresh(); return true; }
+      if (lk === 'z') { if (FS.undo()) shellRefresh(); return true; }
+      if (lk === 'a') { icons.forEach(function (d) { d.classList.add('sel'); }); return true; }
+      return false;
+    }
+    if (e.altKey) return false;
+    if (k === 'Delete') {
+      var gone = items.filter(function (it) { return !fixed(it); });
+      if (!gone.length) return true;
+      if (e.shiftKey) {
+        APPS.dialog('Confirm File Delete', gone.length === 1
+          ? 'Are you sure you want to delete \'' + gone[0].node.name + '\'?'
+          : 'Are you sure you want to delete these ' + gone.length + ' items?',
+          { buttons: ['Yes', 'No'], onPick: function (a) {
+            if (a === 'Yes') { gone.forEach(function (it) { FS.removeAt(it.path); }); shellRefresh(); }
+          } });
+      } else {
+        FS.batch('Delete', function () { gone.forEach(function (it) { FS.recycleAt(it.path); }); });
+        shellRefresh();
+      }
+      return true;
+    }
+    if (k === 'F2') { if (items.length === 1 && !fixed(items[0])) items[0].rename(); return true; }
+    if (k === 'F5') { shellRefresh(); return true; }
+    if (k === 'Enter') { items.forEach(function (it) { it.open(); }); return true; }
+    if (/^Arrow/.test(k) || k === 'Home' || k === 'End') {
+      if (!icons.length) return true;
+      var from = deskCursor && icons.indexOf(deskCursor) >= 0 ? deskCursor : null;
+      var to = null;
+      if (!from || k === 'Home') to = icons[0];
+      else if (k === 'End') to = icons[icons.length - 1];
+      else {
+        var a = from.getBoundingClientRect(), bestD = Infinity, vertical = k === 'ArrowUp' || k === 'ArrowDown';
+        icons.forEach(function (d) {
+          if (d === from) return;
+          var b = d.getBoundingClientRect();
+          var dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+          var ok = k === 'ArrowDown' ? dy > 2 : k === 'ArrowUp' ? dy < -2 : k === 'ArrowRight' ? dx > 2 : dx < -2;
+          if (!ok) return;
+          var dist = vertical ? Math.abs(dy) + Math.abs(dx) * 4 : Math.abs(dx) + Math.abs(dy) * 4;
+          if (dist < bestD) { bestD = dist; to = d; }
+        });
+      }
+      if (to) select(to);
+      return true;
+    }
+    return false;
   }
 
   /* ---------- desktop background interaction ---------- */
@@ -1371,6 +1435,20 @@
 
     /* a key counts as a gesture too, for anyone who reaches for the keyboard first */
     document.addEventListener('keydown', function () { SND.gesture(); });
+    /* The keyboard goes to the window in front, or to the desktop when none is. A program
+       with a text box of its own keeps its keys to itself before they reach here, and an
+       open menu or Start menu takes them first. */
+    document.addEventListener('keydown', function (e) {
+      var t = e.target;
+      if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable)) return;
+      if (StartMenu.isOpen || !document.getElementById('ctxmenu').classList.contains('hidden')) return;
+      var pw = document.getElementById('power');
+      if (pw && !pw.classList.contains('done')) return;     /* the machine is still off */
+      var w = WM.focused;
+      var done = w ? !!(w.onKey && w.onKey(e)) : deskKey(e);
+      if (done) { e.preventDefault(); e.stopPropagation(); }
+    });
+
     /* F1 that no program has taken for its own help opens Citrouille Help */
     document.addEventListener('keydown', function (e) {
       if (e.key !== 'F1') return;

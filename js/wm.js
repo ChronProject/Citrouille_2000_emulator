@@ -465,6 +465,7 @@ var WM = (function () {
     init: init, open: open, close: close, focus: focus, find: find,
     setTitle: setTitle, setIcon: setIcon, minimize: minimize, restore: restore,
     blurAll: blurAll, screenScale: screenScale, sysMenu: sysMenu,
+    get focused() { return focused; },        /* the window in front, null on the desktop */
     toggleMax: toggleMax, place: place,
     taskMenu: null,               /* the shell sets this; see taskButtonMenu */
     get list() { return wins; }
