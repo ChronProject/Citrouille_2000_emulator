@@ -14,6 +14,32 @@
   var S = C.S, OWNER = C.OWNER;
 
   function dis(b) { b.disabled = true; return b; }
+
+  /* Tarte Actualisation. In Windows 2000 the Windows Update button opened Internet Explorer
+     at the Windows Update site, and with no connection Internet Explorer 5 showed its
+     "Cannot find server" page. This machine's browser is not wired in, so the page opens
+     in a window of its own, worded as Internet Explorer 5 worded it, with Citrouille Search
+     in place of Internet Explorer. */
+  var DNS_ERROR = [
+    ['h', 'The page cannot be displayed'],
+    ['p', 'The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.'],
+    ['p', 'Please try the following:'],
+    ['li', 'Click the Refresh button, or try again later.'],
+    ['li', 'If you typed the page address in the Address bar, make sure that it is spelled correctly.'],
+    ['li', 'To check your connection settings, click the Tools menu, and then click Internet Options. On the Connections tab, click Settings. The settings should match those provided by your local area network (LAN) administrator or Internet service provider (ISP).'],
+    ['li', 'Some sites require 128-bit connection security. Click the Help menu and then click About Citrouille Search to determine what strength security you have installed.'],
+    ['li', 'Click the Back button to try another link.'],
+    ['p', 'Cannot find server or DNS Error\nCitrouille Search']
+  ];
+  function actualisation() {
+    return box('actualisation', 'Cannot find server - Citrouille Search', ICON + 'inetopt16.png', 480, 340, function (d) {
+      var page = el('div', 'cp-dnserr', d);
+      DNS_ERROR.forEach(function (x) {
+        var t = el('div', 'cp-dnserr-' + x[0], page);
+        t.textContent = x[1];
+      });
+    });
+  }
   function today() { return REGIONAL.shortDate(); }
   function nowTime() { return REGIONAL.time(RUNDEAN.now()); }
 
@@ -186,10 +212,8 @@
           var g2 = el('div', 'cp-arpsec', pane);
           var r2 = el('div', 'sh-row', g2);
           r2.appendChild(text('Add programs from Citrouille')); spacer(r2);
-          r2.appendChild(button('Tarte Update', function () {
-            dialog.error('Tarte Update', 'Citrouille cannot connect to the Internet. There is no way onto the network from this machine yet.');
-          }));
-          g2.appendChild(text('To add new Tarte features, device drivers, and system updates over the Internet, click Tarte Update.'));
+          r2.appendChild(button('Tarte Actualisation', actualisation));
+          g2.appendChild(text('To add new Tarte features, device drivers, and system updates over the Internet, click Tarte Actualisation.'));
         }
         function components() { }
         pick(0);
@@ -712,7 +736,7 @@
         var a = el('div', 'cp-col', r), b = el('div', 'cp-col', r);
         a.appendChild(text('Manufacturers:')); a.appendChild(ui.listBox([{ label: 'Generic' }], { picked: 0 }));
         b.appendChild(text('Printers:')); b.appendChild(ui.listBox([{ label: 'Generic / Text Only' }], { picked: 0 }));
-        right(h, button('Tarte Update', function () { dialog.error('Tarte Update', 'Citrouille cannot connect to the Internet.'); }), button('Have Disk...', null));
+        right(h, button('Tarte Actualisation', actualisation), button('Have Disk...', null));
       } },
       { title: 'Name Your Printer', sub: 'You must assign a name for this printer.', build: function (h) {
         h.appendChild(text('Supply a name for this printer. Some programs do not support server and printer name combinations of more than 31 characters.'));
@@ -1072,7 +1096,10 @@
 
   /* ---------- Scheduled Tasks ---------- */
 
-  C.settings('tasks', { list: [] });
+  /* Each task keeps its schedule as typed, its Last Run Time (local ms, as RUNDEAN.now()
+     counts them), Status and Last Result; log is the run history, Task Scheduler's
+     SchedLgU.txt, newest last. */
+  C.settings('tasks', { list: [], log: [] });
   var FREQ = [['daily', 'Daily'], ['weekly', 'Weekly'], ['monthly', 'Monthly'], ['once', 'One time only'], ['boot', 'When my computer starts'],
               ['logon', 'When I log on']];
   function taskItems() {
@@ -1080,9 +1107,10 @@
                       { tip: 'Starts the Scheduled Task Wizard.' })];
     S.tasks.list.forEach(function (t) {
       out.push(C.item(t.name, ICON + 'task16.png', ICON + 'task32.png', function () { return taskProps(t); }, {
-        tip: 'Schedule: ' + freqText(t) + '\nNext Run Time: ' + (t.freq === 'boot' || t.freq === 'logon' ? 'Never' : t.time + ', ' + t.start) + '\nStatus: ',
+        tip: 'Schedule: ' + freqText(t) + '\nNext Run Time: ' + nextText(t) + '\nLast Run Time: ' + whenText(t.last) +
+             '\nStatus: ' + (t.status || ''),
         menu: function () {
-          return [{ label: '&Run', action: function () { if (R[t.app]) APPS.run(t.app); } }, { label: '&End Task', disabled: true }, '-',
+          return [{ label: '&Run', action: function () { runTask(t, RUNDEAN.now().getTime()); } }, { label: '&End Task', disabled: true }, '-',
                   { label: '&Delete', action: function () {
                     dialog('Confirm File Delete', 'Are you sure you want to send "' + t.name + '" to the Recycle Bin?', { kind: 'question', buttons: ['Yes', 'No'], onPick: function (a) {
                       if (a !== 'Yes') return; S.tasks.list = S.tasks.list.filter(function (x) { return x !== t; }); C.store('tasks'); C.refresh(); } });
@@ -1096,6 +1124,91 @@
     if (t.freq === 'logon') return 'Run at user logon';
     return 'At ' + t.time + ' ' + ({ daily: 'every day', weekly: 'every week', monthly: 'every month', once: 'on ' + t.start }[t.freq]) + ', starting ' + t.start;
   }
+  /* ---------- running the tasks ----------
+
+     Task Scheduler runs a task at its time on the machine's clock, and a "When my computer
+     starts" or "When I log on" task when the machine boots, this machine logging its one
+     user on as it starts. A run opens the program as double-clicking it would; a program
+     no longer there leaves the Status "Could not start" and the log the error Windows
+     wrote, 0x80070002. A time that passes while the page is closed is missed, as on a
+     switched-off computer: nothing catches up, and the next run is the next one due. The
+     clock is looked at every 5 real seconds, about one Chron second, and only the times
+     since the last look run; a clock set far forward skips the times it jumps over. */
+  function parseStart(t) {
+    var f = REGIONAL.current().short, n = String(t.start || '').match(/\d+/g), out = {}, k = 0;
+    var order = f.replace(/[^dMy]/g, '').replace(/(.)\1+/g, '$1');
+    if (n && n.length >= 3) order.split('').forEach(function (c) { out[c] = parseInt(n[k++], 10); });
+    var T = RUNDEAN.TODAY;
+    if (out.y < 100) out.y += Math.floor(T.year / 100) * 100;      /* a two-digit year */
+    if (!(out.y > 0 && out.M >= 1 && out.M <= 12 && out.d >= 1 && out.d <= 31)) return { y: T.year, m: T.month, d: T.day };
+    return { y: out.y, m: out.M, d: out.d };
+  }
+  function at(y, m, d, tm) { return new Date(y, m - 1, d, tm.h, tm.m, 0, 0).getTime(); }
+  /* the first run of t after the local time after (ms), or null if it has none to come */
+  function nextRun(t, after) {
+    if (t.on === false || t.freq === 'boot' || t.freq === 'logon') return null;
+    var tm = RUNDEAN.parseTime(t.time), st = parseStart(t);
+    if (!tm) return null;
+    var first = at(st.y, st.m, st.d, tm);
+    if (t.freq === 'once') return first > after ? first : null;
+    if (first > after) return first;
+    if (t.freq === 'monthly') {
+      var a = new Date(after), y = a.getFullYear(), m = a.getMonth() + 1;
+      for (var i = 0; i < 49; i++) {
+        if (st.d <= RUNDEAN.monthDays(m, y)) { var w = at(y, m, st.d, tm); if (w > after) return w; }
+        if (++m > 12) { m = 1; y++; }
+      }
+      return null;
+    }
+    var step = t.freq === 'weekly' ? 7 : 1;
+    var base = new Date(first), n = Math.floor((after - first) / (step * 86400000));
+    for (var j = n; j < n + 3; j++) {
+      var x = new Date(base.getFullYear(), base.getMonth(), base.getDate() + j * step, tm.h, tm.m).getTime();
+      if (x > after) return x;
+    }
+    return null;
+  }
+  function whenText(ms) {
+    if (ms == null) return 'Never';
+    var d = new Date(ms);
+    return RUNDEAN.formatTime(d, false) + ' ' + REGIONAL.date(REGIONAL.current().short, d.getFullYear(), d.getMonth() + 1, d.getDate());
+  }
+  function nextText(t) {
+    if (t.on === false) return 'Disabled';
+    if (t.freq === 'boot') return 'At system startup';
+    if (t.freq === 'logon') return 'At logon';
+    return whenText(nextRun(t, RUNDEAN.now().getTime()));
+  }
+  function runTask(t, when) {
+    var ok = !!(R[t.app] && APPS.installed(t.app) && !R[t.app].removed);
+    if (ok) { try { APPS.run(t.app); } catch (e) { ok = false; } }
+    t.last = when;
+    t.status = ok ? '' : 'Could not start';
+    if (ok) t.result = '0x0';
+    S.tasks.log.push({ task: t.name + '.job', exe: (APPS.exePath(t.app) || t.app).split('\\').pop(), at: when,
+                       error: ok ? null : '0x80070002' });
+    if (S.tasks.log.length > 200) S.tasks.log.splice(0, S.tasks.log.length - 200);
+    C.store('tasks'); C.refresh();
+  }
+  var lastLook = RUNDEAN.now().getTime();
+  var LATE = 120000;      /* two Chron minutes: a time further back than this is missed */
+  function look() {
+    var now = RUNDEAN.now().getTime(), from = lastLook;
+    lastLook = now;
+    if (now < from) return;           /* the clock was set back */
+    S.tasks.list.slice().forEach(function (t) {
+      var due = nextRun(t, from);
+      if (due != null && due <= now && now - due < LATE) runTask(t, due);
+    });
+  }
+  setInterval(look, 5000);
+  C.tasksLook = look;
+  C.tasksBoot = function () {
+    lastLook = RUNDEAN.now().getTime();
+    S.tasks.list.slice().forEach(function (t) {
+      if (t.on !== false && (t.freq === 'boot' || t.freq === 'logon')) runTask(t, RUNDEAN.now().getTime());
+    });
+  };
   function addTask() {
     var ids = Object.keys(R).filter(function (id) { return R[id].exe && APPS.installed(id) && !R[id].removed; })
                  .sort(function (a, b) { return label(a).toLowerCase() < label(b).toLowerCase() ? -1 : 1; });

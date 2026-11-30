@@ -96,7 +96,9 @@
 .cp-aw.box button{position:absolute;right:62px;bottom:6px;min-width:44px}
 .cp-colorbar{height:12px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
   border:1px solid var(--shadow)}
-.cp-map{flex:1 1 auto;min-height:120px;background:var(--face);border:2px solid transparent;border-image:var(--sunken-edge)}
+/* Date/Time's world map: Windows 2000's 356 by 184 map control, the whole world wide, which
+   wraps round as it slides */
+.cp-map{flex:none;align-self:flex-start;width:360px;height:188px;background:#000080 url(../assets/ui/tzmap.png) repeat-x 0 0;border:2px solid transparent;border-image:var(--sunken-edge)}
 
 /* ---------- wizards ---------- */
 
@@ -158,3 +160,9 @@
 .cp-paper{align-self:center;flex:0 0 104px;width:80px;background:#fff;box-shadow:0 0 0 1px #000,3px 3px 0 1px #808080}
 .cp-adapter{display:flex;align-items:center;gap:6px;height:22px;padding:0 4px;background:#fff;border:2px solid transparent;
   border-image:var(--sunken-edge)}
+/* Tarte Actualisation's "Cannot find server" page, a white page as the browser showed it */
+.cp-dnserr{flex:1 1 auto;overflow:auto;background:#fff;color:#000;padding:8px 10px;border:2px solid transparent;border-image:var(--sunken-edge)}
+.cp-dnserr > div{margin:0 0 8px;white-space:pre-line;line-height:14px}
+.cp-dnserr-h{font-family:var(--caption);font-weight:bold}
+.cp-dnserr > .cp-dnserr-li{margin:0 0 4px;padding-left:14px;position:relative}
+.cp-dnserr-li::before{content:'';position:absolute;left:4px;top:6px;width:2px;height:2px;background:#000}

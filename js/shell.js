@@ -1457,7 +1457,7 @@ var SHELL = (function () {
   function dateTime() {
     var t = RUNDEAN.now();
     var y = RUNDEAN.TODAY.year, m = RUNDEAN.TODAY.month, day = RUNDEAN.TODAY.day;
-    return box('timedate', 'Date/Time Properties', ICON + 'clock16.png', 440, 290, function (d, win) {
+    return box('timedate', 'Date/Time Properties', ICON + 'clock16.png', 440, 341, function (d, win) {
       var cols, timeF;
       var more = CPANEL.more('datetime');
       tabs(d, [{ label: 'Date & Time', build: function (p) {
@@ -1508,12 +1508,20 @@ var SHELL = (function () {
         }
         grid();
       } }].concat(more.pages));
+      var shown = { y: y, m: m, day: day, time: clockText(t) };
       function apply() {
+        /* the date and the time move the machine's clock together, if either was changed;
+           a time that cannot be read leaves the time of day as it is. They are set before
+           the time zone, which then moves the clock by the difference between the zones. */
+        if (y !== shown.y || m !== shown.m || day !== shown.day || timeF.value !== shown.time) {
+          var p = parseClock(timeF.value);
+          RUNDEAN.setDateTime(y, m, day, p ? p.h : null, p ? p.m : null, p ? p.s : null);
+        }
         more.apply();
-        /* the date and the time move the machine's clock together; a time that cannot
-           be read leaves the time of day as it is */
-        var p = parseClock(timeF.value);
-        RUNDEAN.setDateTime(y, m, day, p ? p.h : null, p ? p.m : null, p ? p.s : null);
+        var n = RUNDEAN.now();
+        y = n.getFullYear(); m = n.getMonth() + 1; day = n.getDate();
+        shown = { y: y, m: m, day: day, time: clockText(n) };
+        if (timeF) timeF.value = shown.time;
         if (SHELL.tickClock) SHELL.tickClock();
       }
       d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),

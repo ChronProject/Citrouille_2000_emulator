@@ -329,6 +329,90 @@ var CPANEL = (function () {
     ev.c2kSwapped = true;
     return ev;
   }
+  /* A browser focuses a text box and places the caret only for its own left button, so
+     with the buttons swapped a press of the right one, now the primary, does both here,
+     and dragging with it selects. Contenteditable text takes the caret from
+     caretPositionFromPoint; an input or a textarea is measured on a hidden copy of it
+     with the same font, padding and wrapping, laid over it, one character at a time. */
+  function editable(t) {
+    if (!t || t.nodeType !== 1) return null;
+    if ((t.tagName === 'INPUT' && /^(text|password|search|url|email|tel|number|)$/i.test(t.type)) || t.tagName === 'TEXTAREA')
+      return t.disabled ? null : t;
+    var c = t.closest && t.closest('[contenteditable]');
+    return c && c.isContentEditable ? c : null;
+  }
+  function plain(box) { return box.tagName === 'INPUT' || box.tagName === 'TEXTAREA'; }
+  function pointInEditable(box, x, y) {
+    if (!plain(box)) {
+      var p = document.caretPositionFromPoint ? document.caretPositionFromPoint(x, y) : null;
+      if (p && p.offsetNode) return { node: p.offsetNode, offset: p.offset };
+      var r = document.caretRangeFromPoint ? document.caretRangeFromPoint(x, y) : null;
+      return r ? { node: r.startContainer, offset: r.startOffset } : null;
+    }
+    var cs = getComputedStyle(box), m = document.createElement('div'), area = box.tagName === 'TEXTAREA';
+    ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing', 'lineHeight', 'textIndent',
+     'textTransform', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth',
+     'borderBottomWidth', 'borderLeftWidth', 'boxSizing', 'textAlign', 'tabSize'].forEach(function (k) { m.style[k] = cs[k]; });
+    m.style.borderStyle = 'solid'; m.style.borderColor = 'transparent';
+    m.style.position = 'absolute'; m.style.visibility = 'hidden'; m.style.overflow = 'hidden';
+    m.style.left = '0'; m.style.top = '0';
+    m.style.width = box.offsetWidth + 'px'; m.style.height = box.offsetHeight + 'px';
+    m.style.whiteSpace = area ? 'pre-wrap' : 'pre';
+    m.style.overflowWrap = area ? 'break-word' : 'normal';
+    var value = box.type === 'password' ? new Array(box.value.length + 1).join('●') : box.value;
+    var tn = document.createTextNode(value);
+    m.appendChild(tn);
+    (box.offsetParent || box.parentNode).appendChild(m);
+    /* lay the copy exactly over the box, whatever zoom the screen is drawn at */
+    var ir = box.getBoundingClientRect(), mr = m.getBoundingClientRect();
+    var k = (mr.width / (m.offsetWidth || 1)) || 1;
+    m.style.left = ((ir.left - mr.left) / k) + 'px';
+    m.style.top = ((ir.top - mr.top) / k) + 'px';
+    var px = x + box.scrollLeft * k, py = y + box.scrollTop * k;
+    var rg = document.createRange(), best = value.length, line = null, past = false;
+    for (var i = 0; i < value.length; i++) {
+      rg.setStart(tn, i); rg.setEnd(tn, i + 1);
+      var rs = rg.getClientRects();
+      if (!rs.length) continue;
+      var b = rs[rs.length - 1];
+      /* in a textarea, skip the lines above the point; the first line at or below it is the one */
+      if (area && py > b.bottom) continue;
+      if (area && line === null) line = b.top;
+      if (area && b.top > line + 1) { best = i; past = true; break; }
+      if (px < (b.left + b.right) / 2) { best = i; break; }
+      best = i + 1;
+    }
+    m.parentNode.removeChild(m);
+    /* past the end of a line ended by a newline, the caret goes before the newline */
+    if (past && value.charAt(best - 1) === '\n') best--;
+    return { node: box, offset: Math.min(best, box.value.length) };
+  }
+  var selDrag = null;
+  function startSelect(box, e) {
+    var p = pointInEditable(box, e.clientX, e.clientY);
+    box.focus();
+    if (!p) return;
+    if (plain(box)) {
+      try { box.setSelectionRange(p.offset, p.offset); } catch (x) { }
+    } else {
+      var s = window.getSelection(), r = document.createRange();
+      r.setStart(p.node, p.offset); r.collapse(true);
+      s.removeAllRanges(); s.addRange(r);
+    }
+    selDrag = { box: box, at: p };
+  }
+  window.addEventListener('mousemove', function (e) {
+    if (!selDrag || !M.swap) return;
+    if (!(e.buttons & 2)) { selDrag = null; return; }
+    var box = selDrag.box, p = pointInEditable(box, e.clientX, e.clientY);
+    if (!p) return;
+    e.preventDefault();
+    if (plain(box)) {
+      var a = selDrag.at.offset, b = p.offset;
+      try { box.setSelectionRange(Math.min(a, b), Math.max(a, b), b < a ? 'backward' : 'forward'); } catch (x) { }
+    } else window.getSelection().setBaseAndExtent(selDrag.at.node, selDrag.at.offset, p.node, p.offset);
+  }, true);
+
   var downAt = null;
   ['mousedown', 'mouseup', 'click', 'auxclick', 'contextmenu'].forEach(function (type) {
     window.addEventListener(type, function (e) {
@@ -340,8 +424,12 @@ var CPANEL = (function () {
         /* the left button, now the right one, neither focuses nor starts a selection */
         if (e.button === 0) e.preventDefault();
         downAt = t;
+        var ed = e.button === 2 ? editable(t) : null;
+        if (ed) e.preventDefault();
         t.dispatchEvent(remade('mousedown', e, logical));
+        if (ed) startSelect(ed, e);
       } else if (type === 'mouseup') {
+        if (e.button === 2) selDrag = null;
         t.dispatchEvent(remade('mouseup', e, logical));
         if (logical === 2) t.dispatchEvent(remade('contextmenu', e, 2));
         else {
@@ -1368,15 +1456,97 @@ var CPANEL = (function () {
   var DISP = settings('display', { scheme: 'Tarte Standard', item: 'Desktop', web: false, trans: true, transKind: 'fade',
                                   smooth: false, large: false, colours: true, drag: true, hideKeys: true, depth: '16' });
   var SOUNDX = settings('sounds', { play: 'dev', rec: 'dev', midi: 'synth', only: false });
-  var TIMEZ = settings('timezone', { zone: 'tst', dst: true });
+  var TIMEZ = settings('timezone', { zone: 'tst', dst: false });
   var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10 });
-  var ZONES_T = [['akt', '(CUT-05:30) Akasoran Mean Time : Akasora'],
-                 ['tst', '(CUT) Therundian Standard Time : Cunaria, Fellnor, Kaganland, Kanland, Swanders, Vosennac'],
-                 ['ets', '(CUT+01:00) East Therundian Standard Time : Gwerinlur'],
-                 ['wlt', '(CUT+02:00) West Lusatean Time : Gwerinlur'],
-                 ['elt', '(CUT+03:00) East Lusatean Time : Gwerinlur'],
-                 ['wmt', '(CUT+10:00) Western Meridonal Time : Dimuro'],
-                 ['cmt', '(CUT+11:00) Central Meridon Time : Athanasia, New Cona']];
+  /* Every time zone in Chron, from the Weltenzyklopaedie's "List of time zones": the id,
+     the name and places as Windows wrote them, the offset from CUT in minutes, and
+     whether the zone keeps a summer time. Places are the countries and dependencies the
+     list puts in the zone. Kanland, Kewelat and South Kupenya are added from their own
+     articles' infoboxes, which the list leaves out. */
+  var ZONES_T = [
+                 ['at', '(CUT-13:00) Ainahanau Time : Ainahanau', -780, false],
+                 ['aot', '(CUT-12:00) Ainahanau Outpost Time : Ainahanau', -720, false],
+                 ['ast', '(CUT-11:00) Abaland Standard Time : Abaland', -660, false],
+                 ['wdt', '(CUT-10:00) West Ditokian Time : Hokan Islands, Powles\' Island, Tefania, Tetaari, Vosennac', -600, false],
+                 ['ait', '(CUT-09:00) Arany Islands Time : Nuteamryn', -540, false],
+                 ['wcdt', '(CUT-09:00) West Central Ditokian Time : Isesifoa, Marzon Islands, Nodavanua', -540, false],
+                 ['ecdt', '(CUT-08:00) East Central Ditokian Time : Fellnoro-Avantan Chiliadnesia, Karatan', -480, false],
+                 ['fwst', '(CUT-08:00) Far Western Sakanese Time : Hunmea, Nuteamryn, Sirsenritkuni', -480, true],
+                 ['cat', '(CUT-07:00) Central Amryn Time : Nuteamryn', -420, false],
+                 ['edt', '(CUT-07:00) East Ditokian Time : Karatan, Tanahosi', -420, false],
+                 ['wmit', '(CUT-07:00) West Mosiran Time : Mosira', -420, false],
+                 ['dgmt', '(CUT-06:00) Dagisland Mean Time : Dagisland', -360, false],
+                 ['emit', '(CUT-06:00) East Mosiran Time : Mosira', -360, false],
+                 ['edst', '(CUT-06:00) Endrovic Standard Time : Amargigurun, Nuteamryn', -360, false],
+                 ['slst', '(CUT-06:00) Soalangi Standard Time : Soalang', -360, false],
+                 ['amt', '(CUT-05:30) Akasoran Mean Time : Akasora, Nanpowan', -330, false],
+                 ['anmt', '(CUT-05:00) Andakland Mean Time : Andakland, Continental Confederation', -300, false],
+                 ['act', '(CUT-05:00) Angese Civil Time : Great Quan, Weilian', -300, false],
+                 ['chet', '(CUT-05:00) Chaidenlek Economic Time : Prathesmiksu', -300, false],
+                 ['eest', '(CUT-05:00) East Endrovic Standard Time : Amargigurun, Nuteamryn', -300, false],
+                 ['nmt', '(CUT-05:00) Newkingsland Mean Time : Newkingsland', -300, false],
+                 ['mst', '(CUT-04:00) Manganian Standard Time : Mangania', -240, false],
+                 ['swst', '(CUT-04:00) Southwestern Sakanese Time : Fuinam, Henuland, Kaltaina, Prathesmiksu, Ukhiava', -240, false],
+                 ['vost', '(CUT-04:00) Vortopagan Standard Time : Asaria, Brunland, Cooldanning, Lanyde, Latoma, Looluen, Nova Lopan, Odelago, Steensen, Terrimine, Trallwng', -240, false],
+                 ['ttt', '(CUT-03:45) Trans-Tsenkher Time : Fuinam, Zuungazar', -225, false],
+                 ['atst', '(CUT-03:00) Attraverso Standard Time : Attraverso Islands', -180, false],
+                 ['csst', '(CUT-03:00) Central Sakanese Standard Time : Bakatt, Marimaa, Salwav, Sava, Tangmon, Tanmoia, Thidanook, Ukhiava, Zuungazar', -180, false],
+                 ['eatt', '(CUT-03:00) East Atinpan Time : Atinpania, Bachdan Islands, Quoccao, Trenia', -180, false],
+                 ['wkt', '(CUT-03:00) West Kenyon Time : Kenyon Islands, South Kenyon Islands', -180, false],
+                 ['afmt', '(CUT-02:30) Afanese Mean Time : Afanagi', -150, false],
+                 ['esst', '(CUT-02:00) Eastern Sakanese Standard Time : Apastara, Buravetia, Gotzmenistan, Gozetkara, Kansilnatu, Karanfold, Karudesa, Lanizemin, Majamina, Marimaa, Mattidesh, Nadhina, Nekotistan, Qorgastan, Saamarria, Vokanda, Zania', -120, false],
+                 ['wrmt', '(CUT-02:00) Wrightsland Mean Time : Wrightsland', -120, false],
+                 ['alct', '(CUT-01:00) Alittar Central Time : Gozetkara, Ilitaria, Jashastan, Mijinzeh, Six Sisters, Timakana', -60, false],
+                 ['wkmt', '(CUT-01:00) West Keronsari Mean Time : Cribuchel, Gioimoi, Owerchisia, Six Sisters, Visiwa', -60, false],
+                 ['wkst', '(CUT-01:00) West Kontarian Standard Time : Fellnor-Avanta, Urumangan Kontaria', -60, false],
+                 ['wtst', '(CUT-01:00) West Therundian Standard Time : Azaluria, Curonia, Jenensavez, Krenland, Krevocoll, Omarbat, Rystokia', -60, true],
+                 ['cwmt', '(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana', 0, false],
+                 ['ekmt', '(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa', 0, false],
+                 ['ekst', '(CUT) East Kontarian Standard Time : Urumangan Kontaria', 0, false],
+                 ['tst', '(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Senga Island, Subeny, Swanders, Vosennac', 0, true],
+                 ['etst', '(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia', 60, true],
+                 ['wpst', '(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda', 60, false],
+                 ['kct', '(CUT+01:30) Kupenyan Central Time : Kupenya', 90, false],
+                 ['cpst', '(CUT+02:00) Central Panathran Standard Time : Abahodia, Abantokuomu, Agalur, Akhan, Azansiland, Blaland, Bonderland, Cidiama, Costa Acero, East Mubbanga, Ekuti Union, Eniya, Hather, Kantu, Lacaludo, Lavosuma, Moradzar, Mubbanga, Nahabatho, New Duncreig, Nuova Campania, Senga Island, Thaphakwe, Werikia', 120, true],
+                 ['wlt', '(CUT+02:00) West Lusatean Time : Gwerinlur', 120, true],
+                 ['elt', '(CUT+03:00) East Lusatean Time : Gwerinlur', 180, false],
+                 ['epst', '(CUT+03:00) East Panathran Standard Time : Aldiocha, Gwerinlur, Hangoia, Voseni Hangoa', 180, false],
+                 ['srit', '(CUT+03:00) Saint Richard Island Time : Nunattiavak', 180, false],
+                 ['tct', '(CUT+03:00) Torre de Coina Time : Torre de Coina', 180, false],
+                 ['cant', '(CUT+04:00) Central Anatanic Time : Nunattiavak, Vaughan Islands', 240, true],
+                 ['nt', '(CUT+05:00) Narhammer Time : Nunattiavak', 300, true],
+                 ['vst', '(CUT+05:00) Vasetan Standard Time : Casalina, Dobranada, Hullet, Mellumren, New Levamart, Palatia', 300, false],
+                 ['gvmt', '(CUT+06:00) God Vind Mean Time : God Vind', 360, false],
+                 ['nnft', '(CUT+06:00) Nye-Nord Fellnor Time : Nye Nord-Fellnor', 360, false],
+                 ['ct', '(CUT+07:00) Chevaho Time : Chevaho', 420, true],
+                 ['smt', '(CUT+07:00) Skogen Mean Time : Skogen Island', 420, false],
+                 ['st', '(CUT+07:00) Skramstad Time : Nunattiavak', 420, true],
+                 ['hit', '(CUT+08:00) Hetland Island Time : Hetland Island', 480, false],
+                 ['lpt', '(CUT+08:00) Los Pican Time : Los Picos', 480, false],
+                 ['wnt', '(CUT+08:00) West Nunattiavaki Time : Nunattiavak', 480, true],
+                 ['ast510', '(CUT+08:30) Arveland Standard Time : Arveland', 510, false],
+                 ['cnt', '(CUT+09:00) Central Nunattiavaki Time : Nunattiavak', 540, true],
+                 ['mct', '(CUT+09:00) Mytosi Central Time : Mantrear, Rosombe, Saint Anne, Vackero', 540, false],
+                 ['ent', '(CUT+10:00) East Nunattiavaki Time : Nunattiavak', 600, true],
+                 ['wmt', '(CUT+10:00) West Meridon Time : Agnarland, Dimuro, Nova Aheria, Tavociel, Yunkallpa', 600, false],
+                 ['cmt', '(CUT+11:00) Central Meridon Time : Aoiwa, Athanasia, New Cona, Sukuishima', 660, false],
+                 ['wmt660', '(CUT+11:00) West Meridon Time : Giorgia, Shinchi', 660, false],
+                 ['emt', '(CUT+12:00) East Meridon Time : Tirgoyan', 720, false],
+                 ['rst', '(CUT+13:00) Ringanese Standard Time : Ringa', 780, false]];
+  function zoneOf(id) {
+    for (var i = 0; i < ZONES_T.length; i++) if (ZONES_T[i][0] === id) return ZONES_T[i];
+    return ZONES_T.filter(function (z) { return z[0] === 'tst'; })[0];
+  }
+  /* the clock follows the chosen zone, with summer time only where the zone keeps one */
+  function applyZone() {
+    var z = zoneOf(S.timezone.zone);
+    RUNDEAN.setZone(z[2], z[3] && S.timezone.dst);
+  }
+  applyZone();
+  /* where a zone's middle falls on the map: the source map's hour bands run evenly from
+     CUT-09:30 at its left edge round the whole world */
+  var MAP_W = 356;
+  function mapX(off) { var f = ((off / 60 + 9.5) / 24) % 1; if (f < 0) f += 1; return Math.round(f * MAP_W); }
   var SCHEMES_D = ['Brick', 'Desert', 'Eggplant', 'High Contrast Black', 'Lilac', 'Maple', 'Marine (high color)', 'Plum (high color)',
                    'Pumpkin (large)', 'Rainy Day', 'Rose', 'Slate', 'Spruce', 'Storm (VGA)', 'Teal (VGA)', 'Tarte Standard', 'Wheat'];
   var ITEMS_D = ['3D Objects', 'Active Title Bar', 'Active Window Border', 'Application Background', 'Caption Buttons', 'Desktop',
@@ -1475,10 +1645,27 @@ var CPANEL = (function () {
     ];
     if (name === 'datetime') pages = [
       { label: 'Time Zone', build: function (p) {
-        p.appendChild(c.combo('zone', ZONES_T));
-        var map = el('div', 'cp-map', p);
-        map.appendChild(text(''));
-        p.appendChild(c.check('Automatically adjust clock for daylight saving changes', 'dst'));
+        /* Windows 2000 slid its map so the chosen zone sat in the middle, a few pixels at
+           a time the shorter way round, and highlighted nothing on it */
+        var map, dst, at = null, slide = null;
+        function show() {
+          var z = zoneOf(v.zone), want = mapX(z[2]);
+          dst.box.disabled = !z[3];
+          if (at === null) at = want;
+          clearInterval(slide);
+          slide = setInterval(function () {
+            var d = ((want - at) % MAP_W + MAP_W * 1.5) % MAP_W - MAP_W / 2;
+            if (!map.isConnected || Math.abs(d) < 1) { at = want; clearInterval(slide); }
+            else at += d > 0 ? Math.min(d, 24) : Math.max(d, -24);
+            map.style.backgroundPosition = (Math.round(MAP_W / 2 - at)) + 'px 0';
+          }, 15);
+          map.style.backgroundPosition = (Math.round(MAP_W / 2 - at)) + 'px 0';
+        }
+        p.appendChild(c.combo('zone', ZONES_T.map(function (z) { return [z[0], z[1]]; }), null, show));
+        map = el('div', 'cp-map', p);
+        dst = c.check('Automatically adjust clock for daylight saving changes', 'dst');
+        p.appendChild(dst);
+        setTimeout(show, 0);
       } }
     ];
     if (name === 'folders') pages = [
@@ -1497,7 +1684,7 @@ var CPANEL = (function () {
               button('Advanced...', null));
       } }
     ];
-    return { pages: pages, apply: function () { S[key] = copy(v); store(key); } };
+    return { pages: pages, apply: function () { S[key] = copy(v); store(key); if (key === 'timezone') applyZone(); } };
   }
 
   /* ---------- the applets ---------- */

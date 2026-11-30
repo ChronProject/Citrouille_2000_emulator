@@ -86,36 +86,62 @@ var RUNDEAN = (function () {
 
   function chronMs() { return SWITCH_CHRON + (Date.now() - SWITCH_REAL) * RATE + offset; }
 
+  /* The time zone Date/Time Properties picks: its offset from CUT in minutes, and whether
+     it keeps daylight saving time and the box to follow it is ticked. The wiki lists which
+     zones keep a summer time but not when it starts or ends, so the rule here is the
+     machine's own: from 02:00 standard time on the last Protadag of Ungertre to 02:00
+     standard time on the last Protadag of Mithalgull, an hour ahead in between. */
+  var zone = { offset: 0, dst: false };
+  function setZone(offsetMinutes, dst) { zone.offset = offsetMinutes || 0; zone.dst = !!dst; }
+  function lastProtadag(year, month) {
+    var d = monthDays(month, year);
+    while (weekday(year, month, d) !== 1) d--;
+    return d;
+  }
+  /* whether daylight saving is in force at this standard local time (ms counted as CUT) */
+  function inDst(std) {
+    if (!zone.dst) return false;
+    var y = new Date(std).getUTCFullYear();
+    var from = Date.UTC(y, 2, lastProtadag(y, 3), 2), to = Date.UTC(y, 9, lastProtadag(y, 10), 2);
+    return std >= from && std < to;
+  }
+  /* the machine's local time, in ms counted as if it were CUT */
+  function localMs() {
+    var std = chronMs() + zone.offset * 60000;
+    return std + (inDst(std) ? 3600000 : 0);
+  }
+
   /* The machine's time now, as a Date whose ordinary getters (getHours and the rest) read
-     out CUT, which is what every caller here shows. */
+     out the local time of the chosen zone, which is what every caller here shows. */
   function now() {
-    var c = new Date(chronMs());
+    var c = new Date(localMs());
     return new Date(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(),
                     c.getUTCHours(), c.getUTCMinutes(), c.getUTCSeconds(), c.getUTCMilliseconds());
   }
 
-  /* Today's date on the machine, read live, so it turns over when Chron's day does */
+  /* Today's date on the machine, read live, so it turns over when the local day does */
   var TODAY = {
-    get year() { return new Date(chronMs()).getUTCFullYear(); },
-    get month() { return new Date(chronMs()).getUTCMonth() + 1; },
-    get day() { return new Date(chronMs()).getUTCDate(); }
+    get year() { return new Date(localMs()).getUTCFullYear(); },
+    get month() { return new Date(localMs()).getUTCMonth() + 1; },
+    get day() { return new Date(localMs()).getUTCDate(); }
   };
 
   function isToday(year, month, day) {
-    var c = new Date(chronMs());
+    var c = new Date(localMs());
     return year === c.getUTCFullYear() && month === c.getUTCMonth() + 1 && day === c.getUTCDate();
   }
 
-  /* Setting the date or the time moves the offset, and the clock runs on from there */
+  /* Setting the date or the time, in local time, moves the offset, and the clock runs on
+     from there */
   function setDateTime(year, month, day, h, m, s) {
-    var c = new Date(chronMs());
+    var c = new Date(localMs());
     var want = Date.UTC(year, month - 1, day,
                         h == null ? c.getUTCHours() : h, m == null ? c.getUTCMinutes() : m,
                         s == null ? c.getUTCSeconds() : s, c.getUTCMilliseconds());
     offset += want - c.getTime();
   }
   function setTime(h, m, s) {
-    var c = new Date(chronMs());
+    var c = new Date(localMs());
     setDateTime(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), h, m, s);
   }
 
@@ -178,7 +204,7 @@ var RUNDEAN = (function () {
     isLeap: isLeap, monthDays: monthDays, monthName: monthName,
     weekday: weekday, weekdayName: weekdayName, isToday: isToday,
     format: format, formatLong: formatLong, clock: clock, now: now, setTime: setTime,
-    setDateTime: setDateTime,
+    setDateTime: setDateTime, setZone: setZone, zone: zone,
     formatTime: formatTime, parseTime: parseTime, setTimeStyle: setTimeStyle, timeStyle: style
   };
 })();

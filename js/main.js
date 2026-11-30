@@ -206,6 +206,8 @@
       clearInterval(iv);
       document.getElementById('boot').classList.add('done');
       SND.playOrArm('startup');
+      /* Task Scheduler starts the tasks set to run when the computer starts */
+      if (CPANEL.tasksBoot) CPANEL.tasksBoot();
       if (opts.open) {
         opts.open.split(',').forEach(function (id, i) {
           id = id.trim();

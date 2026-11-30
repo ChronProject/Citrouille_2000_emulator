@@ -91,9 +91,19 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     the program's folder and the shortcuts Setup made, so it no longer starts. Calculator,
     Citrouille Paint and Sound are Tarte components, removed and put back in the Tarte
     Components Wizard. The shell, Notepad, Command Prompt and Task Manager are neither.
+    Tarte Actualisation, here and in Add Printer, gives the browser's "Cannot find server"
+    page, worded as Internet Explorer 5's, the machine having no way onto the Internet.
   - **Mouse**: the double-click speed is the machine's (the browser's own double-click is
     set aside), the buttons can be swapped, the Files and Folders choice is Folder Options'
-    single or double click, and Pointers shows the machine's own pointers.
+    single or double click, and Pointers shows the machine's own pointers. Swapped, the
+    right button focuses a text box, puts the caret where it is pressed and selects as it
+    drags, and the left one gives the shortcut menu without moving the caret.
+  - **Date/Time**: the Time Zone tab lists every zone in the Weltenzyklopädie's "List of
+    time zones", and its map slides so the chosen zone sits in the middle. The machine's
+    clock is CUT plus the zone's offset; the default, Therundian Standard Time, is Kanland's,
+    so the clock is the wiki's CUT clock. Daylight saving can be ticked only for a zone the
+    wiki gives a summer time; the wiki gives no dates for it, so the machine's rule is its
+    own: an hour ahead from the last Protadag of Ungertre to the last Protadag of Mithalgull.
   - **Keyboard** and **Regional Options**' Input Locales: KN, Kanish (Kanland), the tray's
     indicator, which they leave as it is.
   - **Regional Options**: sixteen locales, Kanish (Kanland) first, each with its own numbers,
@@ -107,8 +117,13 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   - **Users and Passwords**: the one user Log Off mentions.
   - **Phone and Modem Options**: locations, with every country and its telephone code from
     the Weltenzyklopädie (`js/countries.js`).
-  - **Scheduled Tasks**, **Administrative Tools** (Computer Management, Event Viewer,
-    Services and the rest), **Internet Options** and the others keep what is set.
+  - **Scheduled Tasks**: a task runs at its time on the machine's clock while the page is
+    open, or when the machine starts, opening its program as a double-click would, and its
+    pop-up description gives the Next Run Time, Last Run Time and Status ("Could not start"
+    once the program is gone). Times that pass while the page is closed are missed, as on a
+    switched-off computer. The run history is kept with the tasks.
+  - **Administrative Tools** (Computer Management, Event Viewer, Services and the rest),
+    **Internet Options** and the others keep what is set.
 - **Folder Options**: Start > Settings, Control Panel, or Explorer's Tools menu. Folders
   open in the same window or their own (Ctrl+double-click does the other), by single or
   double click; the full path in the title or address bar; hidden extensions; pop-up
@@ -311,6 +326,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons, the glyphs on Taperlettre's toolbar and format bar, and Help's Hide, Show and Options buttons (`hp-*.png`), drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/cursors/hand*.png` | the hand shown over Help's links and, with single-click opening, over icons: not drawn but copied pixel for pixel from Windows' own, cursor resource 108 in `comctl32.dll` version 5.82 (kept in `C:\Windows\WinSxS`), written out by the same script |
+| `assets/ui/tzmap.png` | Date/Time's world map, 356 by 184 like Windows 2000's: the user's `Maps/Chron_Timezones.png` with its land and sea told apart by their fill colours, reduced to 356 pixels wide by area averaging and put in Windows' two colours, navy sea and green land, by `tools/build-tz-map.py` |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
 | `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
 | `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
@@ -376,13 +392,13 @@ with 16px controls sitting 9px down.
   shows between them.
 - Inactive browser tabs are a guess. No reference art shows one.
 - Control Panel: the wizards' welcome pages have a plain blue strip where Windows had its
-  picture, and Date/Time's Time Zone tab has no map, there being no art of Chron's for
-  either. The Network and Dial-up folder has Explorer's own columns, so "Network cable
+  picture, there being no art of Chron's for it. The Network and Dial-up folder has Explorer's own columns, so "Network cable
   unplugged" is in the connection's pop-up description, not a Status column. A connection
   with no cable gives no Status window, as in Windows 2000, so its default is Properties.
-- With the buttons swapped, a press of the left button, now the right one, does not move
-  the caret in a text box. Windows+Pause, like the Windows key, usually never arrives.
-- Scheduled tasks are kept but never run. Display's Appearance, Effects and Settings, the
+- With the buttons swapped, the caret the right button places in an input or a textarea
+  is measured on a hidden copy of the box, so a font the copy cannot match would put it a
+  character off. Windows+Pause, like the Windows key, usually never arrives.
+- Display's Appearance, Effects and Settings, the
   sound devices, power schemes, game controllers, scanners, modems and Internet Options
   change nothing, the machine having nothing they could change.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
