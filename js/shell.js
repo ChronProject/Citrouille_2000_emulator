@@ -1415,8 +1415,12 @@ var SHELL = (function () {
     return box('mmsys', 'Sounds and Multimedia Properties', ICON + 'multimedia16.png', 360, 380, function (d, win) {
       var more = CPANEL.more('sounds');
       var page = tabs(d, [{ label: 'Sounds', build: function (p) {
+        /* the events list takes the room the rest of the page leaves and scrolls; without
+           min-height 0 a flex item will not shrink below its rows, and pushed the Name row
+           and Sound Volume under the buttons */
         var g = group('Sound Events');
         g.style.flex = '1 1 auto';
+        g.style.minHeight = '0';
         var name = field('', ''); name.readOnly = true; name.classList.add('sh-grow');
         var playKey = null;
         var l = listBox(EVENTS.map(function (e) {
@@ -1424,6 +1428,7 @@ var SHELL = (function () {
                         : { label: e.label, icon: ICON + 'file-sound16.png', indent: 20 };
         }), { onPick: function (i) { var e = EVENTS[i]; name.value = e.file || ''; playKey = e.key || null; } });
         l.style.flex = '1 1 auto';
+        l.style.minHeight = '0';
         g.appendChild(l);
         p.appendChild(g);
         var play = button('\u25B6', function () { if (playKey) SND.play(playKey); });
