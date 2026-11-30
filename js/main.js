@@ -1258,7 +1258,7 @@
     var id = 'rundlg';
     if (WM.find(id)) { WM.focus(WM.find(id)); return; }
     WM.open({
-      id: id, title: 'Run', icon: 'assets/ui/pumpkin16.png',
+      id: id, title: 'Run', icon: ICON16 + 'sm-run16.png',
       width: 320, height: 140, resizable: false, dialog: true,
       build: function (body) {
         var d = document.createElement('div');
