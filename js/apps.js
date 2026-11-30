@@ -2503,7 +2503,7 @@ var APPS = (function () {
     'sound': {
       label: 'Sound',
       icon: ICON + 'file-sound32.png', icon16: ICON + 'file-sound16.png',
-      exe: 'sndrec.exe', size: 64, system: true, group: 'Accessories\\Entertainment',
+      exe: 'sndrec.exe', size: 64, dir: 'C:\\Citrouille\\System', group: 'Accessories\\Entertainment',
       comment: 'Plays sound files',
       run: function (node, path, opts) { return soundPlayer(node, path, opts); }
     },
@@ -2512,7 +2512,7 @@ var APPS = (function () {
     'imageview': {
       label: 'Image Viewer',
       icon: ICON + 'file-image32.png', icon16: ICON + 'file-image16.png',
-      exe: 'imgview.exe', size: 96, system: true, group: 'Accessories',
+      exe: 'imgview.exe', size: 96, group: 'Accessories',
       comment: 'Displays pictures',
       run: function (node, path) { return imageViewer(node, path); }
     },
@@ -2526,7 +2526,7 @@ var APPS = (function () {
          palette, so a shortcut to it on the desktop is drawn at full size. */
       icon: 'assets/ui/ql-notes32.png', icon16: 'assets/ui/ql-notes.png',
       icon24: 'assets/ui/ql-notes24.png',
-      exe: 'notepad.exe', size: 52, system: true, group: 'Accessories',
+      exe: 'notepad.exe', size: 52, dir: 'C:\\Citrouille\\System', copies: ['C:\\Citrouille'], group: 'Accessories',
       comment: 'Creates and edits text files using basic text formatting',
       run: function (node, path) { return notepad(node, path); }
     },
@@ -2535,7 +2535,7 @@ var APPS = (function () {
     'taskmgr': {
       label: 'Task Manager',
       icon: ICON + 'taskmgr32.png', icon16: ICON + 'taskmgr16.png',
-      exe: 'taskmgr.exe', size: 108, system: true,
+      exe: 'taskmgr.exe', size: 108, dir: 'C:\\Citrouille\\System',
       run: function () { return SHELL.taskManager(); }
     }
   };
@@ -2569,6 +2569,7 @@ var APPS = (function () {
   function exePath(id) {
     var a = registry[id];
     if (!a || !a.exe) return null;
+    if (a.dir) return a.dir + '\\' + a.exe;
     return a.system ? 'C:\\Citrouille\\' + a.exe
                     : 'C:\\Program Files\\' + a.label.replace('\n', ' ') + '\\' + a.exe;
   }

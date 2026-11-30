@@ -138,7 +138,9 @@ var FS = (function () {
      whatever the shell says is in use (a running program, a console's folder). */
   var PROTECTED = SHELL_FOLDERS.concat(['C:\\My Documents', 'C:\\Citrouille\\Fonts', 'C:\\Citrouille\\Help',
     'C:\\Citrouille\\Media', 'C:\\Citrouille\\System', 'C:\\Citrouille\\Temp', 'C:\\Citrouille\\Web']);
-  var IN_USE = ['C:\\Citrouille\\explorer.exe', 'C:\\Citrouille\\tarte.dll', 'C:\\Citrouille\\System',
+  var IN_USE = ['C:\\Citrouille\\explorer.exe', 'C:\\Citrouille\\tarte.dll',
+                'C:\\Citrouille\\System\\gdi.dll', 'C:\\Citrouille\\System\\shell.dll',
+                'C:\\Citrouille\\System\\citvid.drv', 'C:\\Citrouille\\System\\citsnd.drv',
                 'C:\\Citrouille\\Fonts\\tahoma.ttf', 'C:\\Citrouille\\Fonts\\citmono.ttf'];
   var busyFns = [];
   function addBusy(fn) { busyFns.push(fn); }
@@ -853,6 +855,10 @@ var FS = (function () {
   }
 
   /* Puts each registered application where an OS would actually keep it:
+       dir           a folder of its own choosing: the accessories that come with the
+                     system live in C:\Citrouille\System, the way Windows 2000 kept
+                     calc.exe and the rest in System32; copies lists more folders that
+                     hold a second copy, as notepad.exe also sat in the Windows folder
        system:true   part of the shell, so its exe sits in C:\Citrouille, the way
                      Windows keeps explorer.exe in C:\Windows rather than System
        exe omitted   not a file at all, like My Computer, which is a namespace
@@ -898,20 +904,27 @@ var FS = (function () {
     if (!pf || !sys) return;
 
     var desk = resolve(DESKTOP), sm = resolve(STARTMENU), ql = resolve(QUICKLAUNCH);
-    [pf, sys, desk, sm, ql].forEach(function (f) { if (f) prune(f); });
+    var sys32 = ensureFolder('C:\\Citrouille\\System');
+    [pf, sys, sys32, desk, sm, ql].forEach(function (f) { if (f) prune(f); });
 
     Object.keys(registry).forEach(function (id) {
       var app = registry[id];
       var small = app.icon16 || app.icon;
       var label = app.label.replace('\n', ' ');
 
+      function exeNode() {
+        var e = file(app.exe, 'exe', app.size || 128);
+        e.app = id;
+        e.auto = true;
+        e.icon = small;                     /* Explorer lists at 16px */
+        e.icon32 = app.icon;                /* the desktop draws at 32px */
+        return e;
+      }
       if (app.exe) {
-        var exe = file(app.exe, 'exe', app.size || 128);
-        exe.app = id;
-        exe.auto = true;
-        exe.icon = small;                   /* Explorer lists at 16px */
-        exe.icon32 = app.icon;              /* the desktop draws at 32px */
-        if (app.system) sys.children.push(exe);
+        var exe = exeNode();
+        (app.copies || []).forEach(function (d) { var f = ensureFolder(d); if (f) f.children.push(exeNode()); });
+        if (app.dir) { var own = ensureFolder(app.dir); if (own) own.children.push(exe); }
+        else if (app.system) sys.children.push(exe);
         else {
           var home = folder(label, [exe]);
           home.auto = true;

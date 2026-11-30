@@ -266,7 +266,7 @@ var ACCESSORIES = (function () {
     var lines = ['Citrouille Tarte 2000', '(C) Copyright 1979-2000 Citrouille Corporation.', ''];
     var drive = 'C:', dirs = { 'A:': 'A:', 'C:': 'C:', 'D:': 'D:' };
     var input = '', hist = [], hpos = -1, echo = true;
-    var env = { COMSPEC: 'C:\\Citrouille\\cmd.exe', PATH: 'C:\\Citrouille;C:\\Citrouille\\System',
+    var env = { COMSPEC: 'C:\\Citrouille\\System\\cmd.exe', PATH: 'C:\\Citrouille;C:\\Citrouille\\System',
                 PROMPT: '$P$G', TEMP: 'C:\\Citrouille\\Temp', TARTE: 'C:\\Citrouille' };
     var screenEl, win;
 
@@ -1981,19 +1981,19 @@ var ACCESSORIES = (function () {
   var R = APPS.registry;
   R.calculator = {
     label: 'Calculator', icon: I + 'calc32.png', icon16: I + 'calc16.png',
-    exe: 'calc.exe', size: 92, system: true, group: 'Accessories',
+    exe: 'calc.exe', size: 92, dir: 'C:\\Citrouille\\System', group: 'Accessories',
     comment: 'Performs basic arithmetic tasks with an on-screen calculator',
     run: function () { return calculator(); }
   };
   R.cmd = {
     label: 'Command Prompt', icon: I + 'cmd32.png', icon16: I + 'cmd16.png',
-    exe: 'cmd.exe', size: 232, system: true, group: 'Accessories',
+    exe: 'cmd.exe', size: 232, dir: 'C:\\Citrouille\\System', group: 'Accessories',
     comment: 'Performs text-based (command-line) functions',
     run: function (node, path) { return cmdPrompt(node, path); }
   };
   R.paint = {
     label: 'Citrouille Paint', icon: I + 'paint32.png', icon16: I + 'paint16.png',
-    exe: 'citpaint.exe', size: 340, system: true, group: 'Accessories',
+    exe: 'citpaint.exe', size: 340, dir: 'C:\\Citrouille\\System', group: 'Accessories',
     comment: 'Creates and edits drawings',
     run: function (node, path, opts) { return paint(node, path, opts); }
   };
