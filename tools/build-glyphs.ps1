@@ -100,9 +100,10 @@ $defs['tp-undo'] = Rows 2 @(
 $defs['tp-bold'] = Rows 3 @(
   '...KKKKKK.......', '....KK..KK......', '....KK..KK......', '....KKKKK.......',
   '....KK..KK......', '....KK..KK......', '...KKKKKK.......')
-$defs['tp-italic'] = Rows 3 @(
-  '.......KKKK.....', '........KK......', '.......KK.......', '.......KK.......',
-  '......KK........', '......KK........', '....KKKK........')
+# cunaric, the slanted type, marked with a slanted C
+$defs['tp-cunaric'] = Rows 3 @(
+  '........KKKK....', '.......KK..KK...', '......KK........', '......KK........',
+  '.....KK.........', '.....KK...KK....', '......KKKK......')
 $defs['tp-underline'] = Rows 3 @(
   '...KKK..KKK.....', '....K....K......', '....K....K......', '....K....K......',
   '....K....K......', '.....KKKK.......', $blank, '...KKKKKKKK.....')

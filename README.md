@@ -44,7 +44,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Citrouille Paint**: pencil, brush, airbrush, eraser, fill, pick colour, magnifier,
   line, rectangle and ellipse, all drawn without smoothing; flip, rotate, invert and
   resize; saves `.bmp` files and sets the wallpaper.
-- **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, italic,
+- **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time.
 - **Good Mail**: three-message inbox.
 - **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.

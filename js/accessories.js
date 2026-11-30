@@ -666,7 +666,10 @@ var ACCESSORIES = (function () {
   var paintCount = 0;
   var PICTURES = ['bmp', 'png', 'gif', 'jpg', 'jpeg'];
 
-  function paint(node, path) {
+  /* opts.embed is set when the picture belongs to a document rather than a file:
+     { doc: the document's name, onUpdate(url): puts the picture back into it } */
+  function paint(node, path, opts) {
+    var embed = (opts && opts.embed) || null;
     paintCount++;
     var id = 'paint:' + paintCount;
     /* zoom is the magnification now; back is the one the Magnifier goes to from normal
@@ -677,7 +680,9 @@ var ACCESSORIES = (function () {
     var cv, ov, ctx, octx, area, wrap, gridEl, magEl, statusXY, curBox, toolEls = {}, optsEl, win;
 
     function W() { return cv.width; } function H() { return cv.height; }
-    function title() { WM.setTitle(win, (st.file ? st.file.name : 'untitled') + ' - Citrouille Paint'); }
+    function title() {
+      WM.setTitle(win, (embed ? 'Bitmap Image in ' + embed.doc : st.file ? st.file.name : 'untitled') + ' - Citrouille Paint');
+    }
     function snap() {
       st.undo.push(ctx.getImageData(0, 0, W(), H()));
       if (st.undo.length > 3) st.undo.shift();
@@ -1107,12 +1112,40 @@ var ACCESSORIES = (function () {
       if (!e.ctrlKey || e.altKey) return;
       var k = e.key.toLowerCase(), fn = null;
       if (e.shiftKey) { if (k === 'n') fn = clearImage; }
-      else fn = { n: newPic, o: openPic, s: function () { save(); }, p: function () { APPS.noPrinter('Citrouille Paint'); },
+      else fn = { n: embed ? null : newPic, o: embed ? null : openPic, s: function () { if (embed) update(); else save(); },
+                  p: function () { APPS.noPrinter('Citrouille Paint'); },
                   z: undo, y: repeat, r: flipDialog, i: invert, e: attributes, g: toggleGrid,
                   pageup: function () { zoomTo(1); }, pagedown: function () { zoomTo(4); } }[k];
       if (!fn) return;
       e.preventDefault(); e.stopPropagation();
       fn();
+    }
+    /* editing a picture that sits in a document: Update Document puts it back there,
+       and Save Copy As writes it to a file without taking it out of the document */
+    function update() {
+      var url = picture();
+      if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot update ' + embed.doc + '.'); return; }
+      embed.onUpdate(url);
+      st.dirty = false;
+    }
+    function saveCopy() {
+      APPS.fileDialog({
+        mode: 'save', path: 'C:\\My Documents\\My Pictures', name: 'untitled.bmp',
+        exts: ['bmp'], kind: '24-bit Bitmap', defExt: 'bmp',
+        onPick: function (existing, full) {
+          var url = picture();
+          if (!url) { dialog('Citrouille Paint', 'Citrouille Paint cannot save this picture.'); return; }
+          var dir = FS.parentPath(full), target = existing;
+          if (!target) {
+            target = FS.file(full.split('\\').pop(), 'bmp', 1);
+            if (!FS.add(dir, target)) { dialog('Save Copy As', 'Cannot write to ' + dir + '.'); return; }
+          }
+          target.src = url;
+          target.size = Math.max(1, Math.ceil((W() * H() * 3 + 54) / 1024));
+          delete target.empty;
+          EXPLORERS.refreshAll();
+        }
+      });
     }
     function invert() {
       snap(); st.dirty = true;
@@ -1141,7 +1174,17 @@ var ACCESSORIES = (function () {
       id: id, app: 'paint', title: 'untitled - Citrouille Paint', icon: I + 'paint16.png',
       width: 600, height: 440, minWidth: 320, minHeight: 240,
       menu: [
-        { label: 'File', items: function () { return [
+        { label: 'File', items: function () { return embed ? [
+          { label: 'Update Document', key: 'Ctrl+S', action: update },
+          { label: 'Save Copy As...', action: saveCopy },
+          '-',
+          { label: 'Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
+          '-',
+          { label: 'Set As Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
+          { label: 'Set As Wallpaper (Centered)', action: function () { wallpaper('center'); } },
+          '-',
+          { label: 'Exit & Return to ' + embed.doc, action: function () { WM.close(win); } }
+        ] : [
           { label: 'New', key: 'Ctrl+N', action: newPic },
           { label: 'Open...', key: 'Ctrl+O', action: openPic },
           { label: 'Save', key: 'Ctrl+S', action: function () { save(); } },
@@ -1187,7 +1230,9 @@ var ACCESSORIES = (function () {
         ] }
       ],
       onClose: function (w) {
-        if (st.dirty && !w.closing) {
+        /* a picture in a document goes back into it on the way out */
+        if (embed && st.dirty) update();
+        if (!embed && st.dirty && !w.closing) {
           w.closing = true;
           guard(function () { st.dirty = false; WM.close(w); });
           setTimeout(function () { w.closing = false; }, 0);
@@ -1249,7 +1294,7 @@ var ACCESSORIES = (function () {
   /* ================= Taperlettre ================= */
 
   /* Citrouille's word processor, in the cut-down form that comes with the system: a
-     toolbar, a format bar, a ruler, and a page that keeps fonts, bold, italic, underline,
+     toolbar, a format bar, a ruler, and a page that keeps fonts, bold, cunaric, underline,
      alignment and bullets. Its documents are .doc files. */
   var taperCount = 0;
   var FONTS = [
@@ -1285,8 +1330,193 @@ var ACCESSORIES = (function () {
       else if (FS.extOf(n.name) !== 'doc') ed.innerHTML = lines(String(APPS.fileText(n))) || '<p><br></p>';
       else if (n.rich) ed.innerHTML = clean(body) || '<p><br></p>';
       else ed.innerHTML = body ? lines(body) : '<p><br></p>';
+      /* a linked picture shows the file as it is now */
+      Array.prototype.forEach.call(ed.querySelectorAll('img.tl-obj[data-link]'), function (im) {
+        var f = FS.resolve(im.getAttribute('data-link'));
+        if (f && f.src) im.setAttribute('src', f.src);
+      });
       title();
       ed.focus();
+    }
+
+    /* ---- objects ---- */
+    /* Insert Object puts a picture or a file into the page. The kinds of object on offer
+       are the ones a program on the machine can edit in a document, which here is only
+       Citrouille Paint's. The Result wording is the system dialog's own. */
+    var OBJ_TYPES = [{ name: 'Bitmap Image', icon: I + 'paint32.png' }];
+    var objCount = 0;
+    function attr(s) { return esc(s).replace(/"/g, '&quot;'); }
+    function blankBitmap() {
+      var c = document.createElement('canvas');
+      c.width = 100; c.height = 100;
+      var g = c.getContext('2d');
+      g.fillStyle = '#FFFFFF'; g.fillRect(0, 0, 100, 100);
+      return c.toDataURL('image/png');
+    }
+    function iconHtml(icon, caption, attrs) {
+      return '<span class="tl-obj tl-icon" contenteditable="false"' + attrs + '><img src="' + attr(icon) + '" alt="">' +
+             esc(caption) + '</span>';
+    }
+    function newKey() { objCount++; return 'o' + Date.now().toString(36) + objCount; }
+    /* puts an object in at the caret, inside the paragraph the caret is in. The browser's
+       own insert command lifts an object that cannot be typed into out of its paragraph,
+       so this places it by hand. */
+    function insertObject(html) {
+      focusEd();
+      var s = window.getSelection(), r;
+      if (s.rangeCount && ed.contains(s.anchorNode)) r = s.getRangeAt(0);
+      else { r = document.createRange(); r.selectNodeContents(ed.lastElementChild || ed); r.collapse(false); }
+      r.deleteContents();
+      /* between two paragraphs, it goes at the end of the one before */
+      if (r.startContainer === ed) {
+        var before = ed.childNodes[r.startOffset - 1] || ed.firstChild;
+        if (before && before.nodeType === 1) { r.selectNodeContents(before); r.collapse(false); }
+      }
+      var t = document.createElement('template');
+      t.innerHTML = html;
+      var last = t.content.lastChild;
+      r.insertNode(t.content);
+      /* an empty paragraph keeps a <br> as a placeholder, which would now push the
+         object onto a line of its own */
+      var p = last.parentNode;
+      if (p && p.lastChild && p.lastChild.nodeName === 'BR' && p.lastChild !== last && p.lastChild.previousSibling === last) p.removeChild(p.lastChild);
+      r.setStartAfter(last);
+      r.collapse(true);
+      s.removeAllRanges();
+      s.addRange(r);
+      st.dirty = true;
+      keepSel();
+    }
+    /* Paint edits an embedded picture and hands it back; the object is found again by
+       its key, since the page may have been changed around it in the meantime */
+    function editBitmap(o) {
+      var key = o.getAttribute('data-obj');
+      if (!key) { key = newKey(); o.setAttribute('data-obj', key); }
+      var src = o.tagName === 'IMG' ? o.getAttribute('src') : o.getAttribute('data-src');
+      paint({ type: 'file', name: 'Bitmap Image', src: src }, null, { embed: { doc: name(), onUpdate: function (url) {
+        var t = ed.querySelector('[data-obj="' + key + '"]');
+        if (!t) return;
+        if (t.tagName === 'IMG') t.setAttribute('src', url); else t.setAttribute('data-src', url);
+        st.dirty = true;
+      } } });
+    }
+    /* double-clicking an object opens it: an embedded picture in Paint, and a linked or
+       packaged file in the program its type belongs to */
+    function openObject(o) {
+      var link = o.getAttribute('data-link'), path = link || o.getAttribute('data-path');
+      if (!link && o.getAttribute('data-kind') === 'bmp') { editBitmap(o); return; }
+      if (!path) return;
+      var n = FS.resolve(path);
+      if (!n) { dialog('Taperlettre', 'Cannot find ' + path + '.'); return; }
+      if (o.tagName === 'IMG') APPS.run('paint', n, path); else APPS.openNode(n, path);
+    }
+    function objectDialog() {
+      keepSel();
+      var u = ui();
+      u.box('tlobj:' + id, 'Insert Object', I + 'taper16.png', 440, 252, function (d, w) {
+        var mode = 'new', type = 0, asIcon = false, link = false;
+        var top = el('div', 'tl-objtop', d);
+        var left = el('div', 'tl-objleft', top);
+        function radio(label, val) {
+          var l = el('label', 'sh-row', left), r = el('input', null, l);
+          r.type = 'radio'; r.name = 'objmode' + id; r.checked = val === mode;
+          r.onchange = function () { mode = val; redraw(); };
+          l.appendChild(document.createTextNode(label));
+        }
+        radio('Create New', 'new');
+        radio('Create from File', 'file');
+
+        var mid = el('div', 'tl-objmid', top);
+        var newPane = el('div', 'tl-objpane', mid);
+        newPane.appendChild(u.text('Object Type:'));
+        var list = u.listBox(OBJ_TYPES.map(function (t) { return { label: t.name }; }), {
+          picked: 0, onPick: function (i) { type = i; redraw(); }, onOpen: go });
+        list.classList.add('tl-objlist');
+        newPane.appendChild(list);
+        var filePane = el('div', 'tl-objpane', mid);
+        filePane.appendChild(u.text('File:'));
+        var fileF = u.field((st.path ? FS.parentPath(st.path) : 'C:\\My Documents') + '\\');
+        fileF.addEventListener('input', redraw);
+        filePane.appendChild(fileF);
+        var browse = u.button('Browse...', function () {
+          var at = fileF.value.replace(/\\[^\\]*$/, '');
+          APPS.fileDialog({ mode: 'open', path: FS.resolve(at) ? at : null,
+            onPick: function (n, full) { fileF.value = full; redraw(); } });
+        });
+        var ll = el('label', 'sh-row'), lc = el('input', null, ll);
+        lc.type = 'checkbox';
+        lc.onchange = function () { link = lc.checked; redraw(); };
+        ll.appendChild(document.createTextNode('Link'));
+        filePane.appendChild(u.row(browse, ll));
+
+        var right = el('div', 'tl-objright', top);
+        right.appendChild(u.button('OK', go));
+        right.appendChild(u.button('Cancel', function () { WM.close(w); }));
+        var il = el('label', 'sh-row tl-objicon', right), ic = el('input', null, il);
+        ic.type = 'checkbox';
+        ic.onchange = function () { asIcon = ic.checked; redraw(); };
+        il.appendChild(document.createTextNode('Display As Icon'));
+        var prev = el('div', 'tl-objprev', right);
+
+        var res = el('fieldset', 'sh-group tl-objres', d);
+        el('legend', null, res, 'Result');
+        var resText = el('div', 'sh-text', res);
+
+        function picked() {
+          var p = fileF.value.trim().replace(/^"|"$/g, ''), n = FS.resolve(p);
+          return n && n.type === 'file' ? { n: n, p: p } : null;
+        }
+        function redraw() {
+          newPane.style.display = mode === 'new' ? 'flex' : 'none';
+          filePane.style.display = mode === 'file' ? 'flex' : 'none';
+          var t, tail = asIcon ? ' It will be displayed as an icon.' : '';
+          if (mode === 'new') t = 'Inserts a new ' + OBJ_TYPES[type].name + ' object into your document.' + tail;
+          else if (!link) t = 'Inserts the contents of the file as an object into your document so that you may ' +
+                              'activate it using the program which created it.' + tail;
+          else if (!asIcon) t = 'Inserts a picture of the file contents into your document. The picture will be ' +
+                                'linked to the file so that changes to the file will be reflected in your document.';
+          else t = 'Inserts an icon into your document which represents the file. The icon will be linked to the ' +
+                   'file so that changes to the file will be reflected in your document.';
+          resText.textContent = t;
+          prev.innerHTML = '';
+          if (asIcon) {
+            var f = mode === 'file' ? picked() : null;
+            var pi = el('img', null, prev);
+            pi.src = mode === 'new' ? OBJ_TYPES[type].icon : f ? FS.largeIconFor(f.n) : I + 'file-doc32.png';
+            el('div', null, prev, mode === 'new' ? OBJ_TYPES[type].name : f ? f.n.name : 'Package');
+          }
+        }
+        function go() {
+          var html;
+          if (mode === 'new') {
+            var src = blankBitmap(), key = newKey();
+            html = asIcon
+              ? iconHtml(OBJ_TYPES[type].icon, OBJ_TYPES[type].name, ' data-kind="bmp" data-obj="' + key + '" data-src="' + attr(src) + '"')
+              : '<img class="tl-obj" data-kind="bmp" data-obj="' + key + '" src="' + attr(src) + '" alt="">';
+            WM.close(w);
+            insertObject(html);
+            var o = ed.querySelector('[data-obj="' + key + '"]');
+            if (o) editBitmap(o);
+            return;
+          }
+          var f = picked();
+          if (!f) {
+            dialog('Insert Object', 'Cannot find ' + (fileF.value.trim() || 'the file') + '.' + '\n' +
+                   'Check the file name, or use Browse to find the file.');
+            return;
+          }
+          var isPic = PICTURES.indexOf(FS.extOf(f.n.name)) >= 0 && f.n.src && !f.n.empty;
+          var where = link ? ' data-link="' + attr(f.p) + '"' : ' data-path="' + attr(f.p) + '"';
+          if (isPic && !asIcon) {
+            html = '<img class="tl-obj"' + (link ? '' : ' data-kind="bmp"') + where + ' src="' + attr(f.n.src) + '" alt="">';
+          } else {
+            html = iconHtml(FS.largeIconFor(f.n), f.n.name, where);
+          }
+          WM.close(w);
+          insertObject(html);
+        }
+        redraw();
+      });
     }
     function save(after) {
       if (!st.file || !st.path || !FS.resolve(st.path)) { saveAs(after); return; }
@@ -1394,7 +1624,7 @@ var ACCESSORIES = (function () {
       var u = ui();
       u.box('tlfont:' + id, 'Font', I + 'taper16.png', 300, 230, function (d, w) {
         var font = 0, style = 0, under = false;
-        var styles = ['Regular', 'Italic', 'Bold', 'Bold Italic'];
+        var styles = ['Regular', 'Cunaric', 'Bold', 'Bold Cunaric'];
         var cols = el('div', 'sh-row', d); cols.style.alignItems = 'flex-start';
         var c1 = el('div', 'sh-grow', cols), c2 = el('div', 'sh-grow', cols);
         c1.appendChild(u.text('Font:'));
@@ -1474,7 +1704,10 @@ var ACCESSORIES = (function () {
           }
           return [bar('tl-notool', 'Toolbar'), bar('tl-nofmt', 'Format Bar'), bar('tl-noruler', 'Ruler'), bar('tl-nostatus', 'Status Bar')];
         } },
-        { label: 'Insert', items: [{ label: 'Date and Time...', action: dateDialog }] },
+        { label: 'Insert', items: [
+          { label: 'Date and Time...', action: dateDialog },
+          { label: 'Object...', action: objectDialog }
+        ] },
         { label: 'Format', items: function () { return [
           { label: 'Font...', action: fontDialog },
           { label: 'Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
@@ -1536,7 +1769,7 @@ var ACCESSORIES = (function () {
         fb.appendChild(sizeCombo);
         sep(fb);
         btn(fb, GL + 'tp-bold.png', 'Bold', function () { cmd('bold'); syncBar(); }, 'bold');
-        btn(fb, GL + 'tp-italic.png', 'Italic', function () { cmd('italic'); syncBar(); }, 'italic');
+        btn(fb, GL + 'tp-cunaric.png', 'Cunaric', function () { cmd('italic'); syncBar(); }, 'italic');
         btn(fb, GL + 'tp-underline.png', 'Underline', function () { cmd('underline'); syncBar(); }, 'underline');
         sep(fb);
         btn(fb, GL + 'tp-left.png', 'Align Left', function () { cmd('justifyLeft'); syncBar(); }, 'justifyLeft');
@@ -1555,6 +1788,12 @@ var ACCESSORIES = (function () {
         ed.innerHTML = '<p><br></p>';
         document.execCommand('defaultParagraphSeparator', false, 'p');
         ed.addEventListener('input', function () { st.dirty = true; });
+        ed.addEventListener('dblclick', function (e) {
+          var o = e.target.closest && e.target.closest('.tl-obj');
+          if (!o || !ed.contains(o)) return;
+          e.preventDefault();
+          openObject(o);
+        });
         ed.addEventListener('keydown', function (e) {
           e.stopPropagation();
           var k = e.key;
@@ -1668,6 +1907,19 @@ var ACCESSORIES = (function () {
       '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;' + sunken + '}' +
       '.tl-edit{min-height:100%;padding:4px 8px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
       '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding-left:24px}' +
+      '.tl-edit img.tl-obj{vertical-align:bottom;cursor:default}' +
+      '.tl-icon{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;padding:2px 4px;cursor:default}' +
+      '.tl-icon img{margin-bottom:2px}' +
+      '.tl-objtop{flex:1 1 auto;min-height:0;display:flex;gap:10px}' +
+      '.tl-objleft{flex:0 0 104px;display:flex;flex-direction:column;gap:8px;padding-top:18px}' +
+      '.tl-objmid{flex:1 1 auto;min-width:0;display:flex;flex-direction:column}' +
+      '.tl-objpane{flex:1 1 auto;min-height:0;flex-direction:column;gap:4px}' +
+      '.tl-objlist{flex:1 1 auto;min-height:0}' +
+      '.tl-objright{flex:0 0 84px;display:flex;flex-direction:column;gap:6px}' +
+      '.tl-objright button.w2k{min-width:0;width:84px}' +
+      '.tl-objicon{margin-top:4px;white-space:nowrap}' +
+      '.tl-objprev{text-align:center}.tl-objprev img{display:block;margin:2px auto}' +
+      '.tl-objres{flex:0 0 auto}' +
       '.tl-notool .tl-tools,.tl-nofmt .tl-fmt,.tl-noruler .tl-ruler,.tl-nostatus .tl-status{display:none}';
     document.head.appendChild(s);
   }
@@ -1691,7 +1943,7 @@ var ACCESSORIES = (function () {
     label: 'Citrouille Paint', icon: I + 'paint32.png', icon16: I + 'paint16.png',
     exe: 'citpaint.exe', size: 340, system: true, group: 'Accessories',
     comment: 'Creates and edits drawings',
-    run: function (node, path) { return paint(node, path); }
+    run: function (node, path, opts) { return paint(node, path, opts); }
   };
   /* not part of the shell, so it is installed under Program Files like any program */
   R.taperlettre = {
