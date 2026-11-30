@@ -815,13 +815,27 @@ var FS = (function () {
   /* a type the machine knows, whose extension Folder Options can hide */
   function knownType(name) { return !!ASSOC[extOf(name)]; }
 
-  function setOpener(ext, appId) {
+  /* The choices are remembered with the Control Panel settings (c2k.cpl.filetypes), and
+     put back when the machine starts. */
+  var openers = {};
+  function setOpener(ext, appId, starting) {
     ext = String(ext || '').toLowerCase();
     if (!ext) return;
     if (!ASSOC[ext]) ASSOC[ext] = { icon: I + 'file16.png', big: I + 'file32.png',
                                     type: ext.toUpperCase() + ' File' };
     ASSOC[ext].open = appId;
+    if (starting) return;
+    openers[ext] = appId;
+    try { localStorage.setItem('c2k.cpl.filetypes', JSON.stringify(openers)); } catch (e) { }
   }
+  try {
+    var keptOpeners = JSON.parse(localStorage.getItem('c2k.cpl.filetypes') || 'null');
+    if (keptOpeners && typeof keptOpeners === 'object') Object.keys(keptOpeners).forEach(function (ext) {
+      if (typeof keptOpeners[ext] !== 'string') return;
+      openers[ext] = keptOpeners[ext];
+      setOpener(ext, keptOpeners[ext], true);
+    });
+  } catch (e) { }
 
   /* The icon for a location: My Computer, a drive, or a folder. Pass big for the 32px
      face, which is what Explorer's large icons view and the desktop draw. */
@@ -925,9 +939,17 @@ var FS = (function () {
 
     var desk = resolve(DESKTOP), sm = resolve(STARTMENU), ql = resolve(QUICKLAUNCH);
     var sys32 = ensureFolder('C:\\Citrouille\\System');
-    [pf, sys, sys32, desk, sm, ql].forEach(function (f) { if (f) prune(f); });
+    /* On a disk kept from before, the programs that were there have their files and
+       shortcuts where the owner left them, and the ones he removed stay removed; only a
+       program new since then is put in. */
+    var had = keptApps;
+    keptApps = null;
+    registry_ = registry;
+    if (had) keptRemoved.forEach(function (id) { if (registry[id]) registry[id].removed = true; });
+    else [pf, sys, sys32, desk, sm, ql].forEach(function (f) { if (f) prune(f); });
 
     Object.keys(registry).forEach(function (id) {
+      if (had && had.indexOf(id) >= 0) return;
       var app = registry[id];
       var small = app.icon16 || app.icon;
       var label = app.label.replace('\n', ' ');
@@ -960,7 +982,125 @@ var FS = (function () {
         programsFolder(sm, app.group).children.push(autoShortcut(label, id, small, app));
       }
     });
+    appsSeen = Object.keys(registry);
   }
+
+  /* ---------- keeping the disks ---------- */
+
+  /* The disks are kept in localStorage (c2k.disk), beside the Control Panel settings, so
+     whatever was made, changed, moved or deleted is still there when the page is loaded
+     again, the Recycle Bin and where each thing in it came from included. A compact disc
+     cannot be written to, so D: always comes from the drive folder. The copy is written
+     whenever it has changed, looked at every two seconds and when the page is left. A
+     browser that refuses the space keeps the last copy it took, and the machine runs on
+     without it.
+     The drive folder can change between visits too. Each kept copy notes what was in it
+     then, so on the next start anything new in it is added, and a file changed there
+     replaces the kept one; a file the owner deleted stays deleted. */
+  var KEEP = 'c2k.disk';
+  var keptApps = null, keptRemoved = [], appsSeen = null, registry_ = null, lastKept = null;
+
+  /* a short fingerprint of a file as the drive folder gives it */
+  function sig(n) {
+    var t = JSON.stringify([n.name, n.size, n.text, n.src, n.wave, n.rich, !!n.children]), h = 0;
+    for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
+    return h;
+  }
+  var DISK_SIGS = {};
+  Object.keys(disk).forEach(function (k) {
+    (function note(list, at) {
+      (list || []).forEach(function (n) {
+        var p = at + '\\' + n.name;
+        DISK_SIGS[p.toLowerCase()] = sig(n);
+        if (n.children) note(n.children, p);
+      });
+    })(disk[k], k.toUpperCase());
+  });
+
+  /* a node as plain data: no functions and no page elements */
+  function plain(node) {
+    var o = {};
+    Object.keys(node).forEach(function (k) {
+      var v = node[k];
+      if (k === 'children') { o.children = v.map(plain); return; }
+      if (v == null || typeof v === 'function') return;
+      if (typeof v === 'object') {
+        if (typeof Node !== 'undefined' && v instanceof Node) return;
+        try { o[k] = JSON.parse(JSON.stringify(v)); } catch (e) { }
+        return;
+      }
+      o[k] = v;
+    });
+    return o;
+  }
+  function snapshot() {
+    var drives = {};
+    Object.keys(root).forEach(function (k) { if (driveKind(k) !== 'cd') drives[k] = plain(root[k]); });
+    var removed = registry_ ? Object.keys(registry_).filter(function (id) { return registry_[id].removed; }) : [];
+    return JSON.stringify({ v: 1, drives: drives, disk: DISK_SIGS, apps: appsSeen, removed: removed });
+  }
+  /* writes the disks away if they have changed; false if the browser would not take them */
+  function keep() {
+    if (!appsSeen) return false;          /* not before the programs are on the disk */
+    var s;
+    try { s = snapshot(); } catch (e) { return false; }
+    if (s === lastKept) return true;
+    try { localStorage.setItem(KEEP, s); lastKept = s; return true; }
+    catch (e) { return false; }
+  }
+
+  /* a node that looks like one the disk could hold */
+  function sane(n) {
+    if (!n || typeof n.name !== 'string' || !n.name) return false;
+    if (n.type === 'file') return true;
+    return n.type === 'folder' && Array.isArray(n.children) && n.children.every(sane);
+  }
+  function restoreKept() {
+    var s = null;
+    try { s = JSON.parse(localStorage.getItem(KEEP) || 'null'); } catch (e) { s = null; }
+    if (!s || s.v !== 1 || !s.drives || typeof s.drives !== 'object') return;
+    var fresh = {};
+    Object.keys(root).forEach(function (k) { fresh[k] = root[k]; });
+    try {
+      Object.keys(s.drives).forEach(function (k) {
+        var d = s.drives[k];
+        if (!root[k] || driveKind(k) === 'cd' || !sane(d) || d.type !== 'folder') return;
+        root[k] = d;
+      });
+      /* what the drive folder has gained or changed since the copy was taken */
+      var had = s.disk && typeof s.disk === 'object' ? s.disk : {};
+      Object.keys(disk).forEach(function (k) {
+        var key = k.toUpperCase();
+        if (!root[key] || root[key] === fresh[key]) return;
+        (function merge(list, from, at) {
+          (list || []).forEach(function (r, i) {
+            var c = from && from.children[i], p = at + '\\' + r.name, was = had[p.toLowerCase()];
+            if (!c) return;
+            if (was === undefined) {
+              var dest = ensureFolder(at);
+              if (dest && indexIn(dest, c.name) < 0) dest.children.push(c);
+              return;
+            }
+            if (r.children) { merge(r.children, c, p); return; }
+            if (was === DISK_SIGS[p.toLowerCase()]) return;
+            var dir = resolve(at), j = dir && dir.type === 'folder' ? indexIn(dir, r.name) : -1;
+            if (j >= 0 && dir.children[j].type === 'file') dir.children[j] = c;
+          });
+        })(disk[k], fresh[key], key);
+      });
+      SHELL_FOLDERS.forEach(ensureFolder);
+      keptApps = Array.isArray(s.apps) ? s.apps : null;
+      keptRemoved = Array.isArray(s.removed) ? s.removed : [];
+    } catch (e) {
+      /* a copy that cannot be read is no copy: the machine starts from the drive folder */
+      Object.keys(fresh).forEach(function (k) { root[k] = fresh[k]; });
+      keptApps = null; keptRemoved = [];
+    }
+  }
+  restoreKept();
+  setInterval(keep, 2000);
+  window.addEventListener('pagehide', keep);
+  document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') keep(); });
 
   return {
     root: root, resolve: resolve, drives: drives,
@@ -986,6 +1126,6 @@ var FS = (function () {
     get lastError() { return lastError; },
     set onRefuse(fn) { onRefuse = fn; },
     DESKTOP: DESKTOP, STARTMENU: STARTMENU, QUICKLAUNCH: QUICKLAUNCH,
-    syncApps: syncApps
+    syncApps: syncApps, keep: keep
   };
 })();

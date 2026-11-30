@@ -78,11 +78,20 @@ var RUNDEAN = (function () {
      one Chron year passes in 1900 real days. The Rundean months run the same lengths as
      the Gregorian ones, so a Date counted in CUT (Chron's UTC) gives the Rundean day and
      month directly. Date/Time Properties moves the machine's clock by an offset in Chron
-     time, as setting the clock on a real machine moves it off the true time. */
+     time, as setting the clock on a real machine moves it off the true time. The offset
+     is remembered with the Control Panel settings (localStorage c2k.cpl.clock), so a time
+     that was set keeps running on from there after the machine restarts. */
   var SWITCH_REAL = 1794746640000;
   var SWITCH_CHRON = 1025570280873;
   var RATE = 365 / 1900;
   var offset = 0;
+  try {
+    var kept = JSON.parse(localStorage.getItem('c2k.cpl.clock') || 'null');
+    if (kept && typeof kept.offset === 'number' && isFinite(kept.offset)) offset = kept.offset;
+  } catch (e) { }
+  function keepOffset() {
+    try { localStorage.setItem('c2k.cpl.clock', JSON.stringify({ offset: offset })); } catch (e) { }
+  }
 
   function chronMs() { return SWITCH_CHRON + (Date.now() - SWITCH_REAL) * RATE + offset; }
 
@@ -139,6 +148,7 @@ var RUNDEAN = (function () {
                         h == null ? c.getUTCHours() : h, m == null ? c.getUTCMinutes() : m,
                         s == null ? c.getUTCSeconds() : s, c.getUTCMilliseconds());
     offset += want - c.getTime();
+    keepOffset();
   }
   function setTime(h, m, s) {
     var c = new Date(localMs());

@@ -1537,6 +1537,16 @@ var SHELL = (function () {
 
   /* ---------- the desktop background and the screen saver ---------- */
 
+  /* Display Properties and Folder Options are remembered the way the other Control Panel
+     settings are, as JSON in localStorage under c2k.cpl.<name>, and put back when the
+     machine starts. A browser that refuses storage keeps them for the session. */
+  function kept(key) {
+    try { return JSON.parse(localStorage.getItem('c2k.cpl.' + key) || 'null'); } catch (e) { return null; }
+  }
+  function keepSetting(key, v) {
+    try { localStorage.setItem('c2k.cpl.' + key, JSON.stringify(v)); } catch (e) { }
+  }
+
   /* The wallpaper is a picture file and how it is laid out: centred, tiled or stretched.
      The machine starts with the owner's beach photo centred, which is the picture the
      desktop artwork shows. None leaves the plain desktop colour. */
@@ -1550,10 +1560,27 @@ var SHELL = (function () {
     d.style.backgroundPosition = w.mode === 'tile' ? '0 0' : 'center';
     d.style.backgroundSize = w.mode === 'stretch' ? '100% 100%' : 'auto';
   }
+  /* The picture is kept as its file's path. A picture Paint drew lives in its file, so
+     it is read from there again rather than stored twice. */
+  var keptWall = kept('wallpaper');
+  if (keptWall && keptWall.none) setWallpaper(null);
+  else if (keptWall && (keptWall.src || keptWall.path)) {
+    var wallNode = keptWall.path ? FS.resolve(keptWall.path) : null;
+    var wallSrc = keptWall.src || (wallNode && !wallNode.empty ? wallNode.src : null);
+    setWallpaper(wallSrc ? { path: keptWall.path || null, src: wallSrc, mode: keptWall.mode || 'center' } : null);
+  }
+  function keepWall() {
+    if (!wall || !wall.src) { keepSetting('wallpaper', { none: true }); return; }
+    keepSetting('wallpaper', { path: wall.path || null, mode: wall.mode,
+                               src: wall.src.indexOf('data:') === 0 ? null : wall.src });
+  }
 
   /* The screen saver comes on after the wait with no key pressed or mouse moved, and any
      key or movement takes it off again. Blank is the only one installed. */
   var saver = { kind: 'none', wait: 15 }, idleTimer = null, saverEl = null;
+  var keptSaver = kept('saver');
+  if (keptSaver && typeof keptSaver.kind === 'string') saver.kind = keptSaver.kind;
+  if (keptSaver && keptSaver.wait > 0) saver.wait = keptSaver.wait;
   function saverOn() {
     if (saverEl) return;
     saverEl = document.createElement('div');
@@ -1695,7 +1722,9 @@ var SHELL = (function () {
       function apply() {
         more.apply();
         setWallpaper(pick ? { path: pick.path, src: pick.src, mode: pick.mode } : null);
+        keepWall();
         saver.kind = sv.kind; saver.wait = sv.wait;
+        keepSetting('saver', { kind: saver.kind, wait: saver.wait });
         idle();
       }
       d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),
@@ -1713,6 +1742,15 @@ var SHELL = (function () {
                           fullTitle: false, hidden: false, hideExt: false, hideProtected: true, tips: true, view: null };
   var fopts = {};
   Object.keys(FOLDER_DEFAULTS).forEach(function (k) { fopts[k] = FOLDER_DEFAULTS[k]; });
+  /* kept as c2k.cpl.folder, with the General tab's Active Desktop choice beside them */
+  var keptFolder = kept('folder');
+  if (keptFolder) Object.keys(FOLDER_DEFAULTS).forEach(function (k) { if (k in keptFolder) fopts[k] = keptFolder[k]; });
+  function keepFolder() {
+    var o = {};
+    Object.keys(fopts).forEach(function (k) { o[k] = fopts[k]; });
+    o.deskWeb = SHELL.deskWeb ? !!SHELL.deskWeb() : !!(keptFolder && keptFolder.deskWeb);
+    keepSetting('folder', o);
+  }
 
   /* the name a file is shown under: without its extension when known ones are hidden */
   function shownName(node) {
@@ -1722,10 +1760,16 @@ var SHELL = (function () {
   }
 
   /* single-click opening shows on the screen as underlined names, always or on pointing */
-  function applyFolderLook() {
+  function folderLook() {
     var scr = document.getElementById('screen');
     scr.classList.toggle('fo-single', fopts.singleClick);
     scr.classList.toggle('fo-ul-always', fopts.singleClick && fopts.underline === 'always');
+  }
+  folderLook();
+  /* every change to the options comes through here, so this is where they are kept */
+  function applyFolderLook() {
+    folderLook();
+    keepFolder();
     EXPLORERS.refreshAll();
   }
 
@@ -1891,8 +1935,8 @@ var SHELL = (function () {
   return {
     displayProperties: displayProperties, controlPanel: controlPanel,
     folderOptions: folderOptions, folderOpts: fopts, shownName: shownName, applyFolderLook: applyFolderLook,
-    deskWeb: null, setDeskWeb: null,
-    setWallpaper: setWallpaper, wallpaper: function () { return wall; }, saverOn: saverOn,
+    deskWeb: null, setDeskWeb: null, keptDeskWeb: !!(keptFolder && keptFolder.deskWeb), keepFolder: keepFolder,
+    setWallpaper: setWallpaper, wallpaper: function () { return wall; }, saver: saver, saverOn: saverOn,
     itemMenu: itemMenu, sendToItems: sendToItems, properties: properties,
     notReady: notReady, explore: explore, search: function (p) { return search(p); },
     format: format, copyDisk: copyDisk, chooseProgram: chooseProgram, findTarget: findTarget,

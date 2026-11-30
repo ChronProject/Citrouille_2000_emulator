@@ -603,7 +603,7 @@
         /* Active Desktop: there are no Web items on this desktop, so the switches for them
            change nothing that can be seen, the same as on a real desktop with none */
         { label: 'Active Des&ktop', items: [
-          { label: '&Show Web Content', checked: deskWeb, action: function () { deskWeb = !deskWeb; } },
+          { label: '&Show Web Content', checked: deskWeb, action: function () { deskWeb = !deskWeb; SHELL.keepFolder(); } },
           { label: 'Show Desktop &Icons', checked: deskIconsOn, action: function () {
             deskIconsOn = !deskIconsOn;
             document.getElementById('icons').style.display = deskIconsOn ? '' : 'none';
@@ -662,7 +662,7 @@
 
   /* The Active Desktop switches and Auto Arrange. Turning Auto Arrange on keeps the icons
      in name order down the left, the way the real one does. */
-  var deskWeb = false, deskIconsOn = true, deskLocked = false, deskAuto = false;
+  var deskWeb = SHELL.keptDeskWeb, deskIconsOn = true, deskLocked = false, deskAuto = false;
 
   /* The scale the page is drawn at is the emulator's own setting, not the machine's, so
      it lives outside the screen: right-click the space around it. */
@@ -973,6 +973,7 @@
       ]);
     });
 
+    document.getElementById('clock').style.display = TASKBAR.clock ? '' : 'none';
     tickClock();
     setInterval(tickClock, 1000);
   }
@@ -995,7 +996,9 @@
     ];
   }
 
-  /* Taskbar and Start Menu Properties, with the clock switch the real one has */
+  /* Taskbar and Start Menu Properties, with the clock switch the real one has. The switch
+     is remembered with the Control Panel settings (c2k.cpl.taskbar). */
+  var TASKBAR = CPANEL.settings('taskbar', { clock: true });
   function taskbarProperties() {
     var ui = SHELL._ui;
     var clock = document.getElementById('clock');
@@ -1010,7 +1013,11 @@
           d.appendChild(l);
         });
         var sp = document.createElement('div'); sp.className = 'sh-grow'; d.appendChild(sp);
-        function apply() { clock.style.display = show.checked ? '' : 'none'; }
+        function apply() {
+          clock.style.display = show.checked ? '' : 'none';
+          TASKBAR.clock = show.checked;
+          CPANEL.store('taskbar');
+        }
         d.appendChild(ui.btnRow(ui.button('OK', function () { apply(); WM.close(win); }),
                                 ui.button('Cancel', function () { WM.close(win); }),
                                 ui.button('Apply', apply)));
