@@ -817,6 +817,10 @@ input.w2k:focus{outline:0}
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
 .sh-combo span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap}
+/* the text box of a drop-down that can be typed into, borderless inside the same frame */
+.sh-combo .sh-edit{flex:1 1 auto;min-width:0;height:15px;padding:0;margin:0;border:0;outline:0;
+  background:transparent;font:inherit;color:#000}
+.sh-edit::selection{background:var(--sel);color:#fff}
 .sh-combo .sh-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;
   background:var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat 4px 5px;
   box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),

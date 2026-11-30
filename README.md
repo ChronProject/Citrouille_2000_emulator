@@ -65,6 +65,17 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time. Ctrl+B, Ctrl+I and Ctrl+U
   set the style, Ctrl+L, Ctrl+E and Ctrl+R align the paragraph, and Tab types a tab.
+  Tahoma and Citrouille Mono
+  come in the sizes WordPad offers a TrueType font (8, 9, 10, 11, 12, 14, 16, 18, 20, 22,
+  24, 26, 28, 36, 48 and 72 points, at 96 dots to the inch, so 8 pt is 11 px), each one a
+  pixel font of its own in regular and bold. The size box and the Font dialog's Size list
+  set it, and a document keeps its sizes when saved. As in WordPad, the font and size
+  boxes and the Font dialog's fields can be typed into: any size from 1 to 1638 points
+  (decimals allowed), with WordPad's own messages for anything else, and any font name,
+  which the machine draws in Tahoma when it has no such font. Every size up to 36 pt has
+  its own pixel font; a larger size that is not in the list is drawn from the installed
+  outline and cut to whole pixels by an SVG filter. Tahoma has no cunaric, so cunaric is
+  the browser's slant of the upright pixel font.
 - **Control Panel**: Start > Settings, or My Computer. Date/Time, Display (wallpaper and a
   Blank screen saver), Folder Options, Fonts, and Sounds and Multimedia. Its applets can be opened and
   given shortcuts, but not deleted, renamed or added to.
@@ -147,11 +158,14 @@ powershell -File "tools\build-fonts.ps1"
 ```
 
 That regenerates `assets/fonts/*.ttf` and `css/fonts.css`, which embeds them as data URIs.
-They have to be embedded: browsers refuse to fetch fonts over `file://`.
+They have to be embedded: browsers refuse to fetch fonts over `file://`. It also rebuilds
+Taperlettre's font sizes; see **Assets**.
 
 Things worth knowing if you touch this:
 
-- Use `font-size:11px` only. Any other size puts the outlines off the pixel grid.
+- Use `font-size:11px` only. Any other size puts the outlines off the pixel grid. The
+  sized families in `css/font-sizes.css` are the exception: each is used at the pixel size
+  its name ends in.
 - Keep every `line-height` **even**. The font's content box is 12px, so an odd line-height
   gives a half-pixel of leading and the baseline lands off-grid.
 - Advances come from `GetCharABCWidths`, not `MeasureText`, which pads every string.
@@ -207,6 +221,8 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/glyphs/*.png` | Citrouille Paint's tool buttons and the glyphs on Taperlettre's toolbar and format bar, drawn pixel by pixel by `tools/build-glyphs.ps1` |
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared |
+| `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
+| `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise

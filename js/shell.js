@@ -350,6 +350,16 @@ var SHELL = (function () {
     draw();
     l.redraw = function (newRows, keep) { rows = newRows; if (!keep) picked = -1; draw(); };
     l.picked = function () { return picked; };
+    /* picks a row from outside, without onPick, and scrolls it into view; -1 picks none */
+    l.pick = function (i) {
+      picked = i;
+      draw();
+      var r = l.children[i];
+      if (!r) return;
+      var top = r.offsetTop - l.firstChild.offsetTop;
+      if (top < l.scrollTop) l.scrollTop = top;
+      else if (top + r.offsetHeight > l.scrollTop + l.clientHeight) l.scrollTop = top + r.offsetHeight - l.clientHeight;
+    };
     return l;
   }
 
@@ -420,6 +430,65 @@ var SHELL = (function () {
     c.value = function () { return current; };
     c.set = function (v) { current = v; show(); };
     c.setOptions = function (o, v) { options = o; current = v; show(); };
+    return c;
+  }
+
+  /* A drop-down whose field can be typed into, like the font and size boxes on a format
+     bar. It is combo() with its field swapped for a text box, so the list behaves exactly
+     as combo()'s does. A choice from the list goes to onCommit(value, true) at once. What
+     is typed goes to onCommit(text, false) when Enter is pressed or the box loses focus,
+     and only if it was changed. Escape drops what was typed. Up or Down opens the list.
+     set() shows any value, one in the list or not. opts.max limits how many characters
+     fit, opts.onDone runs after Enter and opts.onCancel after Escape, which is where the
+     program hands the keyboard back to its document. */
+  function editCombo(options, value, onCommit, opts) {
+    opts = opts || {};
+    var edited = false;
+    var field = document.createElement('input');
+    var c = combo(options, value, function (v) {
+      field.value = labelOf(v);
+      edited = false;
+      onCommit(v, true);
+    });
+    var open = c.onmousedown;
+    function labelOf(v) {
+      var o = options.filter(function (x) { return x.value === v; })[0];
+      return o ? o.label : v == null ? '' : String(v);
+    }
+    function commit() {
+      if (!edited) return;
+      edited = false;
+      onCommit(field.value, false);
+    }
+    field.className = 'sh-edit';
+    field.spellcheck = false;
+    if (opts.max) field.maxLength = opts.max;
+    field.value = labelOf(value);
+    c.replaceChild(field, c.firstChild);
+    /* a press in the text box puts the caret there; anywhere else opens the list */
+    c.onmousedown = function (e) { if (e.target !== field) open.call(c, e); };
+    field.addEventListener('input', function () { edited = true; });
+    field.addEventListener('blur', commit);
+    field.addEventListener('keydown', function (e) {
+      e.stopPropagation();
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        commit();
+        if (opts.onDone) opts.onDone();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        edited = false;
+        if (opts.onCancel) opts.onCancel();
+      } else if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.altKey && !e.ctrlKey) {
+        e.preventDefault();
+        open.call(c, { preventDefault: function () {} });
+      }
+    });
+    var setBase = c.set, setOptionsBase = c.setOptions;
+    c.set = function (v) { setBase(v); field.value = labelOf(v); edited = false; };
+    c.setOptions = function (o, v) { options = o; setOptionsBase(o, v); field.value = labelOf(v); edited = false; };
+    c.value = function () { return field.value; };
+    c.field = field;
     return c;
   }
 
@@ -1798,6 +1867,7 @@ var SHELL = (function () {
     runDialog: null, paintTray: null, setTrayVolume: null, trayVolumeShown: null, tickClock: null,
     /* the pieces the other windows below are built from */
     _ui: { box: box, button: button, field: field, row: row, text: text, btnRow: btnRow,
-           listBox: listBox, colHead: colHead, combo: combo, slider: slider, tabs: tabs, esc: esc }
+           listBox: listBox, colHead: colHead, combo: combo, editCombo: editCombo, slider: slider,
+           tabs: tabs, esc: esc }
   };
 })();
