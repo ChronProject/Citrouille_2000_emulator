@@ -72,12 +72,51 @@ var RUNDEAN = (function () {
 
   function weekdayName(year, month, day) { return WEEKDAYS[weekday(year, month, day) - 1].name; }
 
-  /* The date the machine is set to. The time of day still runs off the real clock;
-     only the date is fixed. */
-  var TODAY = { year: 2002, month: 7, day: 2 };
+  /* Chron's own clock, the one the wiki (MediaWiki:AutoDate.js and the RundeanCalendar
+     gadget) and the ChronProject calendar page keep: at the switch, 15 Nov 2026 12:44:00
+     UTC in the real world, it read 2 Mithalbruni 2002 00:38:00.873 CUT, and since then
+     one Chron year passes in 1900 real days. The Rundean months run the same lengths as
+     the Gregorian ones, so a Date counted in CUT (Chron's UTC) gives the Rundean day and
+     month directly. Date/Time Properties moves the machine's clock by an offset in Chron
+     time, as setting the clock on a real machine moves it off the true time. */
+  var SWITCH_REAL = 1794746640000;
+  var SWITCH_CHRON = 1025570280873;
+  var RATE = 365 / 1900;
+  var offset = 0;
+
+  function chronMs() { return SWITCH_CHRON + (Date.now() - SWITCH_REAL) * RATE + offset; }
+
+  /* The machine's time now, as a Date whose ordinary getters (getHours and the rest) read
+     out CUT, which is what every caller here shows. */
+  function now() {
+    var c = new Date(chronMs());
+    return new Date(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(),
+                    c.getUTCHours(), c.getUTCMinutes(), c.getUTCSeconds(), c.getUTCMilliseconds());
+  }
+
+  /* Today's date on the machine, read live, so it turns over when Chron's day does */
+  var TODAY = {
+    get year() { return new Date(chronMs()).getUTCFullYear(); },
+    get month() { return new Date(chronMs()).getUTCMonth() + 1; },
+    get day() { return new Date(chronMs()).getUTCDate(); }
+  };
 
   function isToday(year, month, day) {
-    return year === TODAY.year && month === TODAY.month && day === TODAY.day;
+    var c = new Date(chronMs());
+    return year === c.getUTCFullYear() && month === c.getUTCMonth() + 1 && day === c.getUTCDate();
+  }
+
+  /* Setting the date or the time moves the offset, and the clock runs on from there */
+  function setDateTime(year, month, day, h, m, s) {
+    var c = new Date(chronMs());
+    var want = Date.UTC(year, month - 1, day,
+                        h == null ? c.getUTCHours() : h, m == null ? c.getUTCMinutes() : m,
+                        s == null ? c.getUTCSeconds() : s, c.getUTCMilliseconds());
+    offset += want - c.getTime();
+  }
+  function setTime(h, m, s) {
+    var c = new Date(chronMs());
+    setDateTime(c.getUTCFullYear(), c.getUTCMonth() + 1, c.getUTCDate(), h, m, s);
   }
 
   function format(year, month, day) {
@@ -86,16 +125,6 @@ var RUNDEAN = (function () {
 
   function formatLong(year, month, day) {
     return weekdayName(year, month, day) + ', ' + format(year, month, day);
-  }
-
-  /* The time of day: the real clock, moved by however far Date/Time Properties has set
-     the machine's clock forward or back. */
-  var offset = 0;
-  function now() { return new Date(Date.now() + offset); }
-  function setTime(h, m, s) {
-    var real = new Date(), want = new Date(real.getTime());
-    want.setHours(h, m, s, 0);
-    offset = want.getTime() - real.getTime();
   }
 
   /* Morning is PM and afternoon is MM, the reverse of the pair this machine's clock
@@ -111,6 +140,7 @@ var RUNDEAN = (function () {
     MONTHS: MONTHS, WEEKDAYS: WEEKDAYS, TODAY: TODAY,
     isLeap: isLeap, monthDays: monthDays, monthName: monthName,
     weekday: weekday, weekdayName: weekdayName, isToday: isToday,
-    format: format, formatLong: formatLong, clock: clock, now: now, setTime: setTime
+    format: format, formatLong: formatLong, clock: clock, now: now, setTime: setTime,
+    setDateTime: setDateTime
   };
 })();

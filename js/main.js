@@ -1151,7 +1151,7 @@
   /* ---------- clock calendar ---------- */
 
   /* The tray clock opens a Rundean month, the way the Windows clock opens its own.
-     The machine's date is fixed at RUNDEAN.TODAY; only the time of day runs live. */
+     RUNDEAN.TODAY is read live from Chron's clock, so it moves on with the wiki's date. */
   var calShown = { year: RUNDEAN.TODAY.year, month: RUNDEAN.TODAY.month };
   var calSel = { year: RUNDEAN.TODAY.year, month: RUNDEAN.TODAY.month, day: RUNDEAN.TODAY.day };
 

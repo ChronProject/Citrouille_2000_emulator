@@ -1504,9 +1504,10 @@ var SHELL = (function () {
         grid();
       } }]);
       function apply() {
-        RUNDEAN.TODAY.year = y; RUNDEAN.TODAY.month = m; RUNDEAN.TODAY.day = day;
+        /* the date and the time move the machine's clock together; a time that cannot
+           be read leaves the time of day as it is */
         var p = parseClock(timeF.value);
-        if (p) RUNDEAN.setTime(p.h, p.m, p.s);
+        RUNDEAN.setDateTime(y, m, day, p ? p.h : null, p ? p.m : null, p ? p.s : null);
         if (SHELL.tickClock) SHELL.tickClock();
       }
       d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }),
