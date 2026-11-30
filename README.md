@@ -63,7 +63,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Citrouille Paint**: pencil, brush, airbrush, eraser, fill, pick colour, magnifier,
   line, rectangle and ellipse, all drawn without smoothing; flip, rotate, invert and
   resize; saves `.bmp` files and sets the wallpaper. The menus' shortcut keys work
-  wherever the window's focus is, Ctrl+L included for the Color Box.
+  wherever the window's focus is, Ctrl+L included for the Colour Box.
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time. Ctrl+B, Ctrl+I and Ctrl+U
   set the style, Ctrl+L, Ctrl+E and Ctrl+R align the paragraph, and Tab types a tab.
@@ -260,7 +260,7 @@ Three traps, all of which produced soft or bumpy edges before they were fixed:
 - Scale with `zoom`, not `transform`. A transform makes the browser either draw every box
   and letter again at the new size, each smoothed on its own, or (on a `will-change`
   layer) stretch the layer's texture with smoothing, on the GPU and in software alike.
-  `zoom` re-lays-out at the target size so everything rasterizes natively.
+  `zoom` re-lays-out at the target size so everything rasterises natively.
 - What has to land on whole pixels is **device** pixels, not CSS pixels. On a display
   running at 125% or 150%, `devicePixelRatio` is not 1, so an integer CSS scale is still a
   fractional device scale. `fit()` picks the integer device scale first and works back to

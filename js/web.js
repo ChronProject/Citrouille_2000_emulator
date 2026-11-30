@@ -114,7 +114,7 @@ var WEB = (function () {
       html: PAGE_CSS +
         '<div class="masthead">KBC News</div>' +
         '<p><a href="kbc.org/news/1we2v54er">Pakrad Marutyan denies genocide accusations, ' +
-        'says occupation of Sheria is self-defense</a></p>' +
+        'says occupation of Sheria is self-defence</a></p>' +
         '<p><a href="concordofnations.org/resolutions/3829">World Congress votes on Resolution 3829</a></p>'
     },
 
@@ -123,7 +123,7 @@ var WEB = (function () {
       keywords: 'marutyan genocide sheria kbc denial',
       html: PAGE_CSS +
         '<div class="masthead">KBC News</div>' +
-        '<h1>Pakrad Marutyan denies genocide accusations, says occupation of Sheria is self-defense</h1>' +
+        '<h1>Pakrad Marutyan denies genocide accusations, says occupation of Sheria is self-defence</h1>' +
         '<div class="byline">Placeholder dateline</div>' +
         '<p>Placeholder body copy. The headline is taken from the Citrouille artwork; ' +
         'the article text has not been written.</p>'

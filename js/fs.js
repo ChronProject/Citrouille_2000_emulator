@@ -57,7 +57,7 @@ var FS = (function () {
      breaking because one was deleted. */
   var SHELL_FOLDERS = [
     'C:\\Citrouille', 'C:\\Citrouille\\Desktop', 'C:\\Citrouille\\Start Menu',
-    'C:\\Citrouille\\Start Menu\\Programs', 'C:\\Citrouille\\Start Menu\\Favorites',
+    'C:\\Citrouille\\Start Menu\\Programs', 'C:\\Citrouille\\Start Menu\\Favourites',
     'C:\\Citrouille\\Quick Launch', 'C:\\Program Files', 'C:\\Recycled'
   ];
 

@@ -873,7 +873,7 @@ var SHELL = (function () {
     var pictures = FS.search('C:', '', '').filter(function (r) {
       return r.node.type === 'file' && r.node.src && PICTURES.indexOf(FS.extOf(r.node.name)) >= 0;
     });
-    box('custfolder:' + path, 'Customize This Folder', ICON + 'folder16.png', 380, 300, function (d, win) {
+    box('custfolder:' + path, 'Customise This Folder', ICON + 'folder16.png', 380, 300, function (d, win) {
       function nav(back, nextLabel, next) {
         var sp = document.createElement('div'); sp.className = 'sh-grow'; d.appendChild(sp);
         d.appendChild(btnRow(button('< Back', back), button(nextLabel, next),
@@ -883,7 +883,7 @@ var SHELL = (function () {
       function draw() {
         d.innerHTML = '';
         if (step === 0) {
-          d.appendChild(text('Welcome to the Customize This Folder Wizard', 'sh-title'));
+          d.appendChild(text('Welcome to the Customise This Folder Wizard', 'sh-title'));
           d.appendChild(text('This wizard helps you change how the folder "' + node.name + '" looks ' +
                              'when you open it.'));
           d.appendChild(text('To continue, click Next.'));
@@ -923,7 +923,7 @@ var SHELL = (function () {
           d.appendChild(ta);
           nav(function () { step = wantBg ? 2 : 1; draw(); }, 'Next >', function () { step = 4; draw(); });
         } else {
-          d.appendChild(text('You have successfully completed the Customize This Folder Wizard.'));
+          d.appendChild(text('You have successfully completed the Customise This Folder Wizard.'));
           d.appendChild(text('To close this wizard, click Finish.'));
           nav(function () { step = wantComment ? 3 : wantBg ? 2 : 1; draw(); }, 'Finish', function () {
             if (wantBg) { if (bg) node.bg = bg; else delete node.bg; }
@@ -1656,7 +1656,7 @@ var SHELL = (function () {
               mode.style.visibility = '';
             } });
         });
-        var mode = combo([{ value: 'center', label: 'Center' }, { value: 'tile', label: 'Tile' }, { value: 'stretch', label: 'Stretch' }],
+        var mode = combo([{ value: 'center', label: 'Centre' }, { value: 'tile', label: 'Tile' }, { value: 'stretch', label: 'Stretch' }],
                          pick ? pick.mode : 'center', function (v) { if (pick) { pick.mode = v; previewWall(scr, pick); } });
         mode.style.width = '90px';
         if (!pick) mode.style.visibility = 'hidden';

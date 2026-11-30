@@ -404,7 +404,7 @@ var REGIONAL = (function () {
   }
 
   APPS.registry['cpl-regional'] = { label: 'Regional Options', icon: ICON + 'regional32.png', icon16: ICON + 'regional16.png', cpl: true,
-    comment: 'Customizes settings for the display of languages, numbers, times, and dates.', run: regionalOptions };
+    comment: 'Customises settings for the display of languages, numbers, times, and dates.', run: regionalOptions };
 
   return {
     LOCALES: LOC, current: current, shortDate: function () { return shortDate(); }, longDate: longDate, applyLocale: applyLocale,

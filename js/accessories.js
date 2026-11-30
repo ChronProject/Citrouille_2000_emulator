@@ -617,7 +617,7 @@ var ACCESSORIES = (function () {
       if (key === 'echo.') { out(''); return; }
       if (CMDS.hasOwnProperty(key)) { CMDS[key](args(raw), raw); return; }
       if (!launch(name)) {
-        out('\'' + name + '\' is not recognized as an internal or external command,');
+        out('\'' + name + '\' is not recognised as an internal or external command,');
         out('operable program or batch file.');
       }
     }
@@ -725,8 +725,8 @@ var ACCESSORIES = (function () {
     '#FFFF80', '#00FF80', '#80FFFF', '#8080FF', '#FF0080', '#FF8040'
   ];
   var TOOLS = [
-    ['eraser', 'Eraser/Color Eraser'], ['fill', 'Fill With Color'],
-    ['pick', 'Pick Color'], ['zoom', 'Magnifier'],
+    ['eraser', 'Eraser/Colour Eraser'], ['fill', 'Fill With Colour'],
+    ['pick', 'Pick Colour'], ['zoom', 'Magnifier'],
     ['pencil', 'Pencil'], ['brush', 'Brush'],
     ['airbrush', 'Airbrush'], ['line', 'Line'],
     ['rect', 'Rectangle'], ['ellipse', 'Ellipse']
@@ -1239,8 +1239,8 @@ var ACCESSORIES = (function () {
       var basic = [];
       [0, 128, 192, 255].forEach(function (r) { [0, 128, 255].forEach(function (g) { [0, 128, 255].forEach(function (b) {
         basic.push(hex(r, g, b)); }); }); });
-      u.box('ptcol:' + id, 'Edit Colors', I + 'paint16.png', 250, 190, function (d, w) {
-        d.appendChild(u.text('Basic colors:'));
+      u.box('ptcol:' + id, 'Edit Colours', I + 'paint16.png', 250, 190, function (d, w) {
+        d.appendChild(u.text('Basic colours:'));
         var grid = el('div', 'pt-basic', d);
         basic.forEach(function (c) {
           var sw = el('div', 'pt-sw', grid);
@@ -1262,7 +1262,7 @@ var ACCESSORIES = (function () {
           { label: '&Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
           '-',
           { label: 'Set As &Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
-          { label: 'Set As Wa&llpaper (Centered)', action: function () { wallpaper('center'); } },
+          { label: 'Set As Wa&llpaper (Centred)', action: function () { wallpaper('center'); } },
           '-',
           { label: 'E&xit && Return to ' + String(embed.doc).replace(/&/g, '&&'), action: function () { WM.close(win); } }
         ] : [
@@ -1274,7 +1274,7 @@ var ACCESSORIES = (function () {
           { label: '&Print...', key: 'Ctrl+P', action: function () { APPS.noPrinter('Citrouille Paint'); } },
           '-',
           { label: 'Set As &Wallpaper (Tiled)', action: function () { wallpaper('tile'); } },
-          { label: 'Set As Wa&llpaper (Centered)', action: function () { wallpaper('center'); } },
+          { label: 'Set As Wa&llpaper (Centred)', action: function () { wallpaper('center'); } },
           '-',
           { label: 'E&xit', key: 'Alt+F4', action: function () { WM.close(win); } }
         ]; } },
@@ -1284,7 +1284,7 @@ var ACCESSORIES = (function () {
         ]; } },
         { label: '&View', items: function () { return [
           { label: '&Tool Box', key: 'Ctrl+T', checked: barShown('pt-notools'), action: function () { bar('pt-notools'); } },
-          { label: '&Color Box', key: 'Ctrl+L', checked: barShown('pt-nocolors'), action: function () { bar('pt-nocolors'); } },
+          { label: '&Colour Box', key: 'Ctrl+L', checked: barShown('pt-nocolors'), action: function () { bar('pt-nocolors'); } },
           { label: '&Status Bar', checked: barShown('pt-nostatus'), action: function () { bar('pt-nostatus'); } },
           '-',
           { label: '&Zoom', items: [
@@ -1298,11 +1298,11 @@ var ACCESSORIES = (function () {
         ]; } },
         { label: '&Image', items: [
           { label: '&Flip/Rotate...', key: 'Ctrl+R', action: flipDialog },
-          { label: '&Invert Colors', key: 'Ctrl+I', action: invert },
+          { label: '&Invert Colours', key: 'Ctrl+I', action: invert },
           { label: '&Attributes...', key: 'Ctrl+E', action: attributes },
           { label: '&Clear Image', key: 'Ctrl+Shft+N', action: clearImage }
         ] },
-        { label: '&Colors', items: [{ label: '&Edit Colors...', action: editColors }] },
+        { label: '&Colours', items: [{ label: '&Edit Colours...', action: editColors }] },
         { label: '&Help', items: [
           { label: '&Help Topics', action: function () { APPS.helpTopics('paint'); } },
           '-',
@@ -2018,7 +2018,7 @@ var ACCESSORIES = (function () {
       var u = ui();
       u.box('tlpara:' + id, 'Paragraph', I + 'taper16.png', 260, 120, function (d, w) {
         var al = u.combo([{ value: 'justifyLeft', label: 'Left' }, { value: 'justifyRight', label: 'Right' },
-                          { value: 'justifyCenter', label: 'Center' }], 'justifyLeft');
+                          { value: 'justifyCenter', label: 'Centre' }], 'justifyLeft');
         al.style.width = '120px';
         d.appendChild(u.row(u.text('Alignment:'), al));
         d.appendChild(u.btnRow(u.button('OK', function () { WM.close(w); cmd(al.value()); }),
@@ -2149,7 +2149,7 @@ var ACCESSORIES = (function () {
         btn(fb, GL + 'tp-underline.png', 'Underline', function () { cmd('underline'); syncBar(); }, 'underline');
         sep(fb);
         btn(fb, GL + 'tp-left.png', 'Align Left', function () { cmd('justifyLeft'); syncBar(); }, 'justifyLeft');
-        btn(fb, GL + 'tp-center.png', 'Center', function () { cmd('justifyCenter'); syncBar(); }, 'justifyCenter');
+        btn(fb, GL + 'tp-center.png', 'Centre', function () { cmd('justifyCenter'); syncBar(); }, 'justifyCenter');
         btn(fb, GL + 'tp-right.png', 'Align Right', function () { cmd('justifyRight'); syncBar(); }, 'justifyRight');
         btn(fb, GL + 'tp-bullets.png', 'Bullets', function () { cmd('insertUnorderedList'); syncBar(); }, 'insertUnorderedList');
 

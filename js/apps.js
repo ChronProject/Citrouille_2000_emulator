@@ -173,7 +173,7 @@ var APPS = (function () {
         { label: '&Tools', items: function () { return [
           { label: '&Map Network Drive...', disabled: true },
           { label: '&Disconnect Network Drive...', disabled: true },
-          { label: '&Synchronize...', disabled: true },
+          { label: '&Synchronise...', disabled: true },
           '-',
           { label: 'Folder &Options...', action: function () { SHELL.folderOptions({ view: function () { return state.view; } }); } }
         ]; } },
@@ -1210,7 +1210,7 @@ var APPS = (function () {
 
           Menu.show(p.x, p.y, arrange.concat([
             '-',
-            { label: 'Customi&ze This Folder...', action: function () {
+            { label: '&Customise This Folder...', action: function () {
               SHELL.customizeFolder(state.path, render); } },
             '-',
             { label: '&Paste',

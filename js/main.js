@@ -609,9 +609,9 @@
             document.getElementById('icons').style.display = deskIconsOn ? '' : 'none';
           } },
           { label: '&Lock Desktop Items', checked: deskLocked, action: function () { deskLocked = !deskLocked; } },
-          { label: 'S&ynchronize', action: function () { } },
+          { label: 'S&ynchronise', action: function () { } },
           '-',
-          { label: '&Customize My Desktop...', action: displayProperties },
+          { label: '&Customise My Desktop...', action: displayProperties },
           { label: '&New Desktop Item...', action: function () {
             APPS.dialog('New Active Desktop Item', 'The computer is not connected to the Internet.');
           } }
@@ -809,7 +809,7 @@
   /* Toolbars on the taskbar: Quick Launch, and the ones the taskbar's menu can add,
      Address, Links, Desktop, and any folder made into one with New Toolbar. Each folder
      toolbar shows its title and a button for each thing in its folder. */
-  var LINKS = FS.STARTMENU + '\\Favorites\\Links';
+  var LINKS = FS.STARTMENU + '\\Favourites\\Links';
   var bars = { quick: true, address: false, links: false, desktop: false, custom: [] };
 
   function buildBands() {
@@ -985,7 +985,7 @@
       { label: '&Cascade Windows', disabled: !open.length, action: cascadeWindows },
       { label: 'Tile Windows &Horizontally', disabled: !open.length, action: tileWindows },
       { label: 'Tile Windows &Vertically', disabled: !open.length, action: tileWindowsVertically },
-      { label: '&Minimize All Windows',
+      { label: '&Minimise All Windows',
         disabled: !open.length,
         action: function () { open.forEach(function (w) { WM.minimize(w); }); } },
       '-',
@@ -1387,8 +1387,8 @@
     var fixed = [
       { label: '&Programs',  icon: I + 'sm-programs.png',
         items: menuFromFolder(FS.STARTMENU + '\\Programs') },
-      { label: 'F&avorites', icon: I + 'sm-favorites.png',
-        items: menuFromFolder(FS.STARTMENU + '\\Favorites') },
+      { label: 'F&avourites', icon: I + 'sm-favorites.png',
+        items: menuFromFolder(FS.STARTMENU + '\\Favourites') },
       { label: '&Documents', icon: I + 'sm-documents.png', items: documentItems() },
       { label: '&Settings',  icon: I + 'sm-settings.png', items: [
         { label: '&Control Panel', icon: I + 'control16.png', action: function () { SHELL.controlPanel(); } },

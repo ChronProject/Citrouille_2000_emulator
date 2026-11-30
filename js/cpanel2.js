@@ -255,7 +255,7 @@
     var LIST = [['Accessories and Utilities', 'Includes Citrouille accessories and utilities for your computer.', true],
                 ['Indexing Service', 'Enables indexing and fast searching of the contents of the files on your computer.'],
                 ['Management and Monitoring Tools', 'Includes tools for monitoring and improving network performance.'],
-                ['Networking Services', 'Contains a variety of specialized, network-related services and protocols.'],
+                ['Networking Services', 'Contains a variety of specialised, network-related services and protocols.'],
                 ['Other Network File and Print Services', 'Shares files and printers on this computer with others on the network.'],
                 ['Script Debugger', 'Debugs scripts that run on web pages.']];
     C.wizard({ id: 'compwiz', title: 'Tarte Components Wizard', icon: ICON + 'appwiz16.png', big: ICON + 'components32.png', state: want,
@@ -396,7 +396,7 @@
       menu: [{ label: '&Action', items: function () { return [{ label: '&Refresh', action: function () { draw(); } }, '-',
                                                                { label: '&Help', action: function () { HELP.open(); } }]; } },
              { label: '&View', items: function () { return [{ label: '&Choose Columns...', disabled: true }, '-',
-                                                             { label: 'C&ustomize...', disabled: true }]; } }],
+                                                             { label: 'C&ustomise...', disabled: true }]; } }],
       build: function (body, win) {
         var w = el('div', 'cp-mmc', body);
         var tree = el('div', 'tr-list cp-mtree', w);
@@ -857,7 +857,7 @@
           var cm = el('textarea', 'w2k-field cp-comment', pp); cm.value = o.comment; cm.oninput = function () { o.comment = cm.value; };
           pp.appendChild(text('Model:\t' + p.model));
           var g = group('Features', pp);
-          g.appendChild(text('Color: No\nDouble-sided: No\nStaple: No\nSpeed: Unknown\nMaximum resolution: Unknown'));
+          g.appendChild(text('Colour: No\nDouble-sided: No\nStaple: No\nSpeed: Unknown\nMaximum resolution: Unknown'));
           right(pp, button('Printing Preferences...', function () { preferences(name); }), button('Print Test Page', function () { send(name, 'Test Page'); }));
         } },
         { label: 'Sharing', build: function (pp) {

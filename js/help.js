@@ -44,7 +44,7 @@ var HELP = (function () {
       ['taskbar', 'calc', 'notepad']],
 
     taskbar: ['Using the taskbar', ['taskbar', 'windows, switching', 'Quick Launch'],
-      '<p>Each open window has a button on the taskbar. Click a button to bring its window to the front, and click it again to minimize the window.</p>' +
+      '<p>Each open window has a button on the taskbar. Click a button to bring its window to the front, and click it again to minimise the window.</p>' +
       '<p>The icons beside the ' + b('Start') + ' button are Quick Launch. Click one to start its program.</p>' +
       '<p>Right-click an empty part of the taskbar to cascade or tile the open windows, to open Task Manager, or to choose the toolbars the taskbar shows.</p>',
       ['startprog', 'taskmgr']],
@@ -128,7 +128,7 @@ var HELP = (function () {
 
     paint: ['Using Citrouille Paint', ['Citrouille Paint', 'drawing', 'pictures, editing', 'Magnifier', 'zoom'],
       steps(['Click a tool in the tool box on the left.',
-             'Click a color at the bottom of the window. The left mouse button picks the drawing color, and the right button the background color.',
+             'Click a colour at the bottom of the window. The left mouse button picks the drawing colour, and the right button the background colour.',
              'Drag on the picture to draw.']) +
       notes([b('Undo') + ' on the ' + b('Edit') + ' menu takes back the last three changes.',
              'To see part of the picture larger, click the ' + b('Magnifier') + ', and then click that part. Click it again to go back to normal size. ' +
@@ -162,7 +162,7 @@ var HELP = (function () {
                ' for underline on the format bar, or pick a font in the font box.',
                'To change the size of the text, pick a size in the size box on the format bar. To use a size that is not in the list, click in the box, type a size from 1 to 1638, and then press ENTER. ' +
                b('Font') + ' on the ' + b('Format') + ' menu sets the font, style and size together.',
-               'The alignment buttons line text up on the left, in the center or on the right, and the bullet button makes a list.',
+               'The alignment buttons line text up on the left, in the centre or on the right, and the bullet button makes a list.',
                'To put a picture in a document, click ' + b('Object') + ' on the ' + b('Insert') + ' menu. ' + b('Create New') +
                ' draws one in Citrouille Paint, and ' + b('Create from File') + ' uses a picture or file you already have.',
                'To put in the date or the time, click ' + b('Date and Time') + ' on the ' + b('Insert') + ' menu.']),
@@ -184,7 +184,7 @@ var HELP = (function () {
     display: ['Changing the desktop background', ['wallpaper', 'background', 'Display'],
       steps(['Right-click a blank part of the desktop, and then click ' + b('Properties') + '.',
              'On the ' + b('Background') + ' tab, click a picture in the list, or click ' + b('Browse') + ' to find one.',
-             'In ' + b('Picture Display') + ', click ' + b('Center') + ', ' + b('Tile') + ' or ' + b('Stretch') + '.',
+             'In ' + b('Picture Display') + ', click ' + b('Centre') + ', ' + b('Tile') + ' or ' + b('Stretch') + '.',
              'Click ' + b('OK') + '.']) +
       notes(['For a plain background, click ' + b('(None)') + '.',
              'Display in Control Panel opens the same window.']),

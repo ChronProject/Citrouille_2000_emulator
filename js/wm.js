@@ -79,9 +79,9 @@ var WM = (function () {
     if (!opts.dialog) {
       var bMin = el('button', 'tbtn min', btns);
       var bMax = el('button', 'tbtn max', btns);
-      bMin.setAttribute('data-tip', 'Minimize');
+      bMin.setAttribute('data-tip', 'Minimise');
       bMax._tip = function () {
-        return win.resizable ? (win.maximized ? 'Restore' : 'Maximize') : '';
+        return win.resizable ? (win.maximized ? 'Restore' : 'Maximise') : '';
       };
       win.maxGlyph = bMax;
       /* a fixed-size window still shows the button, greyed out, rather than hiding it */
@@ -317,8 +317,8 @@ var WM = (function () {
           action: function () { track(win, 'move'); } },
         { label: '&Size', disabled: win.maximized || win.minimized || !win.resizable,
           action: function () { track(win, 'size'); } },
-        { label: 'Mi&nimize', disabled: win.minimized, action: function () { minimize(win); } },
-        { label: 'Ma&ximize', disabled: win.maximized || !win.resizable, action: function () {
+        { label: 'Mi&nimise', disabled: win.minimized, action: function () { minimize(win); } },
+        { label: 'Ma&ximise', disabled: win.maximized || !win.resizable, action: function () {
           if (win.minimized) { restore(win); focus(win); }
           toggleMax(win);
         } },

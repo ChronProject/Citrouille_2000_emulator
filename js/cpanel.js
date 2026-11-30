@@ -478,7 +478,7 @@ var CPANEL = (function () {
         g.appendChild(c.check('Use ShowSounds', 'showsnd'));
       }],
       ['Display', function (p, c) {
-        feature(p, c, 'High Contrast', 'Use this option if you want Citrouille to use colors and fonts designed for easy reading.',
+        feature(p, c, 'High Contrast', 'Use this option if you want Citrouille to use colours and fonts designed for easy reading.',
                 'hc', 'Use High Contrast');
         var g = group('Cursor Options', p);
         g.appendChild(text('Move the sliders to change the speed that the cursor blinks (blink rate) and the width of the cursor.'));
@@ -590,7 +590,7 @@ var CPANEL = (function () {
                   'Use smooth scrolling']],
     ['HTTP 1.1 settings', ['Use HTTP 1.1', 'Use HTTP 1.1 through proxy connections']],
     ['Multimedia', ['Play animations', 'Play sounds in web pages', 'Play videos in web pages', 'Show pictures', 'Smart image dithering']],
-    ['Printing', ['Print background colors and images']],
+    ['Printing', ['Print background colours and images']],
     ['Search from the Address bar', ['Display results, and go to the most likely site', 'Do not search from the Address bar',
                                     'Just display the results in the main window', 'Just go to the most likely site']],
     ['Security', ['Check for publisher\'s certificate revocation', 'Do not save encrypted pages to disk',
@@ -599,7 +599,7 @@ var CPANEL = (function () {
   ];
   var ADV_ON = { 'Display a notification about every script error': false, 'Enable folder view for FTP sites': true,
                  'Disable script debugging': true, 'Use HTTP 1.1 through proxy connections': false,
-                 'Print background colors and images': false, 'Do not save encrypted pages to disk': false,
+                 'Print background colours and images': false, 'Do not save encrypted pages to disk': false,
                  'Empty Temporary Internet Files folder when browser is closed': false, 'Use smooth scrolling': true,
                  'Always expand ALT text for images': false, 'Move system caret with focus/selection changes': false };
   var SEARCH = ['Display results, and go to the most likely site', 'Do not search from the Address bar',
@@ -610,7 +610,7 @@ var CPANEL = (function () {
     return label in ADV_ON ? ADV_ON[label] : true;
   }
   var ZONES = [['Internet', 'This zone contains all Web sites you haven\'t placed in other zones'],
-               ['Local intranet', 'This zone contains all Web sites that are on your organization\'s intranet.'],
+               ['Local intranet', 'This zone contains all Web sites that are on your organisation\'s intranet.'],
                ['Trusted sites', 'This zone contains Web sites that you trust not to damage your computer or data.'],
                ['Restricted sites', 'This zone contains Web sites that could potentially damage your computer or data.']];
   var LEVELS = [['Low', '- Minimal safeguards and warning prompts are provided\n- Most content is downloaded and run without prompts\n- All active content can run'],
@@ -644,7 +644,7 @@ var CPANEL = (function () {
                             dialog('Internet Options', 'Are you sure you want to delete all items in your History folder?',
                                    { kind: 'question', buttons: ['Yes', 'No'] });
                           })));
-        var r = right(p, button('Colors...', note('Colors')), button('Fonts...', note('Fonts')),
+        var r = right(p, button('Colours...', note('Colours')), button('Fonts...', note('Fonts')),
                       button('Languages...', note('Language Preference')), button('Accessibility...', note('Accessibility')));
         r.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '0'; });
       }],
@@ -926,7 +926,7 @@ var CPANEL = (function () {
         sr.appendChild(sc);
         var prev = el('div', 'cp-curprev', sr); var pi = img(CUR + 'arrow.png'); prev.appendChild(pi);
         g.appendChild(row(button('Save As...', null), (function () { var b = button('Delete', null); b.disabled = true; return b; })()));
-        p.appendChild(text('Customize:'));
+        p.appendChild(text('Customise:'));
         var l = el('div', 'sh-list cp-curs', p);
         function list() {
           l.innerHTML = '';
@@ -986,8 +986,8 @@ var CPANEL = (function () {
     if (!S.phone.asked) { locationInfo(); return null; }
     var P = ICON + 'telephony16.png';
     return sheet({ id: 'cpl-phone', title: 'Phone And Modem Options', icon: P, w: 404, h: 448, key: 'phone', pages: [
-      ['Dialing Rules', function (p, c, v, win) {
-        p.appendChild(text('The list below shows the locations you have specified. Select the location from which you are dialing.'));
+      ['Dialling Rules', function (p, c, v, win) {
+        p.appendChild(text('The list below shows the locations you have specified. Select the location from which you are dialling.'));
         p.appendChild(text('Locations:'));
         var t = table(['Location', 'Area Code'], [240, 110], [], { onPick: function (i) { v.cur = i; win.cp.changed(); here(); } });
         t.style.flex = '1 1 auto';
@@ -1000,7 +1000,7 @@ var CPANEL = (function () {
           del.disabled = v.locs.length < 2;
           here();
         }
-        function here() { info.textContent = 'Location from which you are dialing: ' + (v.locs[v.cur] ? v.locs[v.cur].name : ''); }
+        function here() { info.textContent = 'Location from which you are dialling: ' + (v.locs[v.cur] ? v.locs[v.cur].name : ''); }
         var del = button('Delete', function () {
           var l = v.locs[v.cur]; if (!l || v.locs.length < 2) return;
           dialog('Phone and Modem Options', 'Are you sure you want to delete the location "' + l.name + '"?', { kind: 'question', buttons: ['Yes', 'No'],
@@ -1047,7 +1047,7 @@ var CPANEL = (function () {
     d.appendChild(text('If you dial a number to access an outside line, what is it?'));
     d.appendChild(c.field('outside', 80));
     d.appendChild(text('The phone system at this location uses:'));
-    var rs = c.radios('tone', [[true, 'Tone dialing'], [false, 'Pulse dialing']]);
+    var rs = c.radios('tone', [[true, 'Tone dialling'], [false, 'Pulse dialling']]);
     d.appendChild(row(rs[0], rs[1]));
   }
   function locationInfo() {
@@ -1352,7 +1352,7 @@ var CPANEL = (function () {
     var o = { perf: S.system.perf };
     small('perfopt', 'Performance Options', ICON + 'system16.png', 347, 251, function (d) {
       var g = group('Application response', d);
-      g.appendChild(text('Optimize performance for:'));
+      g.appendChild(text('Optimise performance for:'));
       var rs = controls(o, function () { }).radios('perf', [['apps', 'Applications'], ['bg', 'Background services']]);
       g.appendChild(row(rs[0], rs[1]));
       var g2 = group('Virtual memory', d);
@@ -1547,7 +1547,7 @@ var CPANEL = (function () {
      CUT-09:30 at its left edge round the whole world */
   var MAP_W = 356;
   function mapX(off) { var f = ((off / 60 + 9.5) / 24) % 1; if (f < 0) f += 1; return Math.round(f * MAP_W); }
-  var SCHEMES_D = ['Brick', 'Desert', 'Eggplant', 'High Contrast Black', 'Lilac', 'Maple', 'Marine (high color)', 'Plum (high color)',
+  var SCHEMES_D = ['Brick', 'Desert', 'Eggplant', 'High Contrast Black', 'Lilac', 'Maple', 'Marine (high colour)', 'Plum (high colour)',
                    'Pumpkin (large)', 'Rainy Day', 'Rose', 'Slate', 'Spruce', 'Storm (VGA)', 'Teal (VGA)', 'Tarte Standard', 'Wheat'];
   var ITEMS_D = ['3D Objects', 'Active Title Bar', 'Active Window Border', 'Application Background', 'Caption Buttons', 'Desktop',
                  'Icon', 'Icon Spacing (Horizontal)', 'Icon Spacing (Vertical)', 'Inactive Title Bar', 'Inactive Window Border',
@@ -1570,10 +1570,10 @@ var CPANEL = (function () {
         var r = row(text('Scheme:'), c.combo('scheme', SCHEMES_D, 160), button('Save As...', null), button('Delete', null));
         p.appendChild(r);
         var sz = ui.combo([{ value: '', label: '' }], ''); sz.style.width = '44px';
-        p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160), text('Size:'), sz, text('Color:'), button('', null)));
+        p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160), text('Size:'), sz, text('Colour:'), button('', null)));
         var fz = ui.combo([{ value: '', label: '' }], ''); fz.style.width = '44px';
         var ff = ui.combo([{ value: '', label: '' }], ''); ff.style.width = '160px';
-        p.appendChild(row(text('Font:'), ff, text('Size:'), fz, text('Color:'), button('', null)));
+        p.appendChild(row(text('Font:'), ff, text('Size:'), fz, text('Colour:'), button('', null)));
         p.querySelectorAll('.sh-row button.w2k').forEach(function (b) { if (!b.textContent) { b.style.minWidth = '24px'; b.disabled = true; } });
       } },
       { label: 'Web', build: function (p) {
@@ -1581,7 +1581,7 @@ var CPANEL = (function () {
         var l = ui.listBox([{ label: 'My Current Home Page' }], { picked: 0 }); l.style.flex = '1 1 auto';
         var r = el('div', 'sh-row', p); r.style.alignItems = 'flex-start'; r.style.flex = '1 1 auto';
         r.appendChild(l); var bs = el('div', 'cp-col', r);
-        ['New...', 'Delete', 'Properties', 'Synchronize'].forEach(function (b) { var x = button(b, null); x.disabled = b !== 'New...'; bs.appendChild(x); });
+        ['New...', 'Delete', 'Properties', 'Synchronise'].forEach(function (b) { var x = button(b, null); x.disabled = b !== 'New...'; bs.appendChild(x); });
         bs.firstChild.onclick = function () { dialog('New Active Desktop Item', 'There is no way onto the Internet from this machine yet.', { kind: 'warning' }); };
         p.appendChild(text('To make changes to desktop items, click Show Web content on my Active Desktop.'));
       } },
@@ -1599,7 +1599,7 @@ var CPANEL = (function () {
                            c.combo('transKind', [['fade', 'Fade effect'], ['scroll', 'Scroll effect']], 100)));
         g2.appendChild(c.check('Smooth edges of screen fonts', 'smooth'));
         g2.appendChild(c.check('Use large icons', 'large'));
-        g2.appendChild(c.check('Show icons using all possible colors', 'colours'));
+        g2.appendChild(c.check('Show icons using all possible colours', 'colours'));
         g2.appendChild(c.check('Show window contents while dragging', 'drag'));
         g2.appendChild(c.check('Hide keyboard navigation indicators until I use the Alt key', 'hideKeys'));
       } },
@@ -1608,8 +1608,8 @@ var CPANEL = (function () {
         var w = SHELL.wallpaper(); if (w && w.src) { s2.style.backgroundImage = 'url("' + w.src + '")'; s2.style.backgroundSize = '100% 100%'; }
         p.appendChild(text('Display:\nDefault Monitor on Citrouille Video Adapter'));
         var r = el('div', 'cp-two', p);
-        var g = group('Colors', r);
-        g.appendChild(c.combo('depth', [['8', '256 Colors'], ['16', 'High Color (16 bit)'], ['24', 'True Color (24 bit)']]));
+        var g = group('Colours', r);
+        g.appendChild(c.combo('depth', [['8', '256 Colours'], ['16', 'High Colour (16 bit)'], ['24', 'True Colour (24 bit)']]));
         el('div', 'cp-colorbar', g);
         var g2 = group('Screen area', r);
         var sl = ui.slider('h', 130, 0.5, function () { sl.set(0.5); });
@@ -1673,7 +1673,7 @@ var CPANEL = (function () {
         lead(ICON + 'folderopt32.png', 'Offline files let you work with network files when you are not connected to the network.', p);
         var en = c.check('Enable Offline Files', 'on');
         p.appendChild(en);
-        p.appendChild(c.check('Synchronize all offline files before logging off', 'sync', { indent: 18 }));
+        p.appendChild(c.check('Synchronise all offline files before logging off', 'sync', { indent: 18 }));
         p.appendChild(c.check('Enable reminders', 'remind', { indent: 18 }));
         p.appendChild(row(text('Display reminder balloons every'), c.spin('every', 1, 999, 36), text('minutes.')));
         p.appendChild(c.check('Place shortcut to Offline Files folder on the desktop', 'shortcut', { indent: 18 }));
@@ -1694,13 +1694,13 @@ var CPANEL = (function () {
     if (extra) Object.keys(extra).forEach(function (k) { a[k] = extra[k]; });
     APPS.registry[id] = a;
   }
-  cpl('cpl-access', 'Accessibility Options', 'access', 'Customizes accessibility features for your computer.', accessibility);
+  cpl('cpl-access', 'Accessibility Options', 'access', 'Customises accessibility features for your computer.', accessibility);
   cpl('cpl-game', 'Game Controllers', 'joystick', 'Adds, removes, and configures game controllers, such as joysticks and gamepads.', gameControllers);
   cpl('cpl-inet', 'Internet Options', 'inetopt', 'Configures your Internet display and connection settings.', internetOptions);
-  cpl('cpl-keyboard', 'Keyboard', 'keyboard', 'Customizes your keyboard settings, such as the cursor blink rate and the character repeat rate.', keyboard,
+  cpl('cpl-keyboard', 'Keyboard', 'keyboard', 'Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.', keyboard,
       { icon16: ICON + 'keyboard16.png' });
-  cpl('cpl-mouse', 'Mouse', 'mouse', 'Customizes your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.', mouse);
-  cpl('cpl-phone', 'Phone and Modem Options', 'telephony', 'Configures your telephone dialing rules and modems.', phoneModem);
+  cpl('cpl-mouse', 'Mouse', 'mouse', 'Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.', mouse);
+  cpl('cpl-phone', 'Phone and Modem Options', 'telephony', 'Configures your telephone dialling rules and modems.', phoneModem);
   cpl('cpl-power', 'Power Options', 'power', 'Configures energy-saving settings for your computer.', powerOptions);
   cpl('cpl-scan', 'Scanners and Cameras', 'scanner', 'Configures installed scanners and cameras.', scanners);
   cpl('cpl-system', 'System', 'system', 'Provides system information and changes environment settings.', function () { return systemProperties(); });
