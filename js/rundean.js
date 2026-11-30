@@ -120,13 +120,24 @@ var RUNDEAN = (function () {
     return std + (inDst(std) ? 3600000 : 0);
   }
 
-  /* The machine's time now, as a Date whose ordinary getters (getHours and the rest) read
-     out the local time of the chosen zone, which is what every caller here shows. */
-  function now() {
-    var c = new Date(localMs());
-    return new Date(c.getUTCFullYear(), c.getUTCMonth(), c.getUTCDate(),
-                    c.getUTCHours(), c.getUTCMinutes(), c.getUTCSeconds(), c.getUTCMilliseconds());
+  /* A time on the machine's clock (local ms counted as if they were CUT) as a Date whose
+     ordinary getters and setters (getHours and the rest) are its UTC ones. Its fields are
+     then the machine's local time exactly, whatever time zone or summer time the host
+     computer keeps, which a Date built from the fields in the host's zone is not: there a
+     local time the host skips at its own clock change moves by an hour. */
+  var FIELDS = ['FullYear', 'Month', 'Date', 'Day', 'Hours', 'Minutes', 'Seconds', 'Milliseconds'];
+  function dateAt(ms) {
+    var d = new Date(ms);
+    FIELDS.forEach(function (f) {
+      d['get' + f] = d['getUTC' + f];
+      if (f !== 'Day') d['set' + f] = d['setUTC' + f];
+    });
+    d.getTimezoneOffset = function () { return 0; };
+    return d;
   }
+
+  /* The machine's time now, read through those getters, which is what every caller shows */
+  function now() { return dateAt(localMs()); }
 
   /* Today's date on the machine, read live, so it turns over when the local day does */
   var TODAY = {
@@ -213,7 +224,7 @@ var RUNDEAN = (function () {
     MONTHS: MONTHS, WEEKDAYS: WEEKDAYS, TODAY: TODAY,
     isLeap: isLeap, monthDays: monthDays, monthName: monthName,
     weekday: weekday, weekdayName: weekdayName, isToday: isToday,
-    format: format, formatLong: formatLong, clock: clock, now: now, setTime: setTime,
+    format: format, formatLong: formatLong, clock: clock, now: now, dateAt: dateAt, setTime: setTime,
     setDateTime: setDateTime, setZone: setZone, zone: zone,
     formatTime: formatTime, parseTime: parseTime, setTimeStyle: setTimeStyle, timeStyle: style
   };

@@ -1143,7 +1143,9 @@
     if (!(out.y > 0 && out.M >= 1 && out.M <= 12 && out.d >= 1 && out.d <= 31)) return { y: T.year, m: T.month, d: T.day };
     return { y: out.y, m: out.M, d: out.d };
   }
-  function at(y, m, d, tm) { return new Date(y, m - 1, d, tm.h, tm.m, 0, 0).getTime(); }
+  /* local times are counted as RUNDEAN.now() counts them, as if they were CUT, so the
+     host computer's own time zone plays no part */
+  function at(y, m, d, tm) { return Date.UTC(y, m - 1, d, tm.h, tm.m, 0, 0); }
   /* the first run of t after the local time after (ms), or null if it has none to come */
   function nextRun(t, after) {
     if (t.on === false || t.freq === 'boot' || t.freq === 'logon') return null;
@@ -1153,7 +1155,7 @@
     if (t.freq === 'once') return first > after ? first : null;
     if (first > after) return first;
     if (t.freq === 'monthly') {
-      var a = new Date(after), y = a.getFullYear(), m = a.getMonth() + 1;
+      var a = RUNDEAN.dateAt(after), y = a.getFullYear(), m = a.getMonth() + 1;
       for (var i = 0; i < 49; i++) {
         if (st.d <= RUNDEAN.monthDays(m, y)) { var w = at(y, m, st.d, tm); if (w > after) return w; }
         if (++m > 12) { m = 1; y++; }
@@ -1161,16 +1163,16 @@
       return null;
     }
     var step = t.freq === 'weekly' ? 7 : 1;
-    var base = new Date(first), n = Math.floor((after - first) / (step * 86400000));
+    var base = RUNDEAN.dateAt(first), n = Math.floor((after - first) / (step * 86400000));
     for (var j = n; j < n + 3; j++) {
-      var x = new Date(base.getFullYear(), base.getMonth(), base.getDate() + j * step, tm.h, tm.m).getTime();
+      var x = Date.UTC(base.getFullYear(), base.getMonth(), base.getDate() + j * step, tm.h, tm.m);
       if (x > after) return x;
     }
     return null;
   }
   function whenText(ms) {
     if (ms == null) return 'Never';
-    var d = new Date(ms);
+    var d = RUNDEAN.dateAt(ms);
     return RUNDEAN.formatTime(d, false) + ' ' + REGIONAL.date(REGIONAL.current().short, d.getFullYear(), d.getMonth() + 1, d.getDate());
   }
   function nextText(t) {
