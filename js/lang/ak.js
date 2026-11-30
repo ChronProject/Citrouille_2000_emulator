@@ -6,6 +6,8 @@
    Japanese Windows did, after the label: "ファイル(&F)". */
 
 LANG.add('ak', {
+  "minutes": "分",
+  "{0} minutes": "{0} 分",
   /* Akasoran's own names for itself, after the wiki: 赤空国 (Akasora-koku) */
   "Akasoran": "赤空語",
   "Akasora": "赤空",

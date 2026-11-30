@@ -5,6 +5,8 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('kg', {
+  "minutes": "Minuten",
+  "{0} minutes": "{0} Minuten",
   "Cannot divide by zero.": "Division durch Null nicht möglich.",
   "Invalid input for function.": "Ungültige Eingabe für die Funktion.",
   "Calculator": "Rechner",

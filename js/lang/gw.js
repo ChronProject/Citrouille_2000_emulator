@@ -7,6 +7,8 @@
    runes as it takes it in, and puts each access key after its label, as "(&F)". */
 
 LANG.add('gw', {
+  "minutes": "munud",
+  "{0} minutes": "{0} munud",
   "Cannot divide by zero.": "Ni ellir rhannu â sero.",
   "Invalid input for function.": "Mewnbwn annilys i'r ffwythiant.",
   "Backspace": "Nôl",

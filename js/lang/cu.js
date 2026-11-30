@@ -5,6 +5,8 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('cu', {
+  "minutes": "minuti",
+  "{0} minutes": "{0} minuti",
   "Cannot divide by zero.": "Impossibile dividere per zero.",
   "Invalid input for function.": "Input non valido per la funzione.",
   "Backspace": "Backspace",

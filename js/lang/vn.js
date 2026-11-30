@@ -5,6 +5,8 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('vn', {
+  "minutes": "minutes",
+  "{0} minutes": "{0} minutes",
   "Cannot divide by zero.": "Division par zéro impossible.",
   "Invalid input for function.": "Entrée incorrecte pour la fonction.",
   "Backspace": "Retour arrière",

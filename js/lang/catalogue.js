@@ -2385,6 +2385,8 @@ var LANG_CATALOGUE = [
   "1979-2000   Citrouille Corporation", // extra.txt
   "Copyright ©", // extra.txt
   "Akasoran (Akasora)", // extra.txt
+  "minutes", // extra.txt
+  "{0} minutes", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",

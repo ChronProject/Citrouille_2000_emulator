@@ -7,6 +7,8 @@
    runes as it takes it in, and puts each access key after its label, as "(&F)". */
 
 LANG.add('kr', {
+  "minutes": "minuter",
+  "{0} minutes": "{0} minuter",
   "Cannot divide by zero.": "Det går inte att dividera med noll.",
   "Invalid input for function.": "Ogiltig inmatning för funktionen.",
   "Backspace": "Backsteg",

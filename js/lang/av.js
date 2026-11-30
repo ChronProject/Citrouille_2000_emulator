@@ -5,6 +5,8 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('av', {
+  "minutes": "minutter",
+  "{0} minutes": "{0} minutter",
   "Cannot divide by zero.": "Division med nul er ikke mulig.",
   "Invalid input for function.": "Ugyldigt input til funktionen.",
   "Backspace": "Back",

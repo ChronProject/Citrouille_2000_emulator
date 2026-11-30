@@ -13,3 +13,5 @@ Starting up...
 1979-2000   Citrouille Corporation
 Copyright ©
 Akasoran (Akasora)
+minutes
+{0} minutes

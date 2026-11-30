@@ -5,6 +5,8 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('fl', {
+  "minutes": "minutter",
+  "{0} minutes": "{0} minutter",
   "Cannot divide by zero.": "Kan ikke dele på null.",
   "Invalid input for function.": "Ugyldig inndata for funksjonen.",
   "Backspace": "Backspace",
