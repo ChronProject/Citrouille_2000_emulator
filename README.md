@@ -104,7 +104,14 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     Black scheme. Their keyboard shortcuts work as Windows' did, Shift five times, right
     Shift held for 8 seconds, Num Lock held for 5, left Alt+left Shift+Print Screen or Num
     Lock, with Windows' warning and its rising and falling sweep when the General tab asks
-    for them, and Automatic reset turns them all off after the idle time.
+    for them, and Automatic reset turns them all off after the idle time. Each feature's
+    Settings is Windows 2000's, and every option in it works: Use shortcut; StickyKeys'
+    locking on a second press, two keys at once turning it off and its sounds; FilterKeys'
+    Ignore repeated keystrokes (BounceKeys) or Ignore quick keystrokes and slow down the
+    repeat rate, each with its Advanced Settings and test box, and its beeps; High
+    Contrast's scheme; MouseKeys' top speed, acceleration, Ctrl and Shift, and the Num Lock
+    state it works in. StickyKeys, FilterKeys and MouseKeys can show their status in the
+    tray, StickyKeys' with the latched and locked keys.
   - **Mouse**: the double-click speed is the machine's (the browser's own double-click is
     set aside), the buttons can be swapped, the Files and Folders choice is Folder Options'
     single or double click, and Pointers shows a pointer for each of Windows' fifteen
@@ -553,10 +560,8 @@ To add or finish a language:
   again in script, and a browser does nothing itself with such a key, so the machine types
   it: characters, Backspace, Delete, Enter, the caret keys and the Ctrl letters of the edit
   commands work in its text boxes. Keys an input method is composing with are left to it,
-  so composition works with the features on. FilterKeys, StickyKeys, ToggleKeys, MouseKeys and
-  High Contrast have Windows' default settings and no Settings of their own; the warning's
-  Settings button opens Accessibility Options. High Contrast is High Contrast Black, there
-  being no large fonts. ShowSounds, Show extra keyboard help and SerialKey devices stay
+  so composition works with the features on. The SerialKeys settings are kept, there
+  being no serial device to use them. ShowSounds, Show extra keyboard help and SerialKey devices stay
   settings that programs could read.
 - Keyboard: the machine's repeats are keys made in script, typed by the machine the way
   Accessibility Options' are, and a browser cannot tell how long its own delay before the

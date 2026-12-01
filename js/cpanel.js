@@ -464,15 +464,20 @@ var CPANEL = (function () {
 
   var ACC = settings('access', { sticky: false, filter: false, toggle: false, kbhelp: false, sentry: false, showsnd: false,
                                 hc: false, blink: 5, width: 1, mkeys: false, reset: false, idle: '5', warn: true,
-                                beep: true, serial: false, logon: false, newusers: false, sentryKind: 'window' });
+                                beep: true, serial: false, logon: false, newusers: false, sentryKind: 'window',
+                                /* the Settings dialogs' options, at Windows 2000's defaults (js/cplfx.js) */
+                                skShort: true, skLock: true, skTwo: true, skSound: true, skStatus: false,
+                                fkShort: true, fkMode: 'slow', fkBounce: '0.50', fkRepeat: 'slow', fkDelay: '1.00', fkRate: '0.50',
+                                fkWait: '1.00', fkBeep: true, fkStatus: false, tkShort: true, hcShort: true,
+                                hcScheme: 'High Contrast Black', mkShort: true, mkSpeed: 5, mkAccel: 5, mkCtrl: true, mkNum: 'on',
+                                mkStatus: false, serPort: 'COM1', serBaud: '300' });
   function accessibility() {
     var A = ICON + 'access16.png';
     function feature(host, c, title, words, key, label) {
       var g = group(title, host);
       g.appendChild(text(words));
       var set = button('Settings', function () {
-        if (key === 'sentry') { CPLFX.sentrySettings(); return; }
-        dialog.quiet('Settings for ' + title, 'This feature has no further settings on this machine.', { icon: A });
+        CPLFX.accSettings(key);
       });
       var r = row(c.check(label, key), spacer(), set);
       g.appendChild(r);
@@ -521,7 +526,7 @@ var CPANEL = (function () {
         var g3 = group('SerialKey devices', p);
         g3.appendChild(text('SerialKey devices allow alternative access to keyboard and mouse features.'));
         g3.appendChild(row(c.check('Support SerialKey devices', 'serial'), spacer(), button('Settings', function () {
-          dialog.quiet('Settings for SerialKeys', 'No serial port on this machine has a SerialKey device attached.', { icon: A });
+          CPLFX.accSettings('serial');
         })));
         var g4 = group('Administrative options', p);
         g4.appendChild(c.check('Apply all settings to logon desktop', 'logon'));

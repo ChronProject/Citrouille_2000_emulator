@@ -240,7 +240,7 @@ var CPLFX = (function () {
      Accessibility Options has it on */
   function currentLook() {
     var a = S('access');
-    return a && a.hc ? { scheme: 'High Contrast Black', custom: {} } : S('display');
+    return a && a.hc ? { scheme: SCHEMES[a.hcScheme] ? a.hcScheme : 'High Contrast Black', custom: {} } : S('display');
   }
   function applyScheme() {
     var d = currentLook();
@@ -647,7 +647,9 @@ var CPLFX = (function () {
   };
   /* A feature's shortcut: off it goes at once, with the falling sweep; on, it asks first
      when the warning message is wanted, as Windows did */
+  var SHORT = { sticky: 'skShort', filter: 'fkShort', toggle: 'tkShort', hc: 'hcShort', mkeys: 'mkShort' };
   function shortcut(key) {
+    if (A()[SHORT[key]] === false) return;
     if (A()[key]) { setFeature(key, false); sweep(false); return; }
     if (!A().warn) { setFeature(key, true); sweep(true); return; }
     var id = 'acc-warn-' + key;
@@ -663,7 +665,146 @@ var CPLFX = (function () {
       var ok = ui.button('OK', function () { setFeature(key, true); WM.close(w); });
       w.defButton = ok;
       d.appendChild(ui.btnRow(ok, ui.button('Cancel', function () { WM.close(w); }),
-                              ui.button('Settings', function () { WM.close(w); setFeature(key, true); APPS.run('cpl-access'); })));
+                              ui.button('Settings', function () { WM.close(w); setFeature(key, true); accSettings(key); })));
+    });
+  }
+
+
+  /* ---------- Accessibility Options' Settings dialogs ---------- */
+
+  /* Each feature's Settings, laid out and worded as Windows 2000's were. A dialog works on
+     a copy of the settings; OK puts them in the Accessibility Options sheet when it is
+     open, to be kept with its OK or Apply, or keeps them at once when it is not, as the
+     warning box's Settings does. */
+  function accDialog(id, title, w, h, keys, build, after) {
+    var sheet = WM.find('cpl-access'), from = sheet && sheet.cp ? sheet.cp.v : A(), o = {};
+    keys.forEach(function (k) { o[k] = from[k]; });
+    return CPANEL.small(id, title, ICON + 'access16.png', w, h, function (d, win) {
+      build(d, CPANEL.controls(o, function () { }), o, win);
+    }, function () {
+      var s = WM.find('cpl-access');
+      if (s && s.cp) { keys.forEach(function (k) { s.cp.v[k] = o[k]; }); s.cp.changed(); }
+      else { keys.forEach(function (k) { A()[k] = o[k]; }); CPANEL.store('access'); applyAccess(); }
+      if (after) after(o);
+    });
+  }
+  function shortcutGroup(d, c, words, key) {
+    var g = CPANEL.group('Keyboard shortcut', d);
+    g.appendChild(ui.text(words));
+    g.appendChild(c.check('Use shortcut', key));
+    return g;
+  }
+  var SECS = function (list) { return list.map(function (x) { return [x, x + ' seconds']; }); };
+  function stickySettings() {
+    accDialog('acc-set-sticky', 'Settings for StickyKeys', 340, 300, ['skShort', 'skLock', 'skTwo', 'skSound', 'skStatus'], function (d, c) {
+      shortcutGroup(d, c, 'The shortcut for StickyKeys is: Press the SHIFT key five times.', 'skShort');
+      var g = CPANEL.group('Options', d);
+      g.appendChild(c.check('Press modifier key twice to lock', 'skLock'));
+      g.appendChild(c.check('Turn StickyKeys off if two keys are pressed at once', 'skTwo'));
+      var n = CPANEL.group('Notification', d);
+      n.appendChild(c.check('Make sounds when modifier key is pressed', 'skSound'));
+      n.appendChild(c.check('Show StickyKeys status on screen', 'skStatus'));
+    });
+  }
+  function filterSettings() {
+    accDialog('acc-set-filter', 'Settings for FilterKeys', 380, 360,
+              ['fkShort', 'fkMode', 'fkBounce', 'fkRepeat', 'fkDelay', 'fkRate', 'fkWait', 'fkBeep', 'fkStatus'], function (d, c, o) {
+      shortcutGroup(d, c, 'The shortcut for FilterKeys is: Hold down right SHIFT for eight seconds.', 'fkShort');
+      var g = CPANEL.group('Filter options', d);
+      var rs = c.radios('fkMode', [['bounce', 'Ignore repeated keystrokes'], ['slow', 'Ignore quick keystrokes and slow down the repeat rate']]);
+      g.appendChild(ui.row(rs[0], CPANEL.spacer(), ui.button('Settings', function () { bounceSettings(o); })));
+      g.appendChild(ui.row(rs[1], CPANEL.spacer(), ui.button('Settings', function () { slowSettings(o); })));
+      g.appendChild(ui.text('Click and type here to test FilterKeys settings:'));
+      var t = ui.field(''); t.c2kFilter = o; g.appendChild(t);
+      var n = CPANEL.group('Notification', d);
+      n.appendChild(c.check('Beep when keys pressed or accepted', 'fkBeep'));
+      n.appendChild(c.check('Show FilterKey status on screen', 'fkStatus'));
+    });
+  }
+  /* the two Advanced Settings for FilterKeys, on the FilterKeys dialog's own copy */
+  function bounceSettings(o) {
+    var p = { fkBounce: o.fkBounce };
+    CPANEL.small('acc-set-bounce', 'Advanced Settings for FilterKeys', ICON + 'access16.png', 340, 170, function (d) {
+      var c = CPANEL.controls(p, function () { });
+      var g = CPANEL.group('BounceKeys', d);
+      g.appendChild(ui.row(ui.text('Ignore keystrokes repeated faster than:'), c.combo('fkBounce', SECS(['0.50', '0.70', '1.00', '1.50', '2.00']), 110)));
+      d.appendChild(ui.text('Test area:'));
+      var t = ui.field(''); t.c2kFilter = { fkMode: 'bounce', fkBounce: p.fkBounce, fkBeep: o.fkBeep }; d.appendChild(t);
+    }, function () { o.fkBounce = p.fkBounce; });
+  }
+  function slowSettings(o) {
+    var p = { fkRepeat: o.fkRepeat, fkDelay: o.fkDelay, fkRate: o.fkRate, fkWait: o.fkWait };
+    CPANEL.small('acc-set-slow', 'Advanced Settings for FilterKeys', ICON + 'access16.png', 360, 300, function (d) {
+      var c = CPANEL.controls(p, function () { });
+      var g = CPANEL.group('RepeatKeys', d);
+      var rs = c.radios('fkRepeat', [['none', 'No keyboard repeat'], ['slow', 'Slow down keyboard repeat rates']]);
+      g.appendChild(rs[0]); g.appendChild(rs[1]);
+      g.appendChild(ui.row(ui.text('Repeat delay:'), CPANEL.spacer(), c.combo('fkDelay', SECS(['0.30', '0.50', '0.70', '1.00', '1.50', '2.00']), 110)));
+      g.appendChild(ui.row(ui.text('Repeat rate:'), CPANEL.spacer(), c.combo('fkRate', SECS(['0.30', '0.50', '0.70', '1.00', '1.50', '2.00']), 110)));
+      var s = CPANEL.group('SlowKeys', d);
+      s.appendChild(ui.row(ui.text('Keys must be held down for:'), CPANEL.spacer(), c.combo('fkWait', SECS(['0.00', '0.30', '0.50', '0.70', '1.00', '1.40', '2.00']), 110)));
+      d.appendChild(ui.text('Test area:'));
+      var t = ui.field(''); t.c2kFilter = p; p.fkMode = 'slow'; p.fkBeep = o.fkBeep; d.appendChild(t);
+    }, function () { o.fkRepeat = p.fkRepeat; o.fkDelay = p.fkDelay; o.fkRate = p.fkRate; o.fkWait = p.fkWait; });
+  }
+  function toggleSettings() {
+    accDialog('acc-set-toggle', 'Settings for ToggleKeys', 340, 140, ['tkShort'], function (d, c) {
+      shortcutGroup(d, c, 'The shortcut for ToggleKeys is: Hold down NUM LOCK for five seconds.', 'tkShort');
+    });
+  }
+  function contrastSettings() {
+    accDialog('acc-set-hc', 'Settings for High Contrast', 340, 236, ['hcShort', 'hcScheme'], function (d, c) {
+      shortcutGroup(d, c, 'The shortcut for High Contrast is: Press left ALT+left SHIFT+PRINT SCREEN.', 'hcShort');
+      var g = CPANEL.group('High Contrast appearance scheme', d);
+      g.appendChild(ui.text('Your current appearance scheme is:'));
+      g.appendChild(c.combo('hcScheme', schemeNames(), 260));
+    });
+  }
+  function mouseKeysSettings() {
+    accDialog('acc-set-mkeys', 'Settings for MouseKeys', 360, 330, ['mkShort', 'mkSpeed', 'mkAccel', 'mkCtrl', 'mkNum', 'mkStatus'], function (d, c) {
+      shortcutGroup(d, c, 'The shortcut for MouseKeys is: Press left ALT+left SHIFT+NUM LOCK.', 'mkShort');
+      var g = CPANEL.group('Pointer speed', d);
+      g.appendChild(ui.row(ui.text('Top speed:'), CPANEL.spacer(), ui.text('Low'), c.slider('mkSpeed', 160, 0, 10), ui.text('High')));
+      g.appendChild(ui.row(ui.text('Acceleration:'), CPANEL.spacer(), ui.text('Slow'), c.slider('mkAccel', 160, 0, 10), ui.text('Fast')));
+      g.appendChild(c.check('Hold down Ctrl to speed up and Shift to slow down', 'mkCtrl'));
+      var rs = c.radios('mkNum', [['on', 'On'], ['off', 'Off']]);
+      d.appendChild(ui.row(ui.text('Use MouseKeys when NUM LOCK is:'), rs[0], rs[1]));
+      d.appendChild(c.check('Show MouseKey status on screen', 'mkStatus'));
+    });
+  }
+  function serialSettings() {
+    accDialog('acc-set-serial', 'Settings for SerialKeys', 300, 150, ['serPort', 'serBaud'], function (d, c) {
+      d.appendChild(ui.row(ui.text('Serial port:'), CPANEL.spacer(), c.combo('serPort', ['COM1', 'COM2'], 110)));
+      d.appendChild(ui.row(ui.text('Baud rate:'), CPANEL.spacer(), c.combo('serBaud', ['300', '600', '1200', '2400', '4800', '9600', '19200'], 110)));
+    });
+  }
+  var SETTINGS_OF = { sticky: stickySettings, filter: filterSettings, toggle: toggleSettings, hc: contrastSettings,
+                      mkeys: mouseKeysSettings, sentry: function () { sentrySettings(); }, serial: serialSettings };
+  function accSettings(key) { if (SETTINGS_OF[key]) SETTINGS_OF[key](); }
+
+  /* The status on screen: an icon in the tray for each feature that shows one. StickyKeys'
+     has a box for Shift above boxes for Ctrl and Alt, filled while that key is latched and
+     dark while it is locked; FilterKeys' a stopwatch; MouseKeys' a mouse. */
+  function trayAccess() {
+    var a = A(), host = document.getElementById('tray');
+    var want = { sticky: a.sticky && a.skStatus, filter: a.filter && a.fkStatus, mkeys: a.mkeys && a.mkStatus };
+    ['sticky', 'filter', 'mkeys'].forEach(function (k) {
+      var b = document.getElementById('trayacc-' + k);
+      if (!want[k]) { if (b) b.remove(); return; }
+      if (!b) {
+        b = document.createElement('button');
+        b.id = 'trayacc-' + k; b.className = 'trayacc trayacc-' + k;
+        b.setAttribute('data-tip', NAMES[k]);
+        if (k === 'sticky') ['s', 'c', 'a'].forEach(function (x) { el('i', 'sk-' + x, b); });
+        b.ondblclick = function () { APPS.run('cpl-access'); };
+        host.insertBefore(b, document.getElementById('traykn'));
+      }
+      if (k === 'sticky') {
+        [['s', 'shift'], ['c', 'ctrl'], ['a', 'alt']].forEach(function (x) {
+          var i = b.querySelector('.sk-' + x[0]);
+          i.className = 'sk-' + x[0] + (latch[x[1]] === 2 ? ' locked' : latch[x[1]] ? ' on' : '');
+        });
+      }
     });
   }
 
@@ -674,10 +815,15 @@ var CPLFX = (function () {
   function latched() { return latch.shift || latch.ctrl || latch.alt; }
   function stickyKeyup(m) {
     if (!alone[m]) return;
-    latch[m] = (latch[m] + 1) % 3;
-    SND.tone([latch[m] ? (latch[m] === 2 ? 1400 : 1000) : 500], 40);
+    latch[m] = (latch[m] + 1) % (A().skLock === false ? 2 : 3);
+    if (A().skSound !== false) SND.tone([latch[m] ? (latch[m] === 2 ? 1400 : 1000) : 500], 40);
+    trayAccess();
   }
-  function releaseLatches() { Object.keys(latch).forEach(function (m) { if (latch[m] === 1) latch[m] = 0; }); }
+  function releaseLatches() {
+    var was = latched();
+    Object.keys(latch).forEach(function (m) { if (latch[m] === 1) latch[m] = 0; });
+    if (was) trayAccess();
+  }
 
   /* A latched modifier holds for the next mouse click too, as in Windows: every mouse
      event of the click, from the press to the click itself, reads the modifier as held
@@ -701,7 +847,15 @@ var CPLFX = (function () {
 
   /* FilterKeys, with Windows' settings for it: a key must be held for a second before it
      counts, and keys held down do not repeat */
-  var FILTER_WAIT = 1000, slow = {};
+  var slow = {}, slowRep = {}, lastUp = {};
+  function secs(v) { return Math.round(parseFloat(v || 0) * 1000); }
+  /* the FilterKeys settings a key is filtered by: those of a test box in the Settings
+     dialogs, which try them out before they are kept, or Accessibility Options' own while
+     FilterKeys is on */
+  function filterOf(t) {
+    if (t && t.c2kFilter) return t.c2kFilter;
+    return A().filter ? A() : null;
+  }
 
   /* the held keys that open a shortcut by being held: right Shift for FilterKeys, Num Lock
      for ToggleKeys */
@@ -728,24 +882,40 @@ var CPLFX = (function () {
       if (!e.repeat) { held[m] = true; alone[m] = true; }
       Object.keys(held).forEach(function (k) { if (held[k] && k !== m) { alone[k] = false; alone[m] = false; } });
       /* two modifiers at once turn StickyKeys off */
-      if (a.sticky && !e.repeat && Object.keys(held).filter(function (k) { return held[k]; }).length > 1) {
+      if (a.sticky && a.skTwo !== false && !e.repeat && Object.keys(held).filter(function (k) { return held[k]; }).length > 1) {
         setFeature('sticky', false); sweep(false); latch = { shift: 0, ctrl: 0, alt: 0 };
       }
-      if (a.filter && e.repeat) swallow(e);
+      if (filterOf(e.target) && filterOf(e.target).fkMode !== 'bounce' && e.repeat) swallow(e);
       return;
     }
     Object.keys(held).forEach(function (k) { alone[k] = false; });
-    var o = keyOf(e), t = e.target;
-    if (a.filter) {
+    var o = keyOf(e), t = e.target, f = filterOf(t);
+    if (f && f.fkMode === 'bounce') {
+      /* BounceKeys: a key pressed again sooner after it was let go than the time set */
+      if (!e.repeat && lastUp[e.code] && Date.now() - lastUp[e.code] < secs(f.fkBounce)) { swallow(e); return; }
+      if (f.fkBeep && !e.repeat) SND.tone([1000], 30);
+    } else if (f) {
+      /* SlowKeys and RepeatKeys: a key counts once it has been held for the time set, and
+         then repeats at the slower rate set, or not at all */
       swallow(e);
       if (e.repeat || slow[e.code]) return;
       o.shift = o.shift || !!(a.sticky && latch.shift); o.ctrl = o.ctrl || !!(a.sticky && latch.ctrl); o.alt = o.alt || !!(a.sticky && latch.alt);
       o.latchShift = a.sticky && latch.shift && !e.shiftKey;
+      var wait = secs(f.fkWait);
+      if (f.fkBeep && wait) SND.tone([600], 30);
       slow[e.code] = setTimeout(function () {
         slow[e.code] = 'done';
+        if (f.fkBeep) SND.tone([1000], 30);
         deliver(t, o);
         if (a.sticky) releaseLatches();
-      }, FILTER_WAIT);
+        if (f.fkRepeat === 'slow') {
+          var rep = { key: o.key, code: o.code, location: o.location, shift: o.shift, ctrl: o.ctrl, alt: o.alt, repeat: true };
+          slowRep[e.code] = setTimeout(function again() {
+            deliver(t, rep);
+            slowRep[e.code] = setTimeout(again, secs(f.fkRate));
+          }, secs(f.fkDelay));
+        }
+      }, wait);
       return;
     }
     if (a.sticky && latched()) {
@@ -780,8 +950,10 @@ var CPLFX = (function () {
       return;
     }
     keyRepeatUp(e);
+    lastUp[e.code] = Date.now();
+    if (slowRep[e.code]) { clearTimeout(slowRep[e.code]); delete slowRep[e.code]; }
     if (slow[e.code]) {
-      /* a key let go before its second was up was too brief, and is ignored */
+      /* a key let go before its time was up was too brief, and is ignored */
       if (slow[e.code] !== 'done') clearTimeout(slow[e.code]);
       delete slow[e.code];
     }
@@ -840,6 +1012,7 @@ var CPLFX = (function () {
   /* everything Accessibility Options sets, after OK, Apply or a shortcut */
   function applyAccess() {
     var a = A();
+    trayAccess();
     if (!a.sticky) latch = { shift: 0, ctrl: 0, alt: 0 };
     applyScheme();
     idleReset();
@@ -1423,14 +1596,24 @@ var CPLFX = (function () {
   window.addEventListener('keydown', function (e) {
     var a = S('access');
     if (!a || !a.mkeys || !realKey(e) || !/^Numpad/.test(e.code)) return;
-    if (e.getModifierState && !e.getModifierState('NumLock')) return;
+    if (e.getModifierState && e.getModifierState('NumLock') !== (a.mkNum !== 'off')) return;
     e.preventDefault(); e.stopImmediatePropagation();
     if (!locked()) {
       if (ptr.lastReal) { var r = screenEl().getBoundingClientRect(), k = WM.screenScale(); ptr.x = Math.round((ptr.lastReal.clientX - r.left) / k); ptr.y = Math.round((ptr.lastReal.clientY - r.top) / k); }
       try { var p = screenEl().requestPointerLock(); if (p && p.catch) p.catch(function () { }); } catch (x) { }
     }
     var d = MK[e.code];
-    if (d) { mkHeld = e.repeat ? Math.min(10, mkHeld + 1) : 1; moveTo(ptr.x + d[0] * mkHeld, ptr.y + d[1] * mkHeld); return; }
+    if (d) {
+      /* the top speed is 2 to 22 pixels a step, reached faster the higher the acceleration;
+         Ctrl goes at the top speed at once and Shift a pixel at a time, if they are to */
+      var top = 2 + (a.mkSpeed == null ? 5 : a.mkSpeed) * 2, step = 0.2 + (a.mkAccel == null ? 5 : a.mkAccel) * 0.18;
+      mkHeld = e.repeat ? Math.min(top, mkHeld + step) : 1;
+      var n = Math.round(mkHeld);
+      if (a.mkCtrl !== false && e.ctrlKey) n = top;
+      if (a.mkCtrl !== false && e.shiftKey) n = 1;
+      moveTo(ptr.x + d[0] * n, ptr.y + d[1] * n);
+      return;
+    }
     if (e.repeat) return;
     if (e.code === 'NumpadDivide') mkButton = 0;
     else if (e.code === 'NumpadSubtract') mkButton = 2;
@@ -1553,7 +1736,7 @@ var CPLFX = (function () {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
-    applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
+    applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver, accSettings: accSettings,
     latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, moveBy: moveBy, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
