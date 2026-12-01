@@ -73,9 +73,9 @@ var SAVERFX = (function () {
   /* ---------- Marquee ---------- */
 
   function fontOf(o) {
-    var A = window.ACCESSORIES, face = A && A.fonts[o.face] || { css: 'Citrouille UI', px: 11, generic: 'sans-serif' };
-    return { family: A ? A.familiesAt(face, o.size) : '"' + face.css + '", ' + face.generic,
-             px: A ? A.ptToPx(o.size) : Math.round(o.size * 96 / 72) };
+    var A = window.ACCESSORIES, face = A && A.fonts.list[o.face] || { css: 'Citrouille UI', px: 11, generic: 'sans-serif' };
+    return { family: A ? A.fonts.familiesAt(face, o.size) : '"' + face.css + '", ' + face.generic,
+             px: A ? A.fonts.ptToPx(o.size) : Math.round(o.size * 96 / 72) };
   }
   /* The text crosses the screen from right to left at 40 pixels a second for each step of
      speed, and starts at the right again once it has gone; its row is the middle of the
@@ -170,8 +170,8 @@ var SAVERFX = (function () {
     var u = ui();
     CPANEL.small('saver-format', 'Font', ICON() + 'display16.png', 320, 215, function (d) {
       var c = CPANEL.controls(o, function () { });
-      var faces = ACCESSORIES.fonts.map(function (f, i) { return [i, f.name]; });
-      var sizes = ACCESSORIES.sizes.map(function (n) { return [n, String(n)]; });
+      var faces = ACCESSORIES.fonts.list.map(function (f, i) { return [i, f.name]; });
+      var sizes = ACCESSORIES.fonts.sizes.map(function (n) { return [n, String(n)]; });
       d.appendChild(u.text('Font:'));
       d.appendChild(c.combo('face', faces, 200));
       d.appendChild(u.text('Size:'));

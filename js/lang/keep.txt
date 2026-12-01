@@ -6,9 +6,26 @@
 # One per line; \n stands for a line break.
 Citrouille Tarte 2000
 Citrouille Paint
-Tahoma
+Loxbury
 Citrouille UI
 Citrouille Mono
+Arial
+Arial Black
+Verdana
+Impact
+Courier New
+Lucida Console
+Times New Curan
+Giorgia
+Valdino Linetype
+Lucida Sans Universal
+Citdings
+Citrouille Sans Serif
+Comic Sans CT
+Trebuchet CT
+Symbol
+Webdings
+Marlett
 Taperlettre
 Citrouille
 Citrouille Explorer

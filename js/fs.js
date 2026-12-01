@@ -153,7 +153,7 @@ var FS = (function () {
   var IN_USE = ['C:\\Citrouille\\explorer.exe', 'C:\\Citrouille\\tarte.dll',
                 'C:\\Citrouille\\System\\gdi.dll', 'C:\\Citrouille\\System\\shell.dll',
                 'C:\\Citrouille\\System\\citvid.drv', 'C:\\Citrouille\\System\\citsnd.drv',
-                'C:\\Citrouille\\Fonts\\tahoma.ttf', 'C:\\Citrouille\\Fonts\\citmono.ttf'];
+                'C:\\Citrouille\\Fonts\\loxbury.ttf', 'C:\\Citrouille\\Fonts\\citmono.ttf'];
   var busyFns = [];
   function addBusy(fn) { busyFns.push(fn); }
   function busy(path) {

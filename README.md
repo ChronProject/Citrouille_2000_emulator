@@ -67,17 +67,28 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time. Ctrl+B, Ctrl+I and Ctrl+U
   set the style, Ctrl+L, Ctrl+E and Ctrl+R align the paragraph, and Tab types a tab.
-  Tahoma and Citrouille Mono
-  come in the sizes WordPad offers a TrueType font (8, 9, 10, 11, 12, 14, 16, 18, 20, 22,
-  24, 26, 28, 36, 48 and 72 points, at 96 dots to the inch, so 8 pt is 11 px), each one a
-  pixel font of its own in regular and bold. The size box and the Font dialog's Size list
+  Its fonts are Windows 2000's stock set,
+  each traced from the real font: Arial, Arial Black, Citdings (Wingdings), Citrouille Mono,
+  Citrouille Sans Serif (Microsoft Sans Serif), Comic Sans CT (Comic Sans MS), Courier New,
+  Giorgia (Georgia), Impact, Loxbury (Tahoma), Lucida Console, Lucida Sans Universal (Lucida
+  Sans Unicode), Marlett, Symbol, Times New Curan (Times New Roman), Trebuchet CT (Trebuchet
+  MS), Valdino Linetype (Palatino Linotype), Verdana and Webdings, listed alphabetically as
+  Windows does. They come in the sizes WordPad offers a TrueType font (8, 9, 10, 11, 12, 14,
+  16, 18, 20, 22, 24, 26, 28, 36, 48 and 72 points, at 96 dots to the inch, so 8 pt is 11
+  px), each one a pixel font of its own in regular and bold (the bold of a font with none is
+  the one GDI makes up). Notepad's Set Font... offers the same fonts and sizes and sets one
+  for the whole document. The size box and the Font dialog's Size list
   set it, and a document keeps its sizes when saved. As in WordPad, the font and size
   boxes and the Font dialog's fields can be typed into: any size from 1 to 1638 points
   (decimals allowed), with WordPad's own messages for anything else, and any font name,
-  which the machine draws in Tahoma when it has no such font. Every size up to 36 pt has
+  which the machine draws in Loxbury when it has no such font. Every size up to 36 pt has
   its own pixel font; a larger size that is not in the list is drawn from the installed
-  outline and cut to whole pixels by an SVG filter. Tahoma has no cunaric, so cunaric is
-  the browser's slant of the upright pixel font.
+  outline and cut to whole pixels by an SVG filter. None of the fonts has a cunaric, so
+  cunaric is the browser's slant of the upright pixel font. A character a font has no glyph
+  for is drawn in Loxbury at the same size: the stack is the font, then "Citrouille UI" at
+  that size, then the generic family, so Latin text never comes from Loxbury while the
+  Krenish-Gwerinish runes, the Japanese Akasoran uses and the signs for the krone, pysau,
+  scilling and wynn exist in every size, regular and bold (`css/script-fonts.css`).
 - **Control Panel**: Start > Settings, or My Computer. The 22 applets Windows 2000
   Professional had by default, each with all its tabs, OK, Cancel and an Apply that lights
   when something changes. Every setting is remembered (localStorage `c2k.cpl.*`), and where
@@ -230,8 +241,11 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     (the title bars' second gradient colour), Font, font Size, font Colour, B and I work:
     caption height and buttons, border width, scroll bar size, menu height, icon size and
     spacing, and the caption, menu, tooltip and status bar, message box and icon fonts. The
-    fonts are the machine's installed ones, Tahoma from 4 to 48 pixels regular and bold as
-    Taperlettre has them. The Colour buttons pick from the sixteen-colour drop-down or
+    fonts are the machine's installed ones, Loxbury (Tahoma) from 4 to 48 pixels regular and
+    bold as Taperlettre has them; the Fonts folder lists the others. Loxbury,
+    Citrouille Sans Serif and Times New Curan are the names the real Tahoma, Microsoft Sans
+    Serif and Times New Roman go by here, and a look saved under the old names is read
+    under the new. The Colour buttons pick from the sixteen-colour drop-down or
     Other..., Save As... keeps what is on the screen as a scheme of the owner's own, which
     Delete removes again (the system's schemes cannot be deleted), and the preview shows the result before
     it is applied. A scheme redraws the title bar buttons, check boxes, option buttons,
@@ -338,9 +352,9 @@ than failing.
 ## Type
 
 The UI does not use a system font. `tools/PixelFont.cs` builds real TrueType fonts whose
-glyphs are the exact 1-bit bitmaps GDI produces for **Tahoma at 11px** (everything) and
-**Microsoft Sans Serif Bold at 11px** (window captions only, which is what the artwork
-uses). Every outline is axis-aligned rectangles on whole-pixel boundaries, so the type
+glyphs are the exact 1-bit bitmaps GDI produces for **Tahoma at 11px** (everything, shown
+as Loxbury in Taperlettre and the Fonts folder) and **Microsoft Sans Serif Bold at 11px**
+(window captions only, which is what the artwork uses). Every outline is axis-aligned rectangles on whole-pixel boundaries, so the type
 stays hard-edged at 11px and at every integer multiple of it, the way the artwork looks.
 
 Rebuild them with:
@@ -351,7 +365,12 @@ powershell -File "tools\build-fonts.ps1"
 
 That regenerates `assets/fonts/*.ttf` and `css/fonts.css`, which embeds them as data URIs.
 They have to be embedded: browsers refuse to fetch fonts over `file://`. It also rebuilds
-Taperlettre's font sizes; see **Assets**.
+Taperlettre's font sizes, those of the other stock fonts included; see **Assets**. A full
+run is slow, so `-Only 'Arial,Verdana'` builds just those faces (by the
+name the machine shows, the family or the real font), several can run side by side, and
+`-CssOnly` then writes `css/font-sizes.css` from the files that are there. A face that is
+not installed stops the build; GDI would quietly hand back another one. The runes, kana and
+signs go through `tools\build-script-fonts.ps1` the same way.
 
 Things worth knowing if you touch this:
 
@@ -362,6 +381,13 @@ Things worth knowing if you touch this:
   so an odd line-height gives a half-pixel of leading and the baseline lands off-grid. Make
   heights and paddings add up to whole pixels around the 14px line: a 21px button is 3px +
   14px + 4px, a 19px field 2px + 14px + 3px.
+- The other stock fonts are built by `PixelFont.BuildFace`, which differs from the UI
+  fonts in four ways: the baseline is the face's own ascent from `GetTextMetrics` (in a
+  symbol face "x" is a picture), a character the face lacks is left out so the browser falls
+  back to the UI font and not to an empty box, the backslash is mirrored from the slash
+  only where the face draws it as a yen sign, and Symbol, Wingdings (Citdings), Webdings and
+  Marlett are asked for with `SYMBOL_CHARSET`, so each character 0x20 to 0xFF draws the
+  picture at that byte, as WordPad shows a letter typed in them.
 - Anything centred in an odd amount of room (`text-align:center`, `margin:auto`, flex or
   grid centring) lands on a half pixel and blurs. Windows centres with whole numbers and
   puts the odd pixel on the right or below; `win2k.css` does the same with `.pxc` (for an
@@ -477,11 +503,14 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/register32.png`, `tour32.png`, `connworld32.png` | Getting Started's Register Now, Discover Tarte and Connect to the Internet: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`registration-0`, `help_book_computer-0`, `connected_world-0`) |
 | `assets/boot.png` | `Citrouille Tarte 2000 loading.png`, with the progress bar cleared and its two lines of text taken out, by `tools/build-boot.py`; the text is written over it in the UI font, so that it follows the language (see **Languages**), and in Kanish it lands on the artwork's pixels |
 | `assets/ui/boot-copyright.png` | "Copyright ©" cut at 1:1 from `Citrouille Tarte 2000 loading.png` by `tools/build-boot.py`, since its "y" and its copyright sign are not the UI font's; shown in Kanish only, every other language writing its own word for Copyright as text |
-| `assets/fonts/sizes/*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
-| `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`), which Taperlettre uses for a size above 48 px that has no pixel font |
+| `assets/fonts/sizes/CitrouilleUI-*.woff`, `CitrouilleMono-*.woff` | Taperlettre's font sizes, not sliced but traced like the UI fonts by `tools/build-fonts.ps1` from the installed Tahoma and Consolas, regular and bold: every pixel size from 4 to 48 (3 to 36 pt, so a typed 13 or 10.5 has one too) plus 64 and 96 px, the two larger WordPad sizes. `CitrouilleUI-21-Bold.woff` is Tahoma Bold at 21 px, which is 16 pt. Only the sizes `css/fonts.css` lacks are built: 185 files, 2.0 MB in all, packed as WOFF (the same font, zlib-compressed). Every pixel size up to 96 would add another 4.5 MB |
+| `assets/fonts/sizes/Citrouille<Name>-<px>-<Weight>.woff` | the rest of Windows 2000's stock fonts at the same 47 sizes, traced by `tools/build-fonts.ps1` through `PixelFont.BuildFace` from the fonts installed on the machine that builds them: `Arial` (Arial), `ArialBlack` (Arial Black), `Verdana` (Verdana), `Impact` (Impact), `CourierNew` (Courier New), `LucidaConsole` (Lucida Console), `TimesNewCuran` (Times New Roman), `Giorgia` (Georgia), `ValdinoLinetype` (Palatino Linotype), `LucidaSansUniversal` (Lucida Sans Unicode), `Citdings` (Wingdings), `SansSerif` (Microsoft Sans Serif, shown as Citrouille Sans Serif), `ComicSansCT` (Comic Sans MS), `TrebuchetCT` (Trebuchet MS), `Symbol`, `Webdings`, `Marlett`. Regular and bold; where the real font has no bold (Lucida Console, Lucida Sans Unicode, Microsoft Sans Serif, Arial Black, Impact and the four symbol fonts) the bold is the one GDI makes up, as Windows draws them. 1,598 files, 18.6 MB |
+| `assets/fonts/sizes/CitrouilleScript-<px>-<runes, gothic, signs, signs-bold>.woff` | the runes (Segoe UI Historic), the Japanese (MS UI Gothic) and the signs (Tahoma) of `css/script-fonts.css` at every size but 11 px, which is embedded; built by `tools/build-script-fonts.ps1`, 184 files, 3.1 MB. The runes and the Japanese have no bold, so one file serves both weights |
+| `drive/C/Citrouille/Fonts/*.ttf` | placeholders in the form `size: 276 KB`, one for each stock font, as `loxbury.ttf` and `citmono.ttf` are: `arial.ttf`, `ariblk.ttf`, `verdana.ttf`, `impact.ttf`, `cour.ttf`, `lucon.ttf`, `times.ttf`, `giorgia.ttf`, `valdino.ttf`, `l_10646.ttf` (Lucida Sans Universal), `citdings.ttf`, `citsans.ttf`, `comic.ttf`, `trebuc.ttf`, `symbol.ttf`, `webdings.ttf`, `marlett.ttf`. The sizes are plausible Windows 2000 ones, from memory, not measured |
+| `css/font-sizes.css` | written by the same build step: one `@font-face` per size, family named by pixel size (`"Citrouille UI 21"`). It loads the files by `url()` rather than embedding them, so a browser fetches only the sizes a document uses. Over `file://` a browser that refuses to fetch fonts draws those sizes in the installed Tahoma or Consolas instead, through a `local()` fallback. It also names the installed outlines themselves (`"Citrouille UI Scalable"`, `"Citrouille Arial Scalable"` and so on), which Taperlettre uses for a size above 48 px that has no pixel font |
 | `assets/icons/` `access16.png`, `access32.png`, `joystick16.png`, `joystick32.png`, `inetopt16.png`, `inetopt32.png`, `keyboard32.png`, `mouse16.png`, `mouse32.png`, `telephony16.png`, `telephony32.png`, `power16.png`, `power32.png`, `scanner16.png`, `scanner32.png`, `system16.png`, `system32.png`, `users16.png`, `users32.png`, `hardware16.png`, `hardware32.png`, `appwiz16.png`, `appwiz32.png`, `admintools16.png`, `admintools32.png`, `netconn16.png`, `netconn32.png`, `printers16.png`, `printers32.png`, `schedtasks16.png`, `schedtasks32.png`, `regional16.png`, `regional32.png`, `printer32.png`, `addprinter16.png`, `addprinter32.png`, `netwiz16.png`, `netwiz32.png`, `inetconn32.png`, `lan16.png`, `lan32.png`, `lan-unplugged16.png`, `netproto16.png`, `addtask16.png`, `addtask32.png`, `task16.png`, `task32.png`, `components16.png`, `components32.png`, `cdinstall32.png`, `folder-open32.png`, `kbdelay32.png`, `kbrate32.png`, `mousespeed32.png`, `mousesnap32.png`, `settings16.png`, `key16.png`, `compmgmt16.png`, `compmgmt32.png`, `tools16.png`, `eventlog16.png`, `eventlog32.png`, `services16.png`, `services32.png`, `perf16.png`, `perf32.png`, `secpol16.png`, `secpol32.png`, `odbc16.png`, `odbc32.png`, `comsvc16.png`, `comsvc32.png` | the Control Panel applets, their folders' items, wizards and consoles: copied unchanged from the Windows 98 icon pack in `assets/win98_icons`, in the same order (`accessibility-5`, `accessibility-3`, `joystick-1`, `joystick-3`, `internet_options-3`, `internet_options-4`, `keyboard-4`, `mouse-3`, `mouse-1`, `telephony-5`, `telephony-3`, `ac_plug-1`, `ac_plug-0`, `scanner_camera-5`, `scanner_camera-3`, `computer-1`, `computer-3`, `users_key-5`, `users_key-3`, `hardware-1`, `hardware-3`, `appwizard-1`, `appwizard-3`, `directory_admin_tools-1`, `directory_admin_tools-3`, `directory_network_conn-1`, `directory_network_conn-3`, `template_printer-3`, `template_printer-4`, `template_sched_task-2`, `template_sched_task-3`, `globe_map-4`, `globe_map-5`, `printer-5`, `printer_feeding_slot-1`, `printer_feeding_slot-0`, `internet_connection_wiz-5`, `internet_connection_wiz-3`, `internet_connection_wiz-3`, `network_normal_two_pcs-1`, `network_normal_two_pcs-2`, `conn_pcs_no_network`, `network-1`, `template_sched_task-0`, `template_sched_task-1`, `template_sched_task-0`, `sched_tasks`, `package-0`, `package-1`, `installer-2`, `directory_open_cool-5`, `keyboard_delay`, `keyboard_repeat_rate`, `mouse_speed`, `mouse_snap`, `settings_gear-5`, `key_padlock-1`, `computer-1`, `computer_gear`, `tools_gear-1`, `catalog-0`, `event_log`, `gears-1`, `gears-0`, `bar_graph-0`, `bar_graph-1`, `certificate_seal_lock-0`, `certificate_seal_lock-1`, `odbc-1`, `odbc-3`, `gears_3-1`, `gears_3-0`) |
 | `assets/icons/tarte16.png`, `tarte32.png` | the Tarte logo, which System Properties shows: the Start button's 15x14 pumpkin from `assets/ui/start.png` (x 4 to 18, y 3 to 16), every pixel that is not the button face, on a clear 16x16 one row down; the 32px one is it at an exact 2x |
-| `css/script-fonts.css` | written by `tools/build-script-fonts.ps1`, which traces glyphs like `tools/build-fonts.ps1` does (GDI, `NONANTIALIASED_QUALITY`, 11px, through `tools/PixelFont.cs`) and adds them to the Citrouille UI family by `unicode-range`: the Krenish-Gwerinish runes from the installed Segoe UI Historic (`seguihis.ttf`), every rune the user's script converter's `krenogwero` table writes, U+102D0 included; the Japanese of the Akasoran dates from MS UI Gothic (`msgothic.ttc`), the Japanese Windows 2000 UI font, at 11px, where GDI draws its embedded bitmaps; and the Kanish krone, pysau and scilling signs (U+20AD, U+03A8, U+A7A8) from Tahoma, which the Tahoma set in `css/fonts.css` lacks |
+| `css/script-fonts.css` | written by `tools/build-script-fonts.ps1`, which traces glyphs like `tools/build-fonts.ps1` does (GDI, `NONANTIALIASED_QUALITY`, through `tools/PixelFont.cs`) and adds them to the Citrouille UI family by `unicode-range`, embedded at 11px and as `CitrouilleScript-*.woff` files loaded by `url()` for each of the other sizes (`"Citrouille UI 21"` and so on), so a rune or a kana typed in Taperlettre at any size is drawn in pixels of that size: the Krenish-Gwerinish runes from the installed Segoe UI Historic (`seguihis.ttf`), every rune the user's script converter's `krenogwero` table writes, U+102D0 included; the Japanese of the Akasoran dates from MS UI Gothic (`msgothic.ttc`), the Japanese Windows 2000 UI font, at 11px, where GDI draws its embedded bitmaps; and the Kanish krone, pysau and scilling signs (U+20AD, U+03A8, U+A7A8) from Tahoma, which the Tahoma set in `css/fonts.css` lacks |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise
@@ -605,10 +634,14 @@ To add or finish a language:
 - With the buttons swapped, the caret the right button places in an input or a textarea
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a
   character off. Windows+Pause, like the Windows key, usually never arrives.
-- Display: the type is the machine's pixel fonts, so a font it does not have (Times New
-  Roman, Small Fonts, Microsoft Sans Serif other than bold at 11 pixels) is drawn in Tahoma
-  at the size set, a size over 48 pixels from the installed Tahoma cut to whole pixels, and
-  italic is the browser's slant. The caption buttons' and scroll arrows' Marlett glyphs are
+- Display: the type is the machine's pixel fonts. Appearance draws a font of the Fonts
+  folder in its own pixel font at the size set, the family Taperlettre uses, except the
+  three the system's own schemes name, Times New Curan, Small Fonts and Citrouille Sans
+  Serif other than bold at 11 pixels, which keep the Loxbury look every scheme has always had
+  (`SCHEME_FACES` in `js/cplfx.js`). A size over 48 pixels is the installed outline cut to
+  whole pixels, and italic is the browser's slant. A row's height follows the size and not
+  the face (a menu is `lineOf(size) + 4` high at least), so a tall face such as Impact
+  overflows its row a little. The caption buttons' and scroll arrows' Marlett glyphs are
   approximated: a caption button keeps its 2-pixel bevel and has the default glyph
   stretched to the room, pixel for pixel, and a scroll arrow is a triangle of an odd
   width near half the bar. The scroll bars that js/scrollbars.js draws keep 16 pixels; the

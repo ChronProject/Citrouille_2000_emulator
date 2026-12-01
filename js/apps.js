@@ -1783,31 +1783,36 @@ var APPS = (function () {
     });
   }
 
-  /* The fonts Notepad can use: the ones in C:\Citrouille\Fonts that it can draw. They are
-     the pixel fonts, so each comes in the one size it was drawn at, and the Size list only
-     offers that, the way a bitmap font only offers its own sizes. A font deleted from the
-     folder drops out of the list. */
-  var PAD_FONTS = [
-    { file: 'tahoma.ttf', name: 'Tahoma', css: '"Citrouille UI"', px: 11, pt: 8,
-      styles: ['Regular', 'Bold'] },
-    { file: 'citmono.ttf', name: 'Citrouille Mono', css: '"Citrouille Mono"', px: 12, pt: 9,
-      styles: ['Regular'] }
-  ];
-
+  /* The fonts Notepad can use: the machine's fonts that are in C:\Citrouille\Fonts, the
+     same ones Taperlettre has (js/accessories.js), listed alphabetically. Each comes in the
+     sizes WordPad offers a TrueType font, and the family it is drawn in at a size is
+     Taperlettre's: the pixel font made for that size. Notepad sets one font for the whole
+     document. A font deleted from the folder drops out of the list. Citrouille Mono has no bold of
+     its own at its own size, so it offers Regular only. */
+  var PAD_ONE_WEIGHT = ['Citrouille Mono'];
+  var PAD_PT = { 'Loxbury': 8, 'Citrouille Mono': 9 };
   function padFonts() {
-    var dir = FS.resolve('C:\\Citrouille\\Fonts');
-    return PAD_FONTS.filter(function (f) {
-      return dir && dir.children.some(function (c) { return c.name.toLowerCase() === f.file; });
+    var fx = ACCESSORIES.fonts, dir = FS.resolve('C:\\Citrouille\\Fonts');
+    var have = dir && dir.children ? dir.children.map(function (c) { return c.name.toLowerCase(); }) : [];
+    return fx.list.filter(function (f) { return have.indexOf(f.file) >= 0; }).map(function (f) {
+      return { file: f.file, name: f.name, font: f, pt: PAD_PT[f.name] || 8,
+               styles: PAD_ONE_WEIGHT.indexOf(f.name) >= 0 ? ['Regular'] : ['Regular', 'Bold'] };
+    }).sort(function (a, b) {
+      var x = a.name.toLowerCase(), y = b.name.toLowerCase();
+      return x < y ? -1 : x > y ? 1 : 0;
     });
   }
+  /* an even line height, so the type stays on the pixel grid; 14 up to 12 pixels, as the
+     Notepad page always had */
+  function padLine(px) { var l = px + 3; return px <= 12 ? 14 : l + (l % 2); }
 
-  function padSetFont(win, font, style) {
-    var ta = win.pad;
-    win.font = { name: font.name, style: style };
-    ta.style.fontFamily = font.css + ',monospace';
-    ta.style.fontSize = font.px + 'px';
+  function padSetFont(win, font, style, pt) {
+    var ta = win.pad, fx = ACCESSORIES.fonts, px = fx.ptToPx(pt);
+    win.font = { name: font.name, style: style, pt: pt };
+    ta.style.fontFamily = fx.familiesAt(font.font, pt);
+    ta.style.fontSize = px + 'px';
     ta.style.fontWeight = style === 'Bold' ? '700' : '400';
-    ta.style.lineHeight = '14px';      /* even, so the type stays on the pixel grid */
+    ta.style.lineHeight = padLine(px) + 'px';
   }
 
   /* Font: three lists, a sample, OK and Cancel. Nothing changes until OK. */
@@ -1815,9 +1820,10 @@ var APPS = (function () {
     var did = 'font:' + win.id;
     if (WM.find(did)) { WM.focus(WM.find(did)); return; }
     var fonts = padFonts();
-    var cur = win.font || { name: 'Citrouille Mono', style: 'Regular' };
+    var cur = win.font || { name: 'Citrouille Mono', style: 'Regular', pt: 9 };
     var pick = fonts.filter(function (f) { return f.name === cur.name; })[0] || fonts[0];
     var style = pick && pick.styles.indexOf(cur.style) >= 0 ? cur.style : 'Regular';
+    var pt = cur.pt || (pick ? pick.pt : 9);
 
     WM.open({
       id: did, title: 'Font', icon: 'assets/ui/ql-notes.png',
@@ -1828,9 +1834,9 @@ var APPS = (function () {
         d.className = 'df-wrap df-font';
         d.innerHTML =
           '<div class="df-cols">' +
-          '<div class="df-col"><span>Font:</span><div class="df-box w2k-field df-fname"></div>' +
+          '<div class="df-col df-wide"><span>Font:</span><div class="df-box w2k-field df-fname"></div>' +
           '<div class="df-list df-fonts"></div></div>' +
-          '<div class="df-col"><span>Font style:</span><div class="df-box w2k-field df-sname"></div>' +
+          '<div class="df-col df-mid"><span>Font style:</span><div class="df-box w2k-field df-sname"></div>' +
           '<div class="df-list df-styles"></div></div>' +
           '<div class="df-col df-narrow"><span>Size:</span><div class="df-box w2k-field df-zname"></div>' +
           '<div class="df-list df-sizes"></div></div>' +
@@ -1857,7 +1863,7 @@ var APPS = (function () {
           }
           d.querySelector('.df-fname').textContent = pick.name;
           d.querySelector('.df-sname').textContent = style;
-          d.querySelector('.df-zname').textContent = String(pick.pt);
+          d.querySelector('.df-zname').textContent = String(pt);
           fill(d.querySelector('.df-fonts'), fonts.map(function (f) { return f.name; }), pick.name,
                function (n) {
                  pick = fonts.filter(function (f) { return f.name === n; })[0];
@@ -1866,17 +1872,19 @@ var APPS = (function () {
                });
           fill(d.querySelector('.df-styles'), pick.styles, style,
                function (s) { style = s; paint(); });
-          fill(d.querySelector('.df-sizes'), [String(pick.pt)], String(pick.pt), function () { });
-          var show = d.querySelector('.df-show'), sp = show.firstChild;
-          show.style.fontFamily = pick.css;
-          show.style.fontSize = pick.px + 'px';
+          fill(d.querySelector('.df-sizes'), ACCESSORIES.fonts.sizes.map(String), String(pt),
+               function (z) { pt = +z; paint(); });
+          var show = d.querySelector('.df-show'), sp = show.firstChild, px = ACCESSORIES.fonts.ptToPx(pt);
+          show.style.fontFamily = ACCESSORIES.fonts.familiesAt(pick.font, pt);
+          show.style.fontSize = px + 'px';
+          show.style.lineHeight = padLine(px) + 'px';
           show.style.fontWeight = style === 'Bold' ? '700' : '400';
           /* centred by hand and rounded down, so the sample stays on the pixel grid */
           sp.style.marginLeft = Math.max(0, Math.floor((show.clientWidth - sp.offsetWidth) / 2)) + 'px';
         }
         paint();
         d.querySelector('.df-ok').onclick = function () {
-          if (pick) padSetFont(win, pick, style);
+          if (pick) padSetFont(win, pick, style, pt);
           WM.close(WM.find(did));
         };
         d.querySelector('.df-cancel').onclick = function () { WM.close(WM.find(did)); };
@@ -1907,6 +1915,7 @@ var APPS = (function () {
       '.df-dir label{display:flex;align-items:center;gap:3px}' +
       '.df-cols{display:flex;gap:8px;align-items:flex-start}' +
       '.df-col{display:flex;flex-direction:column;gap:2px;width:118px}' +
+      '.df-col.df-wide{width:126px}.df-col.df-mid{width:92px}' +
       '.df-col.df-narrow{width:52px}' +
       '.df-box{display:flex;align-items:center;overflow:hidden;white-space:nowrap}' +
       '.df-list{height:84px;overflow:auto;background:#fff;padding:0;border:2px solid transparent;border-image:var(--sunken-edge)}' +
@@ -1916,7 +1925,7 @@ var APPS = (function () {
       '.df-btns button{width:68px}' +
       '.df-sample{border:1px solid #808080;box-shadow:1px 1px 0 #fff,inset 1px 1px 0 #fff;' +
         'padding:4px 8px 6px;width:248px;margin-left:126px}' +
-      '.df-show{height:34px;display:flex;align-items:center;line-height:14px;white-space:nowrap}';
+      '.df-show{height:34px;overflow:hidden;display:flex;align-items:center;line-height:14px;white-space:nowrap}';
     document.head.appendChild(s);
   }
 
