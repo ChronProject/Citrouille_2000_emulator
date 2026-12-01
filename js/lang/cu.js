@@ -2203,7 +2203,22 @@ LANG.add('cu', {
   "New Wave Sound.wav": "Nuovo suono wave.wav",
   "Starting up...": "Avvio in corso...",
   "1979-2000   Citrouille Corporation": "1979-2000   Società Citrouille",
-  "Copyright ©": "Diritti d'autore ©"
+  "Copyright ©": "Diritti d'autore ©",
+  /* cpl-settings */
+  "{0} by {1} pixels": "{0} x {1} pixel",
+  "High Contrast #1": "Contrasto elevato n. 1",
+  "High Contrast #2": "Contrasto elevato n. 2",
+  "High Contrast White": "Bianco a contrasto elevato",
+  "Red, White, and Blue (VGA)": "Rosso, bianco e blu (VGA)",
+  "Rose (large)": "Rosa (grande)",
+  "Tarte Classic": "Tarte classico",
+  "Other...": "Altro...",
+  "Colour": "Colore",
+  "Change Icon": "Cambia icona",
+  "Current icon:": "Icona corrente:",
+  "Monitor Settings": "Impostazioni monitor",
+  "Your desktop has been reconfigured. Do you want to keep these settings?": "Il desktop è stato riconfigurato. Mantenere queste impostazioni?",
+  "Reverting in {0} seconds.": "Ripristino tra {0} secondi."
 }, {
   usinghelp: ["Uso della Guida", ["Guida", "ricerca di argomenti", "Indice", "Cerca"], "<p>La Guida spiega come utilizzare Citrouille Tarte 2000 e i programmi inclusi. Esistono tre modi per trovare un argomento:</p><ul><li><b>Sommario</b> elenca gli argomenti per categoria. Fare clic su un libro per aprirlo, quindi fare clic su un argomento.</li><li><b>Indice</b> elenca le parole in ordine alfabetico. Digitare le prime lettere di una parola, quindi fare clic su <b>Mostra</b>.</li><li><b>Cerca</b> trova tutti gli argomenti che contengono una parola. Digitare la parola, fare clic su <b>Elenco argomenti</b>, quindi fare doppio clic su un argomento.</li></ul><p class=\"hp-head\">Note</p><ul><li>Il comando <b>Argomenti della Guida</b> del menu ? di un programma apre la Guida all'argomento relativo al programma.</li><li>Per tornare a un argomento già letto, fare clic su <b>Indietro</b>. Per dare più spazio all'argomento, fare clic su <b>Nascondi</b>.</li></ul>"],
   desktop: ["Il desktop", ["desktop", "icone", "Risorse del computer", "Cestino"], "<p>Il desktop è la schermata visualizzata dopo l'avvio del computer. Le relative icone aprono i luoghi utilizzati più spesso:</p><ul><li><b>Risorse del computer</b> mostra le unità disco e il Pannello di controllo.</li><li><b>Esplora file</b> mostra le cartelle dell'unità C.</li><li><b>Cestino</b> contiene i file e le cartelle eliminati.</li></ul><p>Per aprire un'icona, fare doppio clic su di essa. Per vedere che altro è possibile fare con l'icona, fare clic su di essa con il pulsante destro del mouse.</p>"],

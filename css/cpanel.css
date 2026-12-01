@@ -41,7 +41,7 @@
 .cp-icons{display:flex;flex-wrap:wrap;align-content:flex-start;gap:2px;padding:4px;min-height:76px}
 .cp-icon{flex:0 0 75px;display:flex;flex-direction:column;gap:2px;padding:2px 0;cursor:default}
 .cp-icon span{line-height:14px;max-width:73px;white-space:normal;padding:0 1px}
-.cp-icon.sel span{background:var(--sel);color:#fff}
+.cp-icon.sel span{background:var(--sel);color:var(--seltext)}
 .cp-zones{display:flex;gap:6px;padding:4px;flex:0 0 76px}
 .cp-zone{flex:0 0 75px;display:flex;flex-direction:column;gap:2px;cursor:default}
 .cp-zone span{line-height:14px;max-width:73px;padding:0 1px}
@@ -77,21 +77,21 @@
 .cp-status{height:64px;padding:2px 4px;white-space:pre-wrap;line-height:14px}
 
 /* Display Properties' Appearance preview: the desktop with sample windows on it */
-.cp-appear{position:relative;flex:0 0 150px;background:#3A6EA5;border:2px solid transparent;border-image:var(--sunken-edge)}
+.cp-appear{position:relative;flex:0 0 150px;background:var(--pv-desk,#3A6EA5);border:2px solid transparent;border-image:var(--sunken-edge)}
 .cp-aw{position:absolute;background:var(--face);padding:3px;
   box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
-.cp-aw .titlebar{position:static;height:18px;display:flex;align-items:center;padding:0 2px;color:#fff;font-weight:bold;
+.cp-aw .titlebar{position:static;height:18px;display:flex;align-items:center;padding:0 2px;color:var(--pv-tt,#fff);font-weight:bold;
   font-family:var(--caption)}
 .cp-aw.in{left:10px;top:8px;width:240px;height:60px}
-.cp-aw.in .titlebar{background:#808080;color:#D4D0C8}
+.cp-aw.in .titlebar{background:linear-gradient(to right,var(--pv-i1,#808080),var(--pv-i2,#808080));color:var(--pv-it,#D4D0C8)}
 .cp-aw.on{left:20px;top:30px;width:250px;height:96px}
-.cp-aw.on .titlebar{background:linear-gradient(to right,#0A246A,#A6CAF0)}
+.cp-aw.on .titlebar{background:linear-gradient(to right,var(--pv-a1,#0A246A),var(--pv-a2,#A6CAF0))}
 .cp-aw.box{left:120px;top:72px;width:170px;height:66px}
-.cp-aw.box .titlebar{background:linear-gradient(to right,#0A246A,#A6CAF0)}
+.cp-aw.box .titlebar{background:linear-gradient(to right,var(--pv-a1,#0A246A),var(--pv-a2,#A6CAF0))}
 .cp-amenu{display:flex;gap:10px;padding:1px 4px;height:18px;align-items:center}
 .cp-amenu .dis{color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
-.cp-amenu .sel{background:var(--sel);color:#fff;padding:0 4px}
-.cp-atext{background:#fff;margin:0 2px;height:38px;padding:2px 4px;border:2px solid transparent;border-image:var(--sunken-edge)}
+.cp-amenu .sel{background:var(--sel);color:var(--seltext);padding:0 4px}
+.cp-atext{background:var(--window);color:var(--wtext);margin:0 2px;height:38px;padding:2px 4px;border:2px solid transparent;border-image:var(--sunken-edge)}
 .cp-amsg{padding:4px 6px}
 .cp-aw.box button{position:absolute;right:62px;bottom:6px;min-width:44px}
 .cp-colorbar{height:12px;background:linear-gradient(to right,#f00,#ff0,#0f0,#0ff,#00f,#f0f,#f00);
@@ -166,3 +166,21 @@
 .cp-dnserr-h{font-family:var(--caption);font-weight:bold}
 .cp-dnserr > .cp-dnserr-li{margin:0 0 4px;padding-left:14px;position:relative}
 .cp-dnserr-li::before{content:'';position:absolute;left:4px;top:6px;width:2px;height:2px;background:#000}
+
+/* Display Properties' Appearance: a Colour button shows its colour, and drops the sixteen
+   colours of the palette with Other... under them */
+button.w2k.cp-colbtn{min-width:0;width:30px}
+.cp-swatch{display:block;width:16px;height:8px;margin:2px 0 3px;box-shadow:0 0 0 1px var(--btext)}
+button.w2k.cp-colbtn:disabled .cp-swatch{box-shadow:none}
+.cp-palette{position:absolute;z-index:7000;background:var(--face);padding:4px;display:flex;flex-direction:column;gap:4px;
+  box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--light),inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
+.cp-palgrid{display:grid;grid-template-columns:repeat(4,18px);gap:2px}
+.cp-basic{display:grid;grid-template-columns:repeat(9,18px);gap:4px;margin:4px 0}
+.cp-palcell{width:18px;height:18px;padding:3px;cursor:default}
+.cp-palcell i{display:block;width:12px;height:12px;box-shadow:0 0 0 1px var(--shadow)}
+.cp-palcell:hover,.cp-palcell.sel{outline:1px dotted var(--btext);outline-offset:-1px}
+/* Change Icon: the large icons in columns of two, scrolling sideways */
+.cp-iconpick{flex:1 1 auto;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;
+  overflow-x:auto;overflow-y:hidden;height:100px;padding:2px}
+.cp-ipick{flex:0 0 40px;width:40px;padding-top:4px;cursor:default}
+.cp-ipick.sel{background:var(--sel)}

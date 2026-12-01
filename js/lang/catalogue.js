@@ -122,7 +122,7 @@ var LANG_CATALOGUE = [
   "Citrouille Paint cannot update {0}.", // accessories.js:1225
   "Save Copy As", // accessories.js:1239
   "Edit Colours", // accessories.js:1259
-  "Basic colours:", // accessories.js:1260
+  "Basic colours:", // accessories.js:1260 cplfx.js:326
   "untitled - Citrouille Paint", // accessories.js:1272
   "&File", // accessories.js:1275 accessories.js:2067 apps.js:170
   "&Update Document", // accessories.js:1276
@@ -140,7 +140,7 @@ var LANG_CATALOGUE = [
   "&Save", // accessories.js:1288 accessories.js:2070 apps.js:1676
   "Save &As...", // accessories.js:1289 accessories.js:2071 apps.js:1677
   "E&xit", // accessories.js:1296 accessories.js:2076 apps.js:1682
-  "Alt+F4", // accessories.js:1296 wm.js:310 wm.js:328
+  "Alt+F4", // accessories.js:1296 wm.js:314 wm.js:332
   "&Undo", // accessories.js:1299 accessories.js:2079 apps.js:1950
   "Ctrl+Z", // accessories.js:1299 accessories.js:2079 apps.js:382
   "&Repeat", // accessories.js:1300
@@ -201,7 +201,7 @@ var LANG_CATALOGUE = [
   "Taperlettre Documents", // accessories.js:1678 accessories.js:1705
   "Taperlettre has finished searching the document.", // accessories.js:1725
   "Find", // accessories.js:1741 accessories.js:2140 apps.js:1741
-  "Find Next", // accessories.js:1744 apps.js:1748 wm.js:450
+  "Find Next", // accessories.js:1744 apps.js:1748 wm.js:454
   "Find what:", // accessories.js:1745 apps.js:1748
   "Date and Time", // accessories.js:1757
   "Available formats:", // accessories.js:1759
@@ -212,9 +212,9 @@ var LANG_CATALOGUE = [
   "Cunaric", // accessories.js:1977 accessories.js:2167
   "Bold", // accessories.js:1977 accessories.js:2166 apps.js:1792
   "Bold Cunaric", // accessories.js:1977
-  "Font:", // accessories.js:2007 apps.js:1830 cpanel.js:1592
+  "Font:", // accessories.js:2007 apps.js:1830 cpanel.js:1605
   "Font style:", // accessories.js:2010 apps.js:1830
-  "Size:", // accessories.js:2011 apps.js:1830 cpanel.js:1589
+  "Size:", // accessories.js:2011 apps.js:1830 cpanel.js:1602
   "Underline", // accessories.js:2016 accessories.js:2168
   "Size must be a number.", // accessories.js:2020
   "Size must be between 1 and 1638 points.", // accessories.js:2020
@@ -249,7 +249,7 @@ var LANG_CATALOGUE = [
   "Citrouille Corporation", // accessories.js:2110 cpanel.js:22
   "New", // accessories.js:2135
   "Open", // accessories.js:2136 apps.js:2565 apps.js:2590
-  "Save", // accessories.js:2137 apps.js:2590 wm.js:450
+  "Save", // accessories.js:2137 apps.js:2590 wm.js:454
   "Print", // accessories.js:2139 cpanel2.js:909 cpanel2.js:942
   "Cut", // accessories.js:2142
   "Copy", // accessories.js:2143 cpanel.js:1359 fs.js:417
@@ -295,27 +295,27 @@ var LANG_CATALOGUE = [
   "S&mall Icons", // apps.js:320
   "&List", // apps.js:322
   "&Details", // apps.js:324
-  "Arrange &Icons", // apps.js:327 apps.js:1177 main.js:620
-  "Line &Up Icons", // apps.js:330 apps.js:1178 main.js:631
+  "Arrange &Icons", // apps.js:327 apps.js:1177 main.js:650
+  "Line &Up Icons", // apps.js:330 apps.js:1178 main.js:661
   "&Refresh", // apps.js:332 cpanel2.js:396 cpanel2.js:816
-  "by &Name", // apps.js:340 main.js:621
-  "by &Type", // apps.js:341 main.js:622
-  "by Si&ze", // apps.js:342 main.js:623
-  "&Auto Arrange", // apps.js:344 main.js:625
-  "Ne&w", // apps.js:364 main.js:645
-  "&Folder", // apps.js:365 main.js:646
-  "&Shortcut", // apps.js:367 main.js:647
-  "Taperlettre Document", // apps.js:372 fs.js:776 main.js:651
+  "by &Name", // apps.js:340 main.js:651
+  "by &Type", // apps.js:341 main.js:652
+  "by Si&ze", // apps.js:342 main.js:653
+  "&Auto Arrange", // apps.js:344 main.js:655
+  "Ne&w", // apps.js:364 main.js:675
+  "&Folder", // apps.js:365 main.js:676
+  "&Shortcut", // apps.js:367 main.js:677
+  "Taperlettre Document", // apps.js:372 fs.js:776 main.js:681
   "Text Document", // apps.js:374 fs.js:775 fs.js:781
-  "Wave Sound", // apps.js:376 fs.js:789 main.js:653
+  "Wave Sound", // apps.js:376 fs.js:789 main.js:683
   "R&estore", // apps.js:392 apps.js:724 shell.js:196
   "Empty Recycle &Bin", // apps.js:394 apps.js:1186 shell.js:142
   "&Delete", // apps.js:397 apps.js:406 apps.js:726
-  "&Open", // apps.js:400 cpanel2.js:675 main.js:970
+  "&Open", // apps.js:400 cpanel2.js:675 main.js:1000
   "Create &Shortcut", // apps.js:403 cpanel2.js:683 cpanel2.js:989
   "Rena&me", // apps.js:407 cpanel2.js:991 shell.js:118
   "P&roperties", // apps.js:411 apps.js:727 apps.js:1190
-  "&Close", // apps.js:413 shell.js:1037 wm.js:310
+  "&Close", // apps.js:413 shell.js:1037 wm.js:314
   "Select &All", // apps.js:429 apps.js:1957 shell.js:837
   "&Invert Selection", // apps.js:430
   "&About Citrouille Explorer", // apps.js:438
@@ -323,8 +323,8 @@ var LANG_CATALOGUE = [
   "Citrouille Explorer", // apps.js:440 shell.js:1455
   "This product is licensed to:", // apps.js:440
   "Confirm File Delete", // apps.js:512 apps.js:571 cpanel2.js:1117
-  "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:539
-  "Are you sure you want to delete these {0} items?", // apps.js:514 apps.js:573 main.js:540
+  "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:569
+  "Are you sure you want to delete these {0} items?", // apps.js:514 apps.js:573 main.js:570
   "Shortcut", // apps.js:540 cpanel2.js:684 cpanel2.js:1301
   "Citrouille cannot create a shortcut here.", // apps.js:540 cpanel2.js:684
   "Do you want the shortcut to be placed on the desktop instead?", // apps.js:540 cpanel2.js:684
@@ -337,20 +337,20 @@ var LANG_CATALOGUE = [
   "Type: {0}{1}{2}{3}", // apps.js:695
   "Target: {0}", // apps.js:697 shell.js:640
   "Type: File Folder", // apps.js:705
-  "Contains: {0} item(s)", // apps.js:705 main.js:310
-  "My Documents", // apps.js:762 cpanel.js:1607 shell.js:242
+  "Contains: {0} item(s)", // apps.js:705 main.js:340
+  "My Documents", // apps.js:762 cplfx.js:373 cplfx.js:387
   "Control Panel", // apps.js:769 apps.js:911 fs.js:95
-  "Desktop", // apps.js:816 cpanel.js:1472 cpanel.js:1568
+  "Desktop", // apps.js:816 cpanel.js:1475 cpanel.js:1570
   "System Folder", // apps.js:912 fs.js:837
   "{0} object(s){1}", // apps.js:1047
   "Name", // apps.js:1056 cpanel.js:852 cpanel.js:1274
   "Size", // apps.js:1056 cpanel.js:1274 cpanel2.js:175
   "Type", // apps.js:1056 cpanel.js:852 cpanel.js:1274
-  "R&efresh", // apps.js:1181 apps.js:1204 main.js:633
-  "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:638
+  "R&efresh", // apps.js:1181 apps.js:1204 main.js:663
+  "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:668
   "&Customise This Folder...", // apps.js:1214
   "Rename", // apps.js:1256 cpanel.js:1359 cpanel2.js:997
-  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:461 shell.js:802
+  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:491 shell.js:802
   "Untitled", // apps.js:1460 apps.js:1568 apps.js:1598
   "{0} - Notepad", // apps.js:1460 apps.js:1571
   "&About Notepad", // apps.js:1471
@@ -422,7 +422,7 @@ var LANG_CATALOGUE = [
   "Dimensions: {0} x {1} pixels", // apps.js:2419
   "Text Documents", // apps.js:2552
   "All Files", // apps.js:2553
-  "File name:", // apps.js:2574
+  "File name:", // apps.js:2574 cplfx.js:398
   "Files of type:", // apps.js:2574
   "Save in:", // apps.js:2589
   "Look in:", // apps.js:2589 shell.js:1057
@@ -447,8 +447,8 @@ var LANG_CATALOGUE = [
   "Settings", // cpanel.js:471 cpanel.js:520 cpanel.js:723
   "Settings for {0}", // cpanel.js:472
   "This feature has no further settings on this machine.", // cpanel.js:472
-  "Accessibility Options", // cpanel.js:478 cpanel.js:1713
-  "Keyboard", // cpanel.js:479 cpanel.js:1716
+  "Accessibility Options", // cpanel.js:478 cpanel.js:1732
+  "Keyboard", // cpanel.js:479 cpanel.js:1735
   "StickyKeys", // cpanel.js:480
   "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:480
   "Use StickyKeys", // cpanel.js:481
@@ -476,7 +476,7 @@ var LANG_CATALOGUE = [
   "Fast", // cpanel.js:502 cpanel.js:823 cpanel.js:828
   "Narrow", // cpanel.js:504
   "Wide", // cpanel.js:504
-  "Mouse", // cpanel.js:506 cpanel.js:1718
+  "Mouse", // cpanel.js:506 cpanel.js:1737
   "MouseKeys", // cpanel.js:507
   "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:507
   "Use MouseKeys", // cpanel.js:508
@@ -595,7 +595,7 @@ var LANG_CATALOGUE = [
   "Use Blank", // cpanel.js:650
   "Temporary Internet files", // cpanel.js:651
   "Pages you view on the Internet are stored in a special folder for quick viewing later.", // cpanel.js:652
-  "Delete Files...", // cpanel.js:653 cpanel.js:1699
+  "Delete Files...", // cpanel.js:653 cpanel.js:1714
   "Delete Files", // cpanel.js:654
   "Delete all files in the Temporary Internet Files folder?", // cpanel.js:654
   "Settings...", // cpanel.js:655 cpanel.js:704
@@ -603,10 +603,10 @@ var LANG_CATALOGUE = [
   "The History folder contains links to pages you've visited, for quick access to recently viewed pages.", // cpanel.js:657
   "Days to keep pages in history:", // cpanel.js:658
   "Clear History", // cpanel.js:659
-  "Internet Options", // cpanel.js:660 cpanel.js:1715
+  "Internet Options", // cpanel.js:660 cpanel.js:1734
   "Are you sure you want to delete all items in your History folder?", // cpanel.js:660
   "Colours...", // cpanel.js:663
-  "Colours", // cpanel.js:663 cpanel.js:1627
+  "Colours", // cpanel.js:663 cpanel.js:1636
   "Fonts...", // cpanel.js:663
   "Fonts", // cpanel.js:663 shell.js:1983
   "Languages...", // cpanel.js:664
@@ -672,17 +672,17 @@ var LANG_CATALOGUE = [
   "Amount of disk space to use:", // cpanel.js:786
   "16 MB", // cpanel.js:787
   "Move Folder...", // cpanel.js:788
-  "View Files...", // cpanel.js:788 cpanel.js:1699
+  "View Files...", // cpanel.js:788 cpanel.js:1714
   "View Objects...", // cpanel.js:789
   "Local Area Network (LAN) Settings", // cpanel.js:794
   "Automatic configuration", // cpanel.js:796
   "Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration.", // cpanel.js:797
   "Automatically detect settings", // cpanel.js:798
   "Use automatic configuration script", // cpanel.js:799
-  "Address", // cpanel.js:801 main.js:840
+  "Address", // cpanel.js:801 main.js:870
   "Proxy server", // cpanel.js:802
   "Use a proxy server", // cpanel.js:803
-  "Advanced...", // cpanel.js:805 cpanel.js:1634 cpanel.js:1649
+  "Advanced...", // cpanel.js:805 cpanel.js:1649 cpanel.js:1664
   "Keyboard Properties", // cpanel.js:815
   "Speed", // cpanel.js:816 cpanel.js:968
   "Character repeat", // cpanel.js:817
@@ -755,7 +755,7 @@ var LANG_CATALOGUE = [
   "Scheme", // cpanel.js:939
   "(None)", // cpanel.js:941 shell.js:954 shell.js:1661
   "Tarte Standard (system scheme)", // cpanel.js:941
-  "Save As...", // cpanel.js:944 cpanel.js:1124 cpanel.js:1586
+  "Save As...", // cpanel.js:944 cpanel.js:1124 cpanel.js:1592
   "Customise:", // cpanel.js:945
   "Enable pointer shadow", // cpanel.js:963
   "Cursors", // cpanel.js:964
@@ -777,7 +777,7 @@ var LANG_CATALOGUE = [
   "Location", // cpanel.js:1008
   "Area Code", // cpanel.js:1008 cpanel.js:1091
   "Location from which you are dialling: {0}", // cpanel.js:1019
-  "Phone and Modem Options", // cpanel.js:1022 cpanel.js:1099 cpanel.js:1719
+  "Phone and Modem Options", // cpanel.js:1022 cpanel.js:1099 cpanel.js:1738
   "Are you sure you want to delete the location \"{0}\"?", // cpanel.js:1022
   "New...", // cpanel.js:1025 cpanel.js:1092 cpanel.js:1385
   "Edit...", // cpanel.js:1027 cpanel.js:1092 cpanel.js:1385
@@ -862,7 +862,7 @@ var LANG_CATALOGUE = [
   "Details", // cpanel.js:1155
   "Manufacturer:\t(None)", // cpanel.js:1156
   "Model:\t\t(None)", // cpanel.js:1156
-  "About...", // cpanel.js:1158 cpanel.js:1649
+  "About...", // cpanel.js:1158 cpanel.js:1664
   "About UPS", // cpanel.js:1158
   "Uninterruptible Power Supply", // cpanel.js:1158 cpanel2.js:474
   "Select...", // cpanel.js:1159
@@ -873,7 +873,7 @@ var LANG_CATALOGUE = [
   "Scanners and Cameras Properties", // cpanel.js:1173
   "Devices", // cpanel.js:1174 cpanel2.js:343
   "The following scanners or cameras are installed:", // cpanel.js:1175
-  "Scanners and Cameras", // cpanel.js:1194 cpanel.js:1721
+  "Scanners and Cameras", // cpanel.js:1194 cpanel.js:1740
   "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1194
   "Scanner and Camera Installation Wizard", // cpanel.js:1202 cpanel.js:1207 cpanel.js:1216
   "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1204
@@ -1031,195 +1031,176 @@ var LANG_CATALOGUE = [
   "Standard user (Power Users Group)", // cpanel.js:1460
   "Restricted user (Users Group)", // cpanel.js:1460
   "Other: Administrators", // cpanel.js:1460
-  "Tarte Standard", // cpanel.js:1472 cpanel.js:1567
-  "(CUT-13:00) Ainahanau Time : Ainahanau", // cpanel.js:1483
-  "(CUT-12:00) Ainahanau Outpost Time : Ainahanau", // cpanel.js:1484
-  "(CUT-11:00) Abaland Standard Time : Abaland", // cpanel.js:1485
-  "(CUT-10:00) West Ditokian Time : Hokan Islands, Powles' Island, Tefania, Tetaari, Vosennac", // cpanel.js:1486
-  "(CUT-09:00) Arany Islands Time : Nuteamryn", // cpanel.js:1487
-  "(CUT-09:00) West Central Ditokian Time : Isesifoa, Marzon Islands, Nodavanua", // cpanel.js:1488
-  "(CUT-08:00) East Central Ditokian Time : Fellnoro-Avantan Chiliadnesia, Karatan", // cpanel.js:1489
-  "(CUT-08:00) Far Western Sakanese Time : Hunmea, Nuteamryn, Sirsenritkuni", // cpanel.js:1490
-  "(CUT-07:00) Central Amryn Time : Nuteamryn", // cpanel.js:1491
-  "(CUT-07:00) East Ditokian Time : Karatan, Tanahosi", // cpanel.js:1492
-  "(CUT-07:00) West Mosiran Time : Mosira", // cpanel.js:1493
-  "(CUT-06:00) Dagisland Mean Time : Dagisland", // cpanel.js:1494
-  "(CUT-06:00) East Mosiran Time : Mosira", // cpanel.js:1495
-  "(CUT-06:00) Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1496
-  "(CUT-06:00) Soalangi Standard Time : Soalang", // cpanel.js:1497
-  "(CUT-05:30) Akasoran Mean Time : Akasora, Nanpowan", // cpanel.js:1498
-  "(CUT-05:00) Andakland Mean Time : Andakland, Continental Confederation", // cpanel.js:1499
-  "(CUT-05:00) Angese Civil Time : Great Quan, Weilian", // cpanel.js:1500
-  "(CUT-05:00) Chaidenlek Economic Time : Prathesmiksu", // cpanel.js:1501
-  "(CUT-05:00) East Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1502
-  "(CUT-05:00) Newkingsland Mean Time : Newkingsland", // cpanel.js:1503
-  "(CUT-04:00) Manganian Standard Time : Mangania", // cpanel.js:1504
-  "(CUT-04:00) Southwestern Sakanese Time : Fuinam, Henuland, Kaltaina, Prathesmiksu, Ukhiava", // cpanel.js:1505
-  "(CUT-04:00) Vortopagan Standard Time : Asaria, Brunland, Cooldanning, Lanyde, Latoma, Looluen, Nova Lopan, Odelago, Steensen, Terrimine, Trallwng", // cpanel.js:1506
-  "(CUT-03:45) Trans-Tsenkher Time : Fuinam, Zuungazar", // cpanel.js:1507
-  "(CUT-03:00) Attraverso Standard Time : Attraverso Islands", // cpanel.js:1508
-  "(CUT-03:00) Central Sakanese Standard Time : Bakatt, Marimaa, Salwav, Sava, Tangmon, Tanmoia, Thidanook, Ukhiava, Zuungazar", // cpanel.js:1509
-  "(CUT-03:00) East Atinpan Time : Atinpania, Bachdan Islands, Quoccao, Trenia", // cpanel.js:1510
-  "(CUT-03:00) West Kenyon Time : Kenyon Islands, South Kenyon Islands", // cpanel.js:1511
-  "(CUT-02:30) Afanese Mean Time : Afanagi", // cpanel.js:1512
-  "(CUT-02:00) Eastern Sakanese Standard Time : Apastara, Buravetia, Gotzmenistan, Gozetkara, Kansilnatu, Karanfold, Karudesa, Lanizemin, Majamina, Marimaa, Mattidesh, Nadhina, Nekotistan, Qorgastan, Saamarria, Vokanda, Zania", // cpanel.js:1513
-  "(CUT-02:00) Wrightsland Mean Time : Wrightsland", // cpanel.js:1514
-  "(CUT-01:00) Alittar Central Time : Gozetkara, Ilitaria, Jashastan, Mijinzeh, Six Sisters, Timakana", // cpanel.js:1515
-  "(CUT-01:00) West Keronsari Mean Time : Cribuchel, Gioimoi, Owerchisia, Six Sisters, Visiwa", // cpanel.js:1516
-  "(CUT-01:00) West Kontarian Standard Time : Fellnor-Avanta, Urumangan Kontaria", // cpanel.js:1517
-  "(CUT-01:00) West Therundian Standard Time : Azaluria, Curonia, Jenensavez, Krenland, Krevocoll, Omarbat, Rystokia", // cpanel.js:1518
-  "(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana", // cpanel.js:1519
-  "(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa", // cpanel.js:1520
-  "(CUT) East Kontarian Standard Time : Urumangan Kontaria", // cpanel.js:1521
-  "(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Subeny, Swanders, Vosennac", // cpanel.js:1522
-  "(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia", // cpanel.js:1523
-  "(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda", // cpanel.js:1524
-  "(CUT+01:30) Kupenyan Central Time : Kupenya", // cpanel.js:1525
-  "(CUT+02:00) Central Panathran Standard Time : Abahodia, Abantokuomu, Agalur, Akhan, Azansiland, Blaland, Bonderland, Cidiama, Costa Acero, East Mubbanga, Ekuti Union, Eniya, Hather, Kantu, Lacaludo, Lavosuma, Moradzar, Mubbanga, Nahabatho, New Duncreig, Nuova Campania, Senga Island, Thaphakwe, Werikia", // cpanel.js:1526
-  "(CUT+02:00) West Lusatean Time : Gwerinlur", // cpanel.js:1527
-  "(CUT+03:00) East Lusatean Time : Gwerinlur", // cpanel.js:1528
-  "(CUT+03:00) East Panathran Standard Time : Aldiocha, Gwerinlur, Hangoia, Voseni Hangoa", // cpanel.js:1529
-  "(CUT+03:00) Saint Richard Island Time : Nunattiavak", // cpanel.js:1530
-  "(CUT+03:00) Torre de Coina Time : Torre de Coina", // cpanel.js:1531
-  "(CUT+04:00) Central Anatanic Time : Nunattiavak, Vaughan Islands", // cpanel.js:1532
-  "(CUT+05:00) Narhammer Time : Nunattiavak", // cpanel.js:1533
-  "(CUT+05:00) Vasetan Standard Time : Casalina, Dobranada, Hullet, Mellumren, New Levamart, Palatia", // cpanel.js:1534
-  "(CUT+06:00) God Vind Mean Time : God Vind", // cpanel.js:1535
-  "(CUT+06:00) Nye-Nord Fellnor Time : Nye Nord-Fellnor", // cpanel.js:1536
-  "(CUT+07:00) Chevaho Time : Chevaho", // cpanel.js:1537
-  "(CUT+07:00) Skogen Mean Time : Skogen Island", // cpanel.js:1538
-  "(CUT+07:00) Skramstad Time : Nunattiavak", // cpanel.js:1539
-  "(CUT+08:00) Hetland Island Time : Hetland Island", // cpanel.js:1540
-  "(CUT+08:00) Los Pican Time : Los Picos", // cpanel.js:1541
-  "(CUT+08:00) West Nunattiavaki Time : Nunattiavak", // cpanel.js:1542
-  "(CUT+08:30) Arveland Standard Time : Arveland", // cpanel.js:1543
-  "(CUT+09:00) Central Nunattiavaki Time : Nunattiavak", // cpanel.js:1544
-  "(CUT+09:00) Mytosi Central Time : Mantrear, Rosombe, Saint Anne, Vackero", // cpanel.js:1545
-  "(CUT+10:00) East Nunattiavaki Time : Nunattiavak", // cpanel.js:1546
-  "(CUT+10:00) West Meridon Time : Agnarland, Dimuro, Nova Aheria, Tavociel, Yunkallpa", // cpanel.js:1547
-  "(CUT+11:00) Central Meridon Time : Aoiwa, Athanasia, New Cona, Sukuishima", // cpanel.js:1548
-  "(CUT+11:00) West Meridon Time : Giorgia, Shinchi", // cpanel.js:1549
-  "(CUT+12:00) East Meridon Time : Tirgoyan", // cpanel.js:1550
-  "(CUT+13:00) Ringanese Standard Time : Ringa", // cpanel.js:1551
-  "Brick", // cpanel.js:1566
-  "Desert", // cpanel.js:1566
-  "Eggplant", // cpanel.js:1566
-  "High Contrast Black", // cpanel.js:1566
-  "Lilac", // cpanel.js:1566
-  "Maple", // cpanel.js:1566
-  "Marine (high colour)", // cpanel.js:1566
-  "Plum (high colour)", // cpanel.js:1566
-  "Pumpkin (large)", // cpanel.js:1567
-  "Rainy Day", // cpanel.js:1567
-  "Rose", // cpanel.js:1567
-  "Slate", // cpanel.js:1567
-  "Spruce", // cpanel.js:1567
-  "Storm (VGA)", // cpanel.js:1567
-  "Teal (VGA)", // cpanel.js:1567
-  "Wheat", // cpanel.js:1567
-  "3D Objects", // cpanel.js:1568
-  "Active Title Bar", // cpanel.js:1568
-  "Active Window Border", // cpanel.js:1568
-  "Application Background", // cpanel.js:1568
-  "Caption Buttons", // cpanel.js:1568
-  "Icon", // cpanel.js:1569
-  "Icon Spacing (Horizontal)", // cpanel.js:1569
-  "Icon Spacing (Vertical)", // cpanel.js:1569
-  "Inactive Title Bar", // cpanel.js:1569
-  "Inactive Window Border", // cpanel.js:1569
-  "Menu", // cpanel.js:1570
-  "Message Box", // cpanel.js:1570 cpanel.js:1580
-  "Palette Title", // cpanel.js:1570
-  "Scrollbar", // cpanel.js:1570
-  "Selected Items", // cpanel.js:1570
-  "ToolTip", // cpanel.js:1570
-  "Window", // cpanel.js:1570
-  "Appearance", // cpanel.js:1578
-  "Inactive Window", // cpanel.js:1580
-  "Active Window", // cpanel.js:1580
-  "Normal", // cpanel.js:1580
-  "Disabled", // cpanel.js:1580 cpanel2.js:539 cpanel2.js:539
-  "Selected", // cpanel.js:1580
-  "Window Text", // cpanel.js:1580
-  "Message Text", // cpanel.js:1580
-  "Scheme:", // cpanel.js:1586
-  "Item:", // cpanel.js:1589
-  "Colour:", // cpanel.js:1589 cpanel.js:1592
-  "Web", // cpanel.js:1595
-  "Show Web content on my Active Desktop", // cpanel.js:1596
-  "My Current Home Page", // cpanel.js:1597
-  "Synchronise", // cpanel.js:1600
-  "New Active Desktop Item", // cpanel.js:1601 main.js:616
-  "There is no way onto the Internet from this machine yet.", // cpanel.js:1601
-  "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:1602
-  "Effects", // cpanel.js:1604
-  "Desktop icons", // cpanel.js:1605
-  "Recycle Bin (full)", // cpanel.js:1607
-  "Recycle Bin (empty)", // cpanel.js:1608
-  "Change Icon...", // cpanel.js:1612
-  "Default Icon", // cpanel.js:1612
-  "Visual effects", // cpanel.js:1613
-  "Use transition effects for menus and tooltips", // cpanel.js:1614
-  "Fade effect", // cpanel.js:1615
-  "Scroll effect", // cpanel.js:1615
-  "Smooth edges of screen fonts", // cpanel.js:1616
-  "Use large icons", // cpanel.js:1617
-  "Show icons using all possible colours", // cpanel.js:1618
-  "Show window contents while dragging", // cpanel.js:1619
-  "Hide keyboard navigation indicators until I use the Alt key", // cpanel.js:1620
-  "Display:", // cpanel.js:1625
-  "Default Monitor on Citrouille Video Adapter", // cpanel.js:1625
-  "256 Colours", // cpanel.js:1628
-  "High Colour (16 bit)", // cpanel.js:1628
-  "True Colour (24 bit)", // cpanel.js:1628
-  "Screen area", // cpanel.js:1630
-  "Less", // cpanel.js:1632
-  "More", // cpanel.js:1632
-  "Citrouille Video Adapter", // cpanel.js:1635 cpanel2.js:54
-  "Display adapters", // cpanel.js:1635 cpanel2.js:54
-  "PCI bus 1, device 0, function 0", // cpanel.js:1635
-  "Audio", // cpanel.js:1640
-  "Sound Playback", // cpanel.js:1641
-  "Sound Recording", // cpanel.js:1641
-  "MIDI Music Playback", // cpanel.js:1641
-  "Preferred device:", // cpanel.js:1646
-  "CT GS Wavetable SW Synth", // cpanel.js:1647 cpanel.js:1649
-  "Citrouille Sound Device", // cpanel.js:1647 cpanel.js:1655 cpanel2.js:64
-  "Volume...", // cpanel.js:1648
-  "About", // cpanel.js:1649 cpanel2.js:593
-  "Use only preferred devices", // cpanel.js:1651
-  "Audio Codecs", // cpanel.js:1654 cpanel2.js:64
-  "Sound, video and game controllers", // cpanel.js:1654 cpanel.js:1655 cpanel.js:1656
-  "on Media Control Devices", // cpanel.js:1654 cpanel.js:1656 cpanel.js:1657
-  "PCI bus 0, device 11, function 0", // cpanel.js:1655
-  "Legacy Audio Drivers", // cpanel.js:1656 cpanel2.js:64
-  "Legacy Video Capture Devices", // cpanel.js:1657 cpanel2.js:65
-  "Media Control Devices", // cpanel.js:1658 cpanel2.js:65
-  "Video Codecs", // cpanel.js:1659 cpanel2.js:65
-  "Time Zone", // cpanel.js:1663
-  "Automatically adjust clock for daylight saving changes", // cpanel.js:1682
-  "Offline Files", // cpanel.js:1688 cpanel.js:1699
-  "Offline files let you work with network files when you are not connected to the network.", // cpanel.js:1689
-  "Enable Offline Files", // cpanel.js:1690
-  "Synchronise all offline files before logging off", // cpanel.js:1692
-  "Enable reminders", // cpanel.js:1693
-  "Display reminder balloons every", // cpanel.js:1694
-  "Place shortcut to Offline Files folder on the desktop", // cpanel.js:1695
-  "Amount of disk space to use for temporary offline files:", // cpanel.js:1696
-  "{0}% of drive", // cpanel.js:1697
-  "There are no offline files.", // cpanel.js:1699
-  "Customises accessibility features for your computer.", // cpanel.js:1713
-  "Adds, removes, and configures game controllers, such as joysticks and gamepads.", // cpanel.js:1714
-  "Configures your Internet display and connection settings.", // cpanel.js:1715
-  "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:1716
-  "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:1718
-  "Configures your telephone dialling rules and modems.", // cpanel.js:1719
-  "Power Options", // cpanel.js:1720
-  "Configures energy-saving settings for your computer.", // cpanel.js:1720
-  "Configures installed scanners and cameras.", // cpanel.js:1721
-  "System", // cpanel.js:1722 cpanel2.js:576 shell.js:1155
-  "Provides system information and changes environment settings.", // cpanel.js:1722
-  "Manages users and passwords on this computer.", // cpanel.js:1723
+  "Tarte Standard", // cpanel.js:1475 cplfx.js:48 cplfx.js:52
+  "(CUT-13:00) Ainahanau Time : Ainahanau", // cpanel.js:1487
+  "(CUT-12:00) Ainahanau Outpost Time : Ainahanau", // cpanel.js:1488
+  "(CUT-11:00) Abaland Standard Time : Abaland", // cpanel.js:1489
+  "(CUT-10:00) West Ditokian Time : Hokan Islands, Powles' Island, Tefania, Tetaari, Vosennac", // cpanel.js:1490
+  "(CUT-09:00) Arany Islands Time : Nuteamryn", // cpanel.js:1491
+  "(CUT-09:00) West Central Ditokian Time : Isesifoa, Marzon Islands, Nodavanua", // cpanel.js:1492
+  "(CUT-08:00) East Central Ditokian Time : Fellnoro-Avantan Chiliadnesia, Karatan", // cpanel.js:1493
+  "(CUT-08:00) Far Western Sakanese Time : Hunmea, Nuteamryn, Sirsenritkuni", // cpanel.js:1494
+  "(CUT-07:00) Central Amryn Time : Nuteamryn", // cpanel.js:1495
+  "(CUT-07:00) East Ditokian Time : Karatan, Tanahosi", // cpanel.js:1496
+  "(CUT-07:00) West Mosiran Time : Mosira", // cpanel.js:1497
+  "(CUT-06:00) Dagisland Mean Time : Dagisland", // cpanel.js:1498
+  "(CUT-06:00) East Mosiran Time : Mosira", // cpanel.js:1499
+  "(CUT-06:00) Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1500
+  "(CUT-06:00) Soalangi Standard Time : Soalang", // cpanel.js:1501
+  "(CUT-05:30) Akasoran Mean Time : Akasora, Nanpowan", // cpanel.js:1502
+  "(CUT-05:00) Andakland Mean Time : Andakland, Continental Confederation", // cpanel.js:1503
+  "(CUT-05:00) Angese Civil Time : Great Quan, Weilian", // cpanel.js:1504
+  "(CUT-05:00) Chaidenlek Economic Time : Prathesmiksu", // cpanel.js:1505
+  "(CUT-05:00) East Endrovic Standard Time : Amargigurun, Nuteamryn", // cpanel.js:1506
+  "(CUT-05:00) Newkingsland Mean Time : Newkingsland", // cpanel.js:1507
+  "(CUT-04:00) Manganian Standard Time : Mangania", // cpanel.js:1508
+  "(CUT-04:00) Southwestern Sakanese Time : Fuinam, Henuland, Kaltaina, Prathesmiksu, Ukhiava", // cpanel.js:1509
+  "(CUT-04:00) Vortopagan Standard Time : Asaria, Brunland, Cooldanning, Lanyde, Latoma, Looluen, Nova Lopan, Odelago, Steensen, Terrimine, Trallwng", // cpanel.js:1510
+  "(CUT-03:45) Trans-Tsenkher Time : Fuinam, Zuungazar", // cpanel.js:1511
+  "(CUT-03:00) Attraverso Standard Time : Attraverso Islands", // cpanel.js:1512
+  "(CUT-03:00) Central Sakanese Standard Time : Bakatt, Marimaa, Salwav, Sava, Tangmon, Tanmoia, Thidanook, Ukhiava, Zuungazar", // cpanel.js:1513
+  "(CUT-03:00) East Atinpan Time : Atinpania, Bachdan Islands, Quoccao, Trenia", // cpanel.js:1514
+  "(CUT-03:00) West Kenyon Time : Kenyon Islands, South Kenyon Islands", // cpanel.js:1515
+  "(CUT-02:30) Afanese Mean Time : Afanagi", // cpanel.js:1516
+  "(CUT-02:00) Eastern Sakanese Standard Time : Apastara, Buravetia, Gotzmenistan, Gozetkara, Kansilnatu, Karanfold, Karudesa, Lanizemin, Majamina, Marimaa, Mattidesh, Nadhina, Nekotistan, Qorgastan, Saamarria, Vokanda, Zania", // cpanel.js:1517
+  "(CUT-02:00) Wrightsland Mean Time : Wrightsland", // cpanel.js:1518
+  "(CUT-01:00) Alittar Central Time : Gozetkara, Ilitaria, Jashastan, Mijinzeh, Six Sisters, Timakana", // cpanel.js:1519
+  "(CUT-01:00) West Keronsari Mean Time : Cribuchel, Gioimoi, Owerchisia, Six Sisters, Visiwa", // cpanel.js:1520
+  "(CUT-01:00) West Kontarian Standard Time : Fellnor-Avanta, Urumangan Kontaria", // cpanel.js:1521
+  "(CUT-01:00) West Therundian Standard Time : Azaluria, Curonia, Jenensavez, Krenland, Krevocoll, Omarbat, Rystokia", // cpanel.js:1522
+  "(CUT) Central West Mean Time : Bumen, Emasen, Jashastan, Kewelat, Six Sisters, Timakana", // cpanel.js:1523
+  "(CUT) East Keronsari Mean Time : Cribuchel, Holmlund, Nottelapo, Owerchisia, Ropagungwa", // cpanel.js:1524
+  "(CUT) East Kontarian Standard Time : Urumangan Kontaria", // cpanel.js:1525
+  "(CUT) Therundian Standard Time : Ajaxgul, Avanta, Cunaria, El Puerto, Espatana, Fellnor, Kaganland, Kanland, Loxunterra, Pelerclore, Sanata, Santa Rossa, Subeny, Swanders, Vosennac", // cpanel.js:1526
+  "(CUT+01:00) East Therundian Standard Time : Gwerinlur, Penia", // cpanel.js:1527
+  "(CUT+01:00) West Panathran Standard Time : Anjab, Bwanai, Inunya, Jenisia, Kumabvazuva, Kwanza, Moradzar, Muburnyika, New Lendisi, Noyinha, Ragcul, Rio de Zafiro, Saga, Shinnan, Six Sisters, South Kupenya, Spinekia, Thaphakwe, Uratia, Xanda", // cpanel.js:1528
+  "(CUT+01:30) Kupenyan Central Time : Kupenya", // cpanel.js:1529
+  "(CUT+02:00) Central Panathran Standard Time : Abahodia, Abantokuomu, Agalur, Akhan, Azansiland, Blaland, Bonderland, Cidiama, Costa Acero, East Mubbanga, Ekuti Union, Eniya, Hather, Kantu, Lacaludo, Lavosuma, Moradzar, Mubbanga, Nahabatho, New Duncreig, Nuova Campania, Senga Island, Thaphakwe, Werikia", // cpanel.js:1530
+  "(CUT+02:00) West Lusatean Time : Gwerinlur", // cpanel.js:1531
+  "(CUT+03:00) East Lusatean Time : Gwerinlur", // cpanel.js:1532
+  "(CUT+03:00) East Panathran Standard Time : Aldiocha, Gwerinlur, Hangoia, Voseni Hangoa", // cpanel.js:1533
+  "(CUT+03:00) Saint Richard Island Time : Nunattiavak", // cpanel.js:1534
+  "(CUT+03:00) Torre de Coina Time : Torre de Coina", // cpanel.js:1535
+  "(CUT+04:00) Central Anatanic Time : Nunattiavak, Vaughan Islands", // cpanel.js:1536
+  "(CUT+05:00) Narhammer Time : Nunattiavak", // cpanel.js:1537
+  "(CUT+05:00) Vasetan Standard Time : Casalina, Dobranada, Hullet, Mellumren, New Levamart, Palatia", // cpanel.js:1538
+  "(CUT+06:00) God Vind Mean Time : God Vind", // cpanel.js:1539
+  "(CUT+06:00) Nye-Nord Fellnor Time : Nye Nord-Fellnor", // cpanel.js:1540
+  "(CUT+07:00) Chevaho Time : Chevaho", // cpanel.js:1541
+  "(CUT+07:00) Skogen Mean Time : Skogen Island", // cpanel.js:1542
+  "(CUT+07:00) Skramstad Time : Nunattiavak", // cpanel.js:1543
+  "(CUT+08:00) Hetland Island Time : Hetland Island", // cpanel.js:1544
+  "(CUT+08:00) Los Pican Time : Los Picos", // cpanel.js:1545
+  "(CUT+08:00) West Nunattiavaki Time : Nunattiavak", // cpanel.js:1546
+  "(CUT+08:30) Arveland Standard Time : Arveland", // cpanel.js:1547
+  "(CUT+09:00) Central Nunattiavaki Time : Nunattiavak", // cpanel.js:1548
+  "(CUT+09:00) Mytosi Central Time : Mantrear, Rosombe, Saint Anne, Vackero", // cpanel.js:1549
+  "(CUT+10:00) East Nunattiavaki Time : Nunattiavak", // cpanel.js:1550
+  "(CUT+10:00) West Meridon Time : Agnarland, Dimuro, Nova Aheria, Tavociel, Yunkallpa", // cpanel.js:1551
+  "(CUT+11:00) Central Meridon Time : Aoiwa, Athanasia, New Cona, Sukuishima", // cpanel.js:1552
+  "(CUT+11:00) West Meridon Time : Giorgia, Shinchi", // cpanel.js:1553
+  "(CUT+12:00) East Meridon Time : Tirgoyan", // cpanel.js:1554
+  "(CUT+13:00) Ringanese Standard Time : Ringa", // cpanel.js:1555
+  "3D Objects", // cpanel.js:1570 cplfx.js:76
+  "Active Title Bar", // cpanel.js:1570 cplfx.js:76
+  "Active Window Border", // cpanel.js:1570 cplfx.js:76
+  "Application Background", // cpanel.js:1570 cplfx.js:77
+  "Caption Buttons", // cpanel.js:1570
+  "Icon", // cpanel.js:1571
+  "Icon Spacing (Horizontal)", // cpanel.js:1571
+  "Icon Spacing (Vertical)", // cpanel.js:1571
+  "Inactive Title Bar", // cpanel.js:1571 cplfx.js:77
+  "Inactive Window Border", // cpanel.js:1571 cplfx.js:78
+  "Menu", // cpanel.js:1572 cplfx.js:78
+  "Message Box", // cpanel.js:1572 cpanel.js:1582 cplfx.js:78
+  "Palette Title", // cpanel.js:1572
+  "Scrollbar", // cpanel.js:1572 cplfx.js:79
+  "Selected Items", // cpanel.js:1572 cplfx.js:79
+  "ToolTip", // cpanel.js:1572 cplfx.js:79
+  "Window", // cpanel.js:1572 cplfx.js:80
+  "Appearance", // cpanel.js:1580
+  "Inactive Window", // cpanel.js:1582
+  "Active Window", // cpanel.js:1582
+  "Normal", // cpanel.js:1582
+  "Disabled", // cpanel.js:1582 cpanel2.js:539 cpanel2.js:539
+  "Selected", // cpanel.js:1582
+  "Window Text", // cpanel.js:1582
+  "Message Text", // cpanel.js:1582
+  "Scheme:", // cpanel.js:1591
+  "Item:", // cpanel.js:1602
+  "Colour:", // cpanel.js:1602 cpanel.js:1605
+  "Web", // cpanel.js:1609
+  "Show Web content on my Active Desktop", // cpanel.js:1610
+  "My Current Home Page", // cpanel.js:1611
+  "Synchronise", // cpanel.js:1614
+  "New Active Desktop Item", // cpanel.js:1615 main.js:646
+  "There is no way onto the Internet from this machine yet.", // cpanel.js:1615
+  "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:1616
+  "Effects", // cpanel.js:1618
+  "Desktop icons", // cpanel.js:1619
+  "Visual effects", // cpanel.js:1622
+  "Use transition effects for menus and tooltips", // cpanel.js:1623
+  "Fade effect", // cpanel.js:1624
+  "Scroll effect", // cpanel.js:1624
+  "Smooth edges of screen fonts", // cpanel.js:1625
+  "Use large icons", // cpanel.js:1626
+  "Show icons using all possible colours", // cpanel.js:1627
+  "Show window contents while dragging", // cpanel.js:1628
+  "Hide keyboard navigation indicators until I use the Alt key", // cpanel.js:1629
+  "Display:", // cpanel.js:1634
+  "Default Monitor on Citrouille Video Adapter", // cpanel.js:1634
+  "256 Colours", // cpanel.js:1637
+  "High Colour (16 bit)", // cpanel.js:1637
+  "True Colour (24 bit)", // cpanel.js:1637
+  "Screen area", // cpanel.js:1639
+  "Less", // cpanel.js:1645
+  "More", // cpanel.js:1645
+  "{0} by {1} pixels", // cpanel.js:1647
+  "Citrouille Video Adapter", // cpanel.js:1650 cpanel2.js:54
+  "Display adapters", // cpanel.js:1650 cpanel2.js:54
+  "PCI bus 1, device 0, function 0", // cpanel.js:1650
+  "Audio", // cpanel.js:1655
+  "Sound Playback", // cpanel.js:1656
+  "Sound Recording", // cpanel.js:1656
+  "MIDI Music Playback", // cpanel.js:1656
+  "Preferred device:", // cpanel.js:1661
+  "CT GS Wavetable SW Synth", // cpanel.js:1662 cpanel.js:1664
+  "Citrouille Sound Device", // cpanel.js:1662 cpanel.js:1670 cpanel2.js:64
+  "Volume...", // cpanel.js:1663
+  "About", // cpanel.js:1664 cpanel2.js:593
+  "Use only preferred devices", // cpanel.js:1666
+  "Audio Codecs", // cpanel.js:1669 cpanel2.js:64
+  "Sound, video and game controllers", // cpanel.js:1669 cpanel.js:1670 cpanel.js:1671
+  "on Media Control Devices", // cpanel.js:1669 cpanel.js:1671 cpanel.js:1672
+  "PCI bus 0, device 11, function 0", // cpanel.js:1670
+  "Legacy Audio Drivers", // cpanel.js:1671 cpanel2.js:64
+  "Legacy Video Capture Devices", // cpanel.js:1672 cpanel2.js:65
+  "Media Control Devices", // cpanel.js:1673 cpanel2.js:65
+  "Video Codecs", // cpanel.js:1674 cpanel2.js:65
+  "Time Zone", // cpanel.js:1678
+  "Automatically adjust clock for daylight saving changes", // cpanel.js:1697
+  "Offline Files", // cpanel.js:1703 cpanel.js:1714
+  "Offline files let you work with network files when you are not connected to the network.", // cpanel.js:1704
+  "Enable Offline Files", // cpanel.js:1705
+  "Synchronise all offline files before logging off", // cpanel.js:1707
+  "Enable reminders", // cpanel.js:1708
+  "Display reminder balloons every", // cpanel.js:1709
+  "Place shortcut to Offline Files folder on the desktop", // cpanel.js:1710
+  "Amount of disk space to use for temporary offline files:", // cpanel.js:1711
+  "{0}% of drive", // cpanel.js:1712
+  "There are no offline files.", // cpanel.js:1714
+  "Customises accessibility features for your computer.", // cpanel.js:1732
+  "Adds, removes, and configures game controllers, such as joysticks and gamepads.", // cpanel.js:1733
+  "Configures your Internet display and connection settings.", // cpanel.js:1734
+  "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:1735
+  "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:1737
+  "Configures your telephone dialling rules and modems.", // cpanel.js:1738
+  "Power Options", // cpanel.js:1739
+  "Configures energy-saving settings for your computer.", // cpanel.js:1739
+  "Configures installed scanners and cameras.", // cpanel.js:1740
+  "System", // cpanel.js:1741 cpanel2.js:576 shell.js:1155
+  "Provides system information and changes environment settings.", // cpanel.js:1741
+  "Manages users and passwords on this computer.", // cpanel.js:1742
   "The page cannot be displayed", // cpanel2.js:24
   "The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.", // cpanel2.js:25
   "Please try the following:", // cpanel2.js:26
@@ -1463,7 +1444,7 @@ var LANG_CATALOGUE = [
   "# Locks", // cpanel2.js:514
   "Storage", // cpanel2.js:517
   "Disk Management", // cpanel2.js:518
-  "Volume", // cpanel2.js:518 cpanel2.js:520 main.js:1082
+  "Volume", // cpanel2.js:518 cpanel2.js:520 main.js:1112
   "Layout", // cpanel2.js:518 cpanel2.js:835
   "File System", // cpanel2.js:518 cpanel2.js:520
   "Partition", // cpanel2.js:519
@@ -1883,6 +1864,40 @@ var LANG_CATALOGUE = [
   "Adds, removes, and changes settings for printers.", // cpanel2.js:1316
   "Scheduled Tasks", // cpanel2.js:1318
   "Schedules computer tasks to run automatically.", // cpanel2.js:1318
+  "Brick", // cplfx.js:26
+  "Desert", // cplfx.js:27
+  "Eggplant", // cplfx.js:28
+  "High Contrast #1", // cplfx.js:29
+  "High Contrast #2", // cplfx.js:30
+  "High Contrast Black", // cplfx.js:31
+  "High Contrast White", // cplfx.js:32
+  "Lilac", // cplfx.js:33
+  "Maple", // cplfx.js:34
+  "Marine (high colour)", // cplfx.js:35
+  "Plum (high colour)", // cplfx.js:36
+  "Pumpkin (large)", // cplfx.js:37
+  "Rainy Day", // cplfx.js:38
+  "Red, White, and Blue (VGA)", // cplfx.js:39
+  "Rose", // cplfx.js:40
+  "Rose (large)", // cplfx.js:41
+  "Slate", // cplfx.js:42
+  "Spruce", // cplfx.js:43
+  "Storm (VGA)", // cplfx.js:44
+  "Tarte Classic", // cplfx.js:45
+  "Teal (VGA)", // cplfx.js:49
+  "Wheat", // cplfx.js:50
+  "Other...", // cplfx.js:307
+  "Colour", // cplfx.js:325
+  "Recycle Bin (full)", // cplfx.js:374
+  "Recycle Bin (empty)", // cplfx.js:374
+  "Change Icon", // cplfx.js:397
+  "%SystemRoot%\\System\\shell32.dll", // cplfx.js:399
+  "Current icon:", // cplfx.js:402
+  "Change Icon...", // cplfx.js:430
+  "Default Icon", // cplfx.js:437
+  "Monitor Settings", // cplfx.js:485
+  "Your desktop has been reconfigured. Do you want to keep these settings?", // cplfx.js:486
+  "Reverting in {0} seconds.", // cplfx.js:490
   "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:711
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:53
@@ -1949,65 +1964,65 @@ var LANG_CATALOGUE = [
   "Related Topics", // help.js:556
   "Show", // help.js:575
   "Help", // help.js:622
-  "Active Des&ktop", // main.js:605
-  "&Show Web Content", // main.js:606
-  "Show Desktop &Icons", // main.js:607
-  "&Lock Desktop Items", // main.js:611
-  "S&ynchronise", // main.js:612
-  "&Customise My Desktop...", // main.js:614
-  "&New Desktop Item...", // main.js:615
-  "The computer is not connected to the Internet.", // main.js:616
-  "Links", // main.js:850
-  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:870
-  "&Address", // main.js:875
-  "&Links", // main.js:876
-  "&Desktop", // main.js:877
-  "&Quick Launch", // main.js:878
-  "&New Toolbar...", // main.js:884
-  "New Toolbar", // main.js:891 main.js:898
-  "Choose a folder, or type an Internet address:", // main.js:892
-  "Cannot find '{0}'.", // main.js:898
-  "&Open Volume Controls", // main.js:933
-  "&Adjust Audio Properties", // main.js:934
-  "&Adjust Date/Time", // main.js:958
-  "E&xplore", // main.js:971 shell.js:96 shell.js:111
-  "S&earch...", // main.js:972 shell.js:97 shell.js:112
-  "&Toolbars", // main.js:984
-  "&Cascade Windows", // main.js:986
-  "Tile Windows &Horizontally", // main.js:987
-  "Tile Windows &Vertically", // main.js:988
-  "&Minimise All Windows", // main.js:989
-  "Tas&k Manager...", // main.js:993
-  "Taskbar and Start Menu Properties", // main.js:1005
-  "Always on top", // main.js:1010
-  "Show clock", // main.js:1010
-  "Mute", // main.js:1131
-  "Volume: muted", // main.js:1150
-  "Volume: {0}%", // main.js:1151
-  "Today: {0}", // main.js:1262
-  "(Empty)", // main.js:1325 main.js:1327
-  "&My Documents", // main.js:1354
-  "&Programs", // main.js:1397
-  "F&avourites", // main.js:1399
-  "&Documents", // main.js:1401
-  "&Settings", // main.js:1402
-  "&Control Panel", // main.js:1403
-  "&Network and Dial-up Connections", // main.js:1404
-  "&Printers", // main.js:1405
-  "&Folder Options...", // main.js:1406
-  "&Taskbar && Start Menu...", // main.js:1407
-  "&Find", // main.js:1409
-  "&Files or Folders...", // main.js:1410
-  "&Computer...", // main.js:1412
-  "&Run...", // main.js:1415
-  "&Log Off Citrouille...", // main.js:1417
-  "Log Off", // main.js:1419
-  "There is only one user on this machine.", // main.js:1419
-  "Sh&ut Down...", // main.js:1421
-  "Run", // main.js:1456 main.js:1476
-  "Type the name of a program:", // main.js:1461
-  "Cannot find \"{0}\".", // main.js:1476
-  "It is now safe to turn off your computer.", // main.js:1493
+  "Active Des&ktop", // main.js:635
+  "&Show Web Content", // main.js:636
+  "Show Desktop &Icons", // main.js:637
+  "&Lock Desktop Items", // main.js:641
+  "S&ynchronise", // main.js:642
+  "&Customise My Desktop...", // main.js:644
+  "&New Desktop Item...", // main.js:645
+  "The computer is not connected to the Internet.", // main.js:646
+  "Links", // main.js:880
+  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:900
+  "&Address", // main.js:905
+  "&Links", // main.js:906
+  "&Desktop", // main.js:907
+  "&Quick Launch", // main.js:908
+  "&New Toolbar...", // main.js:914
+  "New Toolbar", // main.js:921 main.js:928
+  "Choose a folder, or type an Internet address:", // main.js:922
+  "Cannot find '{0}'.", // main.js:928
+  "&Open Volume Controls", // main.js:963
+  "&Adjust Audio Properties", // main.js:964
+  "&Adjust Date/Time", // main.js:988
+  "E&xplore", // main.js:1001 shell.js:96 shell.js:111
+  "S&earch...", // main.js:1002 shell.js:97 shell.js:112
+  "&Toolbars", // main.js:1014
+  "&Cascade Windows", // main.js:1016
+  "Tile Windows &Horizontally", // main.js:1017
+  "Tile Windows &Vertically", // main.js:1018
+  "&Minimise All Windows", // main.js:1019
+  "Tas&k Manager...", // main.js:1023
+  "Taskbar and Start Menu Properties", // main.js:1035
+  "Always on top", // main.js:1040
+  "Show clock", // main.js:1040
+  "Mute", // main.js:1161
+  "Volume: muted", // main.js:1180
+  "Volume: {0}%", // main.js:1181
+  "Today: {0}", // main.js:1292
+  "(Empty)", // main.js:1355 main.js:1357
+  "&My Documents", // main.js:1384
+  "&Programs", // main.js:1427
+  "F&avourites", // main.js:1429
+  "&Documents", // main.js:1431
+  "&Settings", // main.js:1432
+  "&Control Panel", // main.js:1433
+  "&Network and Dial-up Connections", // main.js:1434
+  "&Printers", // main.js:1435
+  "&Folder Options...", // main.js:1436
+  "&Taskbar && Start Menu...", // main.js:1437
+  "&Find", // main.js:1439
+  "&Files or Folders...", // main.js:1440
+  "&Computer...", // main.js:1442
+  "&Run...", // main.js:1445
+  "&Log Off Citrouille...", // main.js:1447
+  "Log Off", // main.js:1449
+  "There is only one user on this machine.", // main.js:1449
+  "Sh&ut Down...", // main.js:1451
+  "Run", // main.js:1486 main.js:1506
+  "Type the name of a program:", // main.js:1491
+  "Cannot find \"{0}\".", // main.js:1506
+  "It is now safe to turn off your computer.", // main.js:1523
   "Mithalvan", // regional.js:18 rundean.js:16
   "Sithvan", // regional.js:18 rundean.js:17
   "Ungertre", // regional.js:18 rundean.js:18
@@ -2209,12 +2224,12 @@ var LANG_CATALOGUE = [
   "Volume label", // shell.js:685
   "Format options", // shell.js:687
   "Quick Format", // shell.js:689
-  "Start", // shell.js:693 shell.js:723 wm.js:450
+  "Start", // shell.js:693 shell.js:723 wm.js:454
   "WARNING: Formatting will erase ALL data on this disk.", // shell.js:694
   "To format the disk, click OK. To quit, click CANCEL.", // shell.js:694
   "Formatting {0}", // shell.js:700
   "Format Complete.", // shell.js:700
-  "Close", // shell.js:703 shell.js:729 wm.js:96
+  "Close", // shell.js:703 shell.js:729 wm.js:100
   "Copy Disk", // shell.js:710
   "Copy from:", // shell.js:717
   "Copy to:", // shell.js:718
@@ -2248,7 +2263,7 @@ var LANG_CATALOGUE = [
   "Search for Files and Folders", // shell.js:1049
   "Search for files or folders named:", // shell.js:1053
   "Containing text:", // shell.js:1055
-  "Search Now", // shell.js:1059 wm.js:451
+  "Search Now", // shell.js:1059 wm.js:455
   "In Folder", // shell.js:1065
   "Open Containing &Folder", // shell.js:1077
   "Enter your search criteria to begin.", // shell.js:1099
@@ -2378,15 +2393,15 @@ var LANG_CATALOGUE = [
   "Show this screen at startup", // welcome.js:74
   "Exit", // welcome.js:75
   "Registers your copy of Citrouille Tarte 2000, takes a tour of it and connects it to the Internet", // welcome.js:95
-  "Minimise", // wm.js:82
-  "Restore", // wm.js:84
-  "Maximise", // wm.js:84
-  "&Move", // wm.js:308 wm.js:318
-  "&Restore", // wm.js:314
-  "&Size", // wm.js:320
-  "Mi&nimise", // wm.js:322
-  "Ma&ximise", // wm.js:323
-  "&Remove", // wm.js:767
+  "Minimise", // wm.js:86
+  "Restore", // wm.js:88
+  "Maximise", // wm.js:88
+  "&Move", // wm.js:312 wm.js:322
+  "&Restore", // wm.js:318
+  "&Size", // wm.js:324
+  "Mi&nimise", // wm.js:326
+  "Ma&ximise", // wm.js:327
+  "&Remove", // wm.js:787
   "Click here to begin.", // index.html
   "Keyboard layout: KN", // index.html
   "Entertainment", // extra.txt

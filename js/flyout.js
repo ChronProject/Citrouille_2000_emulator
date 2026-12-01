@@ -4,7 +4,7 @@
    chain of them closes as soon as the pointer moves to a sibling. */
 var Flyout = (function () {
 
-  var SCREEN_W = 800, SCREEN_H = 600, TASKBAR = 28;
+  var TASKBAR = 28;
   var open = [];                 /* the panels currently on screen, outermost first */
 
   function closeFrom(depth) {
@@ -106,7 +106,7 @@ var Flyout = (function () {
           e.preventDefault();
           e.stopPropagation();
           var scr = document.getElementById('screen').getBoundingClientRect();
-          var s = scr.width / SCREEN_W;
+          var s = scr.width / SCREEN.w;
           Menu.show(Math.round((e.clientX - scr.left) / s), Math.round((e.clientY - scr.top) / s),
                     it.context());
         });
@@ -178,15 +178,15 @@ var Flyout = (function () {
     ownerRow.classList.add('open');
 
     var scr = document.getElementById('screen').getBoundingClientRect();
-    var s = scr.width / SCREEN_W;
+    var s = scr.width / SCREEN.w;
     var r = ownerRow.getBoundingClientRect();
     var left = (r.right - scr.left) / s - 3;
     var top = (r.top - scr.top) / s - 3;
 
     var w = el.offsetWidth, h = el.offsetHeight;
-    if (left + w > SCREEN_W - 2) left = (r.left - scr.left) / s - w + 3;
+    if (left + w > SCREEN.w - 2) left = (r.left - scr.left) / s - w + 3;
     if (left < 2) left = 2;
-    if (top + h > SCREEN_H - TASKBAR) top = SCREEN_H - TASKBAR - h;
+    if (top + h > SCREEN.h - TASKBAR) top = SCREEN.h - TASKBAR - h;
     if (top < 2) top = 2;
 
     el.style.left = Math.round(left) + 'px';

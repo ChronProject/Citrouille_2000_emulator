@@ -1,0 +1,541 @@
+/* Citrouille Tarte 2000 - the Control Panel settings that change how the machine behaves
+   js/cpanel.js keeps the settings (localStorage c2k.cpl.*); this file makes them take
+   effect: Display Properties' colour scheme, effects, screen area and colours. Each one
+   does something only while its setting differs from the default, so a machine left at
+   its defaults looks and behaves exactly as it did before any of this existed. */
+
+var CPLFX = (function () {
+
+  var ui = SHELL._ui, dialog = APPS.dialog;
+  var ICON = 'assets/icons/';
+  function S(key) { return CPANEL.S[key]; }
+  function el(tag, cls, host) { return CPANEL.el(tag, cls, host); }
+  function screenEl() { return document.getElementById('screen'); }
+
+  /* ---------- colour schemes ---------- */
+
+  /* Windows 2000's schemes, each its 29 system colours in the order Windows numbers
+     them (COLOR_SCROLLBAR = 0 to COLOR_GRADIENTINACTIVECAPTION = 28), as RGB. The values
+     are Windows' own, as the registry kept them under Control Panel\Appearance\Schemes;
+     Windows Standard and Windows Classic are the machine's Tarte Standard and Tarte
+     Classic. */
+  var ORDER = ['scroll', 'desktop', 'title1', 'tinact', 'menu', 'window', 'frame', 'mtext', 'wtext', 'ttext',
+               'aborder', 'iborder', 'appws', 'sel', 'seltext', 'face', 'shadow', 'gray', 'btext', 'ttextin',
+               'hilite', 'dark', 'light', 'infotext', 'infobk', 'alt', 'hot', 'title2', 'tinact2'];
+  var SCHEMES = {
+    'Brick': 'e1e0d2 420000 800000 8d8961 c2bfa5 ffffff 000000 000000 000000 e1e0d2 c2bfa5 c2bfa5 e1e0d2 8d8961 ffffff c2bfa5 8d8961 8d8961 000000 e1e0d2 e1e0d2 000000 c2bfa5 800000 e1e0d2 c0c0c0 800000 b07440 c8b870',
+    'Desert': 'eae6dd a28d68 008080 a28d68 d5ccbb ffffff 000000 000000 000000 ffffff d5ccbb d5ccbb a28d68 008080 ffffff d5ccbb a28d68 a28d68 000000 ffffff eae6dd 000000 d5ccbb 000000 ffffff c0c0c0 008080 84bdaa e8d080',
+    'Eggplant': '90b0a8 400040 588078 90b0a8 90b0a8 ffffff 000000 000000 000000 ffffff 90b0a8 90b0a8 808080 588078 ffffff 90b0a8 588078 588078 000000 588078 c8d8d8 000000 90b0a8 800080 ffffff c0c0c0 588078 834b83 cbbdd2',
+    'High Contrast #1': '000000 000000 0000ff 00ffff 000000 000000 ffffff ffffff ffff00 ffffff 0000ff 00ffff 000000 008000 ffffff 000000 808080 00ff00 ffffff 000000 c0c0c0 ffffff ffffff ffff00 000000 c0c0c0 800080 0000ff 00ffff',
+    'High Contrast #2': '000000 000000 00ffff 0000ff 000000 000000 ffffff 00ff00 00ff00 000000 00ffff 0000ff ffffff 0000ff ffffff 000000 808080 00ff00 00ff00 ffffff c0c0c0 ffffff ffffff 000000 ffff00 c0c0c0 800080 00ffff 0000ff',
+    'High Contrast Black': '000000 000000 800080 008000 000000 000000 ffffff ffffff ffffff ffffff ffff00 008000 000000 800080 ffffff 000000 808080 00ff00 ffffff ffffff c0c0c0 ffffff ffffff ffffff 000000 c0c0c0 800080 800080 008000',
+    'High Contrast White': 'ffffff ffffff 000000 ffffff ffffff ffffff 000000 000000 000000 ffffff 808080 c0c0c0 808080 000000 ffffff ffffff 808080 00ff00 000000 000000 c0c0c0 000000 c0c0c0 000000 ffffff c0c0c0 000000 000000 ffffff',
+    'Lilac': 'aea8d9 000000 5a4eb1 808080 aea8d9 ffffff 000000 000000 000000 ffffff aea8d9 aea8d9 5a4eb1 5a4eb1 ffffff aea8d9 5a4eb1 5a4eb1 000000 ffffff d8d5ec 000000 aea8d9 000000 ffffff c0c0c0 5a4eb1 b68fcb b8b4d0',
+    'Maple': 'f2ecd7 000000 800000 c6a646 e6d8ae ffffff 000000 000000 000000 ffffff e6d8ae e6d8ae c6a646 c6a646 000000 e6d8ae c6a646 c6a646 000000 f2ecd7 f2ecd7 000000 e6d8ae 000000 ffffff c0c0c0 c6a646 c09c38 e0c888',
+    'Marine (high colour)': 'c8e0d8 2c4e47 000080 489088 88c0b8 c8e0d8 000000 000000 000000 ffffff 88c0b8 88c0b8 4b8d84 000080 ffffff 88c0b8 489088 489088 000000 c0c0c0 c8e0d8 000000 88c0b8 000000 c8e0d8 c0c0c0 000080 18b4c0 78ccd8',
+    'Plum (high colour)': 'd8d0c8 402840 484060 786058 a89890 d8d0c8 000000 000000 000000 ffffff a89890 a89890 74635a 008080 d8d0c8 a89890 786058 786058 000000 a89890 d8d0c8 000000 a89890 300058 d5ccc8 c0c0c0 484060 a084b8 a89878',
+    'Pumpkin (large)': 'f5eacf 420042 d7a52f a0a0a4 ecd59d ffffff 000000 000000 000000 ffffff ecd59d ecd59d f5eacf 800080 ffffff ecd59d d7a52f d7a52f 000000 f5eacf f5eacf 000000 ecd59d 800080 ffffff c0c0c0 d7a52f e0cc88 d0cc90',
+    'Rainy Day': 'c1ccd9 000000 4f657d 808080 8399b1 ffffff 000000 000000 000000 ffffff 8399b1 8399b1 808080 4f657d ffffff 8399b1 4f657d 4f657d 000000 c1ccd9 c1ccd9 000000 8399b1 000000 ffffff c0c0c0 4f657d 80b4d0 b0bcd0',
+    'Red, White, and Blue (VGA)': 'c0c0c0 000042 800000 808080 c0c0c0 ffffff 000000 000000 000000 ffffff c0c0c0 c0c0c0 ffffff 800000 ffffff c0c0c0 808080 808080 000000 c0c0c0 ffffff 000000 c0c0c0 000080 ffffff c0c0c0 800000 0010a8 babec9',
+    'Rose': 'cfafb7 808080 9f6070 a0a0a4 cfafb7 ffffff 000000 000000 000000 ffffff cfafb7 cfafb7 9f6070 9f6070 ffffff cfafb7 9f6070 9f6070 000000 7d7d7d e7d8dc 000000 cfafb7 000000 ffffff c0c0c0 9f6070 d8ccd0 d0d4d0',
+    'Rose (large)': 'c0c0c0 808080 a06070 a0a0a4 d0b0b8 ffffff 000000 000000 000000 ffffff d0b0b8 d0b0b8 e8d8e0 a06070 ffffff d0b0b8 a06070 a06070 000000 7d7d7d e8d8e0 000000 d0b0b8 000000 ffffff c0c0c0 a06070 d8ccd0 d0d4d0',
+    'Slate': 'cedce3 414141 558097 808080 9db9c8 ffffff 000000 000000 000000 ffffff 9db9c8 9db9c8 424242 558097 ffffff 9db9c8 558097 558097 000000 c0c0c0 cedce3 000000 9db9c8 000000 ffffff c0c0c0 558097 88b8d8 a0bcc8',
+    'Spruce': 'd0e3d3 213f21 599764 808080 a2c8a9 ffffff 000000 000000 000000 ffffff a2c8a9 a2c8a9 d0e3d3 599764 ffffff a2c8a9 599764 599764 000000 d0e3d3 d0e3d3 000000 a2c8a9 000000 ffffff c0c0c0 599764 98c8e8 a8ccb0',
+    'Storm (VGA)': 'c0c0c0 000000 800080 808080 c0c0c0 ffffff 000000 000000 000000 ffffff c0c0c0 c0c0c0 808080 800080 ffffff c0c0c0 808080 808080 000000 c0c0c0 ffffff 000000 c0c0c0 800080 ffffff c0c0c0 800080 388cb0 a8aca8',
+    'Tarte Classic': 'c0c0c0 3a6ea5 000080 808080 c0c0c0 ffffff 000000 000000 000000 ffffff c0c0c0 c0c0c0 808080 000080 ffffff c0c0c0 808080 808080 000000 c0c0c0 ffffff 000000 c0c0c0 000000 ffffe1 c0c0c0 000080 1084d0 b5b5b5',
+    /* Windows Standard with the artwork's caption colours: the darker blue the active
+       caption starts from and the flat muted blue of an inactive one, its text white */
+    'Tarte Standard': 'd4d0c8 3a6ea5 0b256b 6080b4 d4d0c8 ffffff 000000 000000 000000 ffffff d4d0c8 d4d0c8 808080 0a246a ffffff d4d0c8 808080 808080 000000 ffffff ffffff 404040 d4d0c8 000000 ffffe1 b5b5b5 000080 a6caf0 6080b4',
+    'Teal (VGA)': 'c0c0c0 004040 008080 808080 c0c0c0 ffffff 000000 000000 000000 ffffff c0c0c0 c0c0c0 808080 008080 ffffff c0c0c0 808080 808080 000000 fffbf0 ffffff 000000 c0c0c0 000000 ffffff c0c0c0 008080 00ccd8 98c8b8',
+    'Wheat': 'eeeed0 00401d 808000 bcbc41 dedea0 ffffff 000000 000000 000000 ffffff dedea0 dedea0 bcbc41 808000 ffffff dedea0 bcbc41 bcbc41 000000 ffffff eeeed0 000000 dedea0 000000 ffffff c0c0c0 808000 c8b048 b8b880'
+  };
+  var DEFAULT_SCHEME = 'Tarte Standard';
+  function schemeNames() { return Object.keys(SCHEMES).sort(); }
+  /* a scheme's colours as { name: '#RRGGBB' } */
+  function colours(name) {
+    var list = (SCHEMES[name] || SCHEMES[DEFAULT_SCHEME]).split(' '), c = {};
+    ORDER.forEach(function (k, i) { c[k] = '#' + list[i]; });
+    return c;
+  }
+  /* the colours a display setting gives: its scheme, with the colours set item by item
+     over it */
+  function effective(d) {
+    var c = colours(d.scheme);
+    var own = d.custom || {};
+    Object.keys(own).forEach(function (k) { if (k in c) c[k] = own[k]; });
+    return c;
+  }
+  function isDefaultLook(d) {
+    return (d.scheme === DEFAULT_SCHEME || !SCHEMES[d.scheme]) && !Object.keys(d.custom || {}).length;
+  }
+
+  /* The items Appearance lists, each with the colours its Colour button and its font's
+     Colour button set; an item with neither has only a size, which the machine's pixel
+     fonts and fixed sprites cannot change. */
+  var ITEM_COLOURS = {
+    '3D Objects': ['face', 'btext'], 'Active Title Bar': ['title1', 'ttext'], 'Active Window Border': ['aborder'],
+    'Application Background': ['appws'], 'Desktop': ['desktop'], 'Inactive Title Bar': ['tinact', 'ttextin'],
+    'Inactive Window Border': ['iborder'], 'Menu': ['menu', 'mtext'], 'Message Box': [null, 'wtext'],
+    'Scrollbar': ['scroll'], 'Selected Items': ['sel', 'seltext'], 'ToolTip': ['infobk', 'infotext'],
+    'Window': ['window', 'wtext']
+  };
+
+  /* The chrome's sprites as rows of letters for the colours they are drawn in, so that a
+     scheme can redraw them: . clear, f face, l 3D light, h highlight, s shadow, d dark
+     shadow, k text, w window, g grey text, a row ending at each -. They are the pictures in assets/ui, and the
+     sunken edges' border-images in css/win2k.css, letter for pixel. */
+  var SPRITES = {
+    'check': '......k-.....kk-k...kkk-kk.kkk.-kkkkk..-.kkk...-..k....',
+    'check-dis': '......g-.....gg-g...ggg-gg.ggg.-ggggg..-.ggg...-..g....',
+    'radio': '....ssss....-..ssddddss..-.sddwwwwllh.-.sdwwwwwwlh.-sdwwwwwwwwlh-sdwwwwwwwwlh-sdwwwwwwwwlh-sdwwwwwwwwlh-.slwwwwwwlh.-.hllwwwwllh.-..hhllllhh..-....hhhh....',
+    'radio-on': '....ssss....-..ssddddss..-.sddwwwwllh.-.sdwwwwwwlh.-sdwwwkkwwwlh-sdwwkkkkwwlh-sdwwkkkkwwlh-sdwwwkkwwwlh-.slwwwwwwlh.-.hllwwwwllh.-..hhllllhh..-....hhhh....',
+    'btn-min': 'hhhhhhhhhhhhhhhd-hfffffffffffffsd-hfffffffffffffsd-hfffffffffffffsd-hfffffffffffffsd-hfffffffffffffsd-hfffffffffffffsd-hfffffffffffffsd-hfffffffffffffsd-hfffkkkkkkffffsd-hfffkkkkkkffffsd-hfffffffffffffsd-hssssssssssssssd-dddddddddddddddd',
+    'btn-max': 'hhhhhhhhhhhhhhhd-hfffffffffffffsd-hfffffffffffffsd-hffkkkkkkkkkffsd-hffkkkkkkkkkffsd-hffkfffffffkffsd-hffkfffffffkffsd-hffkfffffffkffsd-hffkfffffffkffsd-hffkfffffffkffsd-hffkkkkkkkkkffsd-hfffffffffffffsd-hssssssssssssssd-dddddddddddddddd',
+    'btn-max-disabled': 'hhhhhhhhhhhhhhhd-hfffffffffffffsd-hffgggggggggffsd-hffggggggggghfsd-hffghhhhhhhghfsd-hffghffffffghfsd-hffghffffffghfsd-hffghffffffghfsd-hffghffffffghfsd-hffghffffffghfsd-hffggggggggghfsd-hfffhhhhhhhhhfsd-hssssssssssssssd-dddddddddddddddd',
+    'btn-restore': 'hhhhhhhhhhhhhhhd-hfffffffffffffsd-hfffffffffffffsd-hfffffkkkkkkffsd-hfffffkkkkkkffsd-hfffffkffffkffsd-hffkkkkkkkfkffsd-hffkkkkkkkfkffsd-hffkfffffkkkffsd-hffkfffffkffffsd-hffkkkkkkkffffsd-hfffffffffffffsd-hssssssssssssssd-dddddddddddddddd',
+    'btn-close': 'hhhhhhhhhhhhhhhd-hfffffffffffffsd-hfffffffffffffsd-hfffkkffffkkffsd-hffffkkffkkfffsd-hfffffkkkkffffsd-hffffffkkfffffsd-hfffffkkkkffffsd-hffffkkffkkfffsd-hfffkkffffkkffsd-hfffffffffffffsd-hfffffffffffffsd-hssssssssssssssd-dddddddddddddddd',
+    'sep': '.sh......-.sh......-.sh..hhs.-.sh..hhs.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..h.s.-.sh..sss.-.sh......',
+    'sep2': '.sh....../.sh....../.sh..hhs./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..h.s./.sh..sss./.sh....../.sh......',
+    'sunken-edge': 'sssss-sdddd-sd.lh-sdllh-sdhhh',
+    'thin-sunken-edge': 'ddd-d.h-dhh'
+  };
+  /* the 1px rows the arrows of the scroll bars, drop-downs and spin boxes are built from */
+  var ARROWS = {
+    up: [7, 4, 'M3 0h1v1H3zM2 1h3v1H2zM1 2h5v1H1zM0 3h7v1H0z'],
+    down: [7, 4, 'M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'],
+    left: [4, 7, 'M3 0h1v7H3zM2 1h1v5H2zM1 2h1v3H1zM0 3h1v1H0z'],
+    right: [4, 7, 'M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z'],
+    up5: [5, 3, 'M2 0h1v1H2zM1 1h3v1H1zM0 2h5v1H0z'],
+    down5: [5, 3, 'M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z']
+  };
+  function svgUrl(svg) { return 'url("data:image/svg+xml,' + encodeURIComponent(svg) + '")'; }
+  function arrow(kind, fill) {
+    var a = ARROWS[kind];
+    return svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='" + a[0] + "' height='" + a[1] +
+                  "' shape-rendering='crispEdges'><path d='" + a[2] + "' fill='" + fill + "'/></svg>");
+  }
+  /* a sprite redrawn in a scheme's colours, one rectangle per run of a colour in a row */
+  function sprite(name, c) {
+    var pal = { f: c.face, l: c.light, h: c.hilite, s: c.shadow, d: c.dark, k: c.btext, w: c.window, g: c.gray };
+    if (name === 'check' || name === 'radio-on') pal.k = c.wtext;
+    var rows = SPRITES[name].split('-'), w = rows[0].length, out = [];
+    rows.forEach(function (r, y) {
+      var x = 0;
+      while (x < w) {
+        var ch = r.charAt(x), x2 = x;
+        while (x2 < w && r.charAt(x2) === ch) x2++;
+        if (ch !== '.') out.push("<rect x='" + x + "' y='" + y + "' width='" + (x2 - x) + "' height='1' fill='" + pal[ch] + "'/>");
+        x = x2;
+      }
+    });
+    return svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + rows.length +
+                  "' shape-rendering='crispEdges'>" + out.join('') + '</svg>');
+  }
+
+  /* The style sheet a scheme writes: the system colours as the variables the chrome is
+     drawn with, the few rules the variables do not reach, the sprites redrawn, and the
+     colours the programs' own style sheets write out in full, found and replaced. None of
+     it exists while the scheme is Tarte Standard with no colour of its own. */
+  function schemeCss(c) {
+    var v = { face: c.face, hilite: c.hilite, shadow: c.shadow, dark: c.dark, light: c.light, title1: c.title1,
+              title2: c.title2, 'title-inactive': c.tinact, sel: c.sel, window: c.window, wtext: c.wtext,
+              btext: c.btext, menu: c.menu, mtext: c.mtext, seltext: c.seltext, ttext: c.ttext, infobk: c.infobk,
+              infotext: c.infotext, frame: c.frame, desktop: c.desktop, aborder: c.aborder, iborder: c.iborder,
+              gray: c.gray, appws: c.appws, scroll: c.scroll };
+    var css = [':root{' + Object.keys(v).map(function (k) { return '--' + k + ':' + v[k]; }).join(';') +
+               ';--sunken-edge:' + sprite('sunken-edge', c) + ' 2;--thin-sunken-edge:' + sprite('thin-sunken-edge', c) + ' 1}'];
+    var dither = 'repeating-conic-gradient(var(--hilite) 0% 25%,var(--scroll) 0% 50%) 0 0/2px 2px';
+    css.push(
+      '#screen{color:var(--btext)}',
+      '.window.blur .titlebar{background:linear-gradient(90deg,' + c.tinact + ',' + c.tinact2 + ');color:' + c.ttextin + '}',
+      '.window.blur{box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--light),inset -2px -2px 0 var(--shadow),' +
+        'inset 2px 2px 0 var(--hilite),inset -3px -3px 0 var(--iborder),inset 3px 3px 0 var(--iborder)}',
+      '#desktop,.dp-screen{background-color:var(--desktop)!important}',
+      '.dicon .cap{background:var(--desktop)}',
+      '.menu,.flyout,#startmenu{background-color:var(--menu)}',
+      '.mitem,.menubar{color:var(--mtext)}',
+      ':where(#screen) textarea,:where(#screen) input{color:var(--wtext)}',
+      ':where(#screen) button{color:var(--btext)}',
+      '.window textarea{background-color:var(--window)!important}',
+      '*::-webkit-scrollbar-track,.jsb{background:' + dither + '}',
+      '.tbtn.min{background-image:' + sprite('btn-min', c) + '}',
+      '.tbtn.max{background-image:' + sprite('btn-max', c) + '}',
+      '.tbtn.max.dis{background-image:' + sprite('btn-max-disabled', c) + '}',
+      '.tbtn.max.restore{background-image:' + sprite('btn-restore', c) + '}',
+      '.tbtn.close,.tr-head button{background-image:' + sprite('btn-close', c) + '}',
+      '.tbsep{background-image:' + sprite('sep', c) + '}',
+      '.tbsep.ql{background-image:' + sprite('sep2', c) + '}',
+      '#screen input[type=checkbox]:checked{background-image:' + sprite('check', c) + '}',
+      '#screen input[type=checkbox]:disabled:checked{background-image:' + sprite('check-dis', c) + '}',
+      '#screen input[type=radio]{background-image:' + sprite('radio', c) + '}',
+      '#screen input[type=radio]:checked{background-image:' + sprite('radio-on', c) + '}',
+      '*::-webkit-scrollbar-button:single-button:vertical:decrement,.jsb-up{background-image:' + arrow('up', c.btext) + '}',
+      '*::-webkit-scrollbar-button:single-button:vertical:increment,.jsb-down{background-image:' + arrow('down', c.btext) + '}',
+      '*::-webkit-scrollbar-button:single-button:horizontal:decrement,.jsb-left{background-image:' + arrow('left', c.btext) + '}',
+      '*::-webkit-scrollbar-button:single-button:horizontal:increment,.jsb-right{background-image:' + arrow('right', c.btext) + '}',
+      '.sh-combo .sh-drop{background-image:' + arrow('down', c.btext) + '}',
+      '.cp-arrows .cp-up{background-image:' + arrow('up5', c.btext) + '}',
+      '.cp-arrows .cp-dn{background-image:' + arrow('down5', c.btext) + '}'
+    );
+    return css.join('\n') + '\n' + programCss(c);
+  }
+
+  /* The programs write their style sheets with the colours in full (#fff, #D4D0C8 and so
+     on). Each declaration that uses one of the default scheme's system colours is written
+     again, under the same selector and in the same order, with the scheme's colour for
+     what that colour does there: white is a window's background but a bevel's highlight,
+     black is text but a frame's line. */
+  var RGB = { 'rgb(255, 255, 255)': 'white', 'rgb(0, 0, 0)': 'black', 'rgb(212, 208, 200)': 'face',
+              'rgb(128, 128, 128)': 'grey', 'rgb(64, 64, 64)': 'dark', 'rgb(10, 36, 106)': 'sel' };
+  function mapColour(kind, prop, value, sel, hasSelBg) {
+    var bg = /^background/.test(prop), shade = /shadow|^border|^outline/.test(prop);
+    if (kind === 'face') return 'var(--face)';
+    if (kind === 'dark') return 'var(--dark)';
+    if (kind === 'sel') return bg ? 'var(--sel)' : null;
+    if (kind === 'white') {
+      if (shade) return 'var(--hilite)';
+      if (bg) return /gradient/.test(value) ? 'var(--hilite)' : 'var(--window)';
+      if (prop === 'color' && hasSelBg) return 'var(--seltext)';
+      return null;
+    }
+    if (kind === 'black') {
+      if (prop === 'color') return 'var(--wtext)';
+      if (/^border|^outline/.test(prop)) return 'var(--frame)';
+      return null;
+    }
+    if (kind === 'grey') {
+      if (shade) return 'var(--shadow)';
+      if (bg) return /area|field|thumb/.test(sel) ? 'var(--appws)' : 'var(--shadow)';
+      if (prop === 'color') return 'var(--gray)';
+    }
+    return null;
+  }
+  function programCss() {
+    var out = [];
+    Array.prototype.forEach.call(document.querySelectorAll('head style'), function (st) {
+      if (st.id === 'c2k-scheme' || st.id === 'c2k-fx') return;
+      var rules;
+      try { rules = st.sheet.cssRules; } catch (e) { return; }
+      Array.prototype.forEach.call(rules, function (r) {
+        if (!r.style || !r.selectorText) return;
+        var decls = [], s = r.style;
+        var hasSelBg = /rgb\(10, 36, 106\)|var\(--sel\)/.test(s.getPropertyValue('background') + s.getPropertyValue('background-color'));
+        for (var i = 0; i < s.length; i++) {
+          var p = s[i], val = s.getPropertyValue(p), changed = false;
+          var nv = val.replace(/rgb\(\d+, \d+, \d+\)/g, function (m) {
+            var to = RGB[m] ? mapColour(RGB[m], p, val, r.selectorText, hasSelBg) : null;
+            if (to) { changed = true; return to; }
+            return m;
+          });
+          if (changed) decls.push(p + ':' + nv + (s.getPropertyPriority(p) ? '!important' : ''));
+        }
+        if (decls.length) out.push(r.selectorText + '{' + decls.join(';') + '}');
+      });
+    });
+    return out.join('\n');
+  }
+
+  var schemeEl = null, styleWatch = null;
+  function applyScheme(d) {
+    d = d || S('display');
+    if (isDefaultLook(d)) {
+      if (schemeEl) { schemeEl.remove(); schemeEl = null; }
+      if (styleWatch) { styleWatch.disconnect(); styleWatch = null; }
+      return;
+    }
+    if (!schemeEl) { schemeEl = document.createElement('style'); schemeEl.id = 'c2k-scheme'; }
+    schemeEl.textContent = schemeCss(effective(d));
+    document.head.appendChild(schemeEl);
+    /* a program that opens for the first time brings its style sheet with it */
+    if (!styleWatch && window.MutationObserver) {
+      styleWatch = new MutationObserver(function (list) {
+        var added = list.some(function (m) {
+          return Array.prototype.some.call(m.addedNodes, function (n) { return n.tagName === 'STYLE' && n.id !== 'c2k-scheme' && n.id !== 'c2k-fx'; });
+        });
+        if (added && schemeEl) { schemeEl.textContent = schemeCss(effective(S('display'))); document.head.appendChild(schemeEl); }
+      });
+      styleWatch.observe(document.head, { childList: true });
+    }
+  }
+
+  /* The Appearance tab's preview shows the scheme being chosen before it is applied: its
+     own copies of the colour variables, set on the preview alone. */
+  function preview(box, d) {
+    var props = ['--pv-desk', '--pv-tt', '--pv-i1', '--pv-i2', '--pv-it', '--pv-a1', '--pv-a2', '--face', '--hilite', '--shadow',
+                 '--dark', '--light', '--sel', '--seltext', '--window', '--wtext', '--btext', '--mtext', '--menu', '--sunken-edge'];
+    props.forEach(function (p) { box.style.removeProperty(p); });
+    box.querySelectorAll('.cp-amenu, .cp-amsg, .cp-aw').forEach(function (e) { e.style.color = ''; });
+    if (isDefaultLook(d)) return;
+    var c = effective(d);
+    var set = { '--pv-desk': c.desktop, '--pv-tt': c.ttext, '--pv-i1': c.tinact, '--pv-i2': c.tinact2, '--pv-it': c.ttextin,
+                '--pv-a1': c.title1, '--pv-a2': c.title2, '--face': c.face, '--hilite': c.hilite, '--shadow': c.shadow,
+                '--dark': c.dark, '--light': c.light, '--sel': c.sel, '--seltext': c.seltext, '--window': c.window,
+                '--wtext': c.wtext, '--btext': c.btext, '--mtext': c.mtext, '--menu': c.menu };
+    Object.keys(set).forEach(function (p) { box.style.setProperty(p, set[p]); });
+    box.style.setProperty('--sunken-edge', sprite('sunken-edge', c) + ' 2');
+    box.querySelectorAll('.cp-aw').forEach(function (e) { e.style.color = c.btext; });
+    var m = box.querySelector('.cp-amenu'); if (m) { m.style.background = c.menu; m.style.color = c.mtext; }
+    var t = box.querySelector('.cp-amsg'); if (t) t.style.color = c.wtext;
+  }
+
+  /* The Colour button's drop-down: the sixteen colours of the standard palette, and
+     Other... for the rest */
+  var PALETTE = ['#000000', '#808080', '#800000', '#808000', '#008000', '#008080', '#000080', '#800080',
+                 '#FFFFFF', '#C0C0C0', '#FF0000', '#FFFF00', '#00FF00', '#00FFFF', '#0000FF', '#FF00FF'];
+  function colourButton(get, set) {
+    var b = ui.button('', null);
+    b.classList.add('cp-colbtn');
+    var sw = el('i', 'cp-swatch');
+    b.firstChild.textContent = '';
+    b.firstChild.appendChild(sw);
+    function show() { var v = get(); sw.style.background = v || 'transparent'; b.disabled = !v; }
+    b.onclick = function () {
+      var host = b.closest('.window');
+      if (!host) return;
+      var old = host.querySelector('.cp-palette');
+      if (old) { old.remove(); return; }
+      var p = el('div', 'cp-palette', host);
+      var hr = host.getBoundingClientRect(), br = b.getBoundingClientRect(), k = WM.screenScale();
+      p.style.left = Math.round((br.left - hr.left) / k) + 'px';
+      p.style.top = Math.round((br.bottom - hr.top) / k) + 'px';
+      var grid = el('div', 'cp-palgrid', p);
+      PALETTE.forEach(function (c) {
+        var cell = el('div', 'cp-palcell', grid);
+        el('i', null, cell).style.background = c;
+        cell.onmousedown = function (e) { e.preventDefault(); p.remove(); set(c); show(); };
+      });
+      p.appendChild(ui.button('Other...', function () { p.remove(); otherColour(function (c) { set(c); show(); }); }));
+      function away(e) {
+        if (!p.isConnected) { document.removeEventListener('mousedown', away, true); return; }
+        if (!p.contains(e.target) && e.target !== b && !b.contains(e.target)) { p.remove(); document.removeEventListener('mousedown', away, true); }
+      }
+      document.addEventListener('mousedown', away, true);
+    };
+    b.refresh = show;
+    show();
+    return b;
+  }
+  /* Other...: the basic colours of the Colour dialog */
+  function otherColour(done) {
+    var basic = [];
+    [0, 128, 192, 255].forEach(function (r) { [0, 128, 255].forEach(function (g) { [0, 128, 255].forEach(function (b) {
+      basic.push('#' + [r, g, b].map(function (n) { return (n < 16 ? '0' : '') + n.toString(16).toUpperCase(); }).join(''));
+    }); }); });
+    var pick = null;
+    CPANEL.small('cpcolour', 'Colour', ICON + 'display16.png', 250, 190, function (d) {
+      d.appendChild(ui.text('Basic colours:'));
+      var grid = el('div', 'cp-basic', d);
+      basic.forEach(function (c) {
+        var cell = el('div', 'cp-palcell', grid);
+        el('i', null, cell).style.background = c;
+        cell.onmousedown = function () {
+          grid.querySelectorAll('.cp-palcell').forEach(function (x) { x.classList.remove('sel'); });
+          cell.classList.add('sel'); pick = c;
+        };
+      });
+    }, function () { if (pick) done(pick); });
+  }
+
+  /* ---------- effects ---------- */
+
+  /* Each effect is a class on the screen, set only when the effect differs from the
+     default; css/win2k.css holds what the classes do. */
+  function applyEffects(d) {
+    d = d || S('display');
+    var s = screenEl();
+    s.classList.toggle('fx-notrans', !d.trans);
+    s.classList.toggle('fx-scroll', !!d.trans && d.transKind === 'scroll');
+    s.classList.toggle('fx-cues', !d.hideKeys);
+    s.classList.toggle('fx-smooth', !!d.smooth);
+    var large = !!d.large;
+    if (s.classList.contains('fx-large') !== large) {
+      s.classList.toggle('fx-large', large);
+      if (SHELL.deskCells) SHELL.deskCells(large);
+    }
+  }
+  /* Show window contents while dragging, cleared: the window stays where it is and a
+     frame the width of its border follows the pointer, drawn by inverting what is under
+     it in a 50% pattern the way Windows drew it, until the button is let go */
+  function outline() { return !S('display').drag; }
+  var frameEl = null;
+  function frame(x, y, w, h) {
+    if (!frameEl) {
+      frameEl = el('div', 'fx-frame', screenEl());
+      ['t', 'b', 'l', 'r'].forEach(function (k) { el('i', 'fx-frame-' + k, frameEl); });
+    }
+    frameEl.style.left = x + 'px'; frameEl.style.top = y + 'px';
+    frameEl.style.width = w + 'px'; frameEl.style.height = h + 'px';
+  }
+  function frameOff() { if (frameEl) { frameEl.remove(); frameEl = null; } }
+
+  /* Change Icon... for My Computer, My Documents and the Recycle Bin on the desktop. The
+     icons offered are the machine's own large icons. */
+  var DESK_ICONS = [['mc', 'my-computer.png', 'My Computer'], ['docs', 'folder32.png', 'My Documents'],
+                    ['binfull', 'recycle-full.png', 'Recycle Bin (full)'], ['binempty', 'recycle-empty.png', 'Recycle Bin (empty)']];
+  var ICONS32 = ('my-computer folder32 recycle-full recycle-empty folder-open32 drive-hdd32 drive-cd32 drive-floppy32 file32 ' +
+    'file-exe32 file-text32 file-doc32 file-image32 file-sound32 file-font32 file-sys32 file-chm32 file-explorer access32 ' +
+    'addprinter32 addtask32 admintools32 appwiz32 calc32 cdinstall32 cmd32 compmgmt32 components32 comsvc32 connworld32 ' +
+    'control32 display32 eventlog32 folderopt32 fonts32 hardware32 imgview32 inetconn32 inetopt32 joystick32 kbdelay32 ' +
+    'kbrate32 keyboard32 lan32 mmsys32 mouse32 mousesnap32 mousespeed32 msg-error32 msg-info32 msg-question32 ' +
+    'msg-warning32 multimedia32 netconn32 netwiz32 odbc32 paint32 perf32 power32 printer32 printers32 regional32 ' +
+    'register32 scanner32 schedtasks32 search32 secpol32 services32 system32 taper32 tarte32 task32 taskmgr32 ' +
+    'telephony32 timedate32 tour32 users32').split(' ');
+  function deskKey(node) {
+    if (!node) return null;
+    if (node.app === 'my-computer') return 'mc';
+    if (node.app === 'recycle-bin') return FS.recycleCount() ? 'binfull' : 'binempty';
+    if (node.name === 'My Documents' && (node.type === 'folder' || node.virtual || node.app)) return 'docs';
+    return null;
+  }
+  /* the icon the desktop draws for one of them, or null for its own */
+  function deskIcon(node) {
+    var k = deskKey(node), own = S('display').icons || {};
+    return k && own[k] ? ICON + own[k] + '.png' : null;
+  }
+  function changeIcon(current, done) {
+    var at = Math.max(0, ICONS32.indexOf(current));
+    CPANEL.small('cpchgicon', 'Change Icon', ICON + 'display16.png', 340, 250, function (d) {
+      d.appendChild(ui.text('File name:'));
+      var f = ui.field('%SystemRoot%\\System\\shell32.dll'); f.readOnly = true; f.classList.add('sh-grow');
+      var br = ui.button('Browse...', null); br.disabled = true;
+      d.appendChild(ui.row(f, br));
+      d.appendChild(ui.text('Current icon:'));
+      var l = el('div', 'sh-list cp-iconpick', d);
+      ICONS32.forEach(function (n, i) {
+        var b = el('div', 'cp-ipick' + (i === at ? ' sel' : ''), l);
+        var im = CPANEL.img(ICON + n + '.png', 'pxm'); b.appendChild(im);
+        b.onmousedown = function () {
+          l.querySelectorAll('.cp-ipick').forEach(function (x) { x.classList.remove('sel'); });
+          b.classList.add('sel'); at = i;
+        };
+        b.ondblclick = function () { done(ICONS32[at]); WM.close(WM.find('cpchgicon')); };
+      });
+      setTimeout(function () { var s = l.querySelector('.sel'); if (s) l.scrollLeft = Math.max(0, s.offsetLeft - 4); }, 0);
+    }, function () { done(ICONS32[at]); });
+  }
+  function iconList(host, v, changed) {
+    v.icons = v.icons || {};
+    var l = el('div', 'sh-list cp-icons', host);
+    var picked = 0;
+    function draw() {
+      l.innerHTML = '';
+      DESK_ICONS.forEach(function (x, i) {
+        var b = el('div', 'cp-icon' + (i === picked ? ' sel' : ''), l);
+        b.appendChild(CPANEL.img(ICON + (v.icons[x[0]] ? v.icons[x[0]] + '.png' : x[1]), 'pxm'));
+        el('span', 'pxc', b).textContent = x[2];
+        b.onmousedown = function () { picked = i; draw(); };
+      });
+    }
+    draw();
+    var change = ui.button('Change Icon...', function () {
+      var k = DESK_ICONS[picked];
+      changeIcon(v.icons[k[0]] || k[1].replace(/\.png$/, ''), function (n) {
+        if (n === k[1].replace(/\.png$/, '')) delete v.icons[k[0]]; else v.icons[k[0]] = n;
+        changed(); draw();
+      });
+    });
+    var def = ui.button('Default Icon', function () { delete v.icons[DESK_ICONS[picked][0]]; changed(); draw(); });
+    return [l, change, def];
+  }
+
+  /* ---------- screen area and colours ---------- */
+
+  var AREAS = [['640', 640, 480], ['800', 800, 600], ['1024', 1024, 768]];
+  function area(id) { for (var i = 0; i < AREAS.length; i++) if (AREAS[i][0] === id) return AREAS[i]; return AREAS[1]; }
+  /* the screen's size, set on the screen and given to everything that places things on
+     it; the size the machine was made at, 800x600, sets nothing */
+  function applyArea(id) {
+    var a = area(id), root = document.documentElement.style;
+    SCREEN.w = a[1]; SCREEN.h = a[2];
+    if (a[0] === '800') { root.removeProperty('--scr-w'); root.removeProperty('--scr-h'); }
+    else { root.setProperty('--scr-w', a[1] + 'px'); root.setProperty('--scr-h', a[2] + 'px'); }
+    window.dispatchEvent(new Event('resize'));
+    if (SHELL.deskFit) SHELL.deskFit();
+  }
+  /* Colours: 256 Colours rounds each channel to the six levels of the colour cube,
+     High Colour to Windows' 5-6-5 bits; True Colour, the default, leaves the screen
+     alone. An SVG filter on the screen does the rounding, as a table from each of the
+     256 levels a channel has to the level it becomes. */
+  var depthSvg = null;
+  function table(f) { var t = []; for (var v = 0; v < 256; v++) t.push((f(v) / 255).toFixed(4)); return t.join(' '); }
+  function applyDepth(bits) {
+    var s = screenEl();
+    if (bits !== '8' && bits !== '16') { s.style.filter = ''; return; }
+    if (!depthSvg) {
+      depthSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      depthSvg.setAttribute('width', '0'); depthSvg.setAttribute('height', '0');
+      depthSvg.style.position = 'absolute';
+      document.body.appendChild(depthSvg);
+    }
+    var five = table(function (v) { var q = v >> 3; return (q << 3) | (q >> 2); });
+    var six = table(function (v) { var q = v >> 2; return (q << 2) | (q >> 4); });
+    var cube = table(function (v) { return Math.round(v / 51) * 51; });
+    var r = bits === '8' ? cube : five, g = bits === '8' ? cube : six, b = r;
+    depthSvg.innerHTML = '<filter id="c2k-depth" color-interpolation-filters="sRGB"><feComponentTransfer>' +
+      '<feFuncR type="discrete" tableValues="' + r + '"/><feFuncG type="discrete" tableValues="' + g + '"/>' +
+      '<feFuncB type="discrete" tableValues="' + b + '"/></feComponentTransfer></filter>';
+    s.style.filter = 'url(#c2k-depth)';
+  }
+
+  /* After a new screen area, Windows asks whether to keep it and puts the old one back
+     by itself after 15 seconds, in case the monitor cannot show the new one. */
+  function confirmArea(from, to, done) {
+    applyArea(to);
+    var left = 15, timer = null;
+    var win = ui.box('cpmonitor', 'Monitor Settings', ICON + 'display16.png', 300, 124, function (d, w) {
+      d.appendChild(ui.text('Your desktop has been reconfigured. Do you want to keep these settings?'));
+      var count = ui.text('');
+      d.appendChild(count);
+      function tick() {
+        count.textContent = 'Reverting in ' + left + ' seconds.';
+        if (left-- <= 0) answer(false);
+      }
+      var yes = ui.button('Yes', function () { answer(true); });
+      d.appendChild(ui.btnRow(yes, ui.button('No', function () { answer(false); })));
+      w.defButton = yes;
+      w.onClose = function () { if (timer) answer(false); };
+      tick();
+      timer = setInterval(tick, 1000);
+    });
+    function answer(keep) {
+      clearInterval(timer); timer = null;
+      if (win && win.el && win.el.isConnected) WM.close(win);
+      if (!keep) applyArea(from);
+      done(keep);
+    }
+    return win;
+  }
+
+  /* Display Properties' Apply: everything at once, then the screen area, which asks */
+  function applyDisplay(before) {
+    var d = S('display');
+    applyScheme(d);
+    applyEffects(d);
+    applyDepth(d.bits);
+    /* the desktop draws the icons Change Icon... picked */
+    if (before && JSON.stringify(before.icons || {}) !== JSON.stringify(d.icons || {}) && SHELL.deskBuild) SHELL.deskBuild();
+    if (before && before.area !== d.area) {
+      confirmArea(before.area, d.area, function (keep) {
+        if (keep) return;
+        S('display').area = before.area;
+        CPANEL.store('display');
+      });
+    }
+  }
+
+  /* at startup, once the desktop is up: the boot screen keeps the 800x600 it was drawn at */
+  function atBoot() {
+    var d = S('display');
+    applyScheme(d);
+    applyEffects(d);
+    applyDepth(d.bits);
+    if (d.area && d.area !== '800') applyArea(d.area);
+  }
+
+  return {
+    schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
+    applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
+    outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
+    AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
+  };
+})();

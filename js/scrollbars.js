@@ -43,7 +43,6 @@ var SCROLLBARS = (function () {
   var MIN_THUMB = 17;         /* the shortest thumb, as Edge draws the CSS one */
   var FIRST_DELAY = 250;      /* a held arrow or track waits this long before it repeats */
   var REPEAT_DELAY = 50;      /* and then repeats this often */
-  var SCREEN_W = 800;
 
   /* A part of a bar answers for the pane it belongs to, so code that asks whether a press
      landed inside a pane (a drop-down list deciding whether to close) counts its bars as
@@ -72,7 +71,7 @@ var SCROLLBARS = (function () {
   function px(v) { return parseFloat(v) || 0; }
   function setStyle(el, prop, value) { if (el.style[prop] !== value) el.style[prop] = value; }
   function show(el, on) { setStyle(el, 'display', on ? '' : 'none'); }
-  function scale() { return screenEl.getBoundingClientRect().width / SCREEN_W || 1; }
+  function scale() { return screenEl.getBoundingClientRect().width / SCREEN.w || 1; }
 
   /* ---------- which elements scroll ---------- */
 

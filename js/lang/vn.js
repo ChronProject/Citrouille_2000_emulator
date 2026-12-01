@@ -2203,7 +2203,22 @@ LANG.add('vn', {
   "New Wave Sound.wav": "Nouveau son Wave.wav",
   "Starting up...": "Démarrage...",
   "1979-2000   Citrouille Corporation": "1979-2000   Société Citrouille",
-  "Copyright ©": "Droits d'auteur ©"
+  "Copyright ©": "Droits d'auteur ©",
+  /* cpl-settings */
+  "{0} by {1} pixels": "{0} x {1} pixels",
+  "High Contrast #1": "Contraste élevé n°1",
+  "High Contrast #2": "Contraste élevé n°2",
+  "High Contrast White": "Contraste élevé blanc",
+  "Red, White, and Blue (VGA)": "Rouge, blanc et bleu (VGA)",
+  "Rose (large)": "Rose (grand)",
+  "Tarte Classic": "Tarte classique",
+  "Other...": "Autre...",
+  "Colour": "Couleur",
+  "Change Icon": "Changer d'icône",
+  "Current icon:": "Icône actuelle :",
+  "Monitor Settings": "Paramètres du moniteur",
+  "Your desktop has been reconfigured. Do you want to keep these settings?": "Votre Bureau a été reconfiguré. Voulez-vous conserver ces paramètres ?",
+  "Reverting in {0} seconds.": "Restauration dans {0} secondes."
 }, {
   usinghelp: ["Utilisation de l'aide", ["aide", "recherche de rubriques", "Index", "Rechercher"], "<p>L'aide explique comment utiliser Citrouille Tarte 2000 et les programmes fournis avec lui. Il y a trois façons de trouver une rubrique :</p><ul><li><b>Sommaire</b> répertorie les rubriques par thème. Cliquez sur un livre pour l'ouvrir, puis cliquez sur une rubrique.</li><li><b>Index</b> répertorie les mots par ordre alphabétique. Tapez les premières lettres d'un mot, puis cliquez sur <b>Affichage</b>.</li><li><b>Rechercher</b> trouve toutes les rubriques qui contiennent un mot. Tapez le mot, cliquez sur <b>Afficher</b>, puis double-cliquez sur une rubrique.</li></ul><p class=\"hp-head\">Remarques</p><ul><li>La commande <b>Rubriques d'aide</b> du menu ? d'un programme ouvre l'aide à la rubrique de ce programme.</li><li>Pour revenir à une rubrique que vous avez déjà lue, cliquez sur <b>Précédent</b>. Pour donner plus de place à la rubrique, cliquez sur <b>Masquer</b>.</li></ul>"],
   desktop: ["Le Bureau", ["Bureau", "icônes", "Poste de travail", "Corbeille"], "<p>Le Bureau est l'écran que vous voyez lorsque l'ordinateur a démarré. Ses icônes ouvrent les emplacements que vous utilisez le plus souvent :</p><ul><li><b>Poste de travail</b> affiche les lecteurs de disque et le Panneau de configuration.</li><li><b>Explorateur de fichiers</b> affiche les dossiers du lecteur C.</li><li><b>Corbeille</b> contient les fichiers et les dossiers que vous avez supprimés.</li></ul><p>Pour ouvrir une icône, double-cliquez dessus. Pour voir ce que vous pouvez faire d'autre avec elle, cliquez dessus avec le bouton droit.</p>"],

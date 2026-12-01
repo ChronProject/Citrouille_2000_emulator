@@ -2221,7 +2221,7 @@ var ACCESSORIES = (function () {
           e.preventDefault(); e.stopPropagation();
           keepSel();
           var some = !!selectedText();
-          var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
+          var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / SCREEN.w;
           Menu.show(Math.round((e.clientX - sr.left) / k), Math.round((e.clientY - sr.top) / k), [
             { label: 'Cu&t', disabled: !some, action: cut },
             { label: '&Copy', disabled: !some, action: function () { APPS.setClip(selectedText()); } },

@@ -1469,8 +1469,12 @@ var CPANEL = (function () {
 
   /* Each sheet in shell.js asks for its missing tabs with more(name); the pages edit a
      copy of their own settings, which the sheet's own apply keeps. */
+  /* custom holds the colours set item by item over the scheme, icons the desktop icons
+     changed on Effects, area the screen area (640, 800 or 1024 pixels across) and bits
+     the colours (8, 16 or 24 bits); js/cplfx.js makes them take effect */
   var DISP = settings('display', { scheme: 'Tarte Standard', item: 'Desktop', web: false, trans: true, transKind: 'fade',
-                                  smooth: false, large: false, colours: true, drag: true, hideKeys: true, depth: '16' });
+                                  smooth: false, large: false, colours: true, drag: true, hideKeys: true, custom: {},
+                                  icons: {}, area: '800', bits: '24' });
   var SOUNDX = settings('sounds', { play: 'dev', rec: 'dev', midi: 'synth', only: false });
   var TIMEZ = settings('timezone', { zone: 'tst', dst: false });
   var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10 });
@@ -1563,14 +1567,12 @@ var CPANEL = (function () {
      CUT-09:30 at its left edge round the whole world */
   var MAP_W = 356;
   function mapX(off) { var f = ((off / 60 + 9.5) / 24) % 1; if (f < 0) f += 1; return Math.round(f * MAP_W); }
-  var SCHEMES_D = ['Brick', 'Desert', 'Eggplant', 'High Contrast Black', 'Lilac', 'Maple', 'Marine (high colour)', 'Plum (high colour)',
-                   'Pumpkin (large)', 'Rainy Day', 'Rose', 'Slate', 'Spruce', 'Storm (VGA)', 'Teal (VGA)', 'Tarte Standard', 'Wheat'];
   var ITEMS_D = ['3D Objects', 'Active Title Bar', 'Active Window Border', 'Application Background', 'Caption Buttons', 'Desktop',
                  'Icon', 'Icon Spacing (Horizontal)', 'Icon Spacing (Vertical)', 'Inactive Title Bar', 'Inactive Window Border',
                  'Menu', 'Message Box', 'Palette Title', 'Scrollbar', 'Selected Items', 'ToolTip', 'Window'];
   function more(name) {
     var key = { display: 'display', sounds: 'sounds', datetime: 'timezone', folders: 'offline' }[name];
-    var v = copy(S[key]);
+    var v = copy(S[key]), before = copy(S[key]);
     var pages = [];
     function changed() { }
     var c = controls(v, changed);
@@ -1583,14 +1585,26 @@ var CPANEL = (function () {
           '<div class="cp-atext">Window Text</div></div>' +
           '<div class="cp-aw box"><div class="titlebar"><span class="ttext">Message Box</span></div>' +
           '<div class="cp-amsg">Message Text</div><button class="w2k"><span>OK</span></button></div>';
-        var r = row(text('Scheme:'), c.combo('scheme', SCHEMES_D, 160), button('Save As...', null), button('Delete', null));
+        /* a scheme sets every colour at once and clears the ones set item by item; the
+           Colour buttons set the chosen item's own colour and its text's. Size and Font
+           stay empty: the machine's type is pixel fonts made at one size. */
+        var r = row(text('Scheme:'), c.combo('scheme', CPLFX.schemeNames(), 160, function () { v.custom = {}; look(); }),
+                    button('Save As...', null), button('Delete', null));
         p.appendChild(r);
+        function own(i) { var k = CPLFX.ITEM_COLOURS[v.item]; return k && k[i] ? k[i] : null; }
+        function colour(i) {
+          return CPLFX.colourButton(function () { return own(i) ? CPLFX.effective(v)[own(i)] : null; }, function (col) {
+            v.custom = v.custom || {}; v.custom[own(i)] = col; changed(); look();
+          });
+        }
+        var col1 = colour(0), col2 = colour(1);
         var sz = ui.combo([{ value: '', label: '' }], ''); sz.style.width = '44px';
-        p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160), text('Size:'), sz, text('Colour:'), button('', null)));
+        p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160, function () { col1.refresh(); col2.refresh(); }), text('Size:'), sz, text('Colour:'), col1));
         var fz = ui.combo([{ value: '', label: '' }], ''); fz.style.width = '44px';
         var ff = ui.combo([{ value: '', label: '' }], ''); ff.style.width = '160px';
-        p.appendChild(row(text('Font:'), ff, text('Size:'), fz, text('Colour:'), button('', null)));
-        p.querySelectorAll('.sh-row button.w2k').forEach(function (b) { if (!b.textContent) { b.style.minWidth = '24px'; b.disabled = true; } });
+        p.appendChild(row(text('Font:'), ff, text('Size:'), fz, text('Colour:'), col2));
+        function look() { CPLFX.preview(pv, v); col1.refresh(); col2.refresh(); }
+        look();
       } },
       { label: 'Web', build: function (p) {
         p.appendChild(c.check('Show Web content on my Active Desktop', 'web'));
@@ -1603,13 +1617,8 @@ var CPANEL = (function () {
       } },
       { label: 'Effects', build: function (p) {
         var g = group('Desktop icons', p);
-        var l = el('div', 'sh-list cp-icons', g);
-        [['my-computer.png', 'My Computer'], ['folder32.png', 'My Documents'], ['recycle-full.png', 'Recycle Bin (full)'],
-         ['recycle-empty.png', 'Recycle Bin (empty)']].forEach(function (x, i) {
-          var b = el('div', 'cp-icon' + (i === 0 ? ' sel' : ''), l);
-          b.appendChild(img(ICON + x[0], 'pxm')); el('span', 'pxc', b).textContent = x[1];
-        });
-        g.appendChild(right(g, button('Change Icon...', null), button('Default Icon', null)));
+        var icons = CPLFX.iconList(g, v, changed);
+        g.appendChild(right(g, icons[1], icons[2]));
         var g2 = group('Visual effects', p);
         g2.appendChild(row(c.check('Use transition effects for menus and tooltips', 'trans'),
                            c.combo('transKind', [['fade', 'Fade effect'], ['scroll', 'Scroll effect']], 100)));
@@ -1625,12 +1634,18 @@ var CPANEL = (function () {
         p.appendChild(text('Display:\nDefault Monitor on Citrouille Video Adapter'));
         var r = el('div', 'cp-two', p);
         var g = group('Colours', r);
-        g.appendChild(c.combo('depth', [['8', '256 Colours'], ['16', 'High Colour (16 bit)'], ['24', 'True Colour (24 bit)']]));
+        g.appendChild(c.combo('bits', [['8', '256 Colours'], ['16', 'High Colour (16 bit)'], ['24', 'True Colour (24 bit)']]));
         el('div', 'cp-colorbar', g);
         var g2 = group('Screen area', r);
-        var sl = ui.slider('h', 130, 0.5, function () { sl.set(0.5); });
+        var A = CPLFX.AREAS, at = A.indexOf(CPLFX.area(v.area));
+        var sl = ui.slider('h', 130, at / (A.length - 1), function (f) {
+          at = Math.round(f * (A.length - 1)); sl.set(at / (A.length - 1));
+          if (v.area !== A[at][0]) { v.area = A[at][0]; changed(); size(); }
+        });
         g2.appendChild(row(text('Less'), sl, text('More')));
-        var t = text('800 by 600 pixels'); t.classList.add('pxc'); g2.appendChild(t);
+        var t = text(''); t.classList.add('pxc'); g2.appendChild(t);
+        function size() { t.textContent = A[at][1] + ' by ' + A[at][2] + ' pixels'; }
+        size();
         p.appendChild(right(p, button('Troubleshoot...', function () { HELP.open(); }), button('Advanced...', function () {
           deviceProps(['Citrouille Video Adapter', 'Display adapters', 'PCI bus 1, device 0, function 0']);
         })));
@@ -1700,7 +1715,11 @@ var CPANEL = (function () {
               button('Advanced...', null));
       } }
     ];
-    return { pages: pages, apply: function () { S[key] = copy(v); store(key); if (key === 'timezone') applyZone(); } };
+    return { pages: pages, apply: function () {
+      S[key] = copy(v); store(key);
+      if (key === 'timezone') applyZone();
+      if (key === 'display') { CPLFX.applyDisplay(before); before = copy(v); }
+    } };
   }
 
   /* ---------- the applets ---------- */

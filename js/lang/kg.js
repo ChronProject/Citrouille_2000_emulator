@@ -2203,7 +2203,22 @@ LANG.add('kg', {
   "&Remove": "&Entfernen",
   "Click here to begin.": "Klicken Sie hier, um zu beginnen.",
   "Keyboard layout: KN": "Tastaturlayout: KN",
-  "Entertainment": "Unterhaltungsmedien"
+  "Entertainment": "Unterhaltungsmedien",
+  /* cpl-settings */
+  "{0} by {1} pixels": "{0} x {1} Pixel",
+  "High Contrast #1": "Kontrast #1",
+  "High Contrast #2": "Kontrast #2",
+  "High Contrast White": "Kontrast Weiß",
+  "Red, White, and Blue (VGA)": "Rot, Weiß und Blau (VGA)",
+  "Rose (large)": "Rose (groß)",
+  "Tarte Classic": "Tarte - klassisch",
+  "Other...": "Andere...",
+  "Colour": "Farbe",
+  "Change Icon": "Anderes Symbol",
+  "Current icon:": "Aktuelles Symbol:",
+  "Monitor Settings": "Monitoreinstellungen",
+  "Your desktop has been reconfigured. Do you want to keep these settings?": "Der Desktop wurde neu konfiguriert. Möchten Sie diese Einstellungen beibehalten?",
+  "Reverting in {0} seconds.": "Wiederherstellung in {0} Sekunden."
 }, {
   usinghelp: ["Verwenden der Hilfe", ["Hilfe", "Themen suchen", "Index", "Suchen"], "<p>Die Hilfe erklärt, wie Sie Citrouille Tarte 2000 und die mitgelieferten Programme verwenden. Es gibt drei Möglichkeiten, ein Thema zu finden:</p><ul><li><b>Inhalt</b> führt die Themen nach Sachgebieten auf. Klicken Sie auf ein Buch, um es zu öffnen, und klicken Sie dann auf ein Thema.</li><li><b>Index</b> führt Stichwörter in alphabetischer Reihenfolge auf. Geben Sie die ersten Buchstaben eines Wortes ein, und klicken Sie dann auf <b>Anzeigen</b>.</li><li><b>Suchen</b> findet alle Themen, die ein bestimmtes Wort enthalten. Geben Sie das Wort ein, klicken Sie auf <b>Themen auflisten</b>, und doppelklicken Sie dann auf ein Thema.</li></ul><p class=\"hp-head\">Hinweise</p><ul><li>Der Befehl <b>Hilfethemen</b> im Menü \"?\" eines Programms öffnet die Hilfe bei dem Thema für dieses Programm.</li><li>Klicken Sie auf <b>Zurück</b>, um zu einem bereits gelesenen Thema zurückzukehren. Klicken Sie auf <b>Ausblenden</b>, um dem Thema mehr Platz zu geben.</li></ul>"],
   desktop: ["Der Desktop", ["Desktop", "Symbole", "Arbeitsplatz", "Papierkorb"], "<p>Der Desktop ist der Bildschirm, den Sie nach dem Starten des Computers sehen. Seine Symbole öffnen die Orte, die Sie am häufigsten verwenden:</p><ul><li><b>Arbeitsplatz</b> zeigt die Laufwerke und die Systemsteuerung an.</li><li><b>Datei-Explorer</b> zeigt die Ordner auf Laufwerk C an.</li><li><b>Papierkorb</b> enthält die Dateien und Ordner, die Sie gelöscht haben.</li></ul><p>Doppelklicken Sie auf ein Symbol, um es zu öffnen. Klicken Sie mit der rechten Maustaste darauf, um zu sehen, was Sie sonst damit tun können.</p>"],

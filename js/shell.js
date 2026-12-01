@@ -411,7 +411,7 @@ var SHELL = (function () {
       e.preventDefault();
       if (pop) { close(); return; }
       var scr = document.getElementById('screen');
-      var sr = scr.getBoundingClientRect(), cr = c.getBoundingClientRect(), k = sr.width / 800;
+      var sr = scr.getBoundingClientRect(), cr = c.getBoundingClientRect(), k = sr.width / SCREEN.w;
       pop = document.createElement('div');
       pop.className = 'sh-pop';
       pop.style.left = Math.round((cr.left - sr.left) / k) + 'px';
@@ -573,7 +573,7 @@ var SHELL = (function () {
     var wide = parseInt(w.style.width, 10) + over;
     var x = parseInt(w.style.left, 10) - Math.floor(over / 2);
     w.style.width = wide + 'px';
-    w.style.left = Math.max(0, Math.min(x, 800 - wide)) + 'px';
+    w.style.left = Math.max(0, Math.min(x, SCREEN.w - wide)) + 'px';
   }
 
   /* The drop-down lists and the lists with columns on a sheet's page, made wide enough
@@ -987,7 +987,7 @@ var SHELL = (function () {
   }
 
   function toScreen(ev) {
-    var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
+    var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / SCREEN.w;
     return { x: Math.round((ev.clientX - sr.left) / k), y: Math.round((ev.clientY - sr.top) / k) };
   }
 

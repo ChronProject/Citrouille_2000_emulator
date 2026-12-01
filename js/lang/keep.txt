@@ -197,3 +197,5 @@ Kanish (Nunattiavak)
 Sƿanisc (Sƿanders)
 Vosenais (Nouvelle Cona)
 Vosenais (Vosennac)
+# cpl-settings
+%SystemRoot%\System\shell32.dll

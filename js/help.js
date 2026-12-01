@@ -326,7 +326,7 @@ var HELP = (function () {
   }
   /* the Options button's menu, dropped by a click or by Alt+O */
   function options(viaKey) {
-    var r = optBtn.getBoundingClientRect(), sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / 800;
+    var r = optBtn.getBoundingClientRect(), sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / SCREEN.w;
     Menu.show(Math.round((r.left - sr.left) / k), Math.round((r.bottom - sr.top) / k), [
       { label: st.hidden ? 'Show &Tabs' : 'Hide &Tabs', action: toggleTabs },
       { label: '&Back', disabled: !st.back.length, action: back },

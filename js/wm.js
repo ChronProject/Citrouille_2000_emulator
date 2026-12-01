@@ -1,12 +1,16 @@
 /* Citrouille Tarte 2000 - window manager */
 
+/* The size of the screen in its own pixels: 800x600 unless Display Properties' Screen
+   area has set another, which js/cplfx.js puts here. Everything that works out where
+   something goes, or how large the screen is drawn, reads it from here. */
+var SCREEN = { w: 800, h: 600 };
+
 var WM = (function () {
 
   var host, taskhost;
   var wins = [];
   var zTop = 100;
   var focused = null;
-  var SCREEN_W = 800, DESK_H = 572;
 
   function init() {
     host = document.getElementById('windows');
@@ -33,10 +37,10 @@ var WM = (function () {
 
     var w = opts.width || 400, h = opts.height || 300;
     var x = opts.x, y = opts.y;
-    if (x === undefined) x = Math.round((SCREEN_W - w) / 2) - 40 + (wins.length % 5) * 26;
-    if (y === undefined) y = Math.round((DESK_H - h) / 2) - 40 + (wins.length % 5) * 26;
-    x = Math.max(0, Math.min(x, SCREEN_W - 60));
-    y = Math.max(0, Math.min(y, DESK_H - 40));
+    if (x === undefined) x = Math.round((SCREEN.w - w) / 2) - 40 + (wins.length % 5) * 26;
+    if (y === undefined) y = Math.round(((SCREEN.h - 28) - h) / 2) - 40 + (wins.length % 5) * 26;
+    x = Math.max(0, Math.min(x, SCREEN.w - 60));
+    y = Math.max(0, Math.min(y, (SCREEN.h - 28) - 40));
 
     var win = {
       id: opts.id,
@@ -175,7 +179,7 @@ var WM = (function () {
       ev.stopPropagation();
       if (!WM.taskMenu) return;
       var r = document.getElementById('screen').getBoundingClientRect();
-      var s = r.width / SCREEN_W;
+      var s = r.width / SCREEN.w;
       WM.taskMenu(win, (ev.clientX - r.left) / s, (ev.clientY - r.top) / s);
     };
     taskhost.appendChild(b);
@@ -290,12 +294,12 @@ var WM = (function () {
   /* pointer helpers, all coordinates in screen space (800x600) */
   function screenScale() {
     var sr = document.getElementById('screen').getBoundingClientRect();
-    return sr.width / SCREEN_W;
+    return sr.width / SCREEN.w;
   }
 
   function toScreenPoint(cx, cy) {
     var sr = document.getElementById('screen').getBoundingClientRect();
-    var s = sr.width / SCREEN_W;
+    var s = sr.width / SCREEN.w;
     return { x: Math.round((cx - sr.left) / s), y: Math.round((cy - sr.top) / s) };
   }
 
@@ -350,7 +354,7 @@ var WM = (function () {
     disarm();
     var r = h.btn.getBoundingClientRect();
     var sr = document.getElementById('screen').getBoundingClientRect();
-    var scale = sr.width / SCREEN_W;
+    var scale = sr.width / SCREEN.w;
     var items = typeof h.menu.items === 'function' ? h.menu.items() : h.menu.items;
     Menu.show(Math.round((r.left - sr.left) / scale), Math.round((r.bottom - sr.top) / scale), items, {
       first: viaKey, cues: viaKey,
@@ -484,8 +488,8 @@ var WM = (function () {
 
     function apply() {
       if (kind === 'move') {
-        var nx = Math.max(-(w0 - 60), Math.min(x0 + dx, SCREEN_W - 60));
-        var ny = Math.max(0, Math.min(y0 + dy, DESK_H - 20));
+        var nx = Math.max(-(w0 - 60), Math.min(x0 + dx, SCREEN.w - 60));
+        var ny = Math.max(0, Math.min(y0 + dy, (SCREEN.h - 28) - 20));
         e.style.left = nx + 'px';
         e.style.top = ny + 'px';
       } else {
@@ -538,18 +542,25 @@ var WM = (function () {
       var s = screenScale();
       var ox = ev.clientX / s - parseInt(win.el.style.left, 10);
       var oy = ev.clientY / s - parseInt(win.el.style.top, 10);
+      /* with Show window contents while dragging cleared, a frame moves instead */
+      var outline = window.CPLFX && CPLFX.outline(), at = null;
 
       function move(e2) {
         var nx = Math.round(e2.clientX / s - ox);
         var ny = Math.round(e2.clientY / s - oy);
-        nx = Math.max(-(win.el.offsetWidth - 60), Math.min(nx, SCREEN_W - 60));
-        ny = Math.max(0, Math.min(ny, DESK_H - 20));
+        nx = Math.max(-(win.el.offsetWidth - 60), Math.min(nx, SCREEN.w - 60));
+        ny = Math.max(0, Math.min(ny, (SCREEN.h - 28) - 20));
+        if (outline) { at = { x: nx, y: ny }; CPLFX.frame(nx, ny, win.el.offsetWidth, win.el.offsetHeight); return; }
         win.el.style.left = nx + 'px';
         win.el.style.top = ny + 'px';
       }
       function up() {
         document.removeEventListener('mousemove', move);
         document.removeEventListener('mouseup', up);
+        if (outline) {
+          CPLFX.frameOff();
+          if (at) { win.el.style.left = at.x + 'px'; win.el.style.top = at.y + 'px'; }
+        }
       }
       document.addEventListener('mousemove', move);
       document.addEventListener('mouseup', up);
@@ -580,6 +591,7 @@ var WM = (function () {
       var y0 = parseInt(win.el.style.top, 10) || 0;
       var w0 = win.el.offsetWidth, h0 = win.el.offsetHeight;
       var west = dir.indexOf('w') >= 0, north = dir.indexOf('n') >= 0;
+      var outline = window.CPLFX && CPLFX.outline(), at = null;
 
       function move(e2) {
         var dx = e2.clientX / s - sx, dy = e2.clientY / s - sy;
@@ -588,6 +600,7 @@ var WM = (function () {
         if (dir.indexOf('s') >= 0) h = Math.max(win.minHeight, Math.round(h0 + dy));
         if (west)  { w = Math.max(win.minWidth, Math.round(w0 - dx));  x = x0 + (w0 - w); }
         if (north) { h = Math.max(win.minHeight, Math.round(h0 - dy)); y = y0 + (h0 - h); }
+        if (outline) { at = { x: x, y: y, w: w, h: h }; CPLFX.frame(x, y, w, h); return; }
         win.el.style.left = x + 'px';
         win.el.style.top = y + 'px';
         win.el.style.width = w + 'px';
@@ -597,6 +610,14 @@ var WM = (function () {
       function up() {
         document.removeEventListener('mousemove', move);
         document.removeEventListener('mouseup', up);
+        if (outline) {
+          CPLFX.frameOff();
+          if (at) {
+            win.el.style.left = at.x + 'px'; win.el.style.top = at.y + 'px';
+            win.el.style.width = at.w + 'px'; win.el.style.height = at.h + 'px';
+            if (win.onResize) win.onResize(win);
+          }
+        }
       }
       document.addEventListener('mousemove', move);
       document.addEventListener('mouseup', up);
@@ -629,7 +650,6 @@ var WM = (function () {
    An element gets its tip from data-tip, or from a _tip function for text that changes or
    is only wanted some of the time; an empty string means no tip. */
 var Tip = (function () {
-  var SCREEN_W = 800, SCREEN_H = 600;
   var INITIAL = 500, RESHOW = 100, AUTOPOP = 5000;
   var box = null, owner = null, wait = null, pop = null, shown = false, lastShown = 0;
   var px = 0, py = 0;
@@ -665,8 +685,8 @@ var Tip = (function () {
     /* under the pointer and clear of its arrow, kept on the screen */
     var w = box.offsetWidth, h = box.offsetHeight;
     var x = px, y = py + 20;
-    if (x + w > SCREEN_W - 2) x = SCREEN_W - 2 - w;
-    if (y + h > SCREEN_H - 2) y = py - h - 4;
+    if (x + w > SCREEN.w - 2) x = SCREEN.w - 2 - w;
+    if (y + h > SCREEN.h - 2) y = py - h - 4;
     box.style.left = Math.max(0, Math.round(x)) + 'px';
     box.style.top = Math.max(0, Math.round(y)) + 'px';
     shown = true;
@@ -679,7 +699,7 @@ var Tip = (function () {
     box.id = 'tip';
     scr.appendChild(box);
     scr.addEventListener('mousemove', function (e) {
-      var r = scr.getBoundingClientRect(), k = r.width / SCREEN_W;
+      var r = scr.getBoundingClientRect(), k = r.width / SCREEN.w;
       px = (e.clientX - r.left) / k;
       py = (e.clientY - r.top) / k;
       var el = source(e.target);
@@ -723,8 +743,8 @@ var Menu = (function () {
     box.classList.remove('hidden');
     Flyout.alignKeys(box);
     var w = box.offsetWidth, h = box.offsetHeight;
-    box.style.left = Math.min(x, 800 - w - 2) + 'px';
-    box.style.top = Math.min(y, 572 - h - 2) + 'px';
+    box.style.left = Math.min(x, SCREEN.w - w - 2) + 'px';
+    box.style.top = Math.min(y, SCREEN.h - 28 - h - 2) + 'px';
     after = opts.onHide || null;
     Flyout.kbBegin(box, { first: opts.first, cues: opts.cues, side: opts.side,
                           escape: opts.escape || hide });
@@ -761,7 +781,7 @@ var StartMenu = (function () {
       d.oncontextmenu = function (ev) {
         ev.preventDefault(); ev.stopPropagation();
         var r = document.getElementById('screen').getBoundingClientRect();
-        var s = r.width / 800;
+        var s = r.width / SCREEN.w;
         hide();
         Menu.show((ev.clientX - r.left) / s, (ev.clientY - r.top) / s,
                   [{ label: '&Remove', action: it.onRemove }]);

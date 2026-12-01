@@ -2205,7 +2205,22 @@ LANG.add('kr', {
   "New Wave Sound.wav": "Nytt wave-ljud.wav",
   "Starting up...": "Startar...",
   "1979-2000   Citrouille Corporation": "1979-2000   Citrouille-bolaget",
-  "Copyright ©": "Upphovsrätt ©"
+  "Copyright ©": "Upphovsrätt ©",
+  /* cpl-settings */
+  "{0} by {1} pixels": "{0} x {1} bildpunkter",
+  "High Contrast #1": "Hög kontrast nr 1",
+  "High Contrast #2": "Hög kontrast nr 2",
+  "High Contrast White": "Hög kontrast vit",
+  "Red, White, and Blue (VGA)": "Rött, vitt och blått (VGA)",
+  "Rose (large)": "Ros (stor)",
+  "Tarte Classic": "Tarte klassisk",
+  "Other...": "Annan...",
+  "Colour": "Färg",
+  "Change Icon": "Byt ikon",
+  "Current icon:": "Aktuell ikon:",
+  "Monitor Settings": "Bildskärmsinställningar",
+  "Your desktop has been reconfigured. Do you want to keep these settings?": "Skrivbordet har konfigurerats om. Vill du behålla de här inställningarna?",
+  "Reverting in {0} seconds.": "Återställs om {0} sekunder."
 }, {
   usinghelp: ["Använda Hjälp", ["Hjälp", "söka efter ämnen", "Index", "Sök"], "<p>Hjälp förklarar hur du använder Citrouille Tarte 2000 och de program som medföljer. Det finns tre sätt att hitta ett ämne:</p><ul><li><b>Innehåll</b> visar ämnena efter område. Klicka på en bok för att öppna den och klicka sedan på ett ämne.</li><li><b>Index</b> visar ord i alfabetisk ordning. Skriv de första bokstäverna i ett ord och klicka sedan på <b>Visa</b>.</li><li><b>Sök</b> hittar alla ämnen som innehåller ett visst ord. Skriv ordet, klicka på <b>Visa ämnen</b> och dubbelklicka sedan på ett ämne.</li></ul><p class=\"hp-head\">Anmärkningar</p><ul><li>Kommandot <b>Hjälpämnen</b> på ett programs Hjälp-meny öppnar Hjälp vid det ämne som gäller programmet.</li><li>Om du vill gå tillbaka till ett ämne som du redan har läst klickar du på <b>Bakåt</b>. Om du vill ge ämnet mer utrymme klickar du på <b>Dölj</b>.</li></ul>"],
   desktop: ["Skrivbordet", ["skrivbord", "ikoner", "Den här datorn", "Papperskorgen"], "<p>Skrivbordet är den skärmbild som visas när datorn har startat. Ikonerna öppnar de platser som du använder mest:</p><ul><li><b>Den här datorn</b> visar diskenheterna och Kontrollpanelen.</li><li><b>Utforskaren</b> visar mapparna på enhet C.</li><li><b>Papperskorgen</b> innehåller de filer och mappar som du har tagit bort.</li></ul><p>Dubbelklicka på en ikon om du vill öppna den. Högerklicka på den om du vill se vad mer du kan göra med den.</p>"],

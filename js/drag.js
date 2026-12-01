@@ -5,18 +5,17 @@
 
 var DRAG = (function () {
 
-  var SCREEN_W = 800;
   var targets = [];          /* {el, accepts(item), drop(item, ev), hilite} */
   var active = null;
 
   function screenScale() {
     var sr = document.getElementById('screen').getBoundingClientRect();
-    return sr.width / SCREEN_W;
+    return sr.width / SCREEN.w;
   }
 
   function toScreen(ev) {
     var sr = document.getElementById('screen').getBoundingClientRect();
-    var s = sr.width / SCREEN_W;
+    var s = sr.width / SCREEN.w;
     return { x: (ev.clientX - sr.left) / s, y: (ev.clientY - sr.top) / s };
   }
 

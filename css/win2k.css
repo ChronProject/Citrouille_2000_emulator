@@ -9,8 +9,28 @@
   --title1:#0B256B;
   --title2:#A6CAF0;
   --title-inactive:#6080B4;
-  --check:repeating-conic-gradient(#fff 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
+  --check:repeating-conic-gradient(var(--hilite) 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
   --sel:#0A246A;
+  /* The system colours a colour scheme sets (Display Properties, Appearance). Each
+     default is the colour the artwork has, so with Tarte Standard nothing changes; the
+     scheme writes its own values over them from js/cplfx.js. */
+  --light:#D4D0C8;
+  --aborder:#D4D0C8;
+  --iborder:#D4D0C8;
+  --window:#FFFFFF;
+  --wtext:#000000;
+  --btext:#000000;
+  --menu:#D4D0C8;
+  --mtext:#000000;
+  --seltext:#FFFFFF;
+  --ttext:#FFFFFF;
+  --infobk:#FFFFE1;
+  --infotext:#000000;
+  --frame:#000000;
+  --desktop:#3A6EA5;
+  /* the size of the screen, which Display Properties' Screen area sets */
+  --scr-w:800px;
+  --scr-h:600px;
   /* The sunken edge of a pane that scrolls, as a border-image (use with a 2px transparent
      border). Drawn with inset box-shadows like the other bevels, the edge would be the
      pane's own background, so its content and scrollbars would paint over it and scroll
@@ -53,10 +73,10 @@ html,body{
 
 #screen{
   position:relative;
-  width:800px;
-  height:600px;
+  width:var(--scr-w);
+  height:var(--scr-h);
   overflow:hidden;
-  background:#3A6EA5;
+  background:var(--desktop);
   transform-origin:center center;
   cursor:default;
   user-select:none;
@@ -145,8 +165,8 @@ html:not([data-ui="kn"]):not([data-ui="kn-AT"]) #bootcopy img{display:none}
 #desktop{
   position:absolute;
   left:0;top:0;
-  width:800px;
-  height:572px;
+  width:var(--scr-w);
+  height:calc(var(--scr-h) - 28px);
   background:url(../assets/wallpaper.png) no-repeat 0 0;
 }
 
@@ -234,14 +254,14 @@ html:not([data-ui="kn"]):not([data-ui="kn-AT"]) #bootcopy img{display:none}
   flex-direction:column;
   box-shadow:
     inset -1px -1px 0 var(--dark),
-    inset  1px  1px 0 var(--face),
+    inset  1px  1px 0 var(--light),
     inset -2px -2px 0 var(--shadow),
     inset  2px  2px 0 var(--hilite),
-    inset -3px -3px 0 var(--face),
-    inset  3px  3px 0 var(--face);
+    inset -3px -3px 0 var(--aborder),
+    inset  3px  3px 0 var(--aborder);
 }
 .window.min{display:none}
-.window.max{left:0!important;top:0!important;width:800px!important;height:572px!important}
+.window.max{left:0!important;top:0!important;width:var(--scr-w)!important;height:calc(var(--scr-h) - 28px)!important}
 
 .titlebar{
   height:18px;
@@ -250,7 +270,7 @@ html:not([data-ui="kn"]):not([data-ui="kn-AT"]) #bootcopy img{display:none}
   align-items:center;
   padding:0 2px 0 2px;
   background:linear-gradient(90deg,var(--title1),var(--title2));
-  color:#fff;
+  color:var(--ttext);
   font-family:var(--caption);
   font-weight:bold;
   cursor:default;
@@ -304,9 +324,9 @@ html:not([data-ui="kn"]):not([data-ui="kn-AT"]) #bootcopy img{display:none}
 .menubar button{
   background:none;border:0;font:inherit;
   padding:2px 6px;
-  color:#000;
+  color:var(--mtext);
 }
-.menubar button:hover,.menubar button.hot{background:var(--sel);color:#fff}
+.menubar button:hover,.menubar button.hot{background:var(--sel);color:var(--seltext)}
 
 .wbody{
   flex:1 1 auto;
@@ -332,7 +352,7 @@ html:not([data-ui="kn"]):not([data-ui="kn-AT"]) #bootcopy img{display:none}
 .client{
   position:absolute;
   inset:0;
-  background:#fff;
+  background:var(--window);
   overflow:auto;
 }
 
@@ -379,7 +399,7 @@ button.w2k:focus-visible{
 }
 
 input.w2k,select.w2k{
-  background:#fff;
+  background:var(--window);
   border:0;
   font:inherit;
   padding:2px 3px;
@@ -461,7 +481,7 @@ button.w2k > span,
 *::-webkit-scrollbar{width:16px;height:16px}
 *::-webkit-scrollbar-corner{background:var(--face)}
 *::-webkit-scrollbar-track{
-  background:repeating-conic-gradient(#fff 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
+  background:repeating-conic-gradient(var(--hilite) 0% 25%,var(--face) 0% 50%) 0 0/2px 2px;
 }
 *::-webkit-scrollbar-thumb{
   background:var(--face);
@@ -510,7 +530,7 @@ button.w2k > span,
    of its selectors. The pane they belong to hides its own bar (scrollbar-width:none) and
    makes room for them with a wider border, inside its sunken edge; see that file. */
 .jsb{position:absolute;left:0;top:0;overflow:hidden;user-select:none;
-  background:repeating-conic-gradient(#fff 0% 25%,var(--face) 0% 50%) 0 0/2px 2px}
+  background:repeating-conic-gradient(var(--hilite) 0% 25%,var(--face) 0% 50%) 0 0/2px 2px}
 .jsb-v{width:16px}
 .jsb-h{height:16px}
 .jsb-corner{position:absolute;width:16px;height:16px;background:var(--face)}
@@ -553,7 +573,7 @@ button.w2k > span,
 #taskbar{
   position:absolute;
   left:0;bottom:0;
-  width:800px;height:30px;
+  width:var(--scr-w);height:30px;
   display:flex;
   align-items:flex-start;
   padding-left:2px;
@@ -569,7 +589,7 @@ button.w2k > span,
   margin-top:4px;
   font:inherit;
   font-weight:bold;
-  color:#000;
+  color:var(--btext);
   height:22px;
   box-sizing:border-box;
   display:flex;
@@ -790,7 +810,7 @@ button.w2k > span,
   max-width:none;max-height:none;
   object-fit:none;
 }
-.mitem.hot{background:var(--sel);color:#fff}
+.mitem.hot{background:var(--sel);color:var(--seltext)}
 .msep{height:1px;margin:3px 2px;box-shadow:0 1px 0 var(--hilite);background:var(--shadow)}
 
 /* ---------- context menu ---------- */
@@ -827,9 +847,9 @@ button.w2k > span,
   left:0;
   top:0;
   z-index:9700;
-  background:#FFFFE1;
-  color:#000;
-  border:1px solid #000;
+  background:var(--infobk);
+  color:var(--infotext);
+  border:1px solid var(--frame);
   padding:1px 4px;
   line-height:14px;
   white-space:pre;
@@ -868,7 +888,7 @@ button.w2k > span,
 .mitem.dis{color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
 .mitem.dis.hot{background:none;color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
 /* the row stays lit while its submenu is open */
-.mitem.open{background:var(--sel);color:#fff}
+.mitem.open{background:var(--sel);color:var(--seltext)}
 /* The arrow sits in the row's right padding rather than in the flex flow, so it lands
    in the same place whatever the row height or panel width is. */
 .mitem{position:relative}
@@ -879,12 +899,12 @@ button.w2k > span,
   top:50%;
   margin-top:-3px;
   width:4px;height:7px;
-  background:#000;
+  background:var(--mtext);
   /* the 4x7 triangle cut in whole-pixel steps, so no edge is smoothed */
   clip-path:polygon(0 0,1px 0,1px 1px,2px 1px,2px 2px,3px 2px,3px 3px,4px 3px,4px 4px,3px 4px,
                     3px 5px,2px 5px,2px 6px,1px 6px,1px 7px,0 7px);
 }
-.mitem.has-sub.hot::after,.mitem.has-sub.open::after{background:#fff}
+.mitem.has-sub.hot::after,.mitem.has-sub.open::after{background:var(--seltext)}
 /* the mark on the entry that is currently in force, such as the chosen view */
 .mitem.checked{padding-left:14px}
 .mitem.checked::before{
@@ -894,9 +914,9 @@ button.w2k > span,
   top:50%;
   margin-top:-2px;
   width:4px;height:4px;
-  background:#000;
+  background:var(--mtext);
 }
-.mitem.checked.hot::before{background:#fff}
+.mitem.checked.hot::before{background:var(--seltext)}
 .mitem.has-sub.dis::after{background:var(--shadow)}
 /* the default command is in bold; a shortcut key sits at the right */
 .mitem.mdef .mlabel{font-weight:bold}
@@ -917,11 +937,11 @@ button.w2k > span,
    makes each of them as tall as that 14px line, so centring them on it is whole pixels. */
 #screen input[type=checkbox]{
   -webkit-appearance:none;appearance:none;
-  flex:0 0 13px;width:13px;height:13px;margin:1px 0 0;vertical-align:-3px;background:#fff;
+  flex:0 0 13px;width:13px;height:13px;margin:1px 0 0;vertical-align:-3px;background:var(--window);
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face);
 }
-#screen input[type=checkbox]:checked{background:#fff url(../assets/ui/check.png) no-repeat 3px 3px}
+#screen input[type=checkbox]:checked{background:var(--window) url(../assets/ui/check.png) no-repeat 3px 3px}
 #screen input[type=checkbox]:disabled{background-color:var(--face)}
 #screen input[type=checkbox]:disabled:checked{background-image:url(../assets/ui/check-dis.png)}
 #screen input[type=radio]{
@@ -934,7 +954,7 @@ button.w2k > span,
 
 /* the white sunken field every text box and list uses; its 14px line sits 2px down the
    19px field, inside the 2px edge, with the odd pixel below */
-.w2k-field{height:19px;padding:2px 4px 3px;line-height:14px;background:#fff;border:0;outline:0;font:inherit;color:#000;
+.w2k-field{height:19px;padding:2px 4px 3px;line-height:14px;background:var(--window);border:0;outline:0;font:inherit;color:var(--wtext);
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
 .w2k-field[readonly]{background:var(--face)}
@@ -958,11 +978,11 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   padding:4px 8px 8px;display:flex;flex-direction:column;gap:6px}
 .sh-group legend{padding:0 2px}
 /* a list's rows start right inside its sunken edge, which is a border (see --sunken-edge) */
-.sh-list{background:#fff;overflow:auto;padding:0;border:2px solid transparent;border-image:var(--sunken-edge)}
+.sh-list{background:var(--window);overflow:auto;padding:0;border:2px solid transparent;border-image:var(--sunken-edge)}
 .sh-opt{display:flex;align-items:center;gap:4px;padding:1px 3px;white-space:nowrap;line-height:14px;
   cursor:default}
 .sh-opt img{flex:0 0 auto}
-.sh-opt.sel{background:var(--sel);color:#fff}
+.sh-opt.sel{background:var(--sel);color:var(--seltext)}
 .sh-opt.head{font-weight:bold}
 /* list columns, for the lists that have them: a heading row and fixed widths */
 .sh-cols{display:flex;background:var(--face)}
@@ -995,7 +1015,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 
 /* a drop-down list: the field, its arrow button inside the frame, and the list that
    hangs under it on the screen */
-.sh-combo{height:19px;display:flex;align-items:center;padding:0 2px 0 4px;background:#fff;min-width:0;
+.sh-combo{height:19px;display:flex;align-items:center;padding:0 2px 0 4px;background:var(--window);min-width:0;
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
 /* the choice is a 15px box, so it centres on a whole pixel in the 19px field and its text
@@ -1003,18 +1023,18 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .sh-combo span{flex:1 1 auto;min-width:0;overflow:hidden;white-space:nowrap;line-height:14px;padding-bottom:1px}
 /* the text box of a drop-down that can be typed into, borderless inside the same frame */
 .sh-combo .sh-edit{flex:1 1 auto;min-width:0;height:15px;padding:0;margin:0;border:0;outline:0;line-height:14px;
-  background:transparent;font:inherit;color:#000}
-.sh-edit::selection{background:var(--sel);color:#fff}
+  background:transparent;font:inherit;color:var(--wtext)}
+.sh-edit::selection{background:var(--sel);color:var(--seltext)}
 .sh-combo .sh-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;
   background:var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat 4px 5px;
   box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),
              inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
 /* The list shows at most eight 16px rows, whole ones, inside its 1px frame, and scrolls
    the rest with the classic scroll bar, as a Windows 2000 drop-down list does. */
-.sh-pop{position:absolute;z-index:7000;background:#fff;border:1px solid #000;
+.sh-pop{position:absolute;z-index:7000;background:var(--window);border:1px solid var(--frame);
   max-height:calc(8 * 16px + 2px);overflow-y:auto;overflow-x:hidden}
 .sh-popopt{padding:1px 3px;white-space:nowrap;overflow:hidden;line-height:14px;cursor:default}
-.sh-popopt.sel{background:var(--sel);color:#fff}
+.sh-popopt.sel{background:var(--sel);color:var(--seltext)}
 .sh-title{font-weight:bold}
 .sh-bold{font-weight:bold}
 
@@ -1022,7 +1042,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .se-wrap{position:absolute;inset:0 0 20px 0;display:flex;gap:4px;padding:2px;background:var(--face)}
 .se-pane{flex:0 0 180px;display:flex;flex-direction:column;gap:4px;padding:4px}
 .se-head{font-weight:bold;padding-bottom:4px}
-.se-res{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:#fff;
+.se-res{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;background:var(--window);
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face);padding:2px}
 .se-res .se-list{flex:1 1 auto;border:0;padding:0}
@@ -1038,12 +1058,12 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .sh-lcd canvas{display:block;image-rendering:pixelated}
 
 /* the month Date/Time Properties picks the day from */
-.dt-cal{display:grid;grid-template-columns:repeat(7,22px);background:#fff;padding:2px;
+.dt-cal{display:grid;grid-template-columns:repeat(7,22px);background:var(--window);padding:2px;
   box-shadow:inset 1px 1px 0 var(--shadow),inset 2px 2px 0 var(--dark),
              inset -1px -1px 0 var(--hilite),inset -2px -2px 0 var(--face)}
 .dt-c{height:16px;line-height:16px;text-align:center;cursor:default}
 .dt-h{background:var(--shadow);color:#fff}
-.dt-d.sel{background:var(--sel);color:#fff}
+.dt-d.sel{background:var(--sel);color:var(--seltext)}
 
 /* Display Properties: a monitor on a stand, its screen a 152x114 view of the 800x600
    desktop, so a preview is the real thing at 19% */
@@ -1070,7 +1090,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   cursor:default}
 /* the rows start inside the sunken edge, a border (see --sunken-edge), and the whole tree
    is indented a little from it, as the Folders bar's Desktop is */
-.tr-list{flex:1 1 auto;min-height:0;overflow:auto;background:#fff;padding:0 0 0 3px;
+.tr-list{flex:1 1 auto;min-height:0;overflow:auto;background:var(--window);padding:0 0 0 3px;
   border:2px solid transparent;border-image:var(--sunken-edge)}
 .tr-row{display:flex;align-items:center;height:18px;white-space:nowrap;cursor:default}
 .tr-cell{flex:0 0 19px;align-self:stretch;position:relative}
@@ -1080,12 +1100,12 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .tr-cell.l::before{top:0;height:9px}
 .tr-cell.t::after,.tr-cell.l::after{content:"";position:absolute;left:10px;top:9px;width:8px;height:1px;
   background:repeating-linear-gradient(to right,transparent 0 1px,#808080 1px 2px)}
-.tr-box{position:absolute;left:5px;top:5px;width:9px;height:9px;background:#fff;border:1px solid #808080;z-index:1}
-.tr-box::before{content:"";position:absolute;left:1px;top:3px;width:5px;height:1px;background:#000}
-.tr-box.plus::after{content:"";position:absolute;left:3px;top:1px;width:1px;height:5px;background:#000}
+.tr-box{position:absolute;left:5px;top:5px;width:9px;height:9px;background:var(--window);border:1px solid #808080;z-index:1}
+.tr-box::before{content:"";position:absolute;left:1px;top:3px;width:5px;height:1px;background:var(--wtext)}
+.tr-box.plus::after{content:"";position:absolute;left:3px;top:1px;width:1px;height:5px;background:var(--wtext)}
 .tr-row img{flex:0 0 16px;margin-right:3px}
 .tr-row span{padding:0 2px;line-height:14px}
-.tr-row.sel span{background:var(--sel);color:#fff}
+.tr-row.sel span{background:var(--sel);color:var(--seltext)}
 .tr-split{flex:0 0 4px}
 
 
@@ -1099,7 +1119,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   gap:4px;
   padding:1px 3px;
   background:var(--sel);
-  color:#fff;
+  color:var(--seltext);
   opacity:.75;
   pointer-events:none;
   white-space:nowrap;
@@ -1154,7 +1174,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 }
 .cal-prev{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M3 0h1v7H3zM2 1h1v5H2zM1 2h1v3H1zM0 3h1v1H0z' fill='%23fff'/%3E%3C/svg%3E")}
 .cal-next{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='4' height='7' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h1v7H0zM1 1h1v5H1zM2 2h1v3H2zM3 3h1v1H3z' fill='%23fff'/%3E%3C/svg%3E")}
-.cal-body{background:#fff;padding:1px 2px 2px}
+.cal-body{background:var(--window);padding:1px 2px 2px}
 .cal-row{display:flex}
 /* the cell is 13px but its line keeps the font's own 14px, so no half pixel of leading
    is added above the number; the spare pixel hangs off the bottom */
@@ -1171,12 +1191,12 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 }
 .cal-cell.out{color:var(--shadow)}
 .cal-cell.today{box-shadow:inset 0 0 0 1px #FF0000}
-.cal-cell.sel{background:var(--sel);color:#fff}
+.cal-cell.sel{background:var(--sel);color:var(--seltext)}
 .cal-foot{
   border-top:1px solid var(--shadow);
   margin-top:1px;
   padding:2px 2px 0;
-  background:#fff;
+  background:var(--window);
   white-space:nowrap;
 }
 
@@ -1188,8 +1208,8 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   border:1px solid #000;
   padding:0 1px;
   font:inherit;
-  background:#fff;
-  color:#000;
+  background:var(--window);
+  color:var(--wtext);
   outline:0;
 }
 .dicon .cap-edit{
@@ -1198,8 +1218,8 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   border:1px solid #000;
   padding:0 1px;
   font:inherit;
-  background:#fff;
-  color:#000;
+  background:var(--window);
+  color:var(--wtext);
   outline:0;
   text-align:center;
 }
@@ -1347,7 +1367,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .w2kcheck{
   position:relative;
   width:12px;height:12px;
-  background:#fff;
+  background:var(--window);
   box-shadow:
     inset  1px  1px 0 var(--shadow),
     inset  2px  2px 0 var(--dark),
@@ -1371,3 +1391,30 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .fo-adv{flex:1 1 auto;min-height:0;padding:2px 4px}
 /* an option that cannot be chosen is greyed, its words embossed like a disabled button */
 label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(--hilite)}
+
+/* ---------- Display Properties' effects ---------- */
+
+/* Each class is on the screen only while its setting differs from the default; see
+   js/cplfx.js. Without transition effects a tooltip simply appears. The scroll effect
+   unrolls a menu or a tooltip from its top edge, a whole pixel row at a time. */
+#screen.fx-notrans #tip.on{transition:none}
+#screen.fx-scroll #tip.on{transition:none;animation:fx-scroll .2s steps(8,end)}
+#screen.fx-scroll .menu,#screen.fx-scroll .flyout,#screen.fx-scroll #startmenu{animation:fx-scroll .2s steps(8,end)}
+@keyframes fx-scroll{from{clip-path:inset(0 0 100% 0)}to{clip-path:inset(0 0 0 0)}}
+/* the access keys underlined all the time, not only once the keyboard is in use */
+#screen.fx-cues .mitem u,#screen.fx-cues .menubar u{
+  text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:1px}
+/* Smooth edges of screen fonts: the installed Tahoma, smoothed, instead of the pixel font */
+#screen.fx-smooth{--ui:Tahoma,Verdana,sans-serif;--caption:Tahoma,Verdana,sans-serif;
+  font-family:Tahoma,Verdana,sans-serif;-webkit-font-smoothing:auto}
+/* Use large icons: room for the 48px pictures main.js draws */
+#screen.fx-large .dicon .art{height:50px}
+/* the frame a window is dragged or sized by when its contents do not follow: the 50%
+   pattern of the real one, inverting whatever is under it */
+.fx-frame{position:absolute;z-index:8500;pointer-events:none}
+.fx-frame i{position:absolute;mix-blend-mode:difference;
+  background:repeating-conic-gradient(#fff 0% 25%,transparent 0% 50%) 0 0/2px 2px}
+.fx-frame-t{left:0;top:0;right:0;height:4px}
+.fx-frame-b{left:0;bottom:0;right:0;height:4px}
+.fx-frame-l{left:0;top:4px;bottom:4px;width:4px}
+.fx-frame-r{right:0;top:4px;bottom:4px;width:4px}

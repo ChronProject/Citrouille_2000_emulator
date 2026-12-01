@@ -2,7 +2,6 @@
 
 (function () {
 
-  var SCREEN_W = 800, SCREEN_H = 600;
 
   /* Desktop icons lay themselves out on a grid, filling down a column and wrapping to
      the next, the way Windows does. Nothing is hardcoded per icon, so adding or removing
@@ -55,8 +54,8 @@
     if (stretchCanvas) return stretchCanvas;
     var c = document.createElement('canvas');
     c.id = 'stretchcanvas';
-    c.width = SCREEN_W;
-    c.height = SCREEN_H;
+    c.width = SCREEN.w;
+    c.height = SCREEN.h;
     /* the attribute names of the API's first and current drafts */
     c.setAttribute('layoutsubtree', '');
     c.setAttribute('content', 'drawable');
@@ -64,7 +63,7 @@
     var g = c.getContext('2d');
     c.onpaint = function () {
       g.reset();
-      g.drawElementImage(el, 0, 0, SCREEN_W, SCREEN_H);
+      g.drawElementImage(el, 0, 0, c.width, c.height);
     };
     el.parentNode.insertBefore(c, el);
     c.appendChild(el);
@@ -81,7 +80,7 @@
 
   function fit() {
     var el = document.getElementById('screen');
-    var raw = Math.min(window.innerWidth / SCREEN_W, window.innerHeight / SCREEN_H);
+    var raw = Math.min(window.innerWidth / SCREEN.w, window.innerHeight / SCREEN.h);
     var dpr = window.devicePixelRatio || 1;
 
     if (pref('stretch', '0') === '1') {
@@ -95,7 +94,9 @@
            canvas is a whole number of device pixels each way, so its edges are sharp. */
         el.style.zoom = 1 / dpr;
         var c = stretchInto(el);
-        var w = Math.floor(SCREEN_W * raw * dpr), h = Math.floor(SCREEN_H * raw * dpr);
+        /* Display Properties' Screen area may have changed the screen's size */
+        if (c.width !== SCREEN.w || c.height !== SCREEN.h) { c.width = SCREEN.w; c.height = SCREEN.h; }
+        var w = Math.floor(SCREEN.w * raw * dpr), h = Math.floor(SCREEN.h * raw * dpr);
         c.style.width = w / dpr + 'px';
         c.style.height = h / dpr + 'px';
         centreOnWholePixels(w, h, dpr);
@@ -123,7 +124,7 @@
     el.style.transform = 'none';
     el.style.zoom = device / dpr;
     setPointerScale(device / dpr);
-    centreOnWholePixels(SCREEN_W * device, SCREEN_H * device, dpr);
+    centreOnWholePixels(SCREEN.w * device, SCREEN.h * device, dpr);
   }
 
   /* The stage centres the screen in the window, putting half the spare room either side.
@@ -208,6 +209,8 @@
       SND.playOrArm('startup');
       /* Task Scheduler starts the tasks set to run when the computer starts */
       if (CPANEL.tasksBoot) CPANEL.tasksBoot();
+      /* the colour scheme, effects, screen area and colours Display Properties set */
+      CPLFX.atBoot();
       /* Getting Started greets the user, unless its box has been cleared */
       WELCOME.atBoot(opts);
       if (opts.open) {
@@ -238,7 +241,7 @@
   var deskPos = {};
 
   function nextFreeSlot() {
-    var deskH = document.getElementById('desktop').offsetHeight || 572;
+    var deskH = document.getElementById('desktop').offsetHeight || SCREEN.h - 28;
     var perCol = Math.max(1, Math.floor((deskH - GRID_Y) / CELL_H));
     var taken = {};
     Object.keys(deskPos).forEach(function (k) {
@@ -256,7 +259,7 @@
   }
 
   function snap(x, y) {
-    var deskH = document.getElementById('desktop').offsetHeight || 572;
+    var deskH = document.getElementById('desktop').offsetHeight || SCREEN.h - 28;
     var col = Math.max(0, Math.round((x - GRID_X) / CELL_W));
     var row = Math.max(0, Math.round((y - GRID_Y) / CELL_H));
     row = Math.min(row, Math.max(0, Math.floor((deskH - GRID_Y) / CELL_H) - 1));
@@ -266,6 +269,28 @@
   /* The desktop is the contents of C:\Citrouille\Desktop, so anything moved in there
      from Explorer shows up here and vice versa. */
   var deskDrops = [];
+
+  /* Use large icons, from Display Properties: 48px icons, each cell 16px taller, and the
+     icons that were placed keep their row and column */
+  var bigIcons = false;
+  function deskCells(large) {
+    var oldH = CELL_H;
+    bigIcons = !!large;
+    CELL_H = bigIcons ? 92 : 76;
+    Object.keys(deskPos).forEach(function (k) {
+      deskPos[k] = { x: deskPos[k].x, y: GRID_Y + Math.round((deskPos[k].y - GRID_Y) / oldH) * CELL_H };
+    });
+    deskFit();
+  }
+  /* A smaller screen area moves the icons that no longer fit on to free places */
+  function deskFit() {
+    var deskH = SCREEN.h - 28, keep = {};
+    Object.keys(deskPos).forEach(function (k) { if (deskPos[k].y + CELL_H <= deskH && deskPos[k].x + CELL_W <= SCREEN.w) keep[k] = deskPos[k]; });
+    var moved = Object.keys(deskPos).filter(function (k) { return !keep[k]; });
+    deskPos = keep;
+    moved.forEach(function (k) { deskPos[k] = nextFreeSlot(); });
+    buildIcons();
+  }
 
   function buildIcons() {
     var host = document.getElementById('icons');
@@ -290,7 +315,12 @@
       var art = document.createElement('div');
       art.className = 'art';
       var im = document.createElement('img');
-      im.src = FS.largeIconFor(node);
+      /* Use large icons: the 32px picture drawn half as big again, pixel for pixel */
+      if (bigIcons) im.onload = function () {
+        im.style.width = Math.round(im.naturalWidth * 1.5) + 'px';
+        im.style.height = Math.round(im.naturalHeight * 1.5) + 'px';
+      };
+      im.src = CPLFX.deskIcon(node) || FS.largeIconFor(node);
       im.alt = '';
       art.appendChild(im);
 
@@ -729,7 +759,7 @@
 
   function toScreen(e) {
     var sr = document.getElementById('screen').getBoundingClientRect();
-    var s = sr.width / SCREEN_W;
+    var s = sr.width / SCREEN.w;
     return { x: Math.round((e.clientX - sr.left) / s), y: Math.round((e.clientY - sr.top) / s) };
   }
 
@@ -1043,20 +1073,20 @@
   function tileWindows() {
     var open = WM.list.filter(function (w) { return !w.minimized; });
     if (!open.length) return;
-    var h = Math.floor(572 / open.length);
+    var h = Math.floor((SCREEN.h - 28) / open.length);
     open.forEach(function (w, i) {
       WM.restore(w);
-      WM.place(w, 0, i * h, 800, h);
+      WM.place(w, 0, i * h, SCREEN.w, h);
     });
   }
 
   function tileWindowsVertically() {
     var open = WM.list.filter(function (w) { return !w.minimized; });
     if (!open.length) return;
-    var w0 = Math.floor(800 / open.length);
+    var w0 = Math.floor(SCREEN.w / open.length);
     open.forEach(function (w, i) {
       WM.restore(w);
-      WM.place(w, i * w0, 0, w0, 572);
+      WM.place(w, i * w0, 0, w0, SCREEN.h - 28);
     });
   }
 
@@ -1658,6 +1688,9 @@
     SHELL.deskWeb = function () { return deskWeb; };
     SHELL.setDeskWeb = function (v) { deskWeb = !!v; };
     SHELL.paintTray = paintTray;
+    SHELL.deskCells = deskCells;
+    SHELL.deskFit = deskFit;
+    SHELL.deskBuild = buildIcons;
     SHELL.tickClock = tickClock;
     SHELL.trayVolumeShown = function () { return document.getElementById('trayvol').style.display !== 'none'; };
     SHELL.setTrayVolume = function (on) { document.getElementById('trayvol').style.display = on ? '' : 'none'; };

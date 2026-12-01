@@ -125,6 +125,24 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     pop-up description gives the Next Run Time, Last Run Time and Status ("Could not start"
     once the program is gone). Times that pass while the page is closed are missed, as on a
     switched-off computer. The run history is kept with the tasks.
+  - **Display**: Appearance has Windows 2000's colour schemes, Brick to Wheat and the four
+    High Contrast ones, with Windows' own colours for every item, as its registry kept them
+    under `Control Panel\Appearance\Schemes`; Tarte Classic is Windows Classic and Tarte
+    Standard the machine's own look. The Colour buttons set an item's colour and its text's
+    from the sixteen-colour drop-down or Other..., and the preview shows the result before
+    it is applied. A scheme redraws the title bar buttons, check boxes, option buttons,
+    sunken edges and arrows in its colours, and the programs' own style sheets have their
+    system colours swapped as they load. Effects: Scroll unrolls menus and tooltips, no
+    transition effects shows them at once, the window frame is dragged and sized as the
+    inverting outline when Show window contents while dragging is cleared, the access keys
+    stay underlined when the keyboard indicators are not hidden, large icons draw the
+    desktop's 32px icons at 48px pixel for pixel, smoothing swaps the pixel font for the
+    installed, smoothed Tahoma, and Change Icon... gives My Computer, My Documents and the
+    Recycle Bin another of the machine's large icons. Settings: the screen area is 640 by
+    480, 800 by 600 or 1024 by 768, asked about with Windows' 15-second "Do you want to keep
+    these settings?"; 256 Colours rounds every colour on the screen to the 216-colour cube and
+    High Colour to 16 bits. Every one of these does something only when it differs from the
+    default; the boot screen keeps 800 by 600.
   - **Administrative Tools** (Computer Management, Event Viewer, Services and the rest),
     **Internet Options** and the others keep what is set.
 - **Folder Options**: Start > Settings, Control Panel, or Explorer's Tools menu. Folders
@@ -473,7 +491,14 @@ To add or finish a language:
 - With the buttons swapped, the caret the right button places in an input or a textarea
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a
   character off. Windows+Pause, like the Windows key, usually never arrives.
-- Display's Appearance, Effects and Settings, the
+- Display: Appearance's Size and Font lists stay empty, the type being pixel fonts made at
+  one size, and a title bar's second gradient colour is the scheme's and cannot be set. The default Fade effect fades tooltips only, as before, so that a machine
+  at its defaults is unchanged. A scheme recolours the chrome and the colours the programs'
+  style sheets name, but not their pictures (toolbar buttons, Paint's tools), and a colour a
+  program sets on an element directly stays. 256 Colours rounds each colour without
+  Windows' dithering, and Show icons using all possible colours and the Web tab change
+  nothing.
+- The
   sound devices, power schemes, game controllers, scanners, modems and Internet Options
   change nothing, the machine having nothing they could change.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays

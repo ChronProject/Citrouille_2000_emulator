@@ -255,7 +255,7 @@ var APPS = (function () {
             ev.stopPropagation();
             var r = host.getBoundingClientRect();
             var sr = document.getElementById('screen').getBoundingClientRect();
-            var k = sr.width / 800;
+            var k = sr.width / SCREEN.w;
             Menu.show(Math.round((r.left - sr.left) / k), Math.round((r.bottom - sr.top) / k),
                       historyMenu(back));
           };
@@ -647,7 +647,7 @@ var APPS = (function () {
           if (k === 'Backspace') { if (state.path) go(FS.parentPath(state.path)); return true; }
           if (k === 'Enter') { if (picked.length) openItem(picked[0]); return true; }
           if ((k === 'F10' && e.shiftKey) || k === 'ContextMenu') {
-            var at = picked[0], sr = document.getElementById('screen').getBoundingClientRect(), sc = sr.width / 800;
+            var at = picked[0], sr = document.getElementById('screen').getBoundingClientRect(), sc = sr.width / SCREEN.w;
             var r = (at && at.el ? at.el : list).getBoundingClientRect();
             var x = Math.round((r.left - sr.left) / sc) + 8, y = Math.round((r.top - sr.top) / sc) + 8;
             if (at) Menu.show(x, y, itemMenu(at));
@@ -2614,7 +2614,7 @@ var APPS = (function () {
              it lives on the screen, the way menus do, rather than inside the window */
           var scr = document.getElementById('screen');
           var sr = scr.getBoundingClientRect(), cr = combo.getBoundingClientRect();
-          var k = sr.width / 800;
+          var k = sr.width / SCREEN.w;
           pop = document.createElement('div');
           pop.className = 'fd-pop';
           pop.style.left = Math.round((cr.left - sr.left) / k) + 'px';
