@@ -31,6 +31,21 @@ var DRAG = (function () {
     };
   }
 
+  /* An item that takes no drops but stops one falling through to what is behind it, as
+     a document or My Computer on the desktop does: Windows refused the drop there, and
+     the dragged icon stayed where it was, instead of being moved onto the other.
+     applies(item) says whether it refuses this item (an icon dropped on itself is only
+     being moved a little, so it lets that through). */
+  var REFUSED = { el: null, refused: true };
+  function refuse(el, applies) {
+    var t = { el: el, refuse: true, accepts: applies };
+    targets.push(t);
+    return function () {
+      var i = targets.indexOf(t);
+      if (i >= 0) targets.splice(i, 1);
+    };
+  }
+
   /* Whatever the pointer is actually over decides, in painting order, so a folder row
      beats the list it sits in, a window beats the desktop behind it, and the front
      window beats one it overlaps. Comparing rectangles by DOM depth got the last of
@@ -42,6 +57,10 @@ var DRAG = (function () {
     for (var i = 0; i < chain.length; i++) {
       for (var j = 0; j < targets.length; j++) {
         if (targets[j].el !== chain[i]) continue;
+        if (targets[j].refuse) {
+          if (targets[j].accepts(item)) return REFUSED;
+          break;
+        }
         /* a target that will not take this item lets it fall through to what is
            behind, the same as dropping a file on a folder it is already in */
         if (targets[j].accepts && !targets[j].accepts(item)) break;
@@ -81,20 +100,43 @@ var DRAG = (function () {
 
       var t = targetUnder(e2, item);
       if (t !== lastTarget) {
-        if (lastTarget) lastTarget.el.classList.remove('droptarget');
-        if (t) t.el.classList.add('droptarget');
+        if (lastTarget && lastTarget.el) lastTarget.el.classList.remove('droptarget');
+        if (t && t.el) t.el.classList.add('droptarget');
         lastTarget = t;
       }
+      /* nowhere to drop it, or a place that refuses it: the "no drop" pointer */
+      document.getElementById('screen').classList.toggle('nodrop', !t || !!t.refused);
+      hoverTask(e2);
+    }
+
+    /* Held over a taskbar button for a moment, a drag brings that window to the front,
+       so the file can be dropped into it, as the Windows 2000 taskbar did. */
+    var hoverBtn = null, hoverTimer = null;
+    function hoverTask(e2) {
+      var top = document.elementFromPoint(e2.clientX, e2.clientY);
+      var btn = top && top.closest ? top.closest('.taskbtn') : null;
+      if (btn === hoverBtn) return;
+      clearTimeout(hoverTimer);
+      hoverBtn = btn;
+      if (!btn) return;
+      hoverTimer = setTimeout(function () {
+        var w = WM.list.filter(function (x) { return x.taskBtn === btn; })[0];
+        if (!w) return;
+        if (w.minimized) WM.restore(w);
+        WM.focus(w);
+      }, 500);
     }
 
     function up(e2) {
       document.removeEventListener('mousemove', move);
       document.removeEventListener('mouseup', up);
+      clearTimeout(hoverTimer);
+      document.getElementById('screen').classList.remove('nodrop');
       if (!started) return;
       if (ghost) ghost.remove();
-      if (lastTarget) lastTarget.el.classList.remove('droptarget');
+      if (lastTarget && lastTarget.el) lastTarget.el.classList.remove('droptarget');
       active = null;
-      if (lastTarget) lastTarget.drop(item, toScreen(e2), e2);
+      if (lastTarget && !lastTarget.refused) lastTarget.drop(item, toScreen(e2), e2);
       if (opts.onEnd) opts.onEnd();
     }
 
@@ -103,7 +145,7 @@ var DRAG = (function () {
   }
 
   return {
-    begin: begin, target: target, toScreen: toScreen, screenScale: screenScale,
+    begin: begin, target: target, refuse: refuse, toScreen: toScreen, screenScale: screenScale,
     get dragging() { return active; }
   };
 })();

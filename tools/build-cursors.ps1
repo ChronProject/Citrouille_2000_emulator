@@ -134,9 +134,37 @@ KWWWKWWWWWWWWWWWK
 .....KKKKKKKKKK..
 '@
 
+# the "no drop" pointer, over a place that will not take what is being dragged. It is
+# not drawn: it is ole32.dll's drag-and-drop cursor resource 1, unchanged since Windows
+# 95 (Windows 11's copy still has it), cropped to its 20x20 outline. Its hotspot is the
+# centre of the circle.
+$defs['no'] = @'
+.......WWWWWW.......
+.....WWKKKKKKWW.....
+....WKKKKKKKKKKW....
+...WKKKKWWWWKKKKW...
+..WKKKWW....WWKKKW..
+.WKKKKKW......WKKKW.
+.WKKWKKKW......WKKW.
+WKKKWWKKKW.....WKKKW
+WKKW..WKKKW.....WKKW
+WKKW...WKKKW....WKKW
+WKKW....WKKKW...WKKW
+WKKW.....WKKKW..WKKW
+WKKKW.....WKKKWWKKKW
+.WKKW......WKKKWKKW.
+.WKKKW......WKKKKKW.
+..WKKKWW.....WKKKW..
+...WKKKKWWWWWKKKW...
+....WKKKKKKKKKKW....
+.....WWKKKKKKWW.....
+.......WWWWWW.......
+'@
+
 # hotspots, in 1x pixels
 $hot = @{
   'hand'       = @(5, 0)
+  'no'         = @(9, 9)
   'move'       = @(7, 7)
   'arrow'      = @(0, 0)
   'text'       = @(3, 8)

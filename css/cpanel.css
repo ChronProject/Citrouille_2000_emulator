@@ -175,10 +175,9 @@ button.w2k.cp-colbtn:disabled .cp-swatch{box-shadow:none}
 .cp-palette{position:absolute;z-index:7000;background:var(--face);padding:4px;display:flex;flex-direction:column;gap:4px;
   box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--light),inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite)}
 .cp-palgrid{display:grid;grid-template-columns:repeat(4,18px);gap:2px}
-.cp-basic{display:grid;grid-template-columns:repeat(9,18px);gap:4px;margin:4px 0}
 .cp-palcell{width:18px;height:18px;padding:3px;cursor:default}
 .cp-palcell i{display:block;width:12px;height:12px;box-shadow:0 0 0 1px var(--shadow)}
-.cp-palcell:hover,.cp-palcell.sel{outline:1px dotted var(--btext);outline-offset:-1px}
+.cp-palcell:hover{outline:1px dotted var(--btext);outline-offset:-1px}
 /* Change Icon: the large icons in columns of two, scrolling sideways */
 .cp-iconpick{flex:1 1 auto;display:flex;flex-direction:column;flex-wrap:wrap;align-content:flex-start;
   overflow-x:auto;overflow-y:hidden;height:100px;padding:2px}

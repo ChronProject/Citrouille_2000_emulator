@@ -20,7 +20,7 @@ WORDS = [
 ]
 # labels whose access key sat elsewhere in the American wording, as it did before the
 # British respelling
-LABELS = {'&Customise This Folder...': 'Customi&ze This Folder...'}
+LABELS = {'&Customise This Folder...': 'Customi&ze This Folder...', 'Colour|S&olid': 'Color|S&olid'}
 
 
 def american(s):

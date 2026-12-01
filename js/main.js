@@ -366,12 +366,34 @@
       d.addEventListener('click', function (e) {
         if (SHELL.folderOpts.singleClick && !e.ctrlKey && !e.shiftKey && !d.querySelector('input')) open();
       });
-      if (node.type === 'folder') {
+      /* a shortcut to a folder takes a drop as the folder does */
+      var folderAt = node.type === 'folder' ? path : null;
+      if (!folderAt && node.target) { var tn = FS.resolve(node.target); if (tn && tn.type === 'folder') folderAt = node.target; }
+      /* a program, or a shortcut to one, opens what is dropped on it */
+      var reg = node.app && APPS.registry[node.app];
+      var prog = reg && !reg.cpl && (node.kind === 'exe' || node.kind === 'lnk') &&
+                 ['my-computer', 'recycle-bin'].indexOf(node.app) < 0 ? node.app : null;
+      if (folderAt) {
         deskDrops.push(DRAG.target(
           d,
-          function (item) { return item.path !== path; },
-          function (item) { if (FS.drop(item.path, path)) shellRefresh(); }
+          function (item) { return item.path !== path && item.path !== folderAt; },
+          function (item) { if (FS.drop(item.path, folderAt)) shellRefresh(); }
         ));
+      } else if (prog) {
+        deskDrops.push(DRAG.target(
+          d,
+          function (item) { return item.path !== path && (prog === 'file-explorer' || item.node.type !== 'folder'); },
+          function (item) {
+            /* Explorer opens whatever it is handed, a folder in a window of its own */
+            if (prog === 'file-explorer') APPS.openNode(item.node, item.path);
+            else if (['notepad', 'taperlettre', 'paint', 'imageview', 'sound'].indexOf(prog) >= 0) APPS.run(prog, item.node, item.path);
+            else APPS.run(prog);
+          }
+        ));
+      } else if (node.app !== 'recycle-bin') {
+        /* My Computer, a document and anything else that takes nothing refuse the drop,
+           so the dragged icon is not moved on top of it */
+        deskDrops.push(DRAG.refuse(d, function (item) { return item.path !== path; }));
       }
       /* dropping a file on the bin deletes it, which is the whole point of the thing
          sitting on the desktop */

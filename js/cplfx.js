@@ -310,7 +310,7 @@ var CPLFX = (function () {
         el('i', null, cell).style.background = c;
         cell.onmousedown = function (e) { e.preventDefault(); p.remove(); set(c); show(); };
       });
-      p.appendChild(ui.button('Other...', function () { p.remove(); otherColour(function (c) { set(c); show(); }); }));
+      p.appendChild(ui.button('Other...', function () { p.remove(); otherColour(function (c) { set(c); show(); }, get()); }));
       function away(e) {
         if (!p.isConnected) { document.removeEventListener('mousedown', away, true); return; }
         if (!p.contains(e.target) && e.target !== b && !b.contains(e.target)) { p.remove(); document.removeEventListener('mousedown', away, true); }
@@ -321,25 +321,9 @@ var CPLFX = (function () {
     show();
     return b;
   }
-  /* Other...: the basic colours of the Colour dialog */
-  function otherColour(done) {
-    var basic = [];
-    [0, 128, 192, 255].forEach(function (r) { [0, 128, 255].forEach(function (g) { [0, 128, 255].forEach(function (b) {
-      basic.push('#' + [r, g, b].map(function (n) { return (n < 16 ? '0' : '') + n.toString(16).toUpperCase(); }).join(''));
-    }); }); });
-    var pick = null;
-    CPANEL.small('cpcolour', 'Colour', ICON + 'display16.png', 250, 190, function (d) {
-      d.appendChild(ui.text('Basic colours:'));
-      var grid = el('div', 'cp-basic', d);
-      basic.forEach(function (c) {
-        var cell = el('div', 'cp-palcell', grid);
-        el('i', null, cell).style.background = c;
-        cell.onmousedown = function () {
-          grid.querySelectorAll('.cp-palcell').forEach(function (x) { x.classList.remove('sel'); });
-          cell.classList.add('sel'); pick = c;
-        };
-      });
-    }, function () { if (pick) done(pick); });
+  /* Other...: the system's Colour dialog, the one Paint's Edit Colours is */
+  function otherColour(done, from) {
+    ACCESSORIES.colourDialog({ id: 'cpcolour', title: 'Colour', icon: ICON + 'display16.png', colour: from || '#000000', onOK: done });
   }
 
   /* ---------- effects ---------- */
