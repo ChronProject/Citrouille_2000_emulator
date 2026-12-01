@@ -95,30 +95,31 @@ $faces = @(
 # Serif Citrouille Sans Serif, Comic Sans MS Comic Sans CT and Trebuchet MS Trebuchet CT.
 # The family is "Citrouille " and the name, and the files are named after it.
 # Weights: 'real' faces have a bold of their own. 'made' ones have none, and their bold is
-# the one GDI makes up, which is what Windows draws them in (the caption font above is
-# Microsoft Sans Serif bold the same way). 'none' ones are Arial Black, Impact and the
-# symbol faces, which are drawn in the one weight whatever is asked, so a browser does not
-# smear a bold of its own over a pixel font. None of them has a cunaric of its own, so
-# cunaric is the browser's slant, as it is for Tahoma, which has none either.
+# the one GDI makes up (it draws the glyph twice, a pixel apart), which is what Windows
+# draws them in; the caption font above is Microsoft Sans Serif bold the same way. Display's
+# Appearance asks for bold title bars in any of them, so Arial Black, Impact and the symbol
+# faces have one too, and a browser never has to smear a bold of its own over a pixel font.
+# None of them has a cunaric of its own, so cunaric is the browser's slant, as it is for
+# Tahoma, which has none either.
 # name the machine shows, system font, weights, symbol face (SYMBOL_CHARSET)
 $more = @(
   @('Arial',                'Arial',                'real',     $false),
-  @('Arial Black',          'Arial Black',          'none',     $false),
+  @('Arial Black',          'Arial Black',          'made',$false),
   @('Verdana',              'Verdana',              'real',     $false),
-  @('Impact',               'Impact',               'none',     $false),
+  @('Impact',               'Impact',               'made',$false),
   @('Courier New',          'Courier New',          'real',     $false),
   @('Lucida Console',       'Lucida Console',       'made',     $false),
   @('Times New Curan',      'Times New Roman',      'real',     $false),
   @('Giorgia',              'Georgia',              'real',     $false),
   @('Valdino Linetype',     'Palatino Linotype',    'real',     $false),
   @('Lucida Sans Universal','Lucida Sans Unicode',  'made',     $false),
-  @('Citdings',             'Wingdings',            'none',     $true),
+  @('Citdings',             'Wingdings',            'made',$true),
   @('Citrouille Sans Serif','Microsoft Sans Serif', 'made',     $false),
   @('Comic Sans CT',        'Comic Sans MS',        'real',     $false),
   @('Trebuchet CT',         'Trebuchet MS',         'real',     $false),
-  @('Symbol',               'Symbol',               'none',     $true),
-  @('Webdings',             'Webdings',             'none',     $true),
-  @('Marlett',              'Marlett',              'none',     $true)
+  @('Symbol',               'Symbol',               'made',$true),
+  @('Webdings',             'Webdings',             'made',$true),
+  @('Marlett',              'Marlett',              'made',$true)
 ) | ForEach-Object {
   $name = $_[0]
   $family = if ($name -like 'Citrouille *') { $name } else { "Citrouille $name" }
@@ -183,7 +184,7 @@ foreach ($f in $faces) {
 foreach ($f in $more) {
   $build = Wanted @($f.Name, $f.Family, $f.Real)
   if ($build) { Get-ChildItem $sizeDir -Filter "$($f.Prefix)-*.woff" | Remove-Item }
-  $weights = if ($f.Kind -eq 'none') { @('Regular') } else { @('Regular', 'Bold') }
+  $weights = @('Regular', 'Bold')
   foreach ($px in $pixels) {
     foreach ($w in $weights) {
       $family = "$($f.Family) $px"
@@ -193,8 +194,7 @@ foreach ($f in $more) {
         [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
       }
       $local = if ($w -eq 'Bold' -and $f.Kind -eq 'real') { "$($f.Real) Bold" } else { $f.Real }
-      # a face with one weight serves both, so the browser does not make up a bold
-      $ws = if ($f.Kind -eq 'none') { @('400', '700') } elseif ($w -eq 'Bold') { @('700') } else { @('400') }
+      $ws = if ($w -eq 'Bold') { @('700') } else { @('400') }
       foreach ($wt in $ws) {
         [void]$css.AppendLine('@font-face{')
         [void]$css.AppendLine('  font-family:"' + $family + '";')
