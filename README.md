@@ -184,8 +184,11 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     Standard the machine's own look. The Colour buttons set an item's colour and its text's
     from the sixteen-colour drop-down or Other..., and the preview shows the result before
     it is applied. A scheme redraws the title bar buttons, check boxes, option buttons,
-    sunken edges and arrows in its colours, and the programs' own style sheets have their
-    system colours swapped as they load. Effects: Fade, the default, fades menus and tooltips
+    sunken edges and arrows in its colours, and the programs' own style sheets and the colours they
+    set on elements have their system colours swapped, and the pictures Windows put through
+    CreateMappedBitmap (Paint's tools, Taperlettre's toolbar and format bar, Help's buttons)
+    have their black, grey, silver and white turned into the scheme's text, shadow, face and
+    highlight. Effects: Fade, the default, fades menus and tooltips
     in, Scroll unrolls them, no
     transition effects shows them at once, the window frame is dragged and sized as the
     inverting outline when Show window contents while dragging is cleared, the access keys
@@ -551,9 +554,10 @@ To add or finish a language:
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a
   character off. Windows+Pause, like the Windows key, usually never arrives.
 - Display: Appearance's Size and Font lists stay empty, the type being pixel fonts made at
-  one size, and a title bar's second gradient colour is the scheme's and cannot be set. A scheme recolours the chrome and the colours the programs'
-  style sheets name, but not their pictures (toolbar buttons, Paint's tools), and a colour a
-  program sets on an element directly stays. 256 Colours dithers the wallpaper with an
+  one size, and a title bar's second gradient colour is the scheme's and cannot be set. A scheme maps the pictures Windows mapped (Paint's tools,
+  Taperlettre's bars and Help's buttons) but leaves the colour pictures Windows did not,
+  such as Explorer's Back, Forward and Up. At the default scheme those mapped pictures keep
+  the #C0C0C0 they are drawn with, where Windows would have drawn the face colour. 256 Colours dithers the wallpaper with an
   8 by 8 ordered pattern of its own, not Windows' halftone, and leaves out the 20 colours
   Windows kept for itself; Show icons using all possible colours and the Web tab change
   nothing.

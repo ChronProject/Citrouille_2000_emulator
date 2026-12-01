@@ -235,6 +235,120 @@ var CPLFX = (function () {
     return out.join('\n');
   }
 
+  /* ---------- the programs' pictures and colours in a scheme ---------- */
+
+  /* Windows put a toolbar's or a tool box's pictures through comctl32's CreateMappedBitmap,
+     which swaps their black for the scheme's button text, #808080 for the shadow, #C0C0C0
+     for the face and white for the highlight: Paint's tools, WordPad's toolbar and format
+     bar (Taperlettre's here) and Help's buttons. Their pictures in assets/ui/glyphs are
+     drawn in those four colours on a clear ground, so in a scheme the machine draws them
+     again from these maps, as the sprites above are drawn. Explorer's Back, Forward and Up
+     came from an image list Windows did not map, so they stay. */
+  var GLYPHS = {
+    'hp-hide': ['000000 808080 c0c0c0 ffffff', '................-................-.aaaaaaaaaaaaaa.-.abbbbbbbbbbbba.-.aaaaaaaaaaaaaa.-.accccaddddddda.-.accccaddadddda.-.accccadaadddda.-.accccaaaaaaada.-.accccadaadddda.-.accccaddadddda.-.accccaddddddda.-.aaaaaaaaaaaaaa.-................-................-................'],
+    'hp-options': ['000000 ffffff 808080', '................-...aaaaaaa......-...abbbbbaa.....-...abbbbbaba....-...abbbbbaaaa...-...abccccbbba...-...abbbbbbbba...-...abccccccba...-...abbbbbbbba...-...abccccccba...-...abbbbbbbba...-...abccccccba...-...abbbbbbbba...-...abccccbbba...-...aaaaaaaaaa...-................'],
+    'hp-show': ['000000 808080 c0c0c0 ffffff', '................-................-.aaaaaaaaaaaaaa.-.abbbbbbbbbbbba.-.aaaaaaaaaaaaaa.-.accccaddddddda.-.accccaddddadda.-.accccaddddaada.-.accccadaaaaaaa.-.accccaddddaada.-.accccaddddadda.-.accccaddddddda.-.aaaaaaaaaaaaaa.-................-................-................'],
+    'tool-airbrush': ['000000 c0c0c0 808080 ffffff', '................-..a.a...........-.a.a.a..........-..a.a...........-........aa......-.......abba.....-......acccca....-......abbbba....-......abddba....-......abddba....-......abbbba....-......abbbba....-......abbbba....-......aaaaaa....-................-................'],
+    'tool-brush': ['000000 804000 c0c0c0 0000ff', '................-............aa..-...........abba.-..........abba..-.........abba...-........abba....-.......acca.....-......accca.....-.....aaaca......-....addaa.......-...addda........-...adda.........-..adda..........-..aaa...........-................-................'],
+    'tool-ellipse': ['000000', '................-................-................-.....aaaaaa.....-...aa......aa...-..a..........a..-.a............a.-.a............a.-.a............a.-..a..........a..-...aa......aa...-.....aaaaaa.....-................-................-................-................'],
+    'tool-eraser': ['000000 ff80c0 ffffff', '................-................-................-......aaaaaaaa..-.....abbbbbbaa..-....abbbbbbaca..-...abbbbbbacca..-..aaaaaaaaccca..-..accccccacca...-..accccccaca....-..accccccaa.....-..aaaaaaaa......-................-................-................-................'],
+    'tool-fill': ['000000 c0c0c0 ffffff 0000ff', '................-................-......a.........-.....aba........-....abcba.......-...abcccba......-..abcccccba.....-.abcccccccba....-..abcccccbadd...-...abcccba.ddd..-....abcba..ddd..-.....aba....d...-......a.........-................-................-................'],
+    'tool-line': ['000000', '................-..a.............-...a............-....a...........-.....a..........-......a.........-.......a........-........a.......-.........a......-..........a.....-...........a....-............a...-.............a..-..............a.-................-................'],
+    'tool-pencil': ['000000 ff80c0 ffff00 ffffff 404040', '................-...........aaa..-..........abbba.-.........acbba..-........accca...-.......accca....-......accca.....-.....accca......-....accca.......-...accca........-...adca.........-..adda..........-..aea...........-..aa............-................-................'],
+    'tool-pick': ['000000 ffffff', '................-............aa..-...........aaaa.-..........aaaaa.-.........aaaaa..-........abaaa...-.......abba.....-......abba......-.....abba.......-....abba........-...abba.........-..abba..........-..aaa...........-.a..............-................-................'],
+    'tool-rect': ['000000', '................-................-................-..aaaaaaaaaaaa..-..a..........a..-..a..........a..-..a..........a..-..a..........a..-..a..........a..-..a..........a..-..a..........a..-..a..........a..-..aaaaaaaaaaaa..-................-................-................'],
+    'tool-zoom': ['000000 c0c0c0 ffffff', '................-....aaaa........-..aabccbaa......-..abccccba......-.abccccccba.....-.acccccccca.....-.acccccccca.....-.abccccccba.....-..abccccba......-..aabccbaa......-....aaaaaaa.....-.........aaa....-..........aaa...-...........aaa..-............aa..-................'],
+    'tp-bold': ['000000', '................-................-................-................-.....aaaaaa.....-......aa..aa....-......aa..aa....-......aaaaa.....-......aa..aa....-......aa..aa....-.....aaaaaa.....-................-................-................-................-................'],
+    'tp-bullets': ['000000', '................-................-................-..aa.aaaaaaaaa..-..aa............-................-................-..aa.aaaaaaaaa..-..aa............-................-................-..aa.aaaaaaaaa..-..aa............-................-................-................'],
+    'tp-center': ['000000', '................-................-................-..aaaaaaaaaaaa..-................-....aaaaaaaa....-................-..aaaaaaaaaaaa..-................-....aaaaaaaa....-................-..aaaaaaaaaaaa..-................-................-................-................'],
+    'tp-copy': ['000000 ffffff', '................-.aaaaaa.........-.abbbbaa........-.abaababa.......-.abbbbbba.......-.abaaaaaaaaa....-.abbbbabbbbaa...-.abaaaabaababa..-.abbbbabbbbbba..-.aaaaaabaaaaba..-......abbbbbba..-......abaaaaba..-......abbbbbba..-......aaaaaaaa..-................-................'],
+    'tp-cunaric': ['000000', '................-................-................-................-.......aaaa.....-......aa..aa....-.....aa.........-.....aa.........-....aa..........-....aa...aa.....-.....aaaa.......-................-................-................-................-................'],
+    'tp-cut': ['000000 000080', '................-...a.......a....-...a.......a....-....a.....a.....-....a.....a.....-.....a...a......-......a.a.......-.......a........-......b.b.......-....bbb.bbb.....-...b..b.b..b....-...b..b.b..b....-....bb...bb.....-................-................-................'],
+    'tp-left': ['000000', '................-................-................-..aaaaaaaaaaaa..-................-..aaaaaaaa......-................-..aaaaaaaaaaaa..-................-..aaaaaaaa......-................-..aaaaaaaaaaaa..-................-................-................-................'],
+    'tp-paste': ['000000 c0c0c0 804000 ffffff', '................-.....aaaa.......-..aaaabbaaaa....-..accaaaacca....-..acccccccca....-..accccaaaaaaa..-..accccadddddaa.-..accccadaaadada-..accccaddddddda-..accccadaaaaada-..accccaddddddda-..accccadaaaaada-..aaaaaaddddddda-.......aaaaaaaaa-................-................'],
+    'tp-right': ['000000', '................-................-................-..aaaaaaaaaaaa..-................-......aaaaaaaa..-................-..aaaaaaaaaaaa..-................-......aaaaaaaa..-................-..aaaaaaaaaaaa..-................-................-................-................'],
+    'tp-save': ['000000 000080 ffffff c0c0c0', '................-.aaaaaaaaaaaaaa.-.abbccccccccbba.-.abbccccccccbba.-.abbccccccccbba.-.abbccccccccbba.-.abbbbbbbbbbbba.-.abbbbbbbbbbbba.-.abbddddddddbba.-.abbddaaddddbba.-.abbddaaddddbba.-.abbddaaddddbba.-.abbddddddddbba.-.aaaaaaaaaaaaaa.-................-................'],
+    'tp-underline': ['000000', '................-................-................-................-....aaa..aaa....-.....a....a.....-.....a....a.....-.....a....a.....-.....a....a.....-......aaaa......-................-....aaaaaaaa....-................-................-................-................'],
+    'tp-undo': ['000000 000080', '................-................-....a...........-...aa...........-..abaaaaaa......-.abbbbbbbbaa....-..abaaaaaabba...-...aa.....abba..-....a......aba..-...........aba..-..........abba..-........aabba...-........abba....-........aaa.....-................-................']
+  };
+  var MAPPED = { '000000': 'btext', '808080': 'shadow', 'c0c0c0': 'face', 'ffffff': 'hilite' };
+  function glyphUrl(name, c) {
+    var g = GLYPHS[name], pal = g[0].split(' '), rows = g[1].split('-'), out = [];
+    rows.forEach(function (r, y) {
+      var x = 0;
+      while (x < r.length) {
+        var ch = r.charAt(x), x2 = x;
+        while (x2 < r.length && r.charAt(x2) === ch) x2++;
+        if (ch !== '.') {
+          var hex = pal['abcdefghijklmnopqrstuvwxyz'.indexOf(ch)];
+          out.push("<rect x='" + x + "' y='" + y + "' width='" + (x2 - x) + "' height='1' fill='" + (MAPPED[hex] ? c[MAPPED[hex]] : '#' + hex) + "'/>");
+        }
+        x = x2;
+      }
+    });
+    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='" + rows[0].length +
+      "' height='" + rows.length + "' shape-rendering='crispEdges'>" + out.join('') + '</svg>');
+  }
+  var GLYPH_RE = /assets\/ui\/glyphs\/((?:tool|tp|hp)-[a-z]+)\.png/;
+  /* Colours a program set on an element itself, standing for system colours: the same
+     rule as for their style sheets, written into the element's own style. Paint's colour
+     boxes and pictures, whose colours are colours, are left alone. */
+  var KEEP_OWN = '.pt-wrap,.cp-palette,.cp-palgrid,.cp-basic,.cc-wrap,canvas,#monitoroff,#standby,#saver';
+  function remapOne(e, c) {
+    if (e.nodeType !== 1) return;
+    if (c) {
+      if (e.tagName === 'IMG') {
+        var src = e.getAttribute('src') || '', m = GLYPH_RE.exec(src);
+        if (m && GLYPHS[m[1]]) { e.dataset.c2kSrc = src; e.setAttribute('src', glyphUrl(m[1], c)); }
+      }
+      var bg = e.style && e.style.backgroundImage, mb = bg && GLYPH_RE.exec(bg);
+      if (mb && GLYPHS[mb[1]]) { e.dataset.c2kBg = bg; e.style.backgroundImage = 'url("' + glyphUrl(mb[1], c) + '")'; }
+      if (e.style && e.style.length && !e.dataset.c2kStyle && !(e.closest && e.closest(KEEP_OWN))) {
+        var s = e.style, changed = false, was = e.getAttribute('style');
+        for (var i = 0; i < s.length; i++) {
+          var p = s[i];
+          if (!/^(background-color|color|border-.*-color|outline-color)$/.test(p)) continue;
+          var v = s.getPropertyValue(p), kind = RGB[v], to = kind ? mapColour(kind, p, v, '', false) : null;
+          if (to) { s.setProperty(p, to, s.getPropertyPriority(p)); changed = true; }
+        }
+        if (changed) e.dataset.c2kStyle = was;
+      }
+    } else {
+      if (e.dataset.c2kSrc) { e.setAttribute('src', e.dataset.c2kSrc); delete e.dataset.c2kSrc; }
+      if (e.dataset.c2kBg) { e.style.backgroundImage = e.dataset.c2kBg; delete e.dataset.c2kBg; }
+      if (e.dataset.c2kStyle) { var keep = e.dataset.c2kStyle; delete e.dataset.c2kStyle; e.setAttribute('style', keep); }
+    }
+  }
+  var picWatch = null, picColours = null;
+  function remapAll(c) {
+    picColours = c;
+    var root = screenEl();
+    remapOne(root, c);
+    Array.prototype.forEach.call(root.querySelectorAll(c ? 'img, [style]' : '[data-c2k-src], [data-c2k-bg], [data-c2k-style]'), function (e) { remapOne(e, c); });
+    if (c && !picWatch && window.MutationObserver) {
+      picWatch = new MutationObserver(function (list) {
+        if (!picColours) return;
+        list.forEach(function (m) {
+          if (m.type === 'attributes') {
+            var e = m.target, v = e.getAttribute(m.attributeName) || '';
+            if (/^data:/.test(v) || (m.attributeName === 'style' && e.dataset.c2kStyle)) {
+              if (m.attributeName === 'style' && e.dataset.c2kBg && GLYPH_RE.test(e.style.backgroundImage)) { delete e.dataset.c2kBg; remapOne(e, picColours); }
+              return;
+            }
+            if (m.attributeName === 'src') delete e.dataset.c2kSrc;
+            remapOne(e, picColours);
+          } else Array.prototype.forEach.call(m.addedNodes, function (n) {
+            if (n.nodeType !== 1) return;
+            remapOne(n, picColours);
+            Array.prototype.forEach.call(n.querySelectorAll('img, [style]'), function (x) { remapOne(x, picColours); });
+          });
+        });
+      });
+      picWatch.observe(root, { childList: true, subtree: true, attributes: true, attributeFilter: ['src', 'style'] });
+    }
+    if (!c && picWatch) { picWatch.disconnect(); picWatch = null; }
+  }
+
   var schemeEl = null, styleWatch = null;
   /* the look on the screen: Display Properties' own, or High Contrast's while
      Accessibility Options has it on */
@@ -245,6 +359,7 @@ var CPLFX = (function () {
   function applyScheme() {
     var d = currentLook();
     if (isDefaultLook(d)) {
+      if (picColours) remapAll(null);
       if (schemeEl) { schemeEl.remove(); schemeEl = null; }
       if (styleWatch) { styleWatch.disconnect(); styleWatch = null; }
       return;
@@ -252,6 +367,8 @@ var CPLFX = (function () {
     if (!schemeEl) { schemeEl = document.createElement('style'); schemeEl.id = 'c2k-scheme'; }
     schemeEl.textContent = schemeCss(effective(d));
     document.head.appendChild(schemeEl);
+    if (picColours) remapAll(null);
+    remapAll(effective(d));
     /* a program that opens for the first time brings its style sheet with it */
     if (!styleWatch && window.MutationObserver) {
       styleWatch = new MutationObserver(function (list) {
