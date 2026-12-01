@@ -118,3 +118,39 @@ M{0} {1}h1v{2}H{3}z
 img, [style]
 {0}{1}Temporary Internet Files
 p,li,div,h1,h2,h3,h4,h5,h6,blockquote,pre
+Backup Status
+Operation: Backup
+Active backup destination: File
+Media name: "{0}"
+Backup of "{0}"
+Backup set #{0} on media #1
+Backup description: "{0}"
+Backup Type: {0}
+Backup started on {0}.
+Warning: the file {0} is in use and was skipped.
+Verify started on {0}.
+Backup completed on {0}.
+Directories: {0}
+Files: {0}
+Bytes: {0}
+Time: {0} second{1}
+Verify completed on {0}.
+Differences: 0
+TargetDirectory = \Citrouille
+TargetDevice = \Device\Harddisk0\Partition1
+Version = "Citrouille Tarte 2000"
+@echo off
+lh %SystemRoot%\system32\mscdexnt.exe
+dos=high, umb
+device=%SystemRoot%\system32\himem.sys
+files=40
+bkf|{0}|
+Restore Status
+Operation: Restore
+Restore started on {0}.
+Warning: the file {0} was not restored.
+Error: the file {0} could not be restored.
+Restore completed on {0}.
+Citrouille\Downloaded Program Files
+Citrouille\Web\Temporary Internet Files
+Citrouille\Temp
