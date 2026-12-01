@@ -88,7 +88,7 @@ var Solitaire = (function () {
     return [
       { label: '&Deal', key: 'F2', action: function () { sol.deal(); } },
       '-',
-      { label: '&Undo', key: 'Ctrl+Z', disabled: !sol.canUndo(), action: function () { sol.undo(); } },
+      { label: '&Undo', ctx: 'sol', key: 'Ctrl+Z', disabled: !sol.canUndo(), action: function () { sol.undo(); } },
       { label: 'De&ck...', action: function () { sol.deckDialog(); } },
       { label: '&Options...', action: function () { sol.optionsDialog(); } },
       '-',

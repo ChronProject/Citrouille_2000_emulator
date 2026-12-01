@@ -172,6 +172,7 @@ LANG.add('vn', {
   "E&xit": "&Quitter",
   "Alt+F4": "Alt+F4",
   "&Undo": "&Annuler",
+  "sol|&Undo": "&Annuler",
   "Ctrl+Z": "Ctrl+Z",
   "&Repeat": "&Répéter",
   "&Tool Box": "&Boîte à outils",

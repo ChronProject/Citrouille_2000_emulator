@@ -90,7 +90,7 @@ var Flyout = (function () {
 
       var sp = document.createElement('span');
       sp.className = 'mlabel';
-      d._mn = setLabel(sp, it.label, it.keep, variant);
+      d._mn = setLabel(sp, it.label, it.keep, it.ctx || variant);
       d.appendChild(sp);
       /* a keyboard shortcut, set off to the right, as in "Close  Alt+F4" */
       if (it.key) {

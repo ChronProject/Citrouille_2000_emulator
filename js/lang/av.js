@@ -172,6 +172,7 @@ LANG.add('av', {
   "E&xit": "&Afslut",
   "Alt+F4": "Alt+F4",
   "&Undo": "&Fortryd",
+  "sol|&Undo": "&Fortryd",
   "Ctrl+Z": "Ctrl+Z",
   "&Repeat": "&Gentag",
   "&Tool Box": "&Værktøjskasse",

@@ -174,6 +174,7 @@ LANG.add('gw', {
   "E&xit": "&Gadael",
   "Alt+F4": "Alt+F4",
   "&Undo": "&Dadwneud",
+  "sol|&Undo": "&Dadwneud",
   "Ctrl+Z": "Ctrl+Z",
   "&Repeat": "&Ailadrodd",
   "&Tool Box": "&Blwch Offer",

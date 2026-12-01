@@ -172,6 +172,7 @@ LANG.add('fl', {
   "E&xit": "&Avslutt",
   "Alt+F4": "Alt+F4",
   "&Undo": "&Angre",
+  "sol|&Undo": "Ang&re",
   "Ctrl+Z": "Ctrl+Z",
   "&Repeat": "&Gjenta",
   "&Tool Box": "&Verktøykasse",

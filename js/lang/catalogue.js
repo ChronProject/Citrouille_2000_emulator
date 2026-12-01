@@ -2930,6 +2930,7 @@ var LANG_CATALOGUE = [
   "minutes", // extra.txt
   "{0} minutes", // extra.txt
   "{0} seconds", // extra.txt
+  "sol|&Undo", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",

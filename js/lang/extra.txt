@@ -16,3 +16,4 @@ minutes
 {0} minutes
 {0} seconds
 Games
+sol|&Undo

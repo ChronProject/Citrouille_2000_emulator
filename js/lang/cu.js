@@ -172,6 +172,7 @@ LANG.add('cu', {
   "E&xit": "&Esci",
   "Alt+F4": "ALT+F4",
   "&Undo": "&Annulla",
+  "sol|&Undo": "&Annulla",
   "Ctrl+Z": "CTRL+Z",
   "&Repeat": "&Ripeti",
   "&Tool Box": "&Casella degli strumenti",

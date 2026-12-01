@@ -174,6 +174,7 @@ LANG.add('kr', {
   "E&xit": "A&vsluta",
   "Alt+F4": "Alt+F4",
   "&Undo": "&Ångra",
+  "sol|&Undo": "&Ångra",
   "Ctrl+Z": "Ctrl+Z",
   "&Repeat": "Upp&repa",
   "&Tool Box": "&Verktygslåda",

@@ -166,6 +166,7 @@ LANG.add('kg', {
   "E&xit": "&Beenden",
   "Alt+F4": "Alt+F4",
   "&Undo": "&Rückgängig",
+  "sol|&Undo": "&Rückgängig",
   "Ctrl+Z": "Strg+Z",
   "&Repeat": "&Wiederholen",
   "&Tool Box": "&Toolbox",

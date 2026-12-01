@@ -170,6 +170,7 @@ LANG.add('ak', {
   "E&xit": "終了(&X)",
   "Alt+F4": "Alt+F4",
   "&Undo": "元に戻す(&U)",
+  "sol|&Undo": "元に戻す(&U)",
   "Ctrl+Z": "Ctrl+Z",
   "&Repeat": "やり直し(&R)",
   "&Tool Box": "ツール ボックス(&T)",
