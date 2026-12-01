@@ -893,12 +893,11 @@ var CPANEL = (function () {
 
   /* ---------- Mouse ---------- */
 
-  /* the machine's own pointers, each where Windows lists its kind; the kinds the machine
-     has no picture for show none */
-  var POINTERS = [['Normal Select', 'arrow'], ['Help Select', ''], ['Working In Background', ''], ['Busy', 'wait'],
-                  ['Precision Select', ''], ['Text Select', 'text'], ['Handwriting', ''], ['Unavailable', 'no'],
+  /* the machine's own pointers, each where Windows lists its kind */
+  var POINTERS = [['Normal Select', 'arrow'], ['Help Select', 'help'], ['Working In Background', 'working'], ['Busy', 'wait'],
+                  ['Precision Select', 'cross'], ['Text Select', 'text'], ['Handwriting', 'pen'], ['Unavailable', 'no'],
                   ['Vertical Resize', 'size-ns'], ['Horizontal Resize', 'size-ew'], ['Diagonal Resize 1', 'size-nwse'],
-                  ['Diagonal Resize 2', 'size-nesw'], ['Move', 'move'], ['Alternate Select', ''], ['Link Select', 'hand']];
+                  ['Diagonal Resize 2', 'size-nesw'], ['Move', 'move'], ['Alternate Select', 'up'], ['Link Select', 'hand']];
   function mouse() {
     var I = ICON + 'mouse16.png';
     var fo = SHELL.folderOpts;

@@ -106,10 +106,10 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     for them, and Automatic reset turns them all off after the idle time.
   - **Mouse**: the double-click speed is the machine's (the browser's own double-click is
     set aside), the buttons can be swapped, the Files and Folders choice is Folder Options'
-    single or double click, and Pointers shows the machine's own pointers. Swapped, the
-    right button focuses a text box, puts the caret where it is pressed and selects as it
-    drags, and the left one gives the shortcut menu without moving the caret. The pointer
-    schemes are Tarte Standard, the same with large or extra large pointers (every pixel 2
+    single or double click, and Pointers shows a pointer for each of Windows' fifteen
+    kinds. Swapped, the right button focuses a text box, puts the caret where it is pressed
+    and selects as it drags, and the left one gives the shortcut menu without moving the
+    caret. The pointer schemes are Tarte Standard, the same with large or extra large pointers (every pixel 2
     or 3 pixels square), Tarte Inverted and Tarte Black, and the pointer shadow, for every
     pointer the machine has at 1x, 2x and 3x. A pointer speed or acceleration other than the
     default, Snap To, or Accessibility Options' MouseKeys (the numeric keypad with Num Lock
@@ -393,6 +393,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/cursors/move*.png` | the four-way arrow Move from a window menu shows, drawn by `tools/build-cursors.ps1` like the other pointers |
 | `assets/cursors/hand*.png` | the hand shown over Help's links and, with single-click opening, over icons: not drawn but copied pixel for pixel from Windows' own, cursor resource 108 in `comctl32.dll` version 5.82 (kept in `C:\Windows\WinSxS`), written out by the same script |
 | `assets/cursors/large/`, `xlarge/`, `inverted/`, `black/`, `shadow/` and each of the first four with `-shadow` | Mouse Properties' pointer schemes: every pointer above, made from the 1x ones by `tools/build-cursors.ps1`: each pixel 2 or 3 pixels square for large and extra large (at most 128 pixels across, the most a browser shows), black and white swapped for Inverted and Black, and for the shadow a copy of the pointer two pixels down and to the right in black at a third |
+| `assets/cursors/help*.png`, `working*.png`, `cross*.png`, `pen*.png`, `up*.png` | Help Select, Working In Background, Precision Select, Handwriting and Alternate Select, shown only in Mouse Properties' Pointers list: copied pixel for pixel from Windows' classic pointers in `user32.dll` (cursor resources 112, 111, 103, 113 and 104), each cropped to its outline, by `tools/build-cursors.ps1`. Windows' cross inverted the screen under it, which a picture cannot, so its 2-pixel lines are black with a white edge, as Windows Black draws its cross |
 | `assets/cursors/no*.png` | the "no drop" pointer over a place that refuses a dragged file: copied pixel for pixel from `ole32.dll`'s drag-and-drop cursor resource 1, unchanged since Windows 95, cropped to its 20x20 outline, written out by the same script |
 | `assets/ui/tzmap.png` | Date/Time's world map, 356 by 184 like Windows 2000's: the user's `Maps/Chron_Timezones.png` with its land and sea told apart by their fill colours, reduced to 356 pixels wide by area averaging and put in Windows' two colours, navy sea and green land, by `tools/build-tz-map.py` |
 | `assets/ui/tray-kn.png` | the user's own input locale indicator, kept as drawn |
