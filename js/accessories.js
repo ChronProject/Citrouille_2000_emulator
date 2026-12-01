@@ -1784,25 +1784,25 @@ var ACCESSORIES = (function () {
      whose every size is numbered. New fonts are added at the end: a format holds an index
      into this list, so none may move. */
   var FONTS = [
-    { name: 'Loxbury', css: 'Citrouille UI', px: 11, generic: 'sans-serif' },
-    { name: 'Citrouille Mono', css: 'Citrouille Mono', px: 12, generic: 'monospace' },
-    { name: 'Arial', css: 'Citrouille Arial', px: 0, generic: 'sans-serif' },
-    { name: 'Arial Black', css: 'Citrouille Arial Black', px: 0, generic: 'sans-serif' },
-    { name: 'Verdana', css: 'Citrouille Verdana', px: 0, generic: 'sans-serif' },
-    { name: 'Impact', css: 'Citrouille Impact', px: 0, generic: 'sans-serif' },
-    { name: 'Courier New', css: 'Citrouille Courier New', px: 0, generic: 'monospace' },
-    { name: 'Lucida Console', css: 'Citrouille Lucida Console', px: 0, generic: 'monospace' },
-    { name: 'Times New Curan', css: 'Citrouille Times New Curan', px: 0, generic: 'serif' },
-    { name: 'Giorgia', css: 'Citrouille Giorgia', px: 0, generic: 'serif' },
-    { name: 'Valdino Linetype', css: 'Citrouille Valdino Linetype', px: 0, generic: 'serif' },
-    { name: 'Lucida Sans Universal', css: 'Citrouille Lucida Sans Universal', px: 0, generic: 'sans-serif' },
-    { name: 'Citdings', css: 'Citrouille Citdings', px: 0, generic: 'sans-serif' },
-    { name: 'Citrouille Sans Serif', css: 'Citrouille Sans Serif', px: 0, generic: 'sans-serif' },
-    { name: 'Comic Sans CT', css: 'Citrouille Comic Sans CT', px: 0, generic: 'sans-serif' },
-    { name: 'Trebuchet CT', css: 'Citrouille Trebuchet CT', px: 0, generic: 'sans-serif' },
-    { name: 'Symbol', css: 'Citrouille Symbol', px: 0, generic: 'sans-serif' },
-    { name: 'Webdings', css: 'Citrouille Webdings', px: 0, generic: 'sans-serif' },
-    { name: 'Marlett', css: 'Citrouille Marlett', px: 0, generic: 'sans-serif' }
+    { name: 'Loxbury', css: 'Citrouille UI', px: 11, generic: 'sans-serif', file: 'loxbury.ttf' },
+    { name: 'Citrouille Mono', css: 'Citrouille Mono', px: 12, generic: 'monospace', file: 'citmono.ttf' },
+    { name: 'Arial', css: 'Citrouille Arial', px: 0, generic: 'sans-serif', file: 'arial.ttf' },
+    { name: 'Arial Black', css: 'Citrouille Arial Black', px: 0, generic: 'sans-serif', file: 'ariblk.ttf' },
+    { name: 'Verdana', css: 'Citrouille Verdana', px: 0, generic: 'sans-serif', file: 'verdana.ttf' },
+    { name: 'Impact', css: 'Citrouille Impact', px: 0, generic: 'sans-serif', file: 'impact.ttf' },
+    { name: 'Courier New', css: 'Citrouille Courier New', px: 0, generic: 'monospace', file: 'cour.ttf' },
+    { name: 'Lucida Console', css: 'Citrouille Lucida Console', px: 0, generic: 'monospace', file: 'lucon.ttf' },
+    { name: 'Times New Curan', css: 'Citrouille Times New Curan', px: 0, generic: 'serif', file: 'times.ttf' },
+    { name: 'Giorgia', css: 'Citrouille Giorgia', px: 0, generic: 'serif', file: 'giorgia.ttf' },
+    { name: 'Valdino Linetype', css: 'Citrouille Valdino Linetype', px: 0, generic: 'serif', file: 'valdino.ttf' },
+    { name: 'Lucida Sans Universal', css: 'Citrouille Lucida Sans Universal', px: 0, generic: 'sans-serif', file: 'l_10646.ttf' },
+    { name: 'Citdings', css: 'Citrouille Citdings', px: 0, generic: 'sans-serif', file: 'citdings.ttf' },
+    { name: 'Citrouille Sans Serif', css: 'Citrouille Sans Serif', px: 0, generic: 'sans-serif', file: 'citsans.ttf' },
+    { name: 'Comic Sans CT', css: 'Citrouille Comic Sans CT', px: 0, generic: 'sans-serif', file: 'comic.ttf' },
+    { name: 'Trebuchet CT', css: 'Citrouille Trebuchet CT', px: 0, generic: 'sans-serif', file: 'trebuc.ttf' },
+    { name: 'Symbol', css: 'Citrouille Symbol', px: 0, generic: 'sans-serif', file: 'symbol.ttf' },
+    { name: 'Webdings', css: 'Citrouille Webdings', px: 0, generic: 'sans-serif', file: 'webdings.ttf' },
+    { name: 'Marlett', css: 'Citrouille Marlett', px: 0, generic: 'sans-serif', file: 'marlett.ttf' }
   ];
   /* the fonts in the order WordPad lists them, which is alphabetical */
   function fontNames() {
@@ -1820,8 +1820,9 @@ var ACCESSORIES = (function () {
      cuts to whole pixels with its alias filter; above 36 pt that comes out close to what
      GDI draws without smoothing. A machine without the outline gets the next larger pixel
      font, stretched and cut the same way. */
-  function familiesAt(f, pt) {
-    var px = ptToPx(pt);
+  function familiesAt(f, pt) { return familiesAtPx(f, ptToPx(pt)); }
+  /* the same for a size given in pixels, which is what Display's Appearance holds */
+  function familiesAtPx(f, px) {
     if (px === f.px) return '"' + f.css + '", ' + uiAt(px, f) + f.generic;
     if (hasPixelFont(px)) return '"' + f.css + ' ' + px + '", ' + uiAt(px, f) + f.generic;
     var near = px < 4 ? 4 : px < 64 ? 64 : 96;
@@ -2821,5 +2822,8 @@ var ACCESSORIES = (function () {
   };
 
   /* colourDialog is the system's, which Display Properties' Other... opens too */
-  return { calculator: calculator, cmdPrompt: cmdPrompt, paint: paint, taperlettre: taperlettre, colourDialog: colourDialog };
+  /* the font list, sizes and family logic Notepad's Font dialog shares with Taperlettre's */
+  var fonts = { list: FONTS, names: fontNames, sizes: SIZES, ptToPx: ptToPx, familiesAt: familiesAt, familiesAtPx: familiesAtPx };
+  return { calculator: calculator, cmdPrompt: cmdPrompt, paint: paint, taperlettre: taperlettre, colourDialog: colourDialog,
+           fonts: fonts };
 })();
