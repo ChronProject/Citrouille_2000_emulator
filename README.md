@@ -197,6 +197,12 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     currency, time and dates on the Rundean calendar. The time style is every clock's: the
     tray, Date/Time, Command Prompt's TIME, Notepad's F5 and Taperlettre's Insert Date and
     Time, through `RUNDEAN.formatTime`; long dates are the tray's and the calendar's.
+    Month and weekday names follow the locale's tradition, not the menus' language: the Old
+    Fellnorian months and the weekdays ending in -dag for every Germanic language, Gweraeg and
+    Kanish (Athanasia included); the Curance months in Cunarian and Voseni form, with weekdays
+    named after the planets, for Cunarian and Voseni; Akasoran's own. The short forms are the
+    wiki's (Mva, Sva ... and Pro, Def ...). A leap year skips century years not divisible by
+    400, as the Aeon timeline's leap cycles say. The sets are in `js/regional.js`.
   - **Printers**: Add Printer installs one, after which Print and Page Setup in the programs
     give their dialogs instead of asking for a printer. Nothing is attached to the port, so
     every job fails to print, as on a real machine, and waits in the printer's queue.

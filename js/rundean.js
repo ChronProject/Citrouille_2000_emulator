@@ -40,9 +40,11 @@ var RUNDEAN = (function () {
     { name: 'Iliosdag',  ab: 'Il' }
   ];
 
-  /* The article says only that a leap year normally occurs every four years, with the
-     day added to Sithvan; it gives no century exception, so none is applied here. */
-  function isLeap(year) { return year % 4 === 0; }
+  /* A leap year comes every four years, with the day added to Sithvan, except that a
+     year divisible by 100 is a common year unless it is divisible by 400: the Aeon
+     timeline's leap cycles are 4, 100 and 400, the wiki calls 2000 a century leap year,
+     and the About page says the calendar is the real Gregorian one under other names. */
+  function isLeap(year) { return year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0); }
 
   function monthDays(month, year) {
     return (month === 2 && isLeap(year)) ? 29 : MONTHS[month - 1].days;
@@ -53,7 +55,7 @@ var RUNDEAN = (function () {
   /* days elapsed before 1 Mithalvan of this year, counting from year 1 */
   function daysBeforeYear(year) {
     var n = year - 1;
-    return n * 365 + Math.floor(n / 4);
+    return n * 365 + Math.floor(n / 4) - Math.floor(n / 100) + Math.floor(n / 400);
   }
 
   function dayNumber(year, month, day) {

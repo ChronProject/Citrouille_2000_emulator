@@ -1,10 +1,10 @@
 /* Citrouille Tarte 2000 - Regional Options
    The locales: how each one writes numbers, money, the time and the date, on the
-   Rundean calendar. A locale's month names are the set its country uses (the Old
-   Fellnorian-derived names in Kanophone and Fellnorophone lands and where North Rundean
-   Neo-Idimism or Haganism holds, the Curance names in Curance lands and where Rundean
-   Neo-Idimism holds), in its own script: Krenish and Gweraeg in the Krenish-Gwerinish
-   runes, Akasoran in Japanese. A locale changes only formats. Picking one and pressing
+   Rundean calendar. A locale's month and weekday names are those of its language's
+   tradition: the Old Fellnorian ones (Mithalvan, Protadag and so on) for every Germanic
+   language, for Gweraeg and for Kanish wherever it is spoken, the Curance ones, in each
+   daughter language's form, for Cunarian and Voseni, and Akasoran's own, in its own script:
+   Krenish and Gweraeg in the Krenish-Gwerinish runes, Akasoran in Japanese. A locale changes only formats. Picking one and pressing
    OK or Apply sets the machine's clock, its long dates and its short ones. The language
    of the menus is the General tab's other list, Menus and dialogs, which js/lang.js
    reads when the machine starts. */
@@ -15,21 +15,45 @@ var REGIONAL = (function () {
   var ICON = 'assets/icons/';
   var el = C.el, group = C.group, text = ui.text, row = ui.row, button = ui.button, spacer = C.spacer, right = C.right;
 
+  /* The month names and weekday names of each calendar tradition. Old Fellnorian is the
+     North Rundean one (Mithal and Sith, van and bruni; the weekdays ending in dag), used
+     by every Germanic language and by Gweraeg, and the one Kanish keeps everywhere. The
+     Curance one is used in Curance lands: the wiki's Curance month names in the form each
+     daughter language gives them, and weekdays named after the planets, in the order the
+     planetary hours give them with the Sun's day last, where Iliosdag stood. The wiki's own
+     abbreviations are used for the Old Fellnorian months and weekdays. */
   var FELL = ['Mithalvan', 'Sithvan', 'Ungertre', 'Mithaltre', 'Sithtre', 'Ungerbruni', 'Mithalbruni', 'Sithbruni',
               'Ungergull', 'Mithalgull', 'Sithgull', 'Ungervan'];
-  var FELL_AB = ['Mvan', 'Svan', 'Utre', 'Mtre', 'Stre', 'Ubru', 'Mbru', 'Sbru', 'Ugul', 'Mgul', 'Sgul', 'Uvan'];
-  var CUR = ['Luminary', 'Roriary', 'Atilary', 'Vinace', 'Trenace', 'Consary', 'Juveny', 'Rundany', 'Dosithese', 'Algesceny',
-             'Silenary', 'Ductunary'];
+  var FELL_AB = ['Mva', 'Sva', 'Utr', 'Mtr', 'Str', 'Ubr', 'Mbr', 'Sbr', 'Ugu', 'Mgu', 'Sgu', 'Uva'];
+  var DAYS = RUNDEAN.WEEKDAYS.map(function (w) { return w.name; });
+  var DAYS_AB = ['Pro', 'Def', 'Tri', 'Tet', 'Pem', 'Ekt', 'Ili'];
+  /* Cunarian, after the Italian of the wiki's Cunarian archangel names (Enneduanna,
+     Cittave, Tuovo), and Voseni, after its French (Aquilon, Enedouanne, Citavé) */
+  var CU = ['Luminario', 'Roriario', 'Atilario', 'Vinicio', 'Trenazio', 'Consario', 'Iuvenale', 'Rundenio', 'Dositesio',
+            'Algescenzio', 'Silenario', 'Duttunario'];
+  var CU_AB = ['Lum', 'Ror', 'Ati', 'Vin', 'Tre', 'Con', 'Iuv', 'Run', 'Dos', 'Alg', 'Sil', 'Dut'];
+  var CU_DAYS = ['Odorittì', 'Trenadì', 'Lisiadì', 'Aquilodì', 'Gozeddì', 'Lunadì', 'Soledì'];
+  var CU_DAYS_AB = ['Odo', 'Tre', 'Lis', 'Aqu', 'Goz', 'Lun', 'Sol'];
+  var VN = ['Luminaire', 'Roriaire', 'Atilaire', 'Vinace', 'Trenace', 'Consaire', 'Juvenal', 'Rundane', 'Dosithèse',
+            'Algescène', 'Silenaire', 'Ductunaire'];
+  var VN_AB = ['Lum', 'Ror', 'Ati', 'Vin', 'Tre', 'Con', 'Juv', 'Run', 'Dos', 'Alg', 'Sil', 'Duc'];
+  var VN_DAYS = ['Odoridi', 'Trenadi', 'Lysidi', 'Aquilondi', 'Gozédi', 'Lunedi', 'Soldi'];
+  var VN_DAYS_AB = ['Odo', 'Tre', 'Lys', 'Aqu', 'Goz', 'Lun', 'Sol'];
   /* Akasoran: each Old Fellnorian name translated part by part, the season word after
      its prefix and 月 (month) after both, as Japanese month names end */
-  var AK = ['仲水月', '晩水月', '若木月', '仲木月', '晩木月',
-            '若熱月', '仲熱月', '晩熱月', '若金月', '仲金月',
-            '晩金月', '若水月'];
-  var DAYS = RUNDEAN.WEEKDAYS.map(function (w) { return w.name; });
-  var DAYS_AB = DAYS.map(function (d) { return d.slice(0, 3); });
+  var AK = ['仲水月', '晚水月', '若木月', '仲木月', '晚木月',
+            '若熱月', '仲熱月', '晚熱月', '若金月', '仲金月',
+            '晚金月', '若水月'];
   /* the Akasoran days: the numbered days 一日 to 六日, and 天日 for the sun day */
   var AK_DAYS = ['一日', '二日', '三日', '四日', '五日', '六日', '天日'];
   var AK_AB = ['一', '二', '三', '四', '五', '六', '天'];
+  /* a set: its months, their short forms, its days, their short forms */
+  var SETS = {
+    fell: { m: FELL, ma: FELL_AB, d: DAYS, da: DAYS_AB },
+    cu: { m: CU, ma: CU_AB, d: CU_DAYS, da: CU_DAYS_AB },
+    vn: { m: VN, ma: VN_AB, d: VN_DAYS, da: VN_DAYS_AB },
+    ak: { m: AK, ma: AK, d: AK_DAYS, da: AK_AB }
+  };
 
   /* The Krenish-Gwerinish runes, from the user's script converter (the "krenogwero"
      table), which js/lang.js holds, since the Krenish and Gweraeg menus use it too. */
@@ -45,20 +69,20 @@ var REGIONAL = (function () {
   var LIST = [
     ['ak-AK', 'Akasoran', 'Akasora', 'AK', 'ak', '.', ',', '圏', 0, 1, 'H:mm:ss', '午前', '午後', 'dd-MM-yyyy', 'yyyy年MMMMd日(dddd)'],
     ['av-AV', 'Avansch', 'Avanta', 'AV', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
-    ['cu-CU', 'Cunarian', 'Cunaria', 'CU', 'cur', ',', '.', 'CUS', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
-    ['cu-DI', 'Cunarian', 'Dimuro', 'CU', 'cur', ',', '.', 'T$', 2, 12, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['cu-CU', 'Cunarian', 'Cunaria', 'CU', 'cu', ',', '.', 'CUS', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
+    ['cu-DI', 'Cunarian', 'Dimuro', 'CU', 'cu', ',', '.', 'T$', 2, 12, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
     ['fl-FL', 'Fellnorian', 'Fellnor', 'FL', 'fell', ',', '.', 'Þ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
     ['fl-NU', 'Fellnorian', 'Nunattiavak', 'FL', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['gw-GW', 'Gweraeg', 'Gwerinlur', 'GW', 'fell', ',', '.', 'Ψ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d', true],
     ['gw-NU', 'Gweraeg', 'Nunattiavak', 'GW', 'fell', ',', '.', 'NÞ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy', true],
     ['kg-KG', 'Kagan', 'Kaganland', 'KG', 'fell', ',', '.', '¤', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
-    ['kn-AT', 'Kanish', 'Athanasia', 'KN', 'cur', '.', ',', 'T$', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['kn-AT', 'Kanish', 'Athanasia', 'KN', 'fell', '.', ',', 'T$', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
     ['kn-KN', 'Kanish', 'Kanland', 'KN', 'fell', '.', ',', '₭', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['kn-NU', 'Kanish', 'Nunattiavak', 'KN', 'fell', '.', ',', 'NÞ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd/MM/yyyy', 'dddd, d MMMM yyyy'],
     ['kr-KR', 'Krenish', 'Krenland', 'KR', 'fell', ',', '.', 'KÞ', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy', true],
     ['sw-SW', 'Swanish', 'Swanders', 'SW', 'fell', '.', ',', 'Ꞩ', 0, 1, 'hh:mm:ss tt', 'PM', 'MM', 'dd-MM-yyyy', 'dddd, d MMMM yyyy'],
-    ['vn-NC', 'Voseni', 'New Cona', 'VN', 'cur', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
-    ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'cur', ',', ' ', 'D', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
+    ['vn-NC', 'Voseni', 'New Cona', 'VN', 'vn', ',', ' ', 'T$', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'MM/dd/yyyy', 'dddd, MMMM d, yyyy'],
+    ['vn-VO', 'Voseni', 'Vosennac', 'VN', 'vn', ',', ' ', 'D', 3, 8, 'HH:mm:ss', 'PM', 'MM', 'yyyy-MM-dd', 'dddd, yyyy MMMM d']
   ];
   /* Each locale is listed by its language's and its country's own names, the same in every
      language of menus and dialogs: the languages after the wiki's Weltenzyklopädie:Lang,
@@ -89,12 +113,11 @@ var REGIONAL = (function () {
   LANG.latin(LIST.map(function (x) { return NATIVE[x[0]]; }), LIST.map(function (x) { return x[1]; }));
   LIST.forEach(function (x) {
     var rune = !!x[15];
-    var months = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR : FELL;
-    var ab = x[4] === 'ak' ? AK : x[4] === 'cur' ? CUR.map(function (m) { return m.slice(0, 3); }) : FELL_AB;
-    var days = x[4] === 'ak' ? AK_DAYS : DAYS, dab = x[4] === 'ak' ? AK_AB : DAYS_AB;
+    var set = SETS[x[4]];
+    var months = set.m, ab = set.ma, days = set.d, dab = set.da;
     /* the shortest names, over the calendars' columns: the first character of an
        Akasoran day, the first two letters of the others */
-    var dmin = x[4] === 'ak' ? AK_AB : DAYS.map(function (d) { return d.slice(0, 2); });
+    var dmin = x[4] === 'ak' ? AK_AB : days.map(function (d) { return d.slice(0, 2); });
     if (rune) { months = months.map(runes); ab = ab.map(runes); days = days.map(runes); dab = dab.map(runes); dmin = dmin.map(runes); }
     LOC[x[0]] = {
       id: x[0], name: NATIVE[x[0]], lang: x[1], country: x[2], kb: x[3], set: x[4],
