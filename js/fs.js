@@ -50,6 +50,7 @@ var FS = (function () {
       if (n.imp) f.imp = n.imp;
       if (n.date) f.mtime = n.date;         /* when it was made, as 1999-12-07T05:00 */
       if (n.use) diskInUse.push(here);
+      if (n.opens) f.opens = n.opens;       /* a .cpl file: the Control Panel applet it opens */
       if (n.attr) f.attr = n.attr;          /* h hidden, s system, r read-only */
       return f;
     });
@@ -835,7 +836,14 @@ var FS = (function () {
   /* 16px icons, used at 16px. Nothing here is scaled. */
   /* a program's file shows the program's icon, unless it has been renamed away from .exe */
   function ownArt(node) { return node.kind !== 'exe' || extOf(node.name) === 'exe'; }
+  /* a .cpl file wears the face of the applet it opens, the way Windows 2000 shows it */
+  function appletOf(node) {
+    var a = node.opens && window.APPS && APPS.registry[node.opens];
+    return a || null;
+  }
   function iconFor(node) {
+    var ap = appletOf(node);
+    if (ap) return ap.icon16 || ap.icon;
     if (node.icon && ownArt(node)) return node.icon;   /* an app's executable uses the app's icon */
     if (node.type === 'folder') return I + 'folder16.png';
     return assoc(node).icon;
@@ -844,6 +852,8 @@ var FS = (function () {
   /* 32px icons, for the desktop. A node that carries its own art gives both sizes:
      icon is the 16px used in lists, icon32 the large one used here. */
   function largeIconFor(node) {
+    var ap = appletOf(node);
+    if (ap) return ap.icon;
     if (node.icon32 && ownArt(node)) return node.icon32;
     if (node.type === 'folder') return I + 'folder32.png';
     return assoc(node).big || assoc(node).icon;
@@ -1093,6 +1103,7 @@ var FS = (function () {
        they existed still matches the files that were already there */
     if (n.gen) t += JSON.stringify([n.gen, n.desc, n.imp, n.date, n.use]);
     if (n.attr) t += JSON.stringify(n.attr);
+    if (n.opens) t += JSON.stringify(n.opens);
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return h;
   }

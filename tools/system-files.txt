@@ -6,7 +6,7 @@
 # build-disk.bat again.
 #
 # One file to a line, fields separated by a bar:
-#   path | size in KB | kind | flags | description | imports
+#   path | size in KB | kind | flags | description | imports | opens
 #
 #   path         where the file goes on the machine. Folders on the way are made.
 #   size         what Explorer lists, in KB. Windows 2000's own size where it is known.
@@ -27,6 +27,7 @@
 #   description  the file description in the version resource. - for none.
 #   imports      the files its import table names, separated by spaces. - for none, and a
 #                blank gives the usual set for the kind.
+#   opens        (cpl only) the Control Panel applet that double clicking the file opens
 #
 # @date sets the date of the files below it. Windows 2000's own files carry the retail date
 # 12/07/1999 5:00 AM. The machine does not show dates yet; each file carries it as mtime.
@@ -107,22 +108,22 @@ C:\Citrouille\System\sorttbls.nls | ~6 | nls | u | - | -
 C:\Citrouille\System\unicode.nls | ~66 | nls | u | - | -
 
 # ---- Control Panel applets, one file for each the machine has (main.cpl holds Mouse, Keyboard, Printers and Fonts)
-C:\Citrouille\System\access.cpl | ~106 | cpl | - | Accessibility Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\appwiz.cpl | ~356 | cpl | - | Add/Remove Programs Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\desk.cpl | ~1052 | cpl | - | Display Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\hdwwiz.cpl | ~138 | cpl | - | Add/Remove Hardware Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\inetcpl.cpl | ~480 | cpl | - | Internet Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\intl.cpl | ~150 | cpl | - | Regional Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\joy.cpl | ~90 | cpl | - | Game Controllers Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\main.cpl | ~456 | cpl | - | Mouse, Keyboard, Printers and Fonts Control Panels | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\mmsys.cpl | ~780 | cpl | - | Sounds and Multimedia Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\ncpa.cpl | ~86 | cpl | - | Network and Dial-up Connections Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\powercfg.cpl | ~200 | cpl | - | Power Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\sticpl.cpl | ~64 | cpl | - | Scanners and Cameras Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\sysdm.cpl | ~450 | cpl | - | System Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\telephon.cpl | ~217 | cpl | - | Phone and Modem Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\timedate.cpl | ~190 | cpl | - | Date and Time Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
-C:\Citrouille\System\users.cpl | ~272 | cpl | - | Users and Passwords Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll
+C:\Citrouille\System\access.cpl | ~106 | cpl | - | Accessibility Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-access
+C:\Citrouille\System\appwiz.cpl | ~356 | cpl | - | Add/Remove Programs Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-programs
+C:\Citrouille\System\desk.cpl | ~1052 | cpl | - | Display Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-display
+C:\Citrouille\System\hdwwiz.cpl | ~138 | cpl | - | Add/Remove Hardware Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-hardware
+C:\Citrouille\System\inetcpl.cpl | ~480 | cpl | - | Internet Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-inet
+C:\Citrouille\System\intl.cpl | ~150 | cpl | - | Regional Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-regional
+C:\Citrouille\System\joy.cpl | ~90 | cpl | - | Game Controllers Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-game
+C:\Citrouille\System\main.cpl | ~456 | cpl | - | Mouse, Keyboard, Printers and Fonts Control Panels | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-mouse
+C:\Citrouille\System\mmsys.cpl | ~780 | cpl | - | Sounds and Multimedia Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-sounds
+C:\Citrouille\System\ncpa.cpl | ~86 | cpl | - | Network and Dial-up Connections Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-network
+C:\Citrouille\System\powercfg.cpl | ~200 | cpl | - | Power Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-power
+C:\Citrouille\System\sticpl.cpl | ~64 | cpl | - | Scanners and Cameras Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-scan
+C:\Citrouille\System\sysdm.cpl | ~450 | cpl | - | System Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-system
+C:\Citrouille\System\telephon.cpl | ~217 | cpl | - | Phone and Modem Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-phone
+C:\Citrouille\System\timedate.cpl | ~190 | cpl | - | Date and Time Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-datetime
+C:\Citrouille\System\users.cpl | ~272 | cpl | - | Users and Passwords Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-users
 
 # ---- C:\Citrouille\System\drivers
 C:\Citrouille\System\drivers\acpi.sys | ~164 | sys | u | ACPI Driver | tarkrnl.exe hal.dll

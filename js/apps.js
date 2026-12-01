@@ -76,6 +76,9 @@ var APPS = (function () {
       if (inFolder) { inFolder(path); return null; }
       return explorer(path);
     }
+    /* a .cpl file opens the Control Panel applet it stands for, the way the applet's own icon in
+       the Control Panel folder does */
+    if (node.opens && registry[node.opens]) return run(node.opens, null, null, { direct: true });
     /* a program's file renamed to, say, notes.txt is opened as what its name says */
     var program = node.app && !(node.kind === 'exe' && FS.extOf(node.name) !== 'exe');
     if (program) {

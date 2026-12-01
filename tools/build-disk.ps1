@@ -218,6 +218,7 @@ if (Test-Path -LiteralPath $tableFile) {
         $flags = $f[3]
         $desc = if ($f[4] -ne '-') { $f[4] } else { $null }
         $imp = if ($f.Count -gt 5) { $f[5] } else { '' }
+        $opens = if ($f.Count -gt 6 -and $f[6] -ne '-') { $f[6] } else { $null }
         $parts = $path.Split([char]92)
         $name = $parts[$parts.Count - 1]
         $list = Get-Folder $disk $parts
@@ -254,6 +255,7 @@ if (Test-Path -LiteralPath $tableFile) {
         if ($date) { $node['date'] = $date }
         if ($flags -match 'u') { $node['use'] = $true }
         if ($attr) { $node['attr'] = $attr }
+        if ($opens) { $node['opens'] = $opens }
         [void]$list.Add($node)
         [void]$logLines.Add($path)
         $tableCount++

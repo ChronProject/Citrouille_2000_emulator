@@ -395,8 +395,12 @@ is hidden. Properties has no attribute boxes and Command Prompt has no `attrib`,
 is nothing yet to change them from inside the machine. The read-only flag is kept and not
 acted on.
 
-Opening a placeholder program or library by double clicking says there is no program
-associated with it, the same as for any other file the machine does not run. A line with
+Double clicking a `.cpl` file (in Explorer, Find, the Start menu or the Run box) opens the
+Control Panel applet it stands for, by the same route as the applet's own icon in Control
+Panel, and the file wears that applet's icon. The seventh column of the table names the
+applet (`main.cpl` is Mouse, `desk.cpl` Display, `sysdm.cpl` System and so on). Opening any
+other placeholder program or library says there is no program associated with it, the same
+as for any other file the machine does not run. A line with
 kind `note` gives a description and imports to a file that is already in `drive\` (such as
 `gdi.dll`), and one with kind `file` gives a date to a text file in `drive\` (the `.inf`
 files in `C:\Citrouille\Inf`). `C:\Citrouille\Repair\setup.log` is written from the table at
