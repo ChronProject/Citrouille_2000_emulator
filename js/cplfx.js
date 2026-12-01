@@ -522,6 +522,7 @@ var CPLFX = (function () {
     if (d.area && d.area !== '800') applyArea(d.area);
     applyAccess();
     applyPower();
+    applyPointer();
   }
 
 
@@ -1023,12 +1024,261 @@ var CPLFX = (function () {
     if (u.ctrlAltDel) welcome(); else logOn();
   }
 
+  /* ---------- Mouse: pointer schemes ---------- */
+
+  /* Each scheme is a folder of the pointers in assets/cursors, made by
+     tools/build-cursors.ps1, and a style sheet that points the screen's cursor rules at
+     it. The rules are the ones css/win2k.css has, with their hotspots, for each of the 1x,
+     2x and 3x pointers. A pointer the scheme draws bigger has its hotspot as much further
+     in; one that would pass the 128 pixels a browser allows is drawn at the largest whole
+     scale that fits, as the build script does. */
+  var CURSORS = {   /* name: width, height, hotspot x, y, the keyword a browser falls back on */
+    arrow: [12, 21, 0, 0, 'default'], text: [7, 16, 3, 8, 'text'], wait: [10, 16, 5, 8, 'wait'],
+    'size-ns': [9, 16, 4, 8, 'ns-resize'], 'size-ew': [17, 9, 8, 4, 'ew-resize'], 'size-nwse': [17, 17, 8, 8, 'nwse-resize'],
+    'size-nesw': [17, 17, 8, 8, 'nesw-resize'], move: [15, 15, 7, 7, 'move'], hand: [17, 22, 5, 0, 'pointer'],
+    no: [20, 20, 9, 9, 'no-drop']
+  };
+  var NOT_HELD = ':not(.busy):not(.tracking-move):not(.tracking-size)';
+  var CURSOR_RULES = [
+    ['#screen,#screen *', 'arrow'],
+    ['#screen input,#screen textarea,#screen .ex-path', 'text'],
+    ['#boot,#screen.busy,#screen.busy *', 'wait'],
+    ['#screen .r-n,#screen .r-s', 'size-ns'], ['#screen .r-e,#screen .r-w', 'size-ew'],
+    ['#screen .r-nw,#screen .r-se', 'size-nwse'], ['#screen .r-ne,#screen .r-sw', 'size-nesw'],
+    ['#screen.tracking-move,#screen.tracking-move *', 'move'], ['#screen.tracking-size,#screen.tracking-size *', 'size-nwse'],
+    ['#screen' + NOT_HELD + ' .hp-link,#screen' + NOT_HELD + ' .wl-link,#screen' + NOT_HELD + '.fo-single .ex-item:hover,' +
+     '#screen' + NOT_HELD + '.fo-single .ex-item:hover *,#screen' + NOT_HELD + '.fo-single .dicon:hover,' +
+     '#screen' + NOT_HELD + '.fo-single .dicon:hover *', 'hand'],
+    ['#screen.nodrop,#screen.nodrop *', 'no', '!important']
+  ];
+  var POINTER_SCHEMES = { large: 2, xlarge: 3, inverted: 1, black: 1 };
+  function cursorDir(scheme, shadow) {
+    if (!POINTER_SCHEMES[scheme]) return shadow ? 'assets/cursors/shadow/' : 'assets/cursors/';
+    return 'assets/cursors/' + scheme + (shadow ? '-shadow' : '') + '/';
+  }
+  function cursorCss(scheme, shadow) {
+    var k = POINTER_SCHEMES[scheme] || 1, dir = cursorDir(scheme, shadow), pad = shadow ? 2 : 0, out = [];
+    [1, 2, 3].forEach(function (s) {
+      var pre = s === 1 ? '' : '.cur' + s + ' ';
+      CURSOR_RULES.forEach(function (r) {
+        var c = CURSORS[r[1]], f = Math.min(k * s, Math.floor(128 / Math.max(c[0] + pad, c[1] + pad)));
+        var sel = r[0].split(',').map(function (x) { return pre + x; }).join(',');
+        out.push(sel + '{cursor:url(' + dir + r[1] + (s === 1 ? '' : '@' + s + 'x') + '.png) ' + c[2] * f + ' ' + c[3] * f +
+                 ',' + c[4] + (r[2] ? ' ' + r[2] : '') + '}');
+      });
+    });
+    return out.join('\n');
+  }
+  var cursorEl = null;
+  function applyCursors() {
+    var m = S('mouse');
+    if (!POINTER_SCHEMES[m.scheme] && !m.shadow) { if (cursorEl) { cursorEl.remove(); cursorEl = null; } return; }
+    if (!cursorEl) { cursorEl = document.createElement('style'); cursorEl.id = 'c2k-cursors'; }
+    cursorEl.textContent = cursorCss(m.scheme, m.shadow);
+    document.head.appendChild(cursorEl);
+  }
+
+  /* ---------- Mouse: speed, acceleration, Snap To and MouseKeys ---------- */
+
+  /* A page cannot move the computer's pointer or change how fast it goes. When the
+     pointer speed or acceleration is not the default, or Snap To or MouseKeys is on, the
+     machine draws its own: a click on the screen takes the pointer (the Pointer Lock API),
+     the mouse's movements are read, sped up as Windows sped them, and the pointer is drawn
+     where they lead, and every press, release and movement is handed to the screen there.
+     Escape, or anything else that frees the pointer, gives the computer's own pointer back
+     until the next click. With the defaults none of this happens. */
+  var SPEED = [0, 1 / 32, 1 / 16, 1 / 8, 2 / 8, 3 / 8, 4 / 8, 5 / 8, 6 / 8, 7 / 8, 1, 1.25, 1.5, 1.75, 2, 2.25, 2.5, 2.75, 3, 3.25, 3.5];
+  /* Windows' acceleration: a movement longer than the first threshold counts double, and
+     with the higher setting one longer than the second counts four times */
+  var ACCEL = { none: [0, 0, 0], low: [1, 7, 0], medium: [1, 6, 10], high: [2, 4, 6] };
+  function drawnWanted() {
+    var m = S('mouse'), a = S('access');
+    return m.speed !== 10 || m.accel !== 'medium' || !!m.snap || !!(a && a.mkeys);
+  }
+  var ptr = { x: 400, y: 300, el: null, over: null, buttons: 0, lastReal: null };
+  function locked() { return document.pointerLockElement === screenEl(); }
+  function curStep() { var r = document.documentElement.classList; return r.contains('cur3') ? 3 : r.contains('cur2') ? 2 : 1; }
+  function clientOf() {
+    var r = screenEl().getBoundingClientRect(), k = WM.screenScale();
+    return { x: r.left + (ptr.x + 0.5) * k, y: r.top + (ptr.y + 0.5) * k };
+  }
+  function drawPointer() {
+    if (!ptr.el) {
+      ptr.el = el('img', 'fx-pointer', screenEl());
+      ptr.el.alt = '';
+      ptr.el.onload = drawPointer;
+    }
+    var c = clientOf(), t = document.elementFromPoint(c.x, c.y);
+    var cur = t ? getComputedStyle(t).cursor : '';
+    var m = /url\("?([^")]+)"?\)\s*(\d+)\s+(\d+)/.exec(cur || ''), s = curStep();
+    if (m) {
+      if (ptr.el.getAttribute('src') !== m[1]) ptr.el.src = m[1];
+      ptr.el.style.left = (ptr.x - Math.round(m[2] / s)) + 'px';
+      ptr.el.style.top = (ptr.y - Math.round(m[3] / s)) + 'px';
+      ptr.el.style.width = ptr.el.naturalWidth ? ptr.el.naturalWidth / s + 'px' : '';
+    }
+  }
+  function pointerOff() { if (ptr.el) { ptr.el.remove(); ptr.el = null; } }
+  function fire(type, t, o) {
+    var c = clientOf();
+    var ev = new MouseEvent(type, { bubbles: type !== 'mouseenter' && type !== 'mouseleave', cancelable: true, view: window,
+      clientX: c.x, clientY: c.y, screenX: c.x, screenY: c.y, button: o && o.button || 0, buttons: ptr.buttons,
+      detail: o && o.detail || 0, ctrlKey: !!(o && o.ctrlKey), shiftKey: !!(o && o.shiftKey), altKey: !!(o && o.altKey),
+      relatedTarget: o && o.related || null });
+    ev.c2kReal = true;
+    t.dispatchEvent(ev);
+    return ev;
+  }
+  /* the pointer arrives somewhere: over and out, enter and leave, as a browser would send */
+  function hover(t, o) {
+    var was = ptr.over;
+    if (t === was) return;
+    if (was && was.isConnected) {
+      fire('mouseout', was, { related: t });
+      for (var a = was; a && a.nodeType === 1 && !(t && a.contains(t)); a = a.parentNode) fire('mouseleave', a, { related: t });
+    }
+    if (t) {
+      fire('mouseover', t, { related: was });
+      var chain = [];
+      for (var b = t; b && b.nodeType === 1 && !(was && was.isConnected && b.contains(was)); b = b.parentNode) chain.unshift(b);
+      chain.forEach(function (x) { fire('mouseenter', x, { related: was }); });
+    }
+    ptr.over = t;
+  }
+  function targetAt() {
+    var c = clientOf();
+    if (ptr.el) ptr.el.style.display = 'none';
+    var t = document.elementFromPoint(c.x, c.y) || screenEl();
+    if (ptr.el) ptr.el.style.display = '';
+    return t;
+  }
+  function moveTo(x, y, o) {
+    ptr.x = Math.max(0, Math.min(SCREEN.w - 1, Math.round(x)));
+    ptr.y = Math.max(0, Math.min(SCREEN.h - 1, Math.round(y)));
+    var t = targetAt();
+    hover(t, o);
+    fire('mousemove', t, o);
+    drawPointer();
+  }
+  function accelerate(d) {
+    var a = ACCEL[S('mouse').accel] || ACCEL.medium, n = Math.abs(d);
+    if (a[0] >= 1 && n > a[1]) d *= 2;
+    if (a[0] >= 2 && n > a[2]) d *= 2;
+    return d * (SPEED[S('mouse').speed] || 1);
+  }
+  var down = null, clickAt = null;
+  function press(button, e) {
+    var t = targetAt();
+    ptr.buttons |= button === 2 ? 2 : 1;
+    down = t;
+    var ev = fire('mousedown', t, { button: button, ctrlKey: e && e.ctrlKey, shiftKey: e && e.shiftKey, altKey: e && e.altKey, detail: 1 });
+    /* what a press does by itself: a control takes the focus */
+    if (!ev.defaultPrevented && button === 0) {
+      var f = t.closest && t.closest('input,textarea,button,select,[tabindex],[contenteditable]');
+      if (f && f.focus) f.focus();
+    }
+  }
+  function release(button, e) {
+    var t = targetAt(), mods = { button: button, ctrlKey: e && e.ctrlKey, shiftKey: e && e.shiftKey, altKey: e && e.altKey, detail: 1 };
+    ptr.buttons &= button === 2 ? ~2 : ~1;
+    fire('mouseup', t, mods);
+    if (button === 2) fire('contextmenu', t, mods);
+    else {
+      var c = t;
+      while (c && down && !c.contains(down)) c = c.parentNode;
+      if (c && c.dispatchEvent) fire('click', c, mods);
+    }
+    down = null;
+  }
+  var EVENTS = ['mousedown', 'mouseup', 'click', 'dblclick', 'auxclick', 'contextmenu', 'mousemove', 'wheel',
+                'mouseover', 'mouseout', 'mouseenter', 'mouseleave'];
+  EVENTS.forEach(function (type) {
+    window.addEventListener(type, function (e) {
+      if (!e.isTrusted) return;
+      if (!locked()) {
+        if (type === 'mousemove') ptr.lastReal = e;
+        /* a click on the screen takes the pointer, when the machine is to draw its own */
+        if (type === 'mousedown' && drawnWanted() && e.target.closest && e.target.closest('#screen')) {
+          var r = screenEl().getBoundingClientRect(), k = WM.screenScale();
+          ptr.x = Math.round((e.clientX - r.left) / k); ptr.y = Math.round((e.clientY - r.top) / k);
+          try { var p = screenEl().requestPointerLock(); if (p && p.catch) p.catch(function () { }); } catch (x) { }
+        }
+        return;
+      }
+      e.stopImmediatePropagation();
+      if (type !== 'wheel') e.preventDefault();
+      if (type === 'mousemove') moveTo(ptr.x + accelerate(e.movementX / WM.screenScale()), ptr.y + accelerate(e.movementY / WM.screenScale()), e);
+      else if (type === 'mousedown' && (e.button === 0 || e.button === 2)) press(e.button, e);
+      else if (type === 'mouseup' && (e.button === 0 || e.button === 2)) release(e.button, e);
+      else if (type === 'wheel') {
+        /* the pane under the drawn pointer scrolls */
+        for (var s = targetAt(); s && s !== document.body; s = s.parentNode) {
+          if (s.scrollHeight > s.clientHeight && /auto|scroll/.test(getComputedStyle(s).overflowY)) { s.scrollTop += e.deltaY; break; }
+        }
+        e.preventDefault();
+      }
+    }, true);
+  });
+  document.addEventListener('pointerlockchange', function () {
+    if (locked()) { screenEl().classList.add('fx-drawn'); moveTo(ptr.x, ptr.y); }
+    else { screenEl().classList.remove('fx-drawn'); pointerOff(); hover(null); ptr.buttons = 0; }
+  });
+
+  /* Snap To: a dialog box that opens brings the pointer to its default button */
+  if (window.MutationObserver) new MutationObserver(function (list) {
+    if (!S('mouse').snap || !locked()) return;
+    list.forEach(function (m) {
+      Array.prototype.forEach.call(m.addedNodes, function (n) {
+        if (!n.classList || !n.classList.contains('window')) return;
+        setTimeout(function () {
+          var w = WM.list.filter(function (x) { return x.el === n; })[0], b = w && WM.defaultButton(w);
+          if (!b) return;
+          var r = b.getBoundingClientRect(), sr = screenEl().getBoundingClientRect(), k = WM.screenScale();
+          moveTo((r.left + r.width / 2 - sr.left) / k, (r.top + r.height / 2 - sr.top) / k);
+        }, 0);
+      });
+    });
+  }).observe(document.getElementById('windows'), { childList: true });
+
+  /* MouseKeys: with Num Lock on, the numeric keypad moves the pointer, 5 clicks, + double
+     clicks, / and - choose the left or the right button for them, 0 holds the button down
+     and . lets it go. Held, a direction speeds up from one pixel a step to ten. */
+  var MK = { Numpad1: [-1, 1], Numpad2: [0, 1], Numpad3: [1, 1], Numpad4: [-1, 0], Numpad6: [1, 0], Numpad7: [-1, -1],
+             Numpad8: [0, -1], Numpad9: [1, -1] };
+  var mkButton = 0, mkHeld = 0;
+  window.addEventListener('keydown', function (e) {
+    var a = S('access');
+    if (!a || !a.mkeys || !realKey(e) || !/^Numpad/.test(e.code)) return;
+    if (e.getModifierState && !e.getModifierState('NumLock')) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    if (!locked()) {
+      if (ptr.lastReal) { var r = screenEl().getBoundingClientRect(), k = WM.screenScale(); ptr.x = Math.round((ptr.lastReal.clientX - r.left) / k); ptr.y = Math.round((ptr.lastReal.clientY - r.top) / k); }
+      try { var p = screenEl().requestPointerLock(); if (p && p.catch) p.catch(function () { }); } catch (x) { }
+    }
+    var d = MK[e.code];
+    if (d) { mkHeld = e.repeat ? Math.min(10, mkHeld + 1) : 1; moveTo(ptr.x + d[0] * mkHeld, ptr.y + d[1] * mkHeld); return; }
+    if (e.repeat) return;
+    if (e.code === 'NumpadDivide') mkButton = 0;
+    else if (e.code === 'NumpadSubtract') mkButton = 2;
+    else if (e.code === 'Numpad5') { press(mkButton); release(mkButton); }
+    else if (e.code === 'NumpadAdd') { press(mkButton); release(mkButton); press(mkButton); release(mkButton); }
+    else if (e.code === 'Numpad0') press(mkButton);
+    else if (e.code === 'NumpadDecimal') release(mkButton);
+  }, true);
+
+  function applyPointer() {
+    applyCursors();
+    if (!drawnWanted() && locked()) document.exitPointerLock();
+  }
+
   return {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
     latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, logon: logon,
+    applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
+    moveTo: moveTo, drawnWanted: drawnWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();

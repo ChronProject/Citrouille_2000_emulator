@@ -274,3 +274,58 @@ foreach($flip in $false,$true){
   }
 }
 Write-Output "regenerated at ${N}x${N}, head $HEAD"
+
+# ---- Mouse Properties' pointer schemes ----
+
+# Every pointer above, drawn again for the schemes Mouse Properties offers, each in a
+# folder of its own under assets\cursors, with the same names, at 1x, 2x and 3x:
+#   large        each pixel 2 by 2 (4 by 4 and 6 by 6 at 2x and 3x)
+#   xlarge       each pixel 3 by 3 (6 and 9)
+#   inverted     the colours turned over: black body, white outline
+#   black        Windows Black: the same black body and white outline
+# and each of those, and the standard one, again with "-shadow" (shadow, large-shadow and
+# so on): a shadow of the pointer two pixels down and to the right, black at a third. A
+# browser shows no pointer larger than 128 pixels, so a pointer that would come out
+# larger takes the largest whole-pixel scale that fits; js/cplfx.js works out its
+# hotspot the same way.
+$variants = @(
+  @('large', 2, $false), @('xlarge', 3, $false), @('inverted', 1, $true), @('black', 1, $true), @('standard', 1, $false)
+)
+$names = @('arrow', 'text', 'wait', 'size-ew', 'size-ns', 'size-nwse', 'size-nesw', 'move', 'hand', 'no')
+foreach ($v in $variants) {
+  foreach ($shadow in $false, $true) {
+    if ($v[0] -eq 'standard' -and -not $shadow) { continue }
+    $dir = $v[0]
+    if ($shadow) { $dir = if ($v[0] -eq 'standard') { 'shadow' } else { $v[0] + '-shadow' } }
+    $vout = Join-Path $out $dir
+    if (-not (Test-Path $vout)) { New-Item -ItemType Directory -Path $vout | Out-Null }
+    foreach ($name in $names) {
+      $src = [System.Drawing.Bitmap]::FromFile((Join-Path $out ($name + '.png')))
+      $pad = if ($shadow) { 2 } else { 0 }
+      $w = $src.Width + $pad; $h = $src.Height + $pad
+      foreach ($scale in 1, 2, 3) {
+        $f = [Math]::Min($v[1] * $scale, [Math]::Floor(128 / [Math]::Max($w, $h)))
+        $bmp = New-Object System.Drawing.Bitmap -ArgumentList ($w * $f), ($h * $f), ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+        $g = New-Object 'System.Drawing.Color[,]' $w, $h
+        for ($y = 0; $y -lt $h; $y++) { for ($x = 0; $x -lt $w; $x++) { $g[$x, $y] = [System.Drawing.Color]::FromArgb(0, 0, 0, 0) } }
+        if ($shadow) {
+          for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) {
+            if ($src.GetPixel($x, $y).A -gt 0) { $g[($x + 2), ($y + 2)] = [System.Drawing.Color]::FromArgb(85, 0, 0, 0) } } }
+        }
+        for ($y = 0; $y -lt $src.Height; $y++) { for ($x = 0; $x -lt $src.Width; $x++) {
+          $c = $src.GetPixel($x, $y)
+          if ($c.A -eq 0) { continue }
+          if ($v[2]) { $c = [System.Drawing.Color]::FromArgb($c.A, 255 - $c.R, 255 - $c.G, 255 - $c.B) }
+          $g[$x, $y] = $c } }
+        for ($y = 0; $y -lt $h; $y++) { for ($x = 0; $x -lt $w; $x++) {
+          $c = $g[$x, $y]
+          for ($a = 0; $a -lt $f; $a++) { for ($b = 0; $b -lt $f; $b++) { $bmp.SetPixel($x * $f + $b, $y * $f + $a, $c) } } } }
+        $sfx = if ($scale -eq 1) { '' } else { '@' + $scale + 'x' }
+        $bmp.Save((Join-Path $vout ($name + $sfx + '.png')), [System.Drawing.Imaging.ImageFormat]::Png)
+        $bmp.Dispose()
+      }
+      $src.Dispose()
+    }
+  }
+}
+Write-Output 'pointer schemes written'

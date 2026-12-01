@@ -2262,7 +2262,11 @@ LANG.add('ak', {
   "Password:": "パスワード:",
   "Shutdown...": "シャットダウン...",
   "Logon Message": "ログオン メッセージ",
-  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.": "ログオンできませんでした。ユーザー名とドメインが正しいことを確認してから、パスワードをもう一度入力してください。パスワードでは大文字と小文字が区別されます。"
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.": "ログオンできませんでした。ユーザー名とドメインが正しいことを確認してから、パスワードをもう一度入力してください。パスワードでは大文字と小文字が区別されます。",
+  "Tarte Black (system scheme)": "タルト ブラック (システム設定)",
+  "Tarte Inverted (system scheme)": "タルト 反転 (システム設定)",
+  "Tarte Standard (extra large) (system scheme)": "タルト スタンダード (特大) (システム設定)",
+  "Tarte Standard (large) (system scheme)": "タルト スタンダード (大) (システム設定)"
 }, {
   usinghelp: ["ヘルプの使い方", ["ヘルプ", "トピックの検索", "キーワード", "検索"], "<p>ヘルプでは、シトルイユ タルト 2000 と付属のプログラムの使い方を説明します。トピックを探す方法は 3 つあります。</p><ul><li><b>目次</b> には、トピックが内容別に表示されます。本をクリックして開き、トピックをクリックします。</li><li><b>キーワード</b> には、語句が五十音順に表示されます。語句の最初の文字を入力し、<b>表示</b> をクリックします。</li><li><b>検索</b> では、語句を含むトピックがすべて検索されます。語句を入力して <b>トピックの表示</b> をクリックし、トピックをダブルクリックします。</li></ul><p class=\"hp-head\">メモ</p><ul><li>プログラムの [ヘルプ] メニューの <b>トピックの検索</b> をクリックすると、そのプログラムのトピックでヘルプが開きます。</li><li>既に読んだトピックに戻るには、<b>戻る</b> をクリックします。トピックの表示領域を広げるには、<b>非表示</b> をクリックします。</li></ul>"],
   desktop: ["デスクトップ", ["デスクトップ", "アイコン", "マイ コンピュータ", "ごみ箱"], "<p>デスクトップは、コンピュータの起動後に表示される画面です。デスクトップのアイコンから、よく使う場所を開くことができます。</p><ul><li><b>マイ コンピュータ</b> には、ディスク ドライブとコントロール パネルが表示されます。</li><li><b>ファイル エクスプローラ</b> には、ドライブ C のフォルダが表示されます。</li><li><b>ごみ箱</b> には、削除したファイルとフォルダが入っています。</li></ul><p>アイコンを開くには、アイコンをダブルクリックします。アイコンでできるほかの操作を表示するには、アイコンを右クリックします。</p>"],

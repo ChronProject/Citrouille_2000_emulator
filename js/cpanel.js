@@ -311,7 +311,9 @@ var CPANEL = (function () {
      event as a real press with c2kReal. */
   var M = settings('mouse', { swap: false, dbl: 500, scheme: 'standard', shadow: false, speed: 10, accel: 'medium',
                              snap: false });
-  function real(e) { return e.isTrusted || e.c2kReal; }
+  /* while js/cplfx.js draws the pointer itself (Pointer Lock), the browser's own events are
+     not the real ones: it hands the screen events of its own, marked c2kReal */
+  function real(e) { return (e.isTrusted && !document.pointerLockElement) || e.c2kReal; }
   var lastClick = null;
   function scale() { return WM.screenScale ? WM.screenScale() : 1; }
   window.addEventListener('dblclick', function (e) {
@@ -432,7 +434,7 @@ var CPANEL = (function () {
   var downAt = null;
   ['mousedown', 'mouseup', 'click', 'auxclick', 'contextmenu'].forEach(function (type) {
     window.addEventListener(type, function (e) {
-      if (!M.swap || e.c2kSwapped || !(e.isTrusted || e.c2kReal)) return;
+      if (!M.swap || e.c2kSwapped || !real(e)) return;
       if (e.button !== 0 && e.button !== 2) return;
       e.stopImmediatePropagation();
       var logical = e.button === 0 ? 2 : 0, t = e.target;
@@ -894,7 +896,7 @@ var CPANEL = (function () {
   /* the machine's own pointers, each where Windows lists its kind; the kinds the machine
      has no picture for show none */
   var POINTERS = [['Normal Select', 'arrow'], ['Help Select', ''], ['Working In Background', ''], ['Busy', 'wait'],
-                  ['Precision Select', ''], ['Text Select', 'text'], ['Handwriting', ''], ['Unavailable', ''],
+                  ['Precision Select', ''], ['Text Select', 'text'], ['Handwriting', ''], ['Unavailable', 'no'],
                   ['Vertical Resize', 'size-ns'], ['Horizontal Resize', 'size-ew'], ['Diagonal Resize 1', 'size-nwse'],
                   ['Diagonal Resize 2', 'size-nesw'], ['Move', 'move'], ['Alternate Select', ''], ['Link Select', 'hand']];
   function mouse() {
@@ -940,9 +942,13 @@ var CPANEL = (function () {
       ['Pointers', function (p, c, v) {
         var g = group('Scheme', p);
         var sr = el('div', 'sh-row', g);
-        var sc = c.combo('scheme', [['none', '(None)'], ['standard', 'Tarte Standard (system scheme)']], 200, function () { list(); });
+        var sc = c.combo('scheme', [['none', '(None)'], ['black', 'Tarte Black (system scheme)'], ['inverted', 'Tarte Inverted (system scheme)'],
+                                    ['xlarge', 'Tarte Standard (extra large) (system scheme)'], ['large', 'Tarte Standard (large) (system scheme)'],
+                                    ['standard', 'Tarte Standard (system scheme)']], 200, function () { list(); pi.src = dir() + 'arrow.png'; });
+        /* the pointers of the scheme being chosen, with their shadow if it is ticked */
+        function dir() { return CPLFX.cursorDir(v.scheme, v.shadow); }
         sr.appendChild(sc);
-        var prev = el('div', 'cp-curprev', sr); var pi = img(CUR + 'arrow.png'); prev.appendChild(pi);
+        var prev = el('div', 'cp-curprev', sr); var pi = img(dir() + 'arrow.png'); prev.appendChild(pi);
         g.appendChild(row(button('Save As...', null), (function () { var b = button('Delete', null); b.disabled = true; return b; })()));
         p.appendChild(text('Customise:'));
         var l = el('div', 'sh-list cp-curs', p);
@@ -952,17 +958,17 @@ var CPANEL = (function () {
             var r = el('div', 'sh-opt' + (i === 0 ? ' sel' : ''), l);
             el('span', 'sh-grow', r).textContent = pt[0];
             var cell = el('div', 'cp-curcell', r);
-            if (pt[1] && v.scheme !== 'none') cell.appendChild(img(CUR + pt[1] + '.png'));
+            if (pt[1] && v.scheme !== 'none') cell.appendChild(img(dir() + pt[1] + '.png'));
             r.onmousedown = function () {
               l.querySelectorAll('.sh-opt').forEach(function (x) { x.classList.remove('sel'); });
               r.classList.add('sel');
-              pi.src = pt[1] ? CUR + pt[1] + '.png' : '';
+              pi.src = pt[1] ? dir() + pt[1] + '.png' : '';
               pi.style.visibility = pt[1] && v.scheme !== 'none' ? '' : 'hidden';
             };
           });
         }
         list();
-        p.appendChild(row(c.check('Enable pointer shadow', 'shadow'), spacer(), button('Use Default', null), button('Browse...', function () {
+        p.appendChild(row(c.check('Enable pointer shadow', 'shadow', { on: function () { list(); pi.src = dir() + 'arrow.png'; } }), spacer(), button('Use Default', null), button('Browse...', function () {
           APPS.fileDialog({ mode: 'open', path: 'C:\\Citrouille', exts: ['cur', 'ani'], kind: 'Cursors' });
         })));
       }],
@@ -985,6 +991,7 @@ var CPANEL = (function () {
       }]
     ], apply: function (v) {
       M.swap = v.swap; M.dbl = v.dbl;
+      CPLFX.applyPointer();
       if (!!fo.singleClick !== !!v.single) { fo.singleClick = !!v.single; SHELL.applyFolderLook(); }
     } });
   }
