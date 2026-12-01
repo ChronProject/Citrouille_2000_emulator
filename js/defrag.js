@@ -240,7 +240,7 @@ var DEFRAG = (function () {
       { label: '&Analyse', disabled: df.busy(), action: function () { df.analyse(); } },
       { label: '&Defragment', disabled: df.busy(), action: function () { df.defragment(); } },
       { label: df.paused() ? '&Resume' : '&Pause', disabled: !df.busy(), action: function () { df.pause(); } },
-      { label: '&Stop', disabled: !df.busy(), action: function () { df.stop(); } },
+      { label: '&Stop', ctx: 'dfrg', disabled: !df.busy(), action: function () { df.stop(); } },
       { label: '&View Report', disabled: df.busy() || !df.analysed(), action: function () { df.report(); } },
       '-',
       { label: '&Help', action: function () { APPS.helpTopics('defrag'); } }

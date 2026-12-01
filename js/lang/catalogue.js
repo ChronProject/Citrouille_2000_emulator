@@ -3337,6 +3337,7 @@ var LANG_CATALOGUE = [
   "sr|&Revert...", // extra.txt
   "dfrg|&Action", // extra.txt
   "bk|&View", // extra.txt
+  "dfrg|&Stop", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",

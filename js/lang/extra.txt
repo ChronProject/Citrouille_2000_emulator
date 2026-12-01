@@ -20,3 +20,4 @@ sol|&Undo
 sr|&Revert...
 dfrg|&Action
 bk|&View
+dfrg|&Stop
