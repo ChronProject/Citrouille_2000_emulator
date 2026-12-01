@@ -12,12 +12,15 @@
 #                             css/font-sizes.css is written for every face from the files
 #                             that are there. Several runs can go side by side this way.
 #   -CssOnly                  writes css/font-sizes.css from the files that are there
-param([string[]]$Only, [switch]$CssOnly)
+#   -Sizes 80                 builds only those pixel sizes, of the faces -Only names or of
+#                             all, and leaves every other file alone
+param([string[]]$Only, [switch]$CssOnly, [string[]]$Sizes)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 # powershell -File passes a list as one string, so 'Arial,Verdana' is two names
 if ($Only) { $Only = @($Only | ForEach-Object { $_ -split ',' }) }
+if ($Sizes) { $Sizes = @($Sizes | ForEach-Object { "$_" -split ',' } | ForEach-Object { [int]$_ }) }
 
 Add-Type -TypeDefinition (Get-Content "$root\tools\PixelFont.cs" -Raw) `
          -ReferencedAssemblies System.Drawing, System.Windows.Forms
@@ -25,7 +28,7 @@ Add-Type -TypeDefinition (Get-Content "$root\tools\PixelFont.cs" -Raw) `
 if (-not (Test-Path "$root\assets\fonts")) { New-Item -ItemType Directory "$root\assets\fonts" | Out-Null }
 
 # the base fonts are only rebuilt by a plain run, not by -Only or -CssOnly
-$baseFonts = (-not $Only) -and (-not $CssOnly)
+$baseFonts = (-not $Only) -and (-not $CssOnly) -and (-not $Sizes)
 if ($baseFonts) {
 [PixelFont]::Build('Tahoma', 11, $false, "$root\assets\fonts\CitrouilleUI-Regular.ttf", 'Citrouille UI')
 [PixelFont]::Build('Tahoma', 11, $true,  "$root\assets\fonts\CitrouilleUI-Bold.ttf", 'Citrouille UI')
@@ -69,7 +72,9 @@ if ($baseFonts) {
 # a size that is not in the list from the installed outline instead, cut to whole pixels
 # (see js/accessories.js); at that size the cut outline is close to GDI's own pixels,
 # while below it the strokes come out uneven, and every pixel size up to 96 would cost
-# another 4.5 MB. Keep hasPixelFont() in js/accessories.js in step with this list.
+# about 0.5 MB more per size. 60 pt is 80 px, which only the font viewer asks for, and is
+# built so that its line is pixels like the sizes either side of it.
+# Keep hasPixelFont() in js/accessories.js in step with this list.
 # A pixel font is only sharp at the size it was traced at, so every size is a font of its
 # own and carries its pixel size in its family name: "Citrouille UI 21" is Tahoma at
 # 16 pt. A size css/fonts.css already has keeps that font's own family name, and only the
@@ -78,7 +83,7 @@ if ($baseFonts) {
 # only the sizes a document uses. Where fonts cannot be fetched, as over file:// in some
 # browsers, each size falls back to the installed Tahoma or Consolas at the same size.
 # They are packed as WOFF, which is the same font compressed; see PixelFont.ToWoff.
-$points = 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72
+$points = 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 60, 72
 $pixels = @(4..48) + @($points | ForEach-Object { [int][Math]::Round($_ * 96 / 72, [MidpointRounding]::AwayFromZero) })
 $pixels = $pixels | Sort-Object -Unique
 $faces = @(
@@ -159,7 +164,7 @@ foreach ($f in $scalable) {
 }
 foreach ($f in $faces) {
   $build = Wanted @($f[0], $f[1], $f[5])
-  if ($build) {
+  if ($build -and -not $Sizes) {
     # only this face's own files go before a rebuild; the script fonts and the others stay
     Get-ChildItem $sizeDir -Filter "$($f[2])-*.woff" | Remove-Item
   }
@@ -168,7 +173,7 @@ foreach ($f in $faces) {
       if ($px -eq $f[3] -and $f[4] -contains $w) { continue }
       $family = if ($px -eq $f[3]) { $f[1] } else { "$($f[1]) $px" }
       $file = "$($f[2])-$px-$w.woff"
-      if ($build) {
+      if ($build -and (-not $Sizes -or $Sizes -contains $px)) {
         [PixelFont]::Build($f[0], $px, ($w -eq 'Bold'), $tmp, $family)
         [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
       }
@@ -183,13 +188,19 @@ foreach ($f in $faces) {
 }
 foreach ($f in $more) {
   $build = Wanted @($f.Name, $f.Family, $f.Real)
-  if ($build) { Get-ChildItem $sizeDir -Filter "$($f.Prefix)-*.woff" | Remove-Item }
+  if ($build -and -not $Sizes) { Get-ChildItem $sizeDir -Filter "$($f.Prefix)-*.woff" | Remove-Item }
   $weights = @('Regular', 'Bold')
   foreach ($px in $pixels) {
     foreach ($w in $weights) {
       $family = "$($f.Family) $px"
       $file = "$($f.Prefix)-$px-$w.woff"
-      if ($build) {
+      if ($build -and (-not $Sizes -or $Sizes -contains $px)) {
+        # Marlett's Windows flag (the glyph of "W") is a Microsoft logo, so the pumpkin of the
+        # Tarte logo takes its place, in the same ink box and on the same baseline
+        # (tools/marlett-pumpkin.txt, from tools/cut-marlett-pumpkin.py). Marlett also draws
+        # nothing on a key it has no picture for, as the real font does, and not GDI's box.
+        if ($f.Name -eq 'Marlett') { [PixelFont]::SetGlyphOverride(0x57, "$root\tools\marlett-pumpkin.txt") }
+        else { [PixelFont]::SetGlyphOverride(0, $null) }
         [PixelFont]::BuildFace($f.Real, $px, ($w -eq 'Bold'), $f.Symbol, $tmp, $family)
         [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
       }
@@ -206,7 +217,7 @@ foreach ($f in $more) {
   }
 }
 if (Test-Path $tmp) { Remove-Item $tmp }
-if (-not $Only -or $CssOnly) {
+if (-not $Only -or $CssOnly -or $Sizes) {
   [System.IO.File]::WriteAllText("$root\css\font-sizes.css", $css.ToString())
   $all = Get-ChildItem $sizeDir -Filter *.woff
   Write-Output ("assets/fonts/sizes: {0} fonts, {1} bytes; css/font-sizes.css rebuilt" -f $all.Count, ($all | Measure-Object Length -Sum).Sum)

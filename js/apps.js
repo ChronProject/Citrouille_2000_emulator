@@ -1798,6 +1798,7 @@ var APPS = (function () {
     var ta = win.pad, fx = ACCESSORIES.fonts, px = fx.ptToPx(pt);
     win.font = { name: font.name, style: style, pt: pt };
     ta.style.fontFamily = fx.familiesAt(font.font, pt);
+    fx.aliasIfScalable(ta, ta.style.fontFamily);
     ta.style.fontSize = px + 'px';
     ta.style.fontWeight = style === 'Bold' ? '700' : '400';
     ta.style.lineHeight = padLine(px) + 'px';
@@ -1864,6 +1865,7 @@ var APPS = (function () {
                function (z) { pt = +z; paint(); });
           var show = d.querySelector('.df-show'), sp = show.firstChild, px = ACCESSORIES.fonts.ptToPx(pt);
           show.style.fontFamily = ACCESSORIES.fonts.familiesAt(pick.font, pt);
+          ACCESSORIES.fonts.aliasIfScalable(show, show.style.fontFamily);
           show.style.fontSize = px + 'px';
           show.style.lineHeight = padLine(px) + 'px';
           show.style.fontWeight = style === 'Bold' ? '700' : '400';

@@ -608,6 +608,16 @@
   src:url(../assets/fonts/sizes/CitrouilleUI-64-Bold.woff) format("woff"),local("Tahoma Bold");
 }
 @font-face{
+  font-family:"Citrouille UI 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleUI-80-Regular.woff) format("woff"),local("Tahoma");
+}
+@font-face{
+  font-family:"Citrouille UI 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleUI-80-Bold.woff) format("woff"),local("Tahoma Bold");
+}
+@font-face{
   font-family:"Citrouille UI 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleUI-96-Regular.woff) format("woff"),local("Tahoma");
@@ -1071,6 +1081,16 @@
   font-family:"Citrouille Mono 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleMono-64-Bold.woff) format("woff"),local("Consolas Bold");
+}
+@font-face{
+  font-family:"Citrouille Mono 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleMono-80-Regular.woff) format("woff"),local("Consolas");
+}
+@font-face{
+  font-family:"Citrouille Mono 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleMono-80-Bold.woff) format("woff"),local("Consolas Bold");
 }
 @font-face{
   font-family:"Citrouille Mono 96";
@@ -1543,6 +1563,16 @@
   src:url(../assets/fonts/sizes/CitrouilleArial-64-Bold.woff) format("woff"),local("Arial Bold");
 }
 @font-face{
+  font-family:"Citrouille Arial 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleArial-80-Regular.woff) format("woff"),local("Arial");
+}
+@font-face{
+  font-family:"Citrouille Arial 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleArial-80-Bold.woff) format("woff"),local("Arial Bold");
+}
+@font-face{
   font-family:"Citrouille Arial 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleArial-96-Regular.woff) format("woff"),local("Arial");
@@ -2011,6 +2041,16 @@
   font-family:"Citrouille Arial Black 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleArialBlack-64-Bold.woff) format("woff"),local("Arial Black");
+}
+@font-face{
+  font-family:"Citrouille Arial Black 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleArialBlack-80-Regular.woff) format("woff"),local("Arial Black");
+}
+@font-face{
+  font-family:"Citrouille Arial Black 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleArialBlack-80-Bold.woff) format("woff"),local("Arial Black");
 }
 @font-face{
   font-family:"Citrouille Arial Black 96";
@@ -2483,6 +2523,16 @@
   src:url(../assets/fonts/sizes/CitrouilleVerdana-64-Bold.woff) format("woff"),local("Verdana Bold");
 }
 @font-face{
+  font-family:"Citrouille Verdana 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleVerdana-80-Regular.woff) format("woff"),local("Verdana");
+}
+@font-face{
+  font-family:"Citrouille Verdana 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleVerdana-80-Bold.woff) format("woff"),local("Verdana Bold");
+}
+@font-face{
   font-family:"Citrouille Verdana 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleVerdana-96-Regular.woff) format("woff"),local("Verdana");
@@ -2951,6 +3001,16 @@
   font-family:"Citrouille Impact 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleImpact-64-Bold.woff) format("woff"),local("Impact");
+}
+@font-face{
+  font-family:"Citrouille Impact 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleImpact-80-Regular.woff) format("woff"),local("Impact");
+}
+@font-face{
+  font-family:"Citrouille Impact 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleImpact-80-Bold.woff) format("woff"),local("Impact");
 }
 @font-face{
   font-family:"Citrouille Impact 96";
@@ -3423,6 +3483,16 @@
   src:url(../assets/fonts/sizes/CitrouilleCourierNew-64-Bold.woff) format("woff"),local("Courier New Bold");
 }
 @font-face{
+  font-family:"Citrouille Courier New 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleCourierNew-80-Regular.woff) format("woff"),local("Courier New");
+}
+@font-face{
+  font-family:"Citrouille Courier New 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleCourierNew-80-Bold.woff) format("woff"),local("Courier New Bold");
+}
+@font-face{
   font-family:"Citrouille Courier New 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleCourierNew-96-Regular.woff) format("woff"),local("Courier New");
@@ -3891,6 +3961,16 @@
   font-family:"Citrouille Lucida Console 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleLucidaConsole-64-Bold.woff) format("woff"),local("Lucida Console");
+}
+@font-face{
+  font-family:"Citrouille Lucida Console 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleLucidaConsole-80-Regular.woff) format("woff"),local("Lucida Console");
+}
+@font-face{
+  font-family:"Citrouille Lucida Console 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleLucidaConsole-80-Bold.woff) format("woff"),local("Lucida Console");
 }
 @font-face{
   font-family:"Citrouille Lucida Console 96";
@@ -4363,6 +4443,16 @@
   src:url(../assets/fonts/sizes/CitrouilleTimesNewCuran-64-Bold.woff) format("woff"),local("Times New Roman Bold");
 }
 @font-face{
+  font-family:"Citrouille Times New Curan 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleTimesNewCuran-80-Regular.woff) format("woff"),local("Times New Roman");
+}
+@font-face{
+  font-family:"Citrouille Times New Curan 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleTimesNewCuran-80-Bold.woff) format("woff"),local("Times New Roman Bold");
+}
+@font-face{
   font-family:"Citrouille Times New Curan 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleTimesNewCuran-96-Regular.woff) format("woff"),local("Times New Roman");
@@ -4831,6 +4921,16 @@
   font-family:"Citrouille Giorgia 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleGiorgia-64-Bold.woff) format("woff"),local("Georgia Bold");
+}
+@font-face{
+  font-family:"Citrouille Giorgia 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleGiorgia-80-Regular.woff) format("woff"),local("Georgia");
+}
+@font-face{
+  font-family:"Citrouille Giorgia 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleGiorgia-80-Bold.woff) format("woff"),local("Georgia Bold");
 }
 @font-face{
   font-family:"Citrouille Giorgia 96";
@@ -5303,6 +5403,16 @@
   src:url(../assets/fonts/sizes/CitrouilleValdinoLinetype-64-Bold.woff) format("woff"),local("Palatino Linotype Bold");
 }
 @font-face{
+  font-family:"Citrouille Valdino Linetype 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleValdinoLinetype-80-Regular.woff) format("woff"),local("Palatino Linotype");
+}
+@font-face{
+  font-family:"Citrouille Valdino Linetype 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleValdinoLinetype-80-Bold.woff) format("woff"),local("Palatino Linotype Bold");
+}
+@font-face{
   font-family:"Citrouille Valdino Linetype 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleValdinoLinetype-96-Regular.woff) format("woff"),local("Palatino Linotype");
@@ -5771,6 +5881,16 @@
   font-family:"Citrouille Lucida Sans Universal 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleLucidaSansUniversal-64-Bold.woff) format("woff"),local("Lucida Sans Unicode");
+}
+@font-face{
+  font-family:"Citrouille Lucida Sans Universal 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleLucidaSansUniversal-80-Regular.woff) format("woff"),local("Lucida Sans Unicode");
+}
+@font-face{
+  font-family:"Citrouille Lucida Sans Universal 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleLucidaSansUniversal-80-Bold.woff) format("woff"),local("Lucida Sans Unicode");
 }
 @font-face{
   font-family:"Citrouille Lucida Sans Universal 96";
@@ -6243,6 +6363,16 @@
   src:url(../assets/fonts/sizes/CitrouilleCitdings-64-Bold.woff) format("woff"),local("Wingdings");
 }
 @font-face{
+  font-family:"Citrouille Citdings 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleCitdings-80-Regular.woff) format("woff"),local("Wingdings");
+}
+@font-face{
+  font-family:"Citrouille Citdings 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleCitdings-80-Bold.woff) format("woff"),local("Wingdings");
+}
+@font-face{
   font-family:"Citrouille Citdings 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleCitdings-96-Regular.woff) format("woff"),local("Wingdings");
@@ -6711,6 +6841,16 @@
   font-family:"Citrouille Sans Serif 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleSansSerif-64-Bold.woff) format("woff"),local("Microsoft Sans Serif");
+}
+@font-face{
+  font-family:"Citrouille Sans Serif 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleSansSerif-80-Regular.woff) format("woff"),local("Microsoft Sans Serif");
+}
+@font-face{
+  font-family:"Citrouille Sans Serif 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleSansSerif-80-Bold.woff) format("woff"),local("Microsoft Sans Serif");
 }
 @font-face{
   font-family:"Citrouille Sans Serif 96";
@@ -7183,6 +7323,16 @@
   src:url(../assets/fonts/sizes/CitrouilleComicSansCT-64-Bold.woff) format("woff"),local("Comic Sans MS Bold");
 }
 @font-face{
+  font-family:"Citrouille Comic Sans CT 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleComicSansCT-80-Regular.woff) format("woff"),local("Comic Sans MS");
+}
+@font-face{
+  font-family:"Citrouille Comic Sans CT 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleComicSansCT-80-Bold.woff) format("woff"),local("Comic Sans MS Bold");
+}
+@font-face{
   font-family:"Citrouille Comic Sans CT 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleComicSansCT-96-Regular.woff) format("woff"),local("Comic Sans MS");
@@ -7651,6 +7801,16 @@
   font-family:"Citrouille Trebuchet CT 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleTrebuchetCT-64-Bold.woff) format("woff"),local("Trebuchet MS Bold");
+}
+@font-face{
+  font-family:"Citrouille Trebuchet CT 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleTrebuchetCT-80-Regular.woff) format("woff"),local("Trebuchet MS");
+}
+@font-face{
+  font-family:"Citrouille Trebuchet CT 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleTrebuchetCT-80-Bold.woff) format("woff"),local("Trebuchet MS Bold");
 }
 @font-face{
   font-family:"Citrouille Trebuchet CT 96";
@@ -8123,6 +8283,16 @@
   src:url(../assets/fonts/sizes/CitrouilleSymbol-64-Bold.woff) format("woff"),local("Symbol");
 }
 @font-face{
+  font-family:"Citrouille Symbol 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleSymbol-80-Regular.woff) format("woff"),local("Symbol");
+}
+@font-face{
+  font-family:"Citrouille Symbol 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleSymbol-80-Bold.woff) format("woff"),local("Symbol");
+}
+@font-face{
   font-family:"Citrouille Symbol 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleSymbol-96-Regular.woff) format("woff"),local("Symbol");
@@ -8593,6 +8763,16 @@
   src:url(../assets/fonts/sizes/CitrouilleWebdings-64-Bold.woff) format("woff"),local("Webdings");
 }
 @font-face{
+  font-family:"Citrouille Webdings 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleWebdings-80-Regular.woff) format("woff"),local("Webdings");
+}
+@font-face{
+  font-family:"Citrouille Webdings 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleWebdings-80-Bold.woff) format("woff"),local("Webdings");
+}
+@font-face{
   font-family:"Citrouille Webdings 96";
   font-weight:400;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleWebdings-96-Regular.woff) format("woff"),local("Webdings");
@@ -9061,6 +9241,16 @@
   font-family:"Citrouille Marlett 64";
   font-weight:700;font-style:normal;font-display:block;
   src:url(../assets/fonts/sizes/CitrouilleMarlett-64-Bold.woff) format("woff"),local("Marlett");
+}
+@font-face{
+  font-family:"Citrouille Marlett 80";
+  font-weight:400;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleMarlett-80-Regular.woff) format("woff"),local("Marlett");
+}
+@font-face{
+  font-family:"Citrouille Marlett 80";
+  font-weight:700;font-style:normal;font-display:block;
+  src:url(../assets/fonts/sizes/CitrouilleMarlett-80-Bold.woff) format("woff"),local("Marlett");
 }
 @font-face{
   font-family:"Citrouille Marlett 96";

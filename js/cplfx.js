@@ -259,13 +259,17 @@ var CPLFX = (function () {
     var mono = f.face === 'Citrouille Mono', base = mono ? 'Citrouille Mono' : 'Citrouille UI', own = mono ? 12 : 11;
     var gen = mono ? 'monospace' : 'sans-serif';
     if (f.px === own) return '"' + base + '",' + gen;
-    if (f.px >= 4 && f.px <= 48) return '"' + base + ' ' + f.px + '","' + base + ' Scalable",' + gen;
+    if (ACCESSORIES.fonts.hasPixelFont(f.px)) return '"' + base + ' ' + f.px + '","' + base + ' Scalable",' + gen;
     return '"' + base + ' Scalable",' + gen;
   }
   function lineOf(f) { var l = f.px + 3; return l + (l % 2); }
   function fontCss(f) {
-    return 'font-family:' + familyOf(f) + ';font-size:' + f.px + 'px;font-weight:' + (f.bold ? 700 : 400) +
-           ';font-style:' + (f.italic ? 'italic' : 'normal');
+    var fam = familyOf(f), cut = '';
+    /* a size with no pixel font is the installed outline, cut to whole pixels by
+       Taperlettre's alias filter */
+    if (/^"[^"]* Scalable"/.test(fam)) { ACCESSORIES.fonts.ensureAlias(); cut = ';filter:url(#tl-alias)'; }
+    return 'font-family:' + fam + ';font-size:' + f.px + 'px;font-weight:' + (f.bold ? 700 : 400) +
+           ';font-style:' + (f.italic ? 'italic' : 'normal') + cut;
   }
 
   /* Windows drew the caption buttons' and the scroll arrows' glyphs from the Marlett font,
