@@ -29,15 +29,27 @@ var FS = (function () {
     return path.split('/').map(encodeURIComponent).join('/');
   }
 
-  function fromDisk(list) {
+  /* The system files the disk says are in use, as paths. A file listed here cannot be
+     deleted, renamed or moved, and nor can the folder it is in (see busy). */
+  var diskInUse = [];
+
+  function fromDisk(list, at) {
     return (list || []).map(function (n) {
+      var here = at + '\\' + n.name;
       /* marked as the disk's, so its name is shown as it is in every language */
-      if (n.children) { var d = folder(n.name, fromDisk(n.children)); d.disk = true; return d; }
+      if (n.children) { var d = folder(n.name, fromDisk(n.children, here)); d.disk = true; return d; }
       var f = file(n.name, extOf(n.name), n.size, n.text);
       f.disk = true;
       if (n.src) f.src = urlOf(n.src);
       if (n.wave) f.wave = n.wave;          /* a sound's format, for Sound's Properties */
       if (n.rich) f.rich = true;            /* a document whose text is marked up, for Taperlettre */
+      /* A system file kept only as a size: gen says what js/sysfile.js makes of it when
+         it is opened, desc and imp go into its version resource and import table. */
+      if (n.gen) f.gen = n.gen;
+      if (n.desc) f.desc = n.desc;
+      if (n.imp) f.imp = n.imp;
+      if (n.date) f.mtime = n.date;         /* when it was made, as 1999-12-07T05:00 */
+      if (n.use) diskInUse.push(here);
       return f;
     });
   }
@@ -50,7 +62,7 @@ var FS = (function () {
     disk = { 'C:': [] };
   }
   Object.keys(disk).sort().forEach(function (key) {
-    root[key] = folder(LABELS[key] || 'Local Disk (' + key + ')', fromDisk(disk[key]));
+    root[key] = folder(LABELS[key] || 'Local Disk (' + key + ')', fromDisk(disk[key], key));
   });
   if (!root['C:']) root['C:'] = folder(LABELS['C:']);
 
@@ -149,7 +161,10 @@ var FS = (function () {
      files it has open: its own program and libraries, the fonts on the screen, and
      whatever the shell says is in use (a running program, a console's folder). */
   var PROTECTED = SHELL_FOLDERS.concat(['C:\\My Documents', 'C:\\Citrouille\\Fonts', 'C:\\Citrouille\\Help',
-    'C:\\Citrouille\\Media', 'C:\\Citrouille\\System', 'C:\\Citrouille\\Temp', 'C:\\Citrouille\\Web']);
+    'C:\\Citrouille\\Media', 'C:\\Citrouille\\System', 'C:\\Citrouille\\Temp', 'C:\\Citrouille\\Web',
+    'C:\\Citrouille\\System\\drivers', 'C:\\Citrouille\\Config', 'C:\\Citrouille\\Cursors',
+    'C:\\Citrouille\\Inf', 'C:\\Citrouille\\Repair', 'C:\\Program Files\\Common Files',
+    'C:\\Program Files\\Uninstall Information']);
   var IN_USE = ['C:\\Citrouille\\explorer.exe', 'C:\\Citrouille\\tarte.dll',
                 'C:\\Citrouille\\System\\gdi.dll', 'C:\\Citrouille\\System\\shell.dll',
                 'C:\\Citrouille\\System\\citvid.drv', 'C:\\Citrouille\\System\\citsnd.drv',
@@ -157,7 +172,7 @@ var FS = (function () {
   var busyFns = [];
   function addBusy(fn) { busyFns.push(fn); }
   function busy(path) {
-    var all = IN_USE.slice();
+    var all = IN_USE.concat(diskInUse);
     busyFns.forEach(function (fn) { all = all.concat(fn() || []); });
     /* a folder is in use when anything inside it is */
     return all.some(function (b) { return within(b, path); });
@@ -785,6 +800,12 @@ var FS = (function () {
     drv:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Device Driver' },
     sys:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'System File' },
     dat:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'DAT File' },
+    cpl:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Control Panel extension' },
+    ocx:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'ActiveX Control' },
+    nls:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'NLS File' },
+    evt:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'EVT File' },
+    /* a cursor opens in Image Viewer, which draws the one js/sysfile.js makes of it */
+    cur:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Cursor', open: 'imageview' },
     ttf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'TrueType Font File' },
     wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
     mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'sound' },
@@ -1047,6 +1068,9 @@ var FS = (function () {
   /* a short fingerprint of a file as the drive folder gives it */
   function sig(n) {
     var t = JSON.stringify([n.name, n.size, n.text, n.src, n.wave, n.rich, !!n.children]), h = 0;
+    /* the system files' fields are added only where there are any, so a copy kept before
+       they existed still matches the files that were already there */
+    if (n.gen) t += JSON.stringify([n.gen, n.desc, n.imp, n.date, n.use]);
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return h;
   }

@@ -1439,6 +1439,8 @@ var APPS = (function () {
      it as gibberish either way. */
   function fileText(node) {
     if (!node) return '';
+    /* a system file or program file shows its header, tables and version resource */
+    if (window.SYSFILE && SYSFILE.can(node)) return SYSFILE.text(node, MOJI);
     if (FS.isBinary(node) || node.kind === 'exe') return mojibake(node);
     if (typeof node.body === 'string' && node.body.length) return node.body;
     return '';
@@ -2287,7 +2289,9 @@ var APPS = (function () {
     field.innerHTML = '';
     WM.setTitle(win, imgName(win) + ' - Image Viewer');
     if (!node) return;
-    if (!node.src) {
+    /* a cursor is drawn from the file js/sysfile.js makes of it */
+    var shown = node.src || (window.SYSFILE ? SYSFILE.imageSrc(node) : null);
+    if (!shown) {
       field.innerHTML = '<div class="img-none">No preview available.</div>';
       return;
     }
@@ -2298,7 +2302,7 @@ var APPS = (function () {
       field.innerHTML = '<div class="img-none">Drawing failed.</div>';
     };
     im.onload = function () { imgPaint(win); };
-    im.src = node.src;
+    im.src = shown;
     field.appendChild(im);
     win.img = im;
   }
