@@ -108,9 +108,11 @@ var DEFRAG = (function () {
   /* the figures the report prints, from a layout */
   function figures(L) {
     var files = L.files, used = 0, fragCl = 0, fragFiles = 0, excess = 0, n = 0, kbSum = 0, pieceSum = 0;
-    var dirs = 0, page = null, i;
+    var dirs = 0, page = null, base = 0, i;
     files.forEach(function (f) {
       used += f.cl;
+      /* the paging file has a section of its own in the report, so it is left out of the share of files in pieces */
+      if (!/pagefile\.sys$/i.test(f.path)) base += f.cl;
       if (f.dir) { dirs++; return; }
       n++; kbSum += f.kb; pieceSum += f.k;
       if (f.k > 1) { fragFiles++; excess += f.k - 1; fragCl += f.cl; }
@@ -121,7 +123,7 @@ var DEFRAG = (function () {
     for (i = 0; i < L.N; i++) {
       if (L.map[i] === FREE) { run++; if (run > best) best = run; } else run = 0;
     }
-    var fileFrag = used ? Math.round(100 * fragCl / used) : 0;
+    var fileFrag = base ? Math.round(100 * fragCl / base) : 0;
     var freeFrag = free ? Math.round(100 * (1 - best / free)) : 0;
     var cap = S.capacityBytes(L.key), usedB = S.usedBytes(L.key);
     var list = files.filter(function (f) { return !f.dir && f.k > 1; }).sort(function (a, b) {
