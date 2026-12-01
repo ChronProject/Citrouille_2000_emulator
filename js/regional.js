@@ -29,21 +29,21 @@ var REGIONAL = (function () {
   var DAYS_AB = ['Pro', 'Def', 'Tri', 'Tet', 'Pem', 'Ekt', 'Ili'];
   /* Cunarian, after the Italian of the wiki's Cunarian archangel names (Enneduanna,
      Cittave, Tuovo), and Voseni, after its French (Aquilon, Enedouanne, Citavé) */
-  var CU = ['Luminario', 'Roriario', 'Atilario', 'Vinicio', 'Trenazio', 'Consario', 'Iuvenale', 'Rundenio', 'Dositesio',
+  var CU = ['Luminario', 'Roriario', 'Atilario', 'Vinicio', 'Trenazio', 'Consario', 'Giovenale', 'Rundenio', 'Dositesio',
             'Algescenzio', 'Silenario', 'Duttunario'];
-  var CU_AB = ['Lum', 'Ror', 'Ati', 'Vin', 'Tre', 'Con', 'Iuv', 'Run', 'Dos', 'Alg', 'Sil', 'Dut'];
-  var CU_DAYS = ['Odorittì', 'Trenadì', 'Lisiadì', 'Aquilodì', 'Gozeddì', 'Lunadì', 'Soledì'];
-  var CU_DAYS_AB = ['Odo', 'Tre', 'Lis', 'Aqu', 'Goz', 'Lun', 'Sol'];
-  var VN = ['Luminaire', 'Roriaire', 'Atilaire', 'Vinace', 'Trenace', 'Consaire', 'Juvenal', 'Rundane', 'Dosithèse',
-            'Algescène', 'Silenaire', 'Ductunaire'];
+  var CU_AB = ['Lum', 'Ror', 'Ati', 'Vin', 'Tre', 'Con', 'Gio', 'Run', 'Dos', 'Alg', 'Sil', 'Dut'];
+  var CU_DAYS = ['Odoritedì', 'Trenadì', 'Lisiadì', 'Aquilonedì', 'Goizedì', 'Lunedì', 'Soledì'];
+  var CU_DAYS_AB = ['Odo', 'Tre', 'Lis', 'Aqu', 'Goi', 'Lun', 'Sol'];
+  var VN = ['Luminaire', 'Roriaire', 'Atilaire', 'Vinace', 'Trenace', 'Consaire', 'Juvenal', 'Rundane', 'Dosithée',
+            'Algescent', 'Silenaire', 'Ductunaire'];
   var VN_AB = ['Lum', 'Ror', 'Ati', 'Vin', 'Tre', 'Con', 'Juv', 'Run', 'Dos', 'Alg', 'Sil', 'Duc'];
-  var VN_DAYS = ['Odoridi', 'Trenadi', 'Lysidi', 'Aquilondi', 'Gozédi', 'Lunedi', 'Soldi'];
-  var VN_DAYS_AB = ['Odo', 'Tre', 'Lys', 'Aqu', 'Goz', 'Lun', 'Sol'];
+  var VN_DAYS = ['Odoridi', 'Trenadi', 'Lysidi', 'Aquilondi', 'Goizédi', 'Lunedi', 'Soldi'];
+  var VN_DAYS_AB = ['Odo', 'Tre', 'Lys', 'Aqu', 'Goi', 'Lun', 'Sol'];
   /* Akasoran: each Old Fellnorian name translated part by part, the season word after
      its prefix and 月 (month) after both, as Japanese month names end */
-  var AK = ['仲水月', '晚水月', '若木月', '仲木月', '晚木月',
-            '若熱月', '仲熱月', '晚熱月', '若金月', '仲金月',
-            '晚金月', '若水月'];
+  var AK = ['仲水月', '晩水月', '若木月', '仲木月', '晩木月',
+            '若熱月', '仲熱月', '晩熱月', '若金月', '仲金月',
+            '晩金月', '若水月'];
   /* the Akasoran days: the numbered days 一日 to 六日, and 天日 for the sun day */
   var AK_DAYS = ['一日', '二日', '三日', '四日', '五日', '六日', '天日'];
   var AK_AB = ['一', '二', '三', '四', '五', '六', '天'];
