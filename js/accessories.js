@@ -1831,7 +1831,7 @@ var ACCESSORIES = (function () {
   function ptToPx(pt) { return Math.round(pt * 96 / 72); }
   /* the pixel sizes tools/build-fonts.ps1 builds: every one from 4 to 48, and the listed
      sizes above that */
-  function hasPixelFont(px) { return px >= 4 && px <= 48 || px === 64 || px === 96; }
+  function hasPixelFont(px) { return px >= 4 && px <= 48 || px === 64 || px === 80 || px === 96; }
   /* The families that draw a font at a size. A size with no pixel font of its own is drawn
      from the installed outline ("Citrouille UI Scalable" is Tahoma itself), which the page
      cuts to whole pixels with its alias filter; above 36 pt that comes out close to what
@@ -1842,7 +1842,7 @@ var ACCESSORIES = (function () {
   function familiesAtPx(f, px) {
     if (px === f.px) return '"' + f.css + '", ' + uiAt(px, f) + f.generic;
     if (hasPixelFont(px)) return '"' + f.css + ' ' + px + '", ' + uiAt(px, f) + f.generic;
-    var near = px < 4 ? 4 : px < 64 ? 64 : 96;
+    var near = px < 4 ? 4 : px < 64 ? 64 : px < 80 ? 80 : 96;
     return '"' + f.css + ' Scalable", "' + f.css + ' ' + near + '", ' + uiAt(near, f) + f.generic;
   }
   /* What draws a character the font itself has no glyph for: the UI font at the same size,
@@ -3428,12 +3428,12 @@ var ACCESSORIES = (function () {
 
   /* ================= the look ================= */
 
-  function injectCss() {
-    if (document.getElementById('acc-css')) return;
-    /* Taperlettre's alias filter: every pixel of what it is put on comes out either fully
-       inked or blank, which is how GDI draws type with smoothing off. The cut is at half
-       cover, as GDI fills a pixel whose centre is inside the outline; a lower cut thickens
-       the strokes and a higher one breaks them. */
+  /* Taperlettre's alias filter: every pixel of what it is put on comes out either fully
+     inked or blank, which is how GDI draws type with smoothing off. The cut is at half
+     cover, as GDI fills a pixel whose centre is inside the outline; a lower cut thickens
+     the strokes and a higher one breaks them. It is on the page once, whoever uses it. */
+  function ensureAlias() {
+    if (document.getElementById('tl-alias')) return;
     var svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
     svg.setAttribute('width', '0');
     svg.setAttribute('height', '0');
@@ -3441,6 +3441,18 @@ var ACCESSORIES = (function () {
     svg.innerHTML = '<filter id="tl-alias" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">' +
       '<feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>';
     document.body.appendChild(svg);
+  }
+  /* Puts the filter on an element whose family stack starts with a "Scalable" family, the
+     installed outline, which is what any size with no pixel font falls to; takes it off
+     one that does not. Notepad, the font viewer and Display's Appearance use this. */
+  function aliasIfScalable(el, family) {
+    if (/^"[^"]* Scalable"/.test(family)) { ensureAlias(); el.style.filter = 'url(#tl-alias)'; }
+    else el.style.filter = '';
+  }
+
+  function injectCss() {
+    if (document.getElementById('acc-css')) return;
+    ensureAlias();
     /* the hatching of a selected object's frame: every fourth diagonal, a pixel wide */
     var hc = document.createElement('canvas'), hg = hc.getContext('2d'), hx, hy;
     hc.width = 4; hc.height = 4;
@@ -3612,7 +3624,8 @@ var ACCESSORIES = (function () {
 
   /* colourDialog is the system's, which Display Properties' Other... opens too */
   /* the font list, sizes and family logic Notepad's Font dialog shares with Taperlettre's */
-  var fonts = { list: FONTS, names: fontNames, sizes: SIZES, ptToPx: ptToPx, familiesAt: familiesAt, familiesAtPx: familiesAtPx };
+  var fonts = { list: FONTS, names: fontNames, sizes: SIZES, ptToPx: ptToPx, familiesAt: familiesAt, familiesAtPx: familiesAtPx, hasPixelFont: hasPixelFont,
+             aliasIfScalable: aliasIfScalable, ensureAlias: ensureAlias };
   return { calculator: calculator, cmdPrompt: cmdPrompt, paint: paint, taperlettre: taperlettre, colourDialog: colourDialog,
            fonts: fonts };
 })();

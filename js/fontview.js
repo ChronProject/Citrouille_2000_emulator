@@ -83,6 +83,7 @@
     t.className = 'fv-txt';
     put(t, text);
     t.style.fontFamily = fam;
+    ACCESSORIES.fonts.aliasIfScalable(t, fam);
     t.style.fontSize = px + 'px';
     t.style.lineHeight = evenLine(px) + 'px';
     d.appendChild(pt);
