@@ -219,16 +219,19 @@ def build_face(rank, suit):
     for (cx, cy, sx, sy) in ((0, 0, 1, 1), (W_ - 1, 0, -1, 1), (0, H_ - 1, 1, -1), (W_ - 1, H_ - 1, -1, -1)):
         px(im, cx, cy, CLEAR); px(im, cx + sx, cy, CLEAR); px(im, cx, cy + sy, CLEAR)
         px(im, cx + 2 * sx, cy, BLACK); px(im, cx + sx, cy + sy, BLACK); px(im, cx, cy + 2 * sy, BLACK)
-    idx = Image.new('RGBA', (11, 20), CLEAR)
+    # index: the rank with a small suit beside it, so that a card showing only its top 15 pixels
+    # in a stack still shows both; turned round again at the other corner
     text = RANKS[rank]
-    word(idx, text, 0 if len(text) == 2 else 1, 0, c)
-    blit(idx, mask(suit, 7, 8), 1 if len(text) == 1 else 0, 9, c)
-    for j in range(20):
-        for i in range(11):
+    tw = sum(len(GLYPH[ch][0]) + 1 for ch in text) - 1
+    idx = Image.new('RGBA', (tw + 9, 8), CLEAR)
+    word(idx, text, 0, 0, c)
+    blit(idx, mask(suit, 7, 8), tw + 2, 0, c)
+    for j in range(8):
+        for i in range(tw + 9):
             p = idx.getpixel((i, j))
             if p[3]:
-                px(im, 3 + i, 4 + j, p)
-                px(im, W_ - 1 - (3 + i), H_ - 1 - (4 + j), p)
+                px(im, 3 + i, 3 + j, p)
+                px(im, W_ - 1 - (3 + i), H_ - 1 - (3 + j), p)
     n = rank + 1
     if n <= 10:
         big = mask(suit, PW, PH)
