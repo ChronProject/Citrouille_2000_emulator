@@ -216,7 +216,7 @@ var DEFRAG = (function () {
       id: 'defrag', app: 'defrag', title: 'Disk Defragmenter', icon: I + 'defrag16.png',
       width: 636, height: 476, minWidth: 636, minHeight: 440,
       menu: [
-        { label: '&Action', items: function () { return df ? actionMenu(df) : []; } },
+        { label: '&Action', ctx: 'dfrg', items: function () { return df ? actionMenu(df) : []; } },
         { label: '&View', items: function () { return [{ label: '&Choose Columns...', disabled: true }, '-', { label: 'C&ustomise...', disabled: true }]; } },
         { label: '&Help', items: function () { return [
           { label: '&Help Topics', key: 'F1', action: function () { APPS.helpTopics('defrag'); } },

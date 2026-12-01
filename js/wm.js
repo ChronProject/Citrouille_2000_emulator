@@ -131,7 +131,7 @@ var WM = (function () {
       win.bar = [];
       opts.menu.forEach(function (m, i) {
         var b = el('button', null, mb);
-        win.bar.push({ btn: b, key: Flyout.setLabel(b, m.label), menu: m });
+        win.bar.push({ btn: b, key: Flyout.setLabel(b, m.label, false, m.ctx), menu: m });
         b.onmousedown = function (ev) { ev.preventDefault(); };
         b.onclick = function (ev) {
           ev.stopPropagation();

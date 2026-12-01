@@ -186,7 +186,7 @@ var BACKUPWIN = (function () {
       id: 'backup', app: 'backup', title: 'Backup - [Untitled]', icon: I + 'backup16.png', width: 640, height: 470, minWidth: 560, minHeight: 420,
       menu: [
         { label: '&Job', items: function () { return api ? jobMenu(api) : []; } },
-        { label: '&View', items: function () { return [{ label: '&Status Bar', checked: api ? api.status() : true, action: function () { if (api) api.toggleStatus(); } }]; } },
+        { label: '&View', ctx: 'bk', items: function () { return [{ label: '&Status Bar', checked: api ? api.status() : true, action: function () { if (api) api.toggleStatus(); } }]; } },
         { label: '&Tools', items: function () { return [
           { label: '&Backup Wizard', action: function () { R.backupWizard(); } },
           { label: '&Restore Wizard', action: function () { R.restoreWizard(); } }, '-',
