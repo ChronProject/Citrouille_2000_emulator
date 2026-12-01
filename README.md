@@ -93,6 +93,17 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     Components Wizard. The shell, Notepad, Command Prompt and Task Manager are neither.
     Tarte Actualisation, here and in Add Printer, gives the browser's "Cannot find server"
     page, worded as Internet Explorer 5's, the machine having no way onto the Internet.
+  - **Accessibility Options**, on the machine's own keyboard handling: StickyKeys holds a
+    Shift, Ctrl or Alt pressed on its own for the next key, locks it when pressed twice and
+    goes off when two are held together; FilterKeys, with Windows' default settings,
+    ignores a key held for less than a second and a held key's repeats; ToggleKeys sounds a
+    high tone for Caps Lock, Num Lock or Scroll Lock turned on and a low one for off;
+    SoundSentry flashes the active caption bar, the active window or the screen, as its
+    Settings choose, whenever a system sound plays; High Contrast puts on the High Contrast
+    Black scheme. Their keyboard shortcuts work as Windows' did, Shift five times, right
+    Shift held for 8 seconds, Num Lock held for 5, left Alt+left Shift+Print Screen or Num
+    Lock, with Windows' warning and its rising and falling sweep when the General tab asks
+    for them, and Automatic reset turns them all off after the idle time.
   - **Mouse**: the double-click speed is the machine's (the browser's own double-click is
     set aside), the buttons can be swapped, the Files and Folders choice is Folder Options'
     single or double click, and Pointers shows the machine's own pointers. Swapped, the
@@ -501,6 +512,15 @@ To add or finish a language:
 - The
   sound devices, power schemes, game controllers, scanners, modems and Internet Options
   change nothing, the machine having nothing they could change.
+- Accessibility Options: a key StickyKeys or FilterKeys holds back is handed to the page
+  again in script, and a browser does nothing itself with such a key, so the machine types
+  it: characters, Backspace, Delete, Enter, the caret keys and the Ctrl letters of the edit
+  commands work in its text boxes, but an input method's composition does not. A latched
+  modifier does not reach a mouse click. FilterKeys, StickyKeys, ToggleKeys, MouseKeys and
+  High Contrast have Windows' default settings and no Settings of their own; the warning's
+  Settings button opens Accessibility Options. High Contrast is High Contrast Black, there
+  being no large fonts. ShowSounds, Show extra keyboard help and SerialKey devices stay
+  settings that programs could read.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
 - A new language of menus and dialogs takes effect only at the next startup, since Log

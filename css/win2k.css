@@ -1418,3 +1418,5 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 .fx-frame-b{left:0;bottom:0;right:0;height:4px}
 .fx-frame-l{left:0;top:4px;bottom:4px;width:4px}
 .fx-frame-r{right:0;top:4px;bottom:4px;width:4px}
+/* SoundSentry's flash: the caption bar, the window or the screen inverted for a moment */
+.fx-flash{filter:invert(1)}

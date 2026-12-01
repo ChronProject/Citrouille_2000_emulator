@@ -236,8 +236,14 @@ var CPLFX = (function () {
   }
 
   var schemeEl = null, styleWatch = null;
-  function applyScheme(d) {
-    d = d || S('display');
+  /* the look on the screen: Display Properties' own, or High Contrast's while
+     Accessibility Options has it on */
+  function currentLook() {
+    var a = S('access');
+    return a && a.hc ? { scheme: 'High Contrast Black', custom: {} } : S('display');
+  }
+  function applyScheme() {
+    var d = currentLook();
     if (isDefaultLook(d)) {
       if (schemeEl) { schemeEl.remove(); schemeEl = null; }
       if (styleWatch) { styleWatch.disconnect(); styleWatch = null; }
@@ -252,7 +258,7 @@ var CPLFX = (function () {
         var added = list.some(function (m) {
           return Array.prototype.some.call(m.addedNodes, function (n) { return n.tagName === 'STYLE' && n.id !== 'c2k-scheme' && n.id !== 'c2k-fx'; });
         });
-        if (added && schemeEl) { schemeEl.textContent = schemeCss(effective(S('display'))); document.head.appendChild(schemeEl); }
+        if (added && schemeEl) { schemeEl.textContent = schemeCss(effective(currentLook())); document.head.appendChild(schemeEl); }
       });
       styleWatch.observe(document.head, { childList: true });
     }
@@ -509,7 +515,7 @@ var CPLFX = (function () {
   /* Display Properties' Apply: everything at once, then the screen area, which asks */
   function applyDisplay(before) {
     var d = S('display');
-    applyScheme(d);
+    applyScheme();
     applyEffects(d);
     applyDepth(d.bits);
     /* the desktop draws the icons Change Icon... picked */
@@ -526,16 +532,321 @@ var CPLFX = (function () {
   /* at startup, once the desktop is up: the boot screen keeps the 800x600 it was drawn at */
   function atBoot() {
     var d = S('display');
-    applyScheme(d);
+    applyScheme();
     applyEffects(d);
     applyDepth(d.bits);
     if (d.area && d.area !== '800') applyArea(d.area);
   }
 
+
+  /* ---------- the keyboard: keys the machine delivers itself ---------- */
+
+  /* StickyKeys, FilterKeys and a repeat rate of the machine's own hold a key back from the
+     browser and deliver it themselves, later or with other modifiers. A key delivered that
+     way is an event made in script, which a browser carries to the page's handlers but
+     never acts on itself, so what a text box does with a key is done here: the character
+     typed, Backspace and Delete, Enter in a text area, the caret keys, and the Ctrl
+     letters of the edit commands. */
+  var MODS = { Shift: 'shift', Control: 'ctrl', Alt: 'alt' };
+  function editable(t) {
+    if (!t || t.nodeType !== 1) return null;
+    if (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|password|search|url|email|tel|number|)$/i.test(t.type))) return t.readOnly || t.disabled ? null : t;
+    return t.isContentEditable ? t : null;
+  }
+  function caretMove(t, key, shift, ctrl) {
+    if (t.tagName !== 'INPUT' && t.tagName !== 'TEXTAREA') {
+      var sel = window.getSelection();
+      var dir = key === 'ArrowLeft' || key === 'ArrowUp' || key === 'Home' ? 'backward' : 'forward';
+      var unit = key === 'Home' || key === 'End' ? 'lineboundary' : key === 'ArrowUp' || key === 'ArrowDown' ? 'line' : ctrl ? 'word' : 'character';
+      if (sel.modify) sel.modify(shift ? 'extend' : 'move', dir, unit);
+      return;
+    }
+    var v = t.value, a = t.selectionStart, b = t.selectionEnd, back = t.selectionDirection === 'backward';
+    var at = back ? a : b, anchor = back ? b : a, to = at;
+    var lineStart = v.lastIndexOf('\n', at - 1) + 1, lineEnd = v.indexOf('\n', at); if (lineEnd < 0) lineEnd = v.length;
+    if (key === 'ArrowLeft') to = !shift && a !== b ? a : Math.max(0, at - 1);
+    else if (key === 'ArrowRight') to = !shift && a !== b ? b : Math.min(v.length, at + 1);
+    else if (key === 'Home') to = ctrl ? 0 : lineStart;
+    else if (key === 'End') to = ctrl ? v.length : lineEnd;
+    else if (key === 'ArrowUp' || key === 'ArrowDown') {
+      if (t.tagName !== 'TEXTAREA') return;
+      var col = at - lineStart;
+      if (key === 'ArrowUp') {
+        if (lineStart === 0) to = 0;
+        else { var ps = v.lastIndexOf('\n', lineStart - 2) + 1; to = Math.min(ps + col, lineStart - 1); }
+      } else {
+        if (lineEnd === v.length) to = v.length;
+        else { var ne = v.indexOf('\n', lineEnd + 1); if (ne < 0) ne = v.length; to = Math.min(lineEnd + 1 + col, ne); }
+      }
+    }
+    if (shift) t.setSelectionRange(Math.min(anchor, to), Math.max(anchor, to), to < anchor ? 'backward' : 'forward');
+    else t.setSelectionRange(to, to);
+  }
+  function act(t, o) {
+    var ed = editable(t);
+    if (!ed) return;
+    var k = o.key;
+    if (o.ctrl && !o.alt) {
+      var cmd = { a: 'selectAll', c: 'copy', x: 'cut', z: 'undo', y: 'redo', v: 'paste' }[k.toLowerCase()];
+      if (cmd) document.execCommand(cmd);
+      else if (/^(Arrow|Home|End)/.test(k)) caretMove(ed, k, o.shift, true);
+      return;
+    }
+    if (o.alt) return;
+    if (k.length === 1) {
+      var ch = o.latchShift && /^[a-z]$/i.test(k) ? (k === k.toLowerCase() ? k.toUpperCase() : k.toLowerCase()) : k;
+      document.execCommand('insertText', false, ch);
+    } else if (k === 'Backspace') document.execCommand('delete');
+    else if (k === 'Delete') document.execCommand('forwardDelete');
+    else if (k === 'Enter' && (ed.tagName === 'TEXTAREA' || ed.isContentEditable)) document.execCommand('insertText', false, '\n');
+    else if (k === 'Tab' && ed.isContentEditable) document.execCommand('insertText', false, '\t');
+    else if (/^(Arrow|Home|End)/.test(k)) caretMove(ed, k, o.shift, false);
+  }
+  /* hands a key to the page as if it had just been pressed, and does what a text box does
+     with it unless a handler has taken it */
+  function deliver(t, o, type) {
+    if (!t || !t.isConnected) t = document.activeElement || document.body;
+    var ev = new KeyboardEvent(type || 'keydown', { key: o.key, code: o.code, location: o.location, repeat: !!o.repeat,
+      bubbles: true, cancelable: true, shiftKey: !!o.shift, ctrlKey: !!o.ctrl, altKey: !!o.alt, metaKey: !!o.meta });
+    ev.c2kSynth = true;
+    if (t.dispatchEvent(ev) && type !== 'keyup') act(t, o);
+  }
+  function keyOf(e) {
+    return { key: e.key, code: e.code, location: e.location, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey };
+  }
+  function swallow(e) { e.preventDefault(); e.stopImmediatePropagation(); }
+  function realKey(e) { return (e.isTrusted || e.c2kReal) && !e.c2kSynth; }
+
+  /* ---------- Accessibility Options ---------- */
+
+  function A() { return S('access'); }
+  /* a feature turned on or off makes Windows' rising or falling sweep, if it is to */
+  function sweep(on) {
+    if (!A().beep) return;
+    var f = [400, 550, 700, 850, 1000, 1150];
+    SND.tone(on ? f : f.slice().reverse(), 35);
+  }
+  function setFeature(key, on) {
+    var a = A();
+    if (!!a[key] === !!on) return;
+    a[key] = !!on;
+    CPANEL.store('access');
+    applyAccess();
+  }
+  var NAMES = { sticky: 'StickyKeys', filter: 'FilterKeys', toggle: 'ToggleKeys', hc: 'High Contrast', mkeys: 'MouseKeys' };
+  var HOW = {
+    sticky: 'The keyboard shortcut to turn on StickyKeys is to press the SHIFT key 5 times.',
+    filter: 'The keyboard shortcut to turn on FilterKeys is to hold down the right SHIFT key for 8 seconds.',
+    toggle: 'The keyboard shortcut to turn on ToggleKeys is to hold down the NUM LOCK key for 5 seconds.',
+    hc: 'The keyboard shortcut to turn on High Contrast is to press left ALT, left SHIFT, and PRINT SCREEN at the same time.',
+    mkeys: 'The keyboard shortcut to turn on MouseKeys is to press left ALT, left SHIFT, and NUM LOCK at the same time.'
+  };
+  var WHAT = {
+    sticky: 'You are about to turn on StickyKeys. StickyKeys lets you press the SHIFT, CTRL, or ALT key by pressing one key at a time.',
+    filter: 'You are about to turn on FilterKeys. FilterKeys makes your keyboard ignore brief or repeated keystrokes and slows down the repeat rate.',
+    toggle: 'You are about to turn on ToggleKeys. ToggleKeys plays a tone when you press CAPS LOCK, NUM LOCK, or SCROLL LOCK.',
+    hc: 'You are about to turn on High Contrast. High Contrast changes the colours and fonts on your screen to make them easier to read.',
+    mkeys: 'You are about to turn on MouseKeys. MouseKeys lets you move the pointer with the numeric keypad.'
+  };
+  var KEEP = {
+    sticky: 'To keep StickyKeys on, click OK. To cancel StickyKeys, click Cancel. To change the settings for StickyKeys, click Settings.',
+    filter: 'To keep FilterKeys on, click OK. To cancel FilterKeys, click Cancel. To change the settings for FilterKeys, click Settings.',
+    toggle: 'To keep ToggleKeys on, click OK. To cancel ToggleKeys, click Cancel. To change the settings for ToggleKeys, click Settings.',
+    hc: 'To keep High Contrast on, click OK. To cancel High Contrast, click Cancel. To change the settings for High Contrast, click Settings.',
+    mkeys: 'To keep MouseKeys on, click OK. To cancel MouseKeys, click Cancel. To change the settings for MouseKeys, click Settings.'
+  };
+  /* A feature's shortcut: off it goes at once, with the falling sweep; on, it asks first
+     when the warning message is wanted, as Windows did */
+  function shortcut(key) {
+    if (A()[key]) { setFeature(key, false); sweep(false); return; }
+    if (!A().warn) { setFeature(key, true); sweep(true); return; }
+    var id = 'acc-warn-' + key;
+    if (WM.find(id)) return;
+    sweep(true);
+    ui.box(id, NAMES[key], ICON + 'access16.png', 380, 196, function (d, w) {
+      var r = el('div', 'cp-lead', d);
+      r.appendChild(CPANEL.img(ICON + 'access32.png'));
+      var col = el('div', 'cp-col', r);
+      col.appendChild(ui.text(WHAT[key]));
+      col.appendChild(ui.text(HOW[key]));
+      col.appendChild(ui.text(KEEP[key]));
+      var ok = ui.button('OK', function () { setFeature(key, true); WM.close(w); });
+      w.defButton = ok;
+      d.appendChild(ui.btnRow(ok, ui.button('Cancel', function () { WM.close(w); }),
+                              ui.button('Settings', function () { WM.close(w); setFeature(key, true); APPS.run('cpl-access'); })));
+    });
+  }
+
+  /* StickyKeys: Shift, Ctrl or Alt pressed and let go on its own stays down for the next
+     key; pressed twice it locks until pressed a third time. Two of them held together
+     turn StickyKeys off. */
+  var latch = { shift: 0, ctrl: 0, alt: 0 }, held = {}, alone = {}, shifts = 0;
+  function latched() { return latch.shift || latch.ctrl || latch.alt; }
+  function stickyKeyup(m) {
+    if (!alone[m]) return;
+    latch[m] = (latch[m] + 1) % 3;
+    SND.tone([latch[m] ? (latch[m] === 2 ? 1400 : 1000) : 500], 40);
+  }
+  function releaseLatches() { Object.keys(latch).forEach(function (m) { if (latch[m] === 1) latch[m] = 0; }); }
+
+  /* FilterKeys, with Windows' settings for it: a key must be held for a second before it
+     counts, and keys held down do not repeat */
+  var FILTER_WAIT = 1000, slow = {};
+
+  /* the held keys that open a shortcut by being held: right Shift for FilterKeys, Num Lock
+     for ToggleKeys */
+  var holds = {};
+  function holdStart(code, ms, key) {
+    if (holds[code]) return;
+    holds[code] = setTimeout(function () { holds[code] = null; shortcut(key); }, ms);
+  }
+  function holdEnd(code) { clearTimeout(holds[code]); holds[code] = null; }
+
+  window.addEventListener('keydown', function (e) {
+    if (!realKey(e)) return;
+    var a = A(), m = MODS[e.key];
+    /* the shortcuts, which work whether or not the features are on */
+    if (e.key === 'Shift' && !e.repeat) {
+      if (e.code === 'ShiftRight') holdStart('ShiftRight', 8000, 'filter');
+    } else if (e.key !== 'Shift') shifts = 0;
+    if (e.key === 'NumLock' && !e.repeat) {
+      if (e.altKey && e.shiftKey) { shortcut('mkeys'); swallow(e); return; }
+      holdStart('NumLock', 5000, 'toggle');
+    }
+    if (e.key === 'PrintScreen' && e.altKey && e.shiftKey) { shortcut('hc'); swallow(e); return; }
+    if (m) {
+      if (!e.repeat) { held[m] = true; alone[m] = true; }
+      Object.keys(held).forEach(function (k) { if (held[k] && k !== m) { alone[k] = false; alone[m] = false; } });
+      /* two modifiers at once turn StickyKeys off */
+      if (a.sticky && !e.repeat && Object.keys(held).filter(function (k) { return held[k]; }).length > 1) {
+        setFeature('sticky', false); sweep(false); latch = { shift: 0, ctrl: 0, alt: 0 };
+      }
+      if (a.filter && e.repeat) swallow(e);
+      return;
+    }
+    Object.keys(held).forEach(function (k) { alone[k] = false; });
+    var o = keyOf(e), t = e.target;
+    if (a.filter) {
+      swallow(e);
+      if (e.repeat || slow[e.code]) return;
+      o.shift = o.shift || !!(a.sticky && latch.shift); o.ctrl = o.ctrl || !!(a.sticky && latch.ctrl); o.alt = o.alt || !!(a.sticky && latch.alt);
+      o.latchShift = a.sticky && latch.shift && !e.shiftKey;
+      slow[e.code] = setTimeout(function () {
+        slow[e.code] = 'done';
+        deliver(t, o);
+        if (a.sticky) releaseLatches();
+      }, FILTER_WAIT);
+      return;
+    }
+    if (a.sticky && latched()) {
+      swallow(e);
+      o.shift = o.shift || !!latch.shift; o.ctrl = o.ctrl || !!latch.ctrl; o.alt = o.alt || !!latch.alt;
+      o.latchShift = latch.shift && !e.shiftKey;
+      if (!e.repeat) releaseLatches();
+      deliver(t, o);
+      return;
+    }
+    if (keyRepeat(e, o, t)) swallow(e);
+  }, true);
+
+  window.addEventListener('keyup', function (e) {
+    if (!realKey(e)) return;
+    var a = A(), m = MODS[e.key];
+    if (e.key === 'Shift') {
+      holdEnd('ShiftRight');
+      if (alone.shift) { if (++shifts >= 5) { shifts = 0; if (!a.sticky) shortcut('sticky'); } }
+      else shifts = 0;
+    }
+    if (e.key === 'NumLock') holdEnd('NumLock');
+    if (e.key === 'PrintScreen' && e.altKey && e.shiftKey) shortcut('hc');
+    /* ToggleKeys: a high tone for a lock turned on, a low one for off */
+    if (a.toggle && (e.key === 'CapsLock' || e.key === 'NumLock' || e.key === 'ScrollLock')) {
+      var on = e.getModifierState ? e.getModifierState(e.key) : true;
+      SND.tone([on ? 1200 : 600], 120);
+    }
+    if (m) {
+      held[m] = false;
+      if (a.sticky) stickyKeyup(m);
+      return;
+    }
+    keyRepeatUp(e);
+    if (slow[e.code]) {
+      /* a key let go before its second was up was too brief, and is ignored */
+      if (slow[e.code] !== 'done') clearTimeout(slow[e.code]);
+      delete slow[e.code];
+    }
+  }, true);
+  window.addEventListener('blur', function () { held = {}; alone = {}; });
+
+  /* SoundSentry: every system sound flashes the active caption bar, the active window or
+     the whole screen, whichever its settings choose */
+  var playSound = SND.play;
+  SND.play = function (name) {
+    var p = playSound.apply(SND, arguments);
+    if (A().sentry) flash();
+    return p;
+  };
+  function flash() {
+    var kind = A().sentryKind || 'window', w = WM.focused, target = null;
+    if (kind === 'none') return;
+    if (kind === 'caption' && w) target = w.el.querySelector('.titlebar');
+    else if (kind === 'window' && w) target = w.el;
+    else target = screenEl();
+    target.classList.add('fx-flash');
+    setTimeout(function () { target.classList.remove('fx-flash'); }, 150);
+  }
+  function sentrySettings() {
+    var o = { kind: A().sentryKind || 'window' };
+    CPANEL.small('acc-sentry', 'Settings for SoundSentry', ICON + 'access16.png', 300, 150, function (d) {
+      d.appendChild(ui.text('Choose the visual warning:'));
+      var c = CPANEL.controls(o, function () { });
+      d.appendChild(c.combo('kind', [['none', '[None]'], ['caption', 'Flash active caption bar'], ['window', 'Flash active window'],
+                                     ['desktop', 'Flash desktop']], 240));
+    }, function () {
+      var win = WM.find('cpl-access');
+      if (win && win.cp) { win.cp.v.sentryKind = o.kind; win.cp.changed(); }
+      else { A().sentryKind = o.kind; CPANEL.store('access'); }
+    });
+  }
+
+  /* Automatic reset: after the idle time with no key pressed or mouse moved, the features
+     go off */
+  var idleTimer = null;
+  function idleReset() {
+    clearTimeout(idleTimer);
+    var a = A();
+    if (!a.reset || !(a.sticky || a.filter || a.toggle || a.hc || a.mkeys || a.sentry)) return;
+    idleTimer = setTimeout(function () {
+      ['sticky', 'filter', 'toggle', 'hc', 'mkeys', 'sentry'].forEach(function (k) { A()[k] = false; });
+      CPANEL.store('access');
+      applyAccess();
+      sweep(false);
+    }, (parseInt(a.idle, 10) || 5) * 60000);
+  }
+  ['keydown', 'mousedown', 'mousemove', 'wheel'].forEach(function (t) {
+    document.addEventListener(t, function () { if (A().reset) idleReset(); }, true);
+  });
+
+  /* everything Accessibility Options sets, after OK, Apply or a shortcut */
+  function applyAccess() {
+    var a = A();
+    if (!a.sticky) latch = { shift: 0, ctrl: 0, alt: 0 };
+    applyScheme();
+    idleReset();
+    if (window.CPLFX && CPLFX.applyPointer) CPLFX.applyPointer();
+    if (window.CPLFX && CPLFX.applyCaret) CPLFX.applyCaret();
+  }
+
+  /* the machine's own key repeat */
+  function keyRepeat() { return false; }
+  function keyRepeatUp() { }
+
   return {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
+    applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
+    latch: function () { return latch; },
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();

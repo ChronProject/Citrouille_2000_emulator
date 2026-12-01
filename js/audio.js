@@ -150,11 +150,33 @@ var SND = (function () {
 
   /* the tray shows a crossed out speaker when nothing will be heard */
   function silent() { return muted || level === 0; }
+  /* The accessibility features' tones (ToggleKeys, and a feature turned on or off): no
+     file, but a square wave made here as a short WAV, one step for each frequency given,
+     at the same level as the other sounds. */
+  function tone(freqs, ms) {
+    var rate = 22050, per = Math.round(rate * (ms || 100) / 1000), n = per * freqs.length;
+    var b = new Uint8Array(44 + n), d = new DataView(b.buffer);
+    function str(o, t) { for (var i = 0; i < t.length; i++) b[o + i] = t.charCodeAt(i); }
+    str(0, 'RIFF'); d.setUint32(4, 36 + n, true); str(8, 'WAVE'); str(12, 'fmt ');
+    d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true);
+    d.setUint32(24, rate, true); d.setUint32(28, rate, true); d.setUint16(32, 1, true); d.setUint16(34, 8, true);
+    str(36, 'data'); d.setUint32(40, n, true);
+    for (var i = 0; i < n; i++) {
+      var f = freqs[Math.floor(i / per)];
+      b[44 + i] = Math.floor(i * 2 * f / rate) % 2 ? 160 : 96;
+    }
+    var bin = '';
+    for (var j = 0; j < b.length; j++) bin += String.fromCharCode(b[j]);
+    var a = openSrc('data:audio/wav;base64,' + btoa(bin));
+    if (!a) return;
+    a.onended = function () { release(a); };
+    try { var p = a.play(); if (p && p.catch) p.catch(function () { release(a); }); } catch (e) { release(a); }
+  }
 
   return {
     play: play, playOrArm: playOrArm, gesture: gesture,
     open: open, openSrc: openSrc, known: known, release: release,
     volume: volume, setVolume: setVolume,
-    isMuted: isMuted, setMuted: setMuted, silent: silent
+    isMuted: isMuted, setMuted: setMuted, silent: silent, tone: tone
   };
 })();

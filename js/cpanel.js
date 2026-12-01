@@ -462,13 +462,14 @@ var CPANEL = (function () {
 
   var ACC = settings('access', { sticky: false, filter: false, toggle: false, kbhelp: false, sentry: false, showsnd: false,
                                 hc: false, blink: 5, width: 1, mkeys: false, reset: false, idle: '5', warn: true,
-                                beep: true, serial: false, logon: false, newusers: false });
+                                beep: true, serial: false, logon: false, newusers: false, sentryKind: 'window' });
   function accessibility() {
     var A = ICON + 'access16.png';
     function feature(host, c, title, words, key, label) {
       var g = group(title, host);
       g.appendChild(text(words));
       var set = button('Settings', function () {
+        if (key === 'sentry') { CPLFX.sentrySettings(); return; }
         dialog.quiet('Settings for ' + title, 'This feature has no further settings on this machine.', { icon: A });
       });
       var r = row(c.check(label, key), spacer(), set);
@@ -524,7 +525,7 @@ var CPANEL = (function () {
         g4.appendChild(c.check('Apply all settings to logon desktop', 'logon'));
         g4.appendChild(c.check('Apply all settings to defaults for new users', 'newusers'));
       }]
-    ] });
+    ], apply: function () { CPLFX.applyAccess(); } });
   }
 
   /* ---------- Game Controllers ---------- */

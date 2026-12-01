@@ -77,3 +77,7 @@ M0 0h5v1H0zM1 1h3v1H1zM2 2h1v1H2z
 *::-webkit-scrollbar-button:single-button:horizontal:decrement,.jsb-left{background-image:{0}}
 *::-webkit-scrollbar-button:single-button:horizontal:increment,.jsb-right{background-image:{0}}
 !important
+NumLock
+PrintScreen
+CapsLock
+ScrollLock

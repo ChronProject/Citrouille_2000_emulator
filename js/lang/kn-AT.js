@@ -47,6 +47,7 @@ LANG.add('kn-AT', {
   "Marine (high colour)": "Marine (high color)",
   "Plum (high colour)": "Plum (high color)",
   "Colour": "Color",
+  "You are about to turn on High Contrast. High Contrast changes the colours and fonts on your screen to make them easier to read.": "You are about to turn on High Contrast. High Contrast changes the colors and fonts on your screen to make them easier to read.",
   "S&ynchronise": "S&ynchronize",
   "&Customise My Desktop...": "&Customize My Desktop...",
   "&Minimise All Windows": "&Minimize All Windows",
