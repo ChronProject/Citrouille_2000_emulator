@@ -281,6 +281,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 | --- | --- |
 | `js/web.js` | every page in the in-world web. Add `url: {title, keywords, html}` entries and Citrouille Search indexes them automatically. |
 | `drive\` | everything on the machine's disks. See **The disk** below. |
+| `tools\system-files.txt` | the names, sizes and descriptions of the system files on C:. See **System files** below. |
 | `js/apps.js` | the chat transcript (`CHAT`), the roster (`ROSTER`), the mailbox (`MAIL`), and every app. |
 | `js/main.js` | desktop icon layout, Start menu contents. |
 
@@ -307,6 +308,7 @@ rewritten on every build.
 | a sound: `.wav` `.mp3` | plays it in Sound, straight from `drive\` |
 | a non-text file containing only a line like `size: 88 KB` | a placeholder: it is listed as an 88 KB file and opens the way a real one would (gibberish in Notepad for a `.doc`, "No preview available" for a picture) |
 | any other file | listed at its real size |
+| a line in `tools\system-files.txt` | a system file kept as a name and a size, with its insides made when it is opened (see **System files** below) |
 
 `desktop.ini`, `Thumbs.db` and hidden or system files are skipped. Google Drive puts a
 `desktop.ini` in every folder, so they would otherwise show up everywhere. `.gitkeep` is
@@ -333,6 +335,59 @@ The shell's own folders work like real ones:
 
 If one of the shell's folders is missing from `drive\`, the machine makes it empty rather
 than failing.
+
+### System files
+
+`tools\system-files.txt` lists the files of a Windows 2000 style install: the libraries,
+programs, drivers, Control Panel applets and code pages of `C:\Citrouille\System`, the
+drivers of `System\drivers`, the registry hives and event logs of `C:\Citrouille\Config`,
+and the stock cursors of `C:\Citrouille\Cursors`. One file to a line: path, size in KB,
+kind, flags, description and the files it imports (the header of the file explains the
+columns). `build-disk.ps1` reads it, makes the folders and writes the files into
+`js\disk.js` as a name and a size. Change a name or a size in the table and build again;
+nothing else needs touching. A `~` before a size marks one that is believable but was not
+remembered from Windows 2000.
+
+These files are stand-ins. They are not the real `js\` and `assets\` files, which stay
+where they are because the page loads them before the disk exists. The sizes are Windows
+2000's (a kernel library of 692 KB, an event log of 64 KB) and not those of the code. The
+insides are not stored: `js\sysfile.js` makes them when a file is opened, from its name
+and size, so the same file always gives the same bytes. Notepad, Command Prompt's `type`
+and Open With show what a real one would:
+
+- a program file (`.dll` `.exe` `.cpl` `.drv` `.sys` `.ocx`) starts with `MZ`, the DOS
+  stub ("This program cannot be run in DOS mode."), the Rich header and a PE header, then
+  the sections `.text` `.data` `.rsrc` `.reloc` (drivers have `INIT` too), an import table
+  naming the files of this machine (`KERNEL.dll`, `USER.dll`, ...) with the function names
+  each uses, an export table, and a version resource: Citrouille Corporation, Citrouille
+  Tarte 2000, version 5.00.2195.1 and the file description. The rest is code-like filler up
+  to the size. The programs the machine makes for its own applications, such as
+  `calc.exe`, get the same header, with the application's name as the description.
+- a registry hive starts with `regf` and holds `hbin` blocks of keys and values, an event
+  log starts with `LfLe` and holds a few records, a code page (`.nls`) is a table of
+  words.
+- a cursor (`.cur`) is a real 32 by 32 cursor file of 326 bytes, drawn in black and white,
+  and Image Viewer shows it. The shapes are the machine's own stand-ins and not the
+  artwork under `assets\cursors`.
+
+A zero byte shows as a blank in Notepad, as it does in Windows 2000, so the 16-bit text of
+a version resource reads `C i t r o u i l l e`.
+
+A line marked `u` is in use: it cannot be deleted, renamed or moved, nor can the folder it
+is in. The others are ordinary files that can be deleted and restored from the Recycle Bin.
+Each file also carries a date (`mtime` on the node, set by `@date` in the table, 7 December
+1999 5:00 AM like the rest of Windows 2000) that survives a checkout, which a file date in
+`drive\` would not. The machine does not show dates anywhere yet. Folder Options has the
+"Show hidden files" and "Hide protected operating system files" settings, but the Explorer
+does not read them, so `pagefile.sys`, `boot.ini` and the other hidden files of a real C:
+root are not on the drive.
+
+Opening a placeholder program or library by double clicking says there is no program
+associated with it, the same as for any other file the machine does not run. A line with
+kind `note` gives a description and imports to a file that is already in `drive\` (such as
+`gdi.dll`), and one with kind `file` gives a date to a text file in `drive\` (the `.inf`
+files in `C:\Citrouille\Inf`). `C:\Citrouille\Repair\setup.log` is written from the table at
+each build, so it lists every file in it.
 
 ## Type
 
