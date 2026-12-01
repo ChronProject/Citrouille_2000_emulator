@@ -350,6 +350,8 @@ var FS = (function () {
     if (!fromPath || !destPath) return false;
     if (locked(fromPath) || locked(destPath)) return false;
     if (same(fromPath, destPath) || same(parentPath(fromPath), destPath)) return false;
+    /* the system's own icons stay on the desktop */
+    if (isSystemIcon(resolve(fromPath), fromPath) && !same(destPath, DESKTOP)) return false;
     /* putting something in the bin by dragging or pasting is deleting it */
     var deleting = label === 'Delete';
     if (!deleting && same(destPath, RECYCLED)) return recycleAt(fromPath);
@@ -511,6 +513,7 @@ var FS = (function () {
     if (notReady(fromPath)) return refuse('notready', leaf, 'copy');
     var made = cloneNode(src);
     delete made.from;
+    delete made.auto;                /* a copy is one somebody made, not one the system installed */
     if (!add(destPath, made, 'copy')) return false;
     record({ label: 'Copy', revert: function () {
       var d = resolve(destPath);
@@ -775,6 +778,15 @@ var FS = (function () {
         }
       });
     });
+  }
+
+  /* The two icons the system itself puts on the desktop, My Computer and the Recycle Bin,
+     are the only ones that cannot be deleted, renamed or moved off it. They are the ones
+     syncApps made (auto) and that sit on the desktop; a shortcut to either, such as the
+     pin Start takes when one is dragged to it, is an ordinary shortcut. */
+  function isSystemIcon(node, path) {
+    return !!node && node.auto === true && (node.app === 'my-computer' || node.app === 'recycle-bin') &&
+           same(parentPath(String(path || '')), DESKTOP);
   }
 
   /* A shortcut: a file that points at an application. It keeps both icon sizes, so the
@@ -1281,6 +1293,7 @@ var FS = (function () {
     typeOf: typeOf, openerFor: openerFor, isBinary: isBinary, iconForPath: iconForPath,
     menuIconFor: menuIconFor,
     folder: folder, file: file, sound: sound, shortcut: shortcut,
+    isSystemIcon: isSystemIcon,
     createShortcut: createShortcut, extOf: extOf, copyTo: copyTo, search: search,
     setOpener: setOpener, ensureFolder: ensureFolder,
     driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,

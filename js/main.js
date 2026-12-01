@@ -404,7 +404,7 @@
       if (node.app === 'recycle-bin') {
         deskDrops.push(DRAG.target(
           d,
-          function (item) { return item.node.app !== 'recycle-bin' && !FS.inBin(item.path); },
+          function (item) { return !FS.isSystemIcon(item.node, item.path) && !FS.inBin(item.path); },
           function (item) {
             SHELL.deleteItems([item.path], { done: function () { delete deskPos[item.node.name]; } });
           }
@@ -567,7 +567,7 @@
     var items = sel.map(function (d) { return d._item; });
     var paths = items.map(function (it) { return it.path; });
     var k = e.key, lk = k.toLowerCase();
-    function fixed(it) { return it.node.app === 'my-computer' || it.node.app === 'recycle-bin'; }
+    function fixed(it) { return FS.isSystemIcon(it.node, it.path); }
     if (e.ctrlKey && !e.altKey) {
       if (lk === 'c') { if (paths.length) FS.setClip(paths, 'copy'); return true; }
       if (lk === 'x') { if (paths.length) FS.setClip(paths, 'cut'); return true; }

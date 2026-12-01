@@ -28,8 +28,7 @@ var SHELL = (function () {
   function kindOf(node, path) {
     if (!node) return 'none';
     if (/^[A-Za-z]:$/.test(path)) return 'drive';
-    if (node.app === 'my-computer') return 'mycomputer';
-    if (node.app === 'recycle-bin') return 'bin';
+    if (FS.isSystemIcon(node, path)) return node.app === 'my-computer' ? 'mycomputer' : 'bin';
     if (node.virtual) return 'control';
     if (node.applet) return 'applet';
     if (node.type === 'folder') return 'folder';
@@ -639,8 +638,10 @@ var SHELL = (function () {
   /* ---------- Properties, for places that have no Properties of their own ---------- */
 
   function properties(node, path) {
-    if (node && node.app === 'my-computer' && window.CPANEL) { CPANEL.systemProperties(); return; }
-    if (node && node.app === 'recycle-bin' && window.CPANEL) { CPANEL.recycleProperties(); return; }
+    if (window.CPANEL && FS.isSystemIcon(node, path)) {
+      if (node.app === 'my-computer') { CPANEL.systemProperties(); return; }
+      CPANEL.recycleProperties(); return;
+    }
     var where = FS.parentPath(path);
     dialog.quiet(node.name + ' Properties',
            'Type: ' + FS.typeOf(node) +
@@ -679,7 +680,7 @@ var SHELL = (function () {
     var items = [];
     paths.forEach(function (p) {
       var node = FS.resolve(p);
-      if (node && !FS.locked(p)) items.push({ path: p, node: node, how: opts.permanent ? 'perm' : FS.binHow(p) });
+      if (node && !FS.locked(p) && !FS.isSystemIcon(node, p)) items.push({ path: p, node: node, how: opts.permanent ? 'perm' : FS.binHow(p) });
     });
     function finish(chosen) {
       if (chosen.length) {

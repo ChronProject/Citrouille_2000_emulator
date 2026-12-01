@@ -551,7 +551,7 @@ var APPS = (function () {
 
         function renameSelection() {
           var one = selected()[0];
-          if (one) beginRename(one.el, one);
+          if (one && !FS.isSystemIcon(one.node, one.path)) beginRename(one.el, one);
         }
 
         /* Shift+Delete: gone for good, after asking, without passing through the bin */
