@@ -143,8 +143,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     every job fails to print, as on a real machine, and waits in the printer's queue.
   - **Power Options**: Turn off monitor blacks the screen after its time with no key pressed
     and the mouse still, over the screen saver if that is on, until the next key or
-    movement, which does nothing else; the default scheme's 20 minutes leave the screen on,
-    so that a machine at its defaults is unchanged. Always show icon on the taskbar puts the
+    movement, which does nothing else; the default scheme, Home/Office Desk, turns it off
+    after 20 minutes, as Windows 2000's did. Always show icon on the taskbar puts the
     plug in the tray: a click lists the power schemes to switch to, a double click opens
     Power Options, and its shortcut menu has Adjust Power Properties.
   - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.

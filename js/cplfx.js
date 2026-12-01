@@ -858,11 +858,11 @@ var CPLFX = (function () {
 
   /* Turn off monitor: after the minutes set with no key pressed or mouse moved, the
      screen goes black, over the screen saver if one is on, until the next key or
-     movement, which does nothing else. The default scheme's 20 minutes leave the screen as
-     it always was, so only another time turns the monitor off. */
+     movement, which does nothing else. The default scheme, Home/Office Desk, turns it off
+     after 20 minutes, as Windows 2000's did. */
   var monitorTimer = null, monitorEl = null;
   function P() { return S('power'); }
-  function monitorMinutes() { var m = P().monitor; return m && m !== 20 ? m : 0; }
+  function monitorMinutes() { return P().monitor || 0; }
   function monitorOff() {
     if (monitorEl) return;
     monitorEl = el('div', null, screenEl());
@@ -1358,7 +1358,7 @@ var CPLFX = (function () {
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
-    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, logon: logon,
+    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, drawnWanted: drawnWanted, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
