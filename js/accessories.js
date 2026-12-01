@@ -251,7 +251,7 @@ var ACCESSORIES = (function () {
     sub: 'The process cannot access the file because it is being used by another process.'
   };
   var SERIALS = { 'A:': '0B21-14F3', 'C:': '1C5E-3A07', 'D:': '3F0A-9C42' };
-  var TOTAL = { 'A:': 1457664, 'C:': 4293918720 };
+  var TOTAL = { 'A:': FS.capacity('A:'), 'C:': FS.capacity('C:') };
   function used(list) {
     return (list || []).reduce(function (n, c) {
       return n + (c.type === 'folder' ? used(c.children) : (c.wave ? c.wave.bytes : (c.size || 0) * 1024));

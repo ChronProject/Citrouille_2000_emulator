@@ -349,13 +349,7 @@
       d._tip = function () { return SHELL.folderOpts.tips ? APPS.infoTip(node) : ''; };
 
       function open() { APPS.openNode(node, path); }
-      function props() {
-        if (node.app === 'recycle-bin') {
-          APPS.dialog.quiet(node.name + ' Properties',
-            'Location: ' + FS.RECYCLED + '\nContains: ' + FS.recycleCount() + ' item(s)',
-            { icon: node.icon });
-        } else SHELL.properties(node, path);
-      }
+      function props() { SHELL.properties(node, path); }
       d._item = { node: node, path: path, open: open, props: props,
                   rename: function () { beginDeskRename(d, node, path); } };
 
@@ -412,7 +406,7 @@
           d,
           function (item) { return item.node.app !== 'recycle-bin' && !FS.inBin(item.path); },
           function (item) {
-            if (FS.recycleAt(item.path)) { delete deskPos[item.node.name]; shellRefresh(); }
+            SHELL.deleteItems([item.path], { done: function () { delete deskPos[item.node.name]; } });
           }
         ));
       }
@@ -430,7 +424,7 @@
           cut: function () { FS.setClip(path, 'cut'); },
           copy: function () { FS.setClip(path, 'copy'); },
           paste: function () { if (FS.paste(path)) shellRefresh(); },
-          del: function () { FS.recycleAt(path); delete deskPos[node.name]; shellRefresh(); },
+          del: function () { SHELL.deleteItems([path], { done: function () { delete deskPos[node.name]; } }); },
           rename: function () { beginDeskRename(d, node, path); },
           shortcut: function () { FS.createShortcut(path, FS.DESKTOP); shellRefresh(); },
           emptyBin: function () { FS.emptyRecycle(); shellRefresh(); },
@@ -601,17 +595,7 @@
     if (k === 'Delete') {
       var gone = items.filter(function (it) { return !fixed(it); });
       if (!gone.length) return true;
-      if (e.shiftKey) {
-        APPS.dialog.quiet('Confirm File Delete', gone.length === 1
-          ? 'Are you sure you want to delete \'' + gone[0].node.name + '\'?'
-          : 'Are you sure you want to delete these ' + gone.length + ' items?',
-          { buttons: ['Yes', 'No'], onPick: function (a) {
-            if (a === 'Yes') { gone.forEach(function (it) { FS.removeAt(it.path); }); shellRefresh(); }
-          } });
-      } else {
-        FS.batch('Delete', function () { gone.forEach(function (it) { FS.recycleAt(it.path); }); });
-        shellRefresh();
-      }
+      SHELL.deleteItems(gone.map(function (it) { return it.path; }), { permanent: e.shiftKey });
       return true;
     }
     if (k === 'F2') { if (items.length === 1 && !fixed(items[0])) items[0].rename(); return true; }
@@ -844,7 +828,7 @@
         open: function () { APPS.openNode(node, path); },
         cut: function () { FS.setClip(path, 'cut'); },
         copy: function () { FS.setClip(path, 'copy'); },
-        del: function () { FS.recycleAt(path); shellRefresh(); },
+        del: function () { SHELL.deleteItems([path]); },
         rename: function () { SHELL.renameDialog(path); },
         shortcut: function () { FS.createShortcut(path, FS.parentPath(path)); shellRefresh(); },
         props: function () { SHELL.properties(node, path); }
@@ -1377,7 +1361,7 @@
         cut: act(function () { FS.setClip(path, 'cut'); }),
         copy: act(function () { FS.setClip(path, 'copy'); }),
         paste: act(function () { FS.paste(path); shellRefresh(); }),
-        del: act(function () { FS.recycleAt(path); shellRefresh(); }),
+        del: act(function () { SHELL.deleteItems([path]); }),
         rename: act(function () { SHELL.renameDialog(path, rebuildStartMenu); }),
         shortcut: act(function () { FS.createShortcut(path, FS.parentPath(path)); shellRefresh(); }),
         /* the menu is always kept in name order, so this lays it out again as it is */
@@ -1773,6 +1757,8 @@
     wireDesktopDrop();
     wireStageMenu();
     FS.onRecycle = function () { SND.play('recycle'); };
+    /* dragging something onto the bin in a window is deleting it */
+    FS.onBinDrop = function (path) { SHELL.deleteItems([path]); };
     /* whatever the disk refuses, it says why, in the shell's own words */
     FS.onRefuse = function (e) {
       var m = FS.refusalText(e);

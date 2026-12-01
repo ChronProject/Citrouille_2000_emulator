@@ -500,25 +500,12 @@ var APPS = (function () {
 
         /* ---- the things the menus do ---- */
 
+        /* the bin, a floppy and a drive set to keep nothing are deleted from for good, so
+           those ask first; the rest goes to the bin as Recycle Bin Properties says */
         function deleteSelection() {
           var paths = selectedPaths();
           if (!paths.length) return;
-          function go() {
-            FS.batch('Delete', function () {
-              paths.forEach(function (p) { FS.recycleAt(p); });
-            });
-            state.sel = {};
-            EXPLORERS.refreshAll();
-          }
-          /* the bin and a floppy keep nothing back, so deleting there asks first */
-          if (FS.inBin(paths[0]) || /^A:/i.test(paths[0])) {
-            dialog.quiet('Confirm File Delete', paths.length === 1
-              ? 'Are you sure you want to delete \'' + paths[0].split('\\').pop() + '\'?'
-              : 'Are you sure you want to delete these ' + paths.length + ' items?',
-              { buttons: ['Yes', 'No'], onPick: function (a) { if (a === 'Yes') go(); } });
-            return;
-          }
-          go();
+          SHELL.deleteItems(paths, { done: function () { state.sel = {}; } });
         }
 
         function restoreSelection() {
@@ -571,15 +558,7 @@ var APPS = (function () {
         function deleteForGood() {
           var paths = selectedPaths();
           if (!paths.length) return;
-          dialog.quiet('Confirm File Delete', paths.length === 1
-            ? 'Are you sure you want to delete \'' + paths[0].split('\\').pop() + '\'?'
-            : 'Are you sure you want to delete these ' + paths.length + ' items?',
-            { buttons: ['Yes', 'No'], onPick: function (a) {
-              if (a !== 'Yes') return;
-              paths.forEach(function (p) { FS.removeAt(p); });
-              state.sel = {};
-              EXPLORERS.refreshAll();
-            } });
+          SHELL.deleteItems(paths, { permanent: true, done: function () { state.sel = {}; } });
         }
 
         /* ---- the keyboard: the keys the real Explorer takes ---- */
@@ -702,6 +681,8 @@ var APPS = (function () {
             return;
           }
           if (!state.path) { CPANEL.systemProperties(); return; }
+          /* the bin's own Properties, with nothing in it picked, are the Recycle Bin's settings */
+          if (inBin()) { CPANEL.recycleProperties(); return; }
           var here = state.path ? FS.resolve(state.path) : null;
           dialog.quiet((here ? here.name : 'My Computer') + ' Properties',
                  state.path
