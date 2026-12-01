@@ -221,3 +221,103 @@ Times New Roman
 Small Fonts
 B5 (JIS)
 Xon / Xoff
+# The locale's month and weekday names (regional.js gives them) and the font viewer's data: each font's
+# version and copyright line, the kinds of font file and the sample sentence, which stay as they are.
+Version 2.30
+© 1999 {0}. All Rights Reserved.
+Version 1.00
+© 2000 {0}. All Rights Reserved.
+Version 2.82
+Version 2.35
+© 1996 {0}. All Rights Reserved.
+© 1991 {0}. All Rights Reserved.
+Version 2.00
+© 1998 {0}. All Rights Reserved.
+Version 1.55
+© 1992-1999 {0}. All Rights Reserved.
+Version 1.01
+© 1995 {0}. All Rights Reserved.
+Version 1.22
+Version 2.20
+Version 1.03
+© 1997 {0}. All Rights Reserved.
+Version 1.20
+TrueType
+OpenType
+Raster
+The quick brown fox jumps over the lazy dog. 1234567890
+Mva
+Sva
+Utr
+Mtr
+Str
+Ubr
+Mbr
+Sbr
+Ugu
+Mgu
+Sgu
+Uva
+Pro
+Def
+Tri
+Tet
+Pem
+Ekt
+Ili
+Luminario
+Roriario
+Atilario
+Vinicio
+Trenazio
+Consario
+Giovenale
+Rundenio
+Dositesio
+Algescenzio
+Silenario
+Duttunario
+Lum
+Ror
+Ati
+Vin
+Tre
+Con
+Gio
+Dos
+Alg
+Sil
+Dut
+Odoritedì
+Trenadì
+Lisiadì
+Aquilonedì
+Goizedì
+Lunedì
+Soledì
+Odo
+Lis
+Aqu
+Goi
+Lun
+Sol
+Luminaire
+Roriaire
+Atilaire
+Consaire
+Juvenal
+Rundane
+Dosithée
+Algescent
+Silenaire
+Ductunaire
+Juv
+Duc
+Odoridi
+Trenadi
+Lysidi
+Aquilondi
+Goizédi
+Lunedi
+Soldi
+Lys
