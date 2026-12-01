@@ -81,7 +81,7 @@ var LANG_CATALOGUE = [
   "Eraser/Colour Eraser", // accessories.js:764
   "Fill With Colour", // accessories.js:764
   "Pick Colour", // accessories.js:765
-  "Magnifier", // accessories.js:765
+  "Magnifier", // accessories.js:765 help.js:1039 magnify.js:521
   "Pencil", // accessories.js:766
   "Brush", // accessories.js:766
   "Airbrush", // accessories.js:767
@@ -218,7 +218,7 @@ var LANG_CATALOGUE = [
   "Tabs", // accessories.js:2340
   "Tab stop position:", // accessories.js:2343
   "Set", // accessories.js:2358
-  "Clear", // accessories.js:2367
+  "Clear", // accessories.js:2367 osk.js:117
   "Clear All", // accessories.js:2376
   "Bitmap Image", // accessories.js:2628 accessories.js:2679 apps.js:373
   "Cannot find {0}.", // accessories.js:2694 accessories.js:2788
@@ -255,7 +255,7 @@ var LANG_CATALOGUE = [
   "Bold", // accessories.js:3127 accessories.js:3307 apps.js:1787
   "Bold Cunaric", // accessories.js:3127
   "Font:", // accessories.js:3157 apps.js:1825 cplfx.js:436
-  "Font style:", // accessories.js:3160 apps.js:1825
+  "Font style:", // accessories.js:3160 apps.js:1825 osk.js:554
   "Size:", // accessories.js:3161 apps.js:1825 cpanel2.js:1035
   "Underline", // accessories.js:3166 accessories.js:3309
   "Size must be a number.", // accessories.js:3170
@@ -278,7 +278,7 @@ var LANG_CATALOGUE = [
   "&Date and Time...", // accessories.js:3237
   "&Object...", // accessories.js:3238
   "F&ormat", // accessories.js:3240
-  "&Font...", // accessories.js:3241 accessories.js:3412
+  "&Font...", // accessories.js:3241 accessories.js:3412 osk.js:489
   "&Bullet Style", // accessories.js:3242 accessories.js:3413
   "&Paragraph...", // accessories.js:3244 accessories.js:3415
   "&Tabs...", // accessories.js:3245
@@ -293,7 +293,7 @@ var LANG_CATALOGUE = [
   "Copy", // accessories.js:3284 cpanel.js:1709 fs.js:438
   "Paste", // accessories.js:3285
   "Undo", // accessories.js:3286
-  "Date/Time", // accessories.js:3288 help.js:964 shell.js:2067
+  "Date/Time", // accessories.js:3288 help.js:1045 shell.js:2067
   "Align Left", // accessories.js:3311
   "Align Right", // accessories.js:3313
   "Bullets", // accessories.js:3314
@@ -322,7 +322,7 @@ var LANG_CATALOGUE = [
   "&Disconnect Network Drive...", // apps.js:178
   "&Synchronise...", // apps.js:179
   "Folder &Options...", // apps.js:181
-  "Back", // apps.js:193 help.js:1112
+  "Back", // apps.js:193 help.js:1193
   "Folders", // apps.js:193
   "Recycle Bin", // apps.js:239 apps.js:748 apps.js:901
   "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:303
@@ -333,23 +333,23 @@ var LANG_CATALOGUE = [
   "S&mall Icons", // apps.js:323
   "&List", // apps.js:325
   "&Details", // apps.js:327
-  "Arrange &Icons", // apps.js:330 apps.js:1161 main.js:671
-  "Line &Up Icons", // apps.js:333 apps.js:1162 main.js:682
+  "Arrange &Icons", // apps.js:330 apps.js:1161 main.js:673
+  "Line &Up Icons", // apps.js:333 apps.js:1162 main.js:684
   "&Refresh", // apps.js:335 cpanel2.js:396 cpanel2.js:816
-  "by &Name", // apps.js:343 main.js:672
-  "by &Type", // apps.js:344 main.js:673
-  "by Si&ze", // apps.js:345 main.js:674
-  "&Auto Arrange", // apps.js:347 main.js:676
-  "Ne&w", // apps.js:367 main.js:696
-  "&Folder", // apps.js:368 main.js:697
-  "&Shortcut", // apps.js:370 main.js:698
-  "Taperlettre Document", // apps.js:375 fs.js:871 main.js:702
+  "by &Name", // apps.js:343 main.js:674
+  "by &Type", // apps.js:344 main.js:675
+  "by Si&ze", // apps.js:345 main.js:676
+  "&Auto Arrange", // apps.js:347 main.js:678
+  "Ne&w", // apps.js:367 main.js:698
+  "&Folder", // apps.js:368 main.js:699
+  "&Shortcut", // apps.js:370 main.js:700
+  "Taperlettre Document", // apps.js:375 fs.js:871 main.js:704
   "Text Document", // apps.js:377 fs.js:870 fs.js:876
-  "Wave Sound", // apps.js:379 fs.js:894 main.js:704
+  "Wave Sound", // apps.js:379 fs.js:894 main.js:706
   "R&estore", // apps.js:395 apps.js:708 shell.js:195
   "Empty Recycle &Bin", // apps.js:397 apps.js:1170 shell.js:141
   "&Delete", // apps.js:400 apps.js:409 apps.js:710
-  "&Open", // apps.js:403 cpanel2.js:675 main.js:1021
+  "&Open", // apps.js:403 cpanel2.js:675 main.js:1023
   "Create &Shortcut", // apps.js:406 cpanel2.js:683 cpanel2.js:1069
   "Rena&me", // apps.js:410 cpanel2.js:1071 shell.js:117
   "P&roperties", // apps.js:414 apps.js:711 apps.js:1174
@@ -381,11 +381,11 @@ var LANG_CATALOGUE = [
   "Name", // apps.js:1040 cpanel.js:909 cpanel.js:1517
   "Size", // apps.js:1040 cpanel.js:1517 cpanel2.js:175
   "Type", // apps.js:1040 cpanel.js:909 cpanel.js:1517
-  "R&efresh", // apps.js:1165 apps.js:1188 main.js:684
-  "Paste &Shortcut", // apps.js:1181 apps.js:1204 main.js:689
+  "R&efresh", // apps.js:1165 apps.js:1188 main.js:686
+  "Paste &Shortcut", // apps.js:1181 apps.js:1204 main.js:691
   "&Customise This Folder...", // apps.js:1198
   "Rename", // apps.js:1240 cpanel.js:1711 cpanel2.js:1077
-  "Cannot rename {0}: Access is denied.", // apps.js:1240 main.js:522 shell.js:874
+  "Cannot rename {0}: Access is denied.", // apps.js:1240 main.js:524 shell.js:874
   "Untitled", // apps.js:1448 apps.js:1556 apps.js:1586
   "{0} - Notepad", // apps.js:1448 apps.js:1559
   "&About Notepad", // apps.js:1459
@@ -403,7 +403,7 @@ var LANG_CATALOGUE = [
   "Up", // apps.js:1736 apps.js:2576
   "Down", // apps.js:1736
   "Sample", // apps.js:1825
-  "AaBbYyZz", // apps.js:1825
+  "AaBbYyZz", // apps.js:1825 osk.js:558
   "De&lete", // apps.js:1954
   "Time/&Date", // apps.js:1957
   "&Word Wrap", // apps.js:1959
@@ -415,7 +415,7 @@ var LANG_CATALOGUE = [
   "Position:", // apps.js:2008 savers.js:147
   "Length:", // apps.js:2008
   "Play", // apps.js:2008
-  "Stop", // apps.js:2008
+  "Stop", // apps.js:2008 utilman.js:125
   "Position:  {0}", // apps.js:2089
   "Length:  {0}", // apps.js:2090
   "&Revert...", // apps.js:2103
@@ -487,8 +487,8 @@ var LANG_CATALOGUE = [
   "Finish", // cpanel.js:300 shell.js:965 shell.js:1049
   "High Contrast Black (large)", // cpanel.js:503 cplfx.js:165 cplfx.js:665
   "Settings", // cpanel.js:510 cpanel.js:559 cpanel.js:762
-  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:961
-  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:970
+  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:1042
+  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:1051
   "StickyKeys", // cpanel.js:519 cplfx.js:1126
   "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:519
   "Use StickyKeys", // cpanel.js:520
@@ -505,7 +505,7 @@ var LANG_CATALOGUE = [
   "ShowSounds", // cpanel.js:531
   "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:532
   "Use ShowSounds", // cpanel.js:533
-  "Display", // cpanel.js:535 help.js:965 help.js:1191
+  "Display", // cpanel.js:535 help.js:1046 help.js:1272
   "High Contrast", // cpanel.js:536 cplfx.js:1126
   "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:536
   "Use High Contrast", // cpanel.js:537
@@ -516,7 +516,7 @@ var LANG_CATALOGUE = [
   "Fast", // cpanel.js:541 cpanel.js:876 cpanel.js:882
   "Narrow", // cpanel.js:543
   "Wide", // cpanel.js:543
-  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:971
+  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:1052
   "MouseKeys", // cpanel.js:546 cplfx.js:1126
   "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:546
   "Use MouseKeys", // cpanel.js:547
@@ -563,7 +563,7 @@ var LANG_CATALOGUE = [
   "Rudder/Pedals", // cpanel.js:628
   "Port:", // cpanel.js:629 cpanel.js:859
   "Gameport", // cpanel.js:629
-  "Accessibility", // cpanel.js:641 cpanel.js:703
+  "Accessibility", // cpanel.js:641 cpanel.js:703 help.js:1039
   "Always expand ALT text for images", // cpanel.js:641 cpanel.js:659
   "Move system caret with focus/selection changes", // cpanel.js:641 cpanel.js:659
   "Browsing", // cpanel.js:642
@@ -646,7 +646,7 @@ var LANG_CATALOGUE = [
   "Colours...", // cpanel.js:702
   "Colours", // cpanel.js:702 cpanel.js:2057
   "Fonts...", // cpanel.js:702
-  "Fonts", // cpanel.js:702 help.js:967 shell.js:2074
+  "Fonts", // cpanel.js:702 help.js:1048 shell.js:2074
   "Languages...", // cpanel.js:703
   "Language Preference", // cpanel.js:703
   "Accessibility...", // cpanel.js:703
@@ -723,7 +723,7 @@ var LANG_CATALOGUE = [
   "Use a proxy server", // cpanel.js:856
   "Advanced...", // cpanel.js:858 cpanel.js:2070 cpanel.js:2085
   "Keyboard Properties", // cpanel.js:868
-  "Speed", // cpanel.js:869 cpanel.js:1113
+  "Speed", // cpanel.js:869 cpanel.js:1113 narrator.js:357
   "Character repeat", // cpanel.js:870
   "Repeat delay:", // cpanel.js:872 cplfx.js:1242
   "Long", // cpanel.js:873
@@ -916,7 +916,7 @@ var LANG_CATALOGUE = [
   "You must type a name for this location.", // cpanel.js:1292
   "Home/Office Desk", // cpanel.js:1300
   "Portable/Laptop", // cpanel.js:1300
-  "Presentation", // cpanel.js:1300
+  "Presentation", // cpanel.js:1300 magnify.js:375
   "Always On", // cpanel.js:1301
   "Minimal Power Management", // cpanel.js:1301
   "Max Battery", // cpanel.js:1301
@@ -977,7 +977,7 @@ var LANG_CATALOGUE = [
   "Scanners and Cameras Properties", // cpanel.js:1398
   "Devices", // cpanel.js:1399 cpanel2.js:343
   "The following scanners or cameras are installed:", // cpanel.js:1400
-  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:977
+  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:1058
   "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1419
   "Scanner and Camera Installation Wizard", // cpanel.js:1427 cpanel.js:1432 cpanel.js:1441
   "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1429
@@ -1280,7 +1280,7 @@ var LANG_CATALOGUE = [
   "Show Web content on my Active Desktop", // cpanel.js:2031
   "My Current Home Page", // cpanel.js:2032
   "Synchronise", // cpanel.js:2035
-  "New Active Desktop Item", // cpanel.js:2036 main.js:667
+  "New Active Desktop Item", // cpanel.js:2036 main.js:669
   "There is no way onto the Internet from this machine yet.", // cpanel.js:2036
   "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:2037
   "Effects", // cpanel.js:2039
@@ -1350,10 +1350,10 @@ var LANG_CATALOGUE = [
   "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:2172
   "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:2174
   "Configures your telephone dialling rules and modems.", // cpanel.js:2175
-  "Power Options", // cpanel.js:2176 help.js:974
+  "Power Options", // cpanel.js:2176 help.js:1055
   "Configures energy-saving settings for your computer.", // cpanel.js:2176
   "Configures installed scanners and cameras.", // cpanel.js:2177
-  "System", // cpanel.js:2178 cpanel2.js:576 help.js:980
+  "System", // cpanel.js:2178 cpanel2.js:576 help.js:1061
   "Provides system information and changes environment settings.", // cpanel.js:2178
   "Manages users and passwords on this computer.", // cpanel.js:2179
   "The page cannot be displayed", // cpanel2.js:24
@@ -1592,7 +1592,7 @@ var LANG_CATALOGUE = [
   "# Locks", // cpanel2.js:514
   "Storage", // cpanel2.js:517
   "Disk Management", // cpanel2.js:518
-  "Volume", // cpanel2.js:518 cpanel2.js:520 main.js:1133
+  "Volume", // cpanel2.js:518 cpanel2.js:520 main.js:1135
   "Layout", // cpanel2.js:518 cpanel2.js:854
   "File System", // cpanel2.js:518 cpanel2.js:520
   "Partition", // cpanel2.js:519
@@ -2068,14 +2068,14 @@ var LANG_CATALOGUE = [
   "Power Management", // cpanel2.js:1429
   "Don't start the task if the computer is running on batteries.", // cpanel2.js:1430
   "Installs and removes programs and Tarte components.", // cpanel2.js:1450
-  "Add/Remove Hardware", // cpanel2.js:1451 help.js:962
+  "Add/Remove Hardware", // cpanel2.js:1451 help.js:1043
   "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1451
   "Administrative Tools", // cpanel2.js:1452
   "Configures administrative settings for your computer.", // cpanel2.js:1452
-  "Network and Dial-up Connections", // cpanel2.js:1454 help.js:972
+  "Network and Dial-up Connections", // cpanel2.js:1454 help.js:1053
   "Connects to other computers, networks, and the Internet.", // cpanel2.js:1454
   "Adds, removes, and changes settings for printers.", // cpanel2.js:1456
-  "Scheduled Tasks", // cpanel2.js:1458 help.js:978
+  "Scheduled Tasks", // cpanel2.js:1458 help.js:1059
   "Schedules computer tasks to run automatically.", // cpanel2.js:1458
   "Global", // cpanel2.js:1479
   "Configure drives independently", // cpanel2.js:1482
@@ -2321,103 +2321,119 @@ var LANG_CATALOGUE = [
   "File Folder", // fs.js:954
   "{0} File", // fs.js:983
   "Notes", // help.js:15
-  "Introducing Citrouille Tarte 2000", // help.js:955
-  "Files and folders", // help.js:956
-  "Games", // help.js:958 extra.txt
-  "Minesweeper", // help.js:958 minesweeper.js:81 minesweeper.js:552
-  "Solitaire", // help.js:958 solitaire.js:66 solitaire.js:464
-  "Personalising your computer", // help.js:959
-  "Folder Options", // help.js:966 shell.js:1917 shell.js:2071
-  "Regional Options", // help.js:976 regional.js:309 regional.js:463
-  "Sounds and Multimedia", // help.js:979 shell.js:2077
-  "Citrouille Help", // help.js:1013 help.js:1084 help.js:1224
-  "Cannot find the file {0}.", // help.js:1013
-  "Show &Tabs", // help.js:1079
-  "Hide &Tabs", // help.js:1079
-  "&Back", // help.js:1080
-  "&Forward", // help.js:1081
-  "&Home", // help.js:1082
-  "Hide", // help.js:1111 help.js:1348
-  "Forward", // help.js:1113
-  "Contents", // help.js:1128
-  "Index", // help.js:1136
-  "Type in the keyword to find:", // help.js:1137 help.js:1195
-  "Search", // help.js:1194
-  "List Topics", // help.js:1197
-  "Select topic to display:", // help.js:1200
-  "No topics found.", // help.js:1224
-  "Related Topics", // help.js:1329
-  "Show", // help.js:1348
-  "Help", // help.js:1395 main.js:1572
-  "Active Des&ktop", // main.js:656
-  "&Show Web Content", // main.js:657
-  "Show Desktop &Icons", // main.js:658
-  "&Lock Desktop Items", // main.js:662
-  "S&ynchronise", // main.js:663
-  "&Customise My Desktop...", // main.js:665
-  "&New Desktop Item...", // main.js:666
-  "The computer is not connected to the Internet.", // main.js:667
-  "Links", // main.js:901
-  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:921
-  "&Address", // main.js:926
-  "&Links", // main.js:927
-  "&Desktop", // main.js:928
-  "&Quick Launch", // main.js:929
-  "&New Toolbar...", // main.js:935
-  "New Toolbar", // main.js:942 main.js:949
-  "Choose a folder, or type an Internet address:", // main.js:943
-  "Cannot find '{0}'.", // main.js:949
-  "&Open Volume Controls", // main.js:984
-  "&Adjust Audio Properties", // main.js:985
-  "&Adjust Date/Time", // main.js:1009
-  "E&xplore", // main.js:1022 shell.js:95 shell.js:110
-  "S&earch...", // main.js:1023 shell.js:96 shell.js:111
-  "&Toolbars", // main.js:1035
-  "&Cascade Windows", // main.js:1037
-  "Tile Windows &Horizontally", // main.js:1038
-  "Tile Windows &Vertically", // main.js:1039
-  "&Minimise All Windows", // main.js:1040
-  "Tas&k Manager...", // main.js:1044
-  "Taskbar and Start Menu Properties", // main.js:1056
-  "Always on top", // main.js:1061
-  "Show clock", // main.js:1061
-  "Mute", // main.js:1182
-  "Volume: muted", // main.js:1201
-  "Volume: {0}%", // main.js:1202
-  "Today: {0}", // main.js:1313
-  "(Empty)", // main.js:1376 main.js:1378
-  "&My Documents", // main.js:1405
-  "&Programs", // main.js:1448
-  "F&avourites", // main.js:1450
-  "&Documents", // main.js:1452
-  "&Settings", // main.js:1453
-  "&Control Panel", // main.js:1454
-  "&Network and Dial-up Connections", // main.js:1455
-  "&Printers", // main.js:1456
-  "&Folder Options...", // main.js:1457
-  "&Taskbar && Start Menu...", // main.js:1458
-  "&Find", // main.js:1460
-  "&Files or Folders...", // main.js:1461
-  "&Computer...", // main.js:1463
-  "&Run...", // main.js:1466
-  "&Log Off Citrouille...", // main.js:1468
-  "Sh&ut Down...", // main.js:1469
-  "Run", // main.js:1504 main.js:1528 regional.js:34
-  "Type the name of a program:", // main.js:1509
-  "Cannot find \"{0}\".", // main.js:1528
-  "Log off {0}", // main.js:1541
-  "Ends your session, leaving the computer running on full power.", // main.js:1541
-  "Shut down", // main.js:1542
-  "Ends your session and shuts down Citrouille so that you can safely turn off power.", // main.js:1542
-  "Restart", // main.js:1543
-  "Ends your session, shuts down Citrouille, and starts Citrouille again.", // main.js:1543
-  "Stand by", // main.js:1544
-  "Maintains your session, keeping the computer running on low power with data still in memory.", // main.js:1544
-  "Shut Down Citrouille", // main.js:1548
-  "What do you want the computer to do?", // main.js:1555
-  "Log Off Citrouille", // main.js:1584
-  "Are you sure you want to log off?", // main.js:1584
-  "It is now safe to turn off your computer.", // main.js:1607
+  "Introducing Citrouille Tarte 2000", // help.js:1035
+  "Files and folders", // help.js:1036
+  "Games", // help.js:1038 extra.txt
+  "Minesweeper", // help.js:1038 minesweeper.js:81 minesweeper.js:552
+  "Solitaire", // help.js:1038 solitaire.js:66 solitaire.js:464
+  "Narrator", // help.js:1039 narrator.js:281 narrator.js:286
+  "On-Screen Keyboard", // help.js:1039 osk.js:151 osk.js:165
+  "Utility Manager", // help.js:1039 utilman.js:113 utilman.js:184
+  "Personalising your computer", // help.js:1040
+  "Folder Options", // help.js:1047 shell.js:1917 shell.js:2071
+  "Regional Options", // help.js:1057 regional.js:309 regional.js:463
+  "Sounds and Multimedia", // help.js:1060 shell.js:2077
+  "Citrouille Help", // help.js:1094 help.js:1165 help.js:1305
+  "Cannot find the file {0}.", // help.js:1094
+  "Show &Tabs", // help.js:1160
+  "Hide &Tabs", // help.js:1160
+  "&Back", // help.js:1161
+  "&Forward", // help.js:1162
+  "&Home", // help.js:1163
+  "Hide", // help.js:1192 help.js:1429
+  "Forward", // help.js:1194
+  "Contents", // help.js:1209
+  "Index", // help.js:1217
+  "Type in the keyword to find:", // help.js:1218 help.js:1276
+  "Search", // help.js:1275
+  "List Topics", // help.js:1278
+  "Select topic to display:", // help.js:1281
+  "No topics found.", // help.js:1305
+  "Related Topics", // help.js:1410
+  "Show", // help.js:1429
+  "Help", // help.js:1476 magnify.js:383 main.js:1574
+  "Citrouille Magnifier", // magnify.js:336
+  "Citrouille Magnifier is intended to provide a minimum level of functionality for users with slight visual impairments. Most users with visual impairments will need a magnification utility with higher functionality for daily use.", // magnify.js:338
+  "Magnifier Settings", // magnify.js:365
+  "Magnification level:", // magnify.js:367
+  "Tracking", // magnify.js:370
+  "Follow mouse cursor", // magnify.js:372
+  "Follow keyboard focus", // magnify.js:373
+  "Follow text editing", // magnify.js:374
+  "Invert colours", // magnify.js:377
+  "Start Minimised", // magnify.js:378
+  "Show Magnifier", // magnify.js:379
+  "Exit", // magnify.js:382 narrator.js:338 welcome.js:75
+  "Enlarges part of the screen for people with low vision", // magnify.js:523
+  "Active Des&ktop", // main.js:658
+  "&Show Web Content", // main.js:659
+  "Show Desktop &Icons", // main.js:660
+  "&Lock Desktop Items", // main.js:664
+  "S&ynchronise", // main.js:665
+  "&Customise My Desktop...", // main.js:667
+  "&New Desktop Item...", // main.js:668
+  "The computer is not connected to the Internet.", // main.js:669
+  "Links", // main.js:903
+  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:923
+  "&Address", // main.js:928
+  "&Links", // main.js:929
+  "&Desktop", // main.js:930
+  "&Quick Launch", // main.js:931
+  "&New Toolbar...", // main.js:937
+  "New Toolbar", // main.js:944 main.js:951
+  "Choose a folder, or type an Internet address:", // main.js:945
+  "Cannot find '{0}'.", // main.js:951
+  "&Open Volume Controls", // main.js:986
+  "&Adjust Audio Properties", // main.js:987
+  "&Adjust Date/Time", // main.js:1011
+  "E&xplore", // main.js:1024 shell.js:95 shell.js:110
+  "S&earch...", // main.js:1025 shell.js:96 shell.js:111
+  "&Toolbars", // main.js:1037
+  "&Cascade Windows", // main.js:1039
+  "Tile Windows &Horizontally", // main.js:1040
+  "Tile Windows &Vertically", // main.js:1041
+  "&Minimise All Windows", // main.js:1042
+  "Tas&k Manager...", // main.js:1046
+  "Taskbar and Start Menu Properties", // main.js:1058
+  "Always on top", // main.js:1063
+  "Show clock", // main.js:1063
+  "Mute", // main.js:1184
+  "Volume: muted", // main.js:1203
+  "Volume: {0}%", // main.js:1204
+  "Today: {0}", // main.js:1315
+  "(Empty)", // main.js:1378 main.js:1380
+  "&My Documents", // main.js:1407
+  "&Programs", // main.js:1450
+  "F&avourites", // main.js:1452
+  "&Documents", // main.js:1454
+  "&Settings", // main.js:1455 osk.js:169
+  "&Control Panel", // main.js:1456
+  "&Network and Dial-up Connections", // main.js:1457
+  "&Printers", // main.js:1458
+  "&Folder Options...", // main.js:1459
+  "&Taskbar && Start Menu...", // main.js:1460
+  "&Find", // main.js:1462
+  "&Files or Folders...", // main.js:1463
+  "&Computer...", // main.js:1465
+  "&Run...", // main.js:1468
+  "&Log Off Citrouille...", // main.js:1470
+  "Sh&ut Down...", // main.js:1471
+  "Run", // main.js:1506 main.js:1530 regional.js:34
+  "Type the name of a program:", // main.js:1511
+  "Cannot find \"{0}\".", // main.js:1530
+  "Log off {0}", // main.js:1543
+  "Ends your session, leaving the computer running on full power.", // main.js:1543
+  "Shut down", // main.js:1544
+  "Ends your session and shuts down Citrouille so that you can safely turn off power.", // main.js:1544
+  "Restart", // main.js:1545
+  "Ends your session, shuts down Citrouille, and starts Citrouille again.", // main.js:1545
+  "Stand by", // main.js:1546
+  "Maintains your session, keeping the computer running on low power with data still in memory.", // main.js:1546
+  "Shut Down Citrouille", // main.js:1550
+  "What do you want the computer to do?", // main.js:1557
+  "Log Off Citrouille", // main.js:1586
+  "Are you sure you want to log off?", // main.js:1586
+  "It is now safe to turn off your computer.", // main.js:1609
   "Anonymous", // minesweeper.js:45 minesweeper.js:46 minesweeper.js:46
   "&Game", // minesweeper.js:84 solitaire.js:69
   "&Beginner", // minesweeper.js:107
@@ -2446,6 +2462,56 @@ var LANG_CATALOGUE = [
   "You have the fastest time for expert level.", // minesweeper.js:548
   "Please enter your name.", // minesweeper.js:564
   "Clears a field of mines without setting one off", // minesweeper.js:624
+  "{0}, menu", // narrator.js:139 narrator.js:248
+  "{0}, button", // narrator.js:140 narrator.js:141
+  "{0}, check box, checked", // narrator.js:143
+  "{0}, check box, not checked", // narrator.js:143
+  "{0}, option button, selected", // narrator.js:144
+  "{0}, option button, not selected", // narrator.js:144
+  "{0}, edit box", // narrator.js:146
+  "{0}, unavailable", // narrator.js:152
+  "Active window, {0}", // narrator.js:161 narrator.js:175 narrator.js:210
+  "Spacebar", // narrator.js:191 osk.js:539
+  "Insert", // narrator.js:203 osk.js:107 osk.js:107
+  "Start", // narrator.js:248 shell.js:765 shell.js:795
+  "Narrator could not open.", // narrator.js:281
+  "Citrouille Tarte 2000 could not start this program. Your computer may not have the required text-to-speech hardware or software required to use Narrator.", // narrator.js:281
+  "Narrator is a text-to-speech utility for users who are blind or have low vision. It reads what is displayed on the screen: the active window, menu options and the text you type.", // narrator.js:288
+  "Narrator is designed to work with Notepad, Taperlettre, Control Panel programs and the desktop, and may not read words aloud correctly in other programs. It is intended to provide a minimum level of functionality. Most users who are blind or have low vision will need a screen reader with higher functionality for daily use.", // narrator.js:288
+  "Announce events on screen", // narrator.js:333
+  "Read typed characters", // narrator.js:334
+  "Move mouse pointer to the active item", // narrator.js:335
+  "Start Narrator minimised", // narrator.js:336
+  "Voice...", // narrator.js:339
+  "Voice Settings", // narrator.js:355
+  "Pitch", // narrator.js:357
+  "Reads what is on the screen aloud", // narrator.js:379
+  "On-Screen Keyboard is intended to provide a minimum level of functionality for users with mobility impairments. Most users with mobility impairments will need a utility program with higher functionality for daily use.", // osk.js:153
+  "&Keyboard", // osk.js:168
+  "Num", // osk.js:254
+  "Caps", // osk.js:254
+  "Scroll", // osk.js:254
+  "Enhanced Keyboard", // osk.js:470
+  "Standard Keyboard", // osk.js:471
+  "Regular Layout", // osk.js:473
+  "Block Layout", // osk.js:474
+  "Always on Top", // osk.js:483
+  "&Use Click Sound", // osk.js:485
+  "&Typing Mode...", // osk.js:487
+  "&About On-Screen Keyboard...", // osk.js:496
+  "About On-Screen Keyboard", // osk.js:497
+  "Citrouille On-Screen Keyboard", // osk.js:497
+  "Typing Mode", // osk.js:508
+  "Click to select", // osk.js:510
+  "Hover to select", // osk.js:510
+  "Joystick or key to select", // osk.js:510
+  "Minimum time to hover:", // osk.js:513
+  "Scanning interval:", // osk.js:516
+  "Advanced Settings", // osk.js:532
+  "Select with", // osk.js:534
+  "Serial, parallel, or game port", // osk.js:536
+  "Keyboard key:", // osk.js:536
+  "Types with a keyboard shown on the screen", // osk.js:611
   "Mithalvan", // regional.js:25 rundean.js:16
   "Sithvan", // regional.js:25 rundean.js:17
   "Ungertre", // regional.js:25 rundean.js:18
@@ -2719,12 +2785,11 @@ var LANG_CATALOGUE = [
   "Volume label", // shell.js:757
   "Format options", // shell.js:759
   "Quick Format", // shell.js:761
-  "Start", // shell.js:765 shell.js:795 wm.js:469
   "WARNING: Formatting will erase ALL data on this disk.", // shell.js:766
   "To format the disk, click OK. To quit, click CANCEL.", // shell.js:766
   "Formatting {0}", // shell.js:772
   "Format Complete.", // shell.js:772
-  "Close", // shell.js:775 shell.js:801 wm.js:100
+  "Close", // shell.js:775 shell.js:801 utilman.js:136
   "Copy Disk", // shell.js:782
   "Copy from:", // shell.js:789
   "Copy to:", // shell.js:790
@@ -2785,7 +2850,7 @@ var LANG_CATALOGUE = [
   "Totals", // shell.js:1327
   "Physical Memory (K)", // shell.js:1327
   "Commit Charge (K)", // shell.js:1327
-  "Running", // shell.js:1341
+  "Running", // shell.js:1341 utilman.js:115
   "Handles", // shell.js:1413
   "Threads", // shell.js:1413
   "Total", // shell.js:1415 shell.js:1417
@@ -2898,6 +2963,11 @@ var LANG_CATALOGUE = [
   "Keep running score", // solitaire.js:615
   "Select Card Back", // solitaire.js:625
   "Plays a game of Klondike Solitaire", // solitaire.js:707
+  "Do not show this message again", // utilman.js:92
+  "Not running", // utilman.js:115
+  "Start automatically when Citrouille starts", // utilman.js:128
+  "Start automatically when Utility Manager starts", // utilman.js:130
+  "Starts and stops the accessibility programs", // utilman.js:186
   "Register Now", // welcome.js:25
   "Register your copy of Citrouille Tarte 2000 with Citrouille Corporation for product support and news of updates.", // welcome.js:26
   "Discover Tarte", // welcome.js:28
@@ -2907,7 +2977,6 @@ var LANG_CATALOGUE = [
   "Getting Started with Citrouille Tarte", // welcome.js:48
   "Getting Started", // welcome.js:56 welcome.js:93
   "Show this screen at startup", // welcome.js:74
-  "Exit", // welcome.js:75
   "Registers your copy of Citrouille Tarte 2000, takes a tour of it and connects it to the Internet", // welcome.js:95
   "Minimise", // wm.js:86
   "Restore", // wm.js:88
@@ -2931,6 +3000,11 @@ var LANG_CATALOGUE = [
   "{0} minutes", // extra.txt
   "{0} seconds", // extra.txt
   "sol|&Undo", // extra.txt
+  "101 keys", // extra.txt
+  "102 keys", // extra.txt
+  "106 keys", // extra.txt
+  "seconds", // extra.txt
+  "Escape", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",
@@ -2949,6 +3023,10 @@ var LANG_CATALOGUE = [
   "help:minefield",
   "help:solitaire",
   "help:soloptions",
+  "help:magnify",
+  "help:osk",
+  "help:narrator",
+  "help:utilman",
   "help:cmd",
   "help:paint",
   "help:imageview",

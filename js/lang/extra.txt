@@ -17,3 +17,8 @@ minutes
 {0} seconds
 Games
 sol|&Undo
+101 keys
+102 keys
+106 keys
+seconds
+Escape
