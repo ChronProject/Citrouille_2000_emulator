@@ -448,8 +448,57 @@ var CPLFX = (function () {
      256 levels a channel has to the level it becomes. */
   var depthSvg = null;
   function table(f) { var t = []; for (var v = 0; v < 256; v++) t.push((f(v) / 255).toFixed(4)); return t.join(' '); }
+  /* At 256 colours Windows 2000 drew what it drew itself (fills, lines, text, icons) in
+     the nearest colour it had, turned gradient captions off, drawing a caption in its
+     first colour, and dithered the desktop's wallpaper, a picture with more colours than
+     the palette. The machine rounds the whole screen to the colour cube of Windows'
+     halftone palette, puts the captions in one colour, and draws the wallpaper on a layer
+     of its own, dithered with an 8 by 8 ordered (Bayer) pattern before the rounding. */
+  var BAYER = (function () {
+    var m = [[0]];
+    for (var n = 1; n < 8; n *= 2) {
+      var r = [];
+      for (var y = 0; y < n * 2; y++) { r.push([]); for (var x = 0; x < n * 2; x++) r[y].push(4 * m[y % n][x % n] + [0, 2, 3, 1][(y >= n ? 2 : 0) + (x >= n ? 1 : 0)]); }
+      m = r;
+    }
+    return m;
+  })();
+  function bayerUrl() {
+    var rects = [];
+    BAYER.forEach(function (row, y) { row.forEach(function (v, x) {
+      var g = Math.round((v + 0.5) / 64 * 255);
+      rects.push("<rect x='" + x + "' y='" + y + "' width='1' height='1' fill='rgb(" + g + ',' + g + ',' + g + ")'/>");
+    }); });
+    return 'data:image/svg+xml,' + encodeURIComponent("<svg xmlns='http://www.w3.org/2000/svg' width='8' height='8' shape-rendering='crispEdges'>" + rects.join('') + '</svg>');
+  }
+  var wallEl = null, wallWatch = null;
+  function ditherWall(on) {
+    var d = document.getElementById('desktop');
+    if (!on) {
+      d.classList.remove('fx-256');
+      if (wallEl) { wallEl.remove(); wallEl = null; }
+      if (wallWatch) { wallWatch.disconnect(); wallWatch = null; }
+      return;
+    }
+    if (!wallEl) { wallEl = document.createElement('div'); wallEl.className = 'fx-wall'; d.insertBefore(wallEl, d.firstChild); }
+    /* the desktop's own picture, from its style sheet or the one Display Properties set,
+       read with the desktop's picture turned back on for a moment */
+    function copy() {
+      d.classList.remove('fx-256');
+      var cs = getComputedStyle(d);
+      ['backgroundImage', 'backgroundRepeat', 'backgroundPosition', 'backgroundSize'].forEach(function (k) { wallEl.style[k] = cs[k]; });
+      d.classList.add('fx-256');
+    }
+    copy();
+    if (!wallWatch && window.MutationObserver) {
+      wallWatch = new MutationObserver(copy);
+      wallWatch.observe(d, { attributes: true, attributeFilter: ['style'] });
+    }
+  }
   function applyDepth(bits) {
     var s = screenEl();
+    s.classList.toggle('fx-256', bits === '8');
+    ditherWall(bits === '8');
     if (bits !== '8' && bits !== '16') { s.style.filter = ''; return; }
     if (!depthSvg) {
       depthSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -463,7 +512,15 @@ var CPLFX = (function () {
     var r = bits === '8' ? cube : five, g = bits === '8' ? cube : six, b = r;
     depthSvg.innerHTML = '<filter id="c2k-depth" color-interpolation-filters="sRGB"><feComponentTransfer>' +
       '<feFuncR type="discrete" tableValues="' + r + '"/><feFuncG type="discrete" tableValues="' + g + '"/>' +
-      '<feFuncB type="discrete" tableValues="' + b + '"/></feComponentTransfer></filter>';
+      '<feFuncB type="discrete" tableValues="' + b + '"/></feComponentTransfer></filter>' +
+      /* the wallpaper's dither: the 8x8 pattern, tiled, moves each channel up or down by
+         as much as half a step of the cube before the rounding */
+      '<filter id="c2k-dither" color-interpolation-filters="sRGB" x="0" y="0" width="100%" height="100%">' +
+      '<feImage href="' + bayerUrl() + '" x="0" y="0" width="8" height="8" result="b"/><feTile in="b" result="t"/>' +
+      '<feComposite in="SourceGraphic" in2="t" operator="arithmetic" k1="0" k2="1" k3="0.2" k4="-0.1"/>' +
+      '<feColorMatrix type="matrix" values="1 0 0 0 0 0 1 0 0 0 0 0 1 0 0 0 0 0 0 1"/>' +
+      '<feComponentTransfer><feFuncR type="discrete" tableValues="' + cube + '"/><feFuncG type="discrete" tableValues="' + cube + '"/>' +
+      '<feFuncB type="discrete" tableValues="' + cube + '"/></feComponentTransfer></filter>';
     s.style.filter = 'url(#c2k-depth)';
   }
 

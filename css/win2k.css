@@ -1443,6 +1443,12 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 .trayacc i.on{background:var(--shadow)}.trayacc i.locked{background:var(--btext)}
 .trayacc-filter{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' shape-rendering='crispEdges'%3E%3Cpath d='M6 0h4v1H6zM7 1h2v2H7zM5 3h6v1H5zM3 4h2v1H3zM11 4h2v1h-2zM2 5h1v2H2zM13 5h1v2h-1zM1 7h1v4H1zM14 7h1v4h-1zM2 11h1v2H2zM13 11h1v2h-1zM3 13h2v1H3zM11 13h2v1h-2zM5 14h6v1H5zM7 6h1v4H7zM8 9h2v1H8z'/%3E%3C/svg%3E")}
 .trayacc-mkeys{background-image:url(../assets/icons/mouse16.png)}
+/* 256 Colours: captions in their first colour, as Windows drew them without gradients,
+   and the wallpaper on a layer of its own, dithered (js/cplfx.js) */
+#screen.fx-256 .titlebar{background:var(--title1)}
+#screen.fx-256 .window.blur .titlebar{background:var(--title-inactive)}
+#desktop.fx-256{background-image:none!important}
+.fx-wall{position:absolute;inset:0;filter:url(#c2k-dither)}
 /* SoundSentry's flash: the caption bar, the window or the screen inverted for a moment */
 .fx-flash{filter:invert(1)}
 /* Power Options: the plug in the tray, and the monitor turned off */

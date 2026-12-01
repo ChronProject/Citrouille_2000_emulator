@@ -194,7 +194,9 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     installed, smoothed Tahoma, and Change Icon... gives My Computer, My Documents and the
     Recycle Bin another of the machine's large icons. Settings: the screen area is 640 by
     480, 800 by 600 or 1024 by 768, asked about with Windows' 15-second "Do you want to keep
-    these settings?"; 256 Colours rounds every colour on the screen to the 216-colour cube and
+    these settings?"; 256 Colours draws as Windows 2000 did at 256 colours: every colour on the screen
+    rounded to the 216-colour cube of Windows' halftone palette, captions in their first
+    colour without the gradient, and the wallpaper dithered; and
     High Colour to 16 bits. Every one of these does something only when it differs from the
     default; the boot screen keeps 800 by 600.
   - **Administrative Tools** (Computer Management, Event Viewer, Services and the rest),
@@ -551,8 +553,9 @@ To add or finish a language:
 - Display: Appearance's Size and Font lists stay empty, the type being pixel fonts made at
   one size, and a title bar's second gradient colour is the scheme's and cannot be set. A scheme recolours the chrome and the colours the programs'
   style sheets name, but not their pictures (toolbar buttons, Paint's tools), and a colour a
-  program sets on an element directly stays. 256 Colours rounds each colour without
-  Windows' dithering, and Show icons using all possible colours and the Web tab change
+  program sets on an element directly stays. 256 Colours dithers the wallpaper with an
+  8 by 8 ordered pattern of its own, not Windows' halftone, and leaves out the 20 colours
+  Windows kept for itself; Show icons using all possible colours and the Web tab change
   nothing.
 - The sound devices, hard disk and hibernation settings, game controllers, scanners, modems and Internet Options
   change nothing, the machine having nothing they could change.
