@@ -36,6 +36,25 @@ Normal.dot
 CompObj
 "Citrouille UI"
 "Citrouille Mono"
+Citrouille Arial
+Citrouille Arial Black
+Citrouille Verdana
+Citrouille Impact
+Citrouille Courier New
+Citrouille Lucida Console
+Citrouille Times New Curan
+Citrouille Giorgia
+Citrouille Valdino Linetype
+Citrouille Lucida Sans Universal
+Citrouille Citdings
+Citrouille Comic Sans CT
+Citrouille Trebuchet CT
+Citrouille Symbol
+Citrouille Webdings
+Citrouille Marlett
+"{0} Scalable", "{1} {2}", {3}{4}
+"Citrouille UI{0}",
+Tahoma
 {0},monospace
 Subtract
 Accessories\Entertainment
