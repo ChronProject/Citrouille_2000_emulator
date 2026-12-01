@@ -8,8 +8,8 @@
    assets/ui/cards.png (faces), cardbacks.png and cardslots.png.
 
    Mouse positions are read against the table's own rectangle and the screen's scale
-   (WM.screenScale), so they are right at every display scale, in Stretch to fit too. Solitaire.seed(n) makes the next deals repeatable, which the
-   checks use. */
+   (WM.screenScale), so they are right at every display scale, in Stretch to fit too.
+   Solitaire.seed(n) makes the next deals repeatable, which the checks use. */
 
 var Solitaire = (function () {
 
