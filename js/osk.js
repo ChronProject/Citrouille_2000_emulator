@@ -205,7 +205,7 @@ var OSK = (function () {
     document.removeEventListener('keydown', scanKeyDown, true);
     document.removeEventListener('keydown', lockKeys, true);
     document.removeEventListener('keyup', lockKeys, true);
-    clearInterval(s.timerPad); clearTimeout(s.hoverT); clearInterval(s.scanT);
+    clearInterval(s.timerPad); clearTimeout(s.hoverT); clearInterval(s.scanT); clearInterval(s.padT);
     UTILMAN.changed();
   }
 
@@ -402,6 +402,7 @@ var OSK = (function () {
     var s = on;
     clearInterval(s.scanT);
     clearScan();
+    watchPad();
     if (st.mode !== 'scan') { s.scan = null; return; }
     s.scan = { level: 0, i: 0, row: null, group: null };
     stepScan(true);
@@ -457,14 +458,19 @@ var OSK = (function () {
     e.preventDefault(); e.stopImmediatePropagation();
     pick();
   }
+  /* a game port button, watched only while scanning is set to be picked with one */
   var padWas = false;
-  setInterval(function () {
-    if (!on || st.mode !== 'scan' || st.scanBy !== 'port' || !navigator.getGamepads) return;
-    var g = navigator.getGamepads(), down = false;
-    for (var i = 0; i < g.length; i++) if (g[i]) g[i].buttons.forEach(function (b) { if (b.pressed) down = true; });
-    if (down && !padWas) pick();
-    padWas = down;
-  }, 60);
+  function watchPad() {
+    if (!on) return;
+    clearInterval(on.padT);
+    if (st.mode !== 'scan' || st.scanBy !== 'port' || !navigator.getGamepads) return;
+    on.padT = setInterval(function () {
+      var g = navigator.getGamepads(), down = false;
+      for (var i = 0; i < g.length; i++) if (g[i]) g[i].buttons.forEach(function (b) { if (b.pressed) down = true; });
+      if (down && !padWas) pick();
+      padWas = down;
+    }, 60);
+  }
 
   /* ---------- the menus ---------- */
 

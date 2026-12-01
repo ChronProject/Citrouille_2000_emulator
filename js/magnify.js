@@ -186,7 +186,7 @@ var MAGNIFY = (function () {
 
   /* ---------- what the view follows ---------- */
 
-  var focusAt = null, pointer = { x: 0, y: 0, over: null }, centre = { x: SCREEN.w / 2, y: SCREEN.h / 2 };
+  var pointer = { cx: 0, cy: 0, over: null, seen: false }, centre = { x: SCREEN.w / 2, y: SCREEN.h / 2 };
 
   function toScreen(e) {
     var r = screenEl().getBoundingClientRect(), k = WM.screenScale();
@@ -194,7 +194,7 @@ var MAGNIFY = (function () {
   }
   function pointerNow() {
     if (document.pointerLockElement && window.CPLFX && CPLFX.pointerAt) return CPLFX.pointerAt();
-    return { x: pointer.x, y: pointer.y };
+    return toScreen({ clientX: pointer.cx, clientY: pointer.cy });
   }
   function elementBox(t) {
     var r = t.getBoundingClientRect(), s = screenEl().getBoundingClientRect(), k = WM.screenScale();
@@ -473,16 +473,15 @@ var MAGNIFY = (function () {
 
   /* ---------- tracking events ---------- */
 
+  /* only the place is noted while Magnifier is not running; it is turned into the screen's
+     own pixels when the view needs it */
   window.addEventListener('mousemove', function (e) {
     if (!(e.isTrusted || e.c2kReal)) return;
+    pointer.cx = e.clientX; pointer.cy = e.clientY; pointer.seen = true;
+    if (e.target && e.target.nodeType === 1) pointer.over = e.target;
+    if (!on || !on.src) return;
     var t = e.target;
-    if (t && t.closest && t.closest('#screen')) pointer.over = t;
-    pointer.seen = true;
-    if (!document.pointerLockElement) {
-      var p = toScreen(e);
-      pointer.x = p.x; pointer.y = p.y;
-    }
-    if (on && on.src) { if (t && t.closest && t.closest('#magview')) drawCursor(); else followMouse(); }
+    if (t && t.closest && t.closest('#magview')) drawCursor(); else followMouse();
   }, true);
   document.addEventListener('focusin', function () { if (on) setTimeout(followFocus, 0); }, true);
   ['keyup', 'input', 'mouseup', 'selectionchange'].forEach(function (t) {
