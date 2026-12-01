@@ -39,7 +39,12 @@ var CHARMAP = (function () {
     });
     return named;
   }
-  function nameOf(code) { var n = names()[code]; return n ? n.name : ''; }
+  /* The euro, pound and yen do not exist in Chron: their places in the grid hold the
+     currencies the locales write, the pysau (a psi), the krone (the crossed K) and the ken
+     (a rune), and the name and code shown are theirs. */
+  var CHRON = { 0x20AC: [0x3A8, 'Pysau Sign'], 0xA3: [0x20AD, 'Krone Sign'], 0xA5: [0x16E8, 'Ken Sign'] };
+  function shown(code) { return CHRON[code] ? CHRON[code][0] : code; }
+  function nameOf(code) { if (CHRON[code]) return CHRON[code][1]; var n = names()[code]; return n ? n.name : ''; }
 
   /* ---------- what a face holds ---------- */
   function winSet() {
@@ -231,7 +236,7 @@ var CHARMAP = (function () {
         c.style.left = ((i % COLS) * CELL) + 'px';
         c.style.top = (Math.floor(i / COLS) * CELL) + 'px';
         c.style.fontFamily = fam;
-        var s = el('span', 'pxc', c, String.fromCharCode(code));
+        var s = el('span', 'pxc', c, String.fromCharCode(shown(code)));
         c._code = code;
         cells[code] = c;
       });
@@ -250,7 +255,7 @@ var CHARMAP = (function () {
       if (set === 'symbol') text = 'Character Code: 0x' + hex(code, 2);
       else {
         var n = nameOf(code);
-        text = 'U+' + hex(code, 4) + (n ? ': ' + n : '');
+        text = 'U+' + hex(shown(code), 4) + (n ? ': ' + n : '');
       }
       s1.textContent = text;
       var k = keystroke(code);
@@ -279,13 +284,13 @@ var CHARMAP = (function () {
       top = Math.max(0, top);
       zoomEl.style.left = left + 'px'; zoomEl.style.top = top + 'px';
       zoomEl.style.fontFamily = faceFamily(32);
-      zoomCh.textContent = String.fromCharCode(sel);
+      zoomCh.textContent = String.fromCharCode(shown(sel));
       zoomEl.style.display = 'block';
     }
 
     function pickIt() {
       if (sel < 0) return;
-      box.value += String.fromCharCode(sel);
+      box.value += String.fromCharCode(shown(sel));
       copyBtn.disabled = false;
       box.focus();
     }
