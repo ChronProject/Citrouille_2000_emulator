@@ -1788,7 +1788,7 @@ var APPS = (function () {
      offers that, the way a bitmap font only offers its own sizes. A font deleted from the
      folder drops out of the list. */
   var PAD_FONTS = [
-    { file: 'tahoma.ttf', name: 'Tahoma', css: '"Citrouille UI"', px: 11, pt: 8,
+    { file: 'loxbury.ttf', name: 'Loxbury', css: '"Citrouille UI"', px: 11, pt: 8,
       styles: ['Regular', 'Bold'] },
     { file: 'citmono.ttf', name: 'Citrouille Mono', css: '"Citrouille Mono"', px: 12, pt: 9,
       styles: ['Regular'] }
