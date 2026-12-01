@@ -281,8 +281,12 @@ Write-Output "regenerated at ${N}x${N}, head $HEAD"
 # folder of its own under assets\cursors, with the same names, at 1x, 2x and 3x:
 #   large        each pixel 2 by 2 (4 by 4 and 6 by 6 at 2x and 3x)
 #   xlarge       each pixel 3 by 3 (6 and 9)
-#   inverted     the colours turned over: black body, white outline
-#   black        Windows Black: the same black body and white outline
+#   inverted     Windows Inverted: the outline black and the body inverting the screen
+#                under it, which no picture can do, so the folder holds the pointer as it
+#                looks over white (all black) for Mouse Properties' lists, and at 1x the
+#                two layers js/cplfx.js draws it from: <name>-edge.png, the outline, and
+#                <name>-body.png, the body in white, which it inverts the screen with
+#   black        Windows Black: a black body and a white outline
 # and each of those, and the standard one, again with "-shadow" (shadow, large-shadow and
 # so on): a shadow of the pointer two pixels down and to the right, black at a third. A
 # browser shows no pointer larger than 128 pixels, so a pointer that would come out
@@ -329,3 +333,44 @@ foreach ($v in $variants) {
   }
 }
 Write-Output 'pointer schemes written'
+
+# Windows Inverted, as its own pointers (C:\Windows\Cursors\arrow_i.cur and the rest)
+# are: where the standard pointer is black the inverted one is black too, and where it is
+# white the screen under it is inverted. Drawn over white, that is all black.
+foreach ($dir in 'inverted', 'inverted-shadow') {
+  $vout = Join-Path $out $dir
+  $pad = if ($dir -eq 'inverted') { 0 } else { 2 }
+  foreach ($name in $names) {
+    $src = [System.Drawing.Bitmap]::FromFile((Join-Path $out ($name + '.png')))
+    $w = $src.Width + $pad; $h = $src.Height + $pad
+    foreach ($scale in 1, 2, 3) {
+      $f = [Math]::Min($scale, [Math]::Floor(128 / [Math]::Max($w, $h)))
+      $look = New-Object System.Drawing.Bitmap -ArgumentList ($w * $f), ($h * $f), ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+      $edge = New-Object System.Drawing.Bitmap -ArgumentList $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+      $body = New-Object System.Drawing.Bitmap -ArgumentList $w, $h, ([System.Drawing.Imaging.PixelFormat]::Format32bppArgb)
+      for ($y = 0; $y -lt $h; $y++) { for ($x = 0; $x -lt $w; $x++) {
+        $c = [System.Drawing.Color]::FromArgb(0, 0, 0, 0); $e = $c; $bd = $c
+        $sx = $x; $sy = $y
+        $in = $sx -lt $src.Width -and $sy -lt $src.Height
+        $p = if ($in) { $src.GetPixel($sx, $sy) } else { [System.Drawing.Color]::FromArgb(0, 0, 0, 0) }
+        if ($p.A -gt 0) {
+          $c = [System.Drawing.Color]::Black
+          if ($p.R -gt 127) { $bd = [System.Drawing.Color]::White } else { $e = [System.Drawing.Color]::Black }
+        } elseif ($pad -gt 0 -and $x -ge 2 -and $y -ge 2 -and ($x - 2) -lt $src.Width -and ($y - 2) -lt $src.Height -and $src.GetPixel($x - 2, $y - 2).A -gt 0) {
+          $c = [System.Drawing.Color]::FromArgb(85, 0, 0, 0); $e = $c
+        }
+        $edge.SetPixel($x, $y, $e); $body.SetPixel($x, $y, $bd)
+        for ($a = 0; $a -lt $f; $a++) { for ($b = 0; $b -lt $f; $b++) { $look.SetPixel($x * $f + $b, $y * $f + $a, $c) } }
+      } }
+      $sfx = if ($scale -eq 1) { '' } else { '@' + $scale + 'x' }
+      $look.Save((Join-Path $vout ($name + $sfx + '.png')), [System.Drawing.Imaging.ImageFormat]::Png)
+      if ($scale -eq 1) {
+        $edge.Save((Join-Path $vout ($name + '-edge.png')), [System.Drawing.Imaging.ImageFormat]::Png)
+        $body.Save((Join-Path $vout ($name + '-body.png')), [System.Drawing.Imaging.ImageFormat]::Png)
+      }
+      $look.Dispose(); $edge.Dispose(); $body.Dispose()
+    }
+    $src.Dispose()
+  }
+}
+Write-Output 'inverted pointers written'

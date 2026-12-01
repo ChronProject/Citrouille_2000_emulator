@@ -1421,8 +1421,8 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 #screen.fx-large .dicon .art{height:50px}
 /* the frame a window is dragged or sized by when its contents do not follow: the 50%
    pattern of the real one, inverting whatever is under it */
-.fx-frame{position:absolute;z-index:8500;pointer-events:none}
-.fx-frame i{position:absolute;mix-blend-mode:difference;
+.fx-frame{position:absolute;z-index:8500;pointer-events:none;mix-blend-mode:difference}
+.fx-frame i{position:absolute;
   background:repeating-conic-gradient(#fff 0% 25%,transparent 0% 50%) 0 0/2px 2px}
 .fx-frame-t{left:0;top:0;right:0;height:4px}
 .fx-frame-b{left:0;bottom:0;right:0;height:4px}
@@ -1443,6 +1443,12 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 .lg-press{cursor:default}
 /* the pointer the machine draws itself while it holds the computer's (js/cplfx.js) */
 .fx-pointer{position:absolute;z-index:9990;pointer-events:none;image-rendering:pixelated}
+/* the Inverted scheme's pointer: a black outline, and a white body inverting the screen */
+/* (the box makes no stacking context, so that the body blends with the screen itself) */
+.fx-inv{position:absolute;pointer-events:none}
+.fx-inv img{position:absolute;left:0;top:0;image-rendering:pixelated}
+.fx-inv-body{z-index:9990;mix-blend-mode:difference}
+.fx-inv-edge{z-index:9991}
 /* the text caret the machine draws itself when its blink rate or width is not the default */
 #screen.fx-caret input,#screen.fx-caret textarea,#screen.fx-caret [contenteditable=true]{caret-color:transparent}
 .fx-caretbar{position:absolute;z-index:8600;pointer-events:none;background:#fff;mix-blend-mode:difference}

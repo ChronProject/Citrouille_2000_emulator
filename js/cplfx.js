@@ -1081,6 +1081,14 @@ var CPLFX = (function () {
   }
   function cursorCss(scheme, shadow) {
     var k = POINTER_SCHEMES[scheme] || 1, dir = cursorDir(scheme, shadow), pad = shadow ? 2 : 0, out = [];
+    /* Inverted: the browser shows no pointer, and each rule names the pointer the machine
+       is to draw instead */
+    if (scheme === 'inverted') {
+      CURSOR_RULES.forEach(function (r) {
+        out.push(r[0] + '{cursor:none' + (r[2] ? ' ' + r[2] : '') + ';--c2k-cur:' + r[1] + '}');
+      });
+      return out.join('\n');
+    }
     [1, 2, 3].forEach(function (s) {
       var pre = s === 1 ? '' : '.cur' + s + ' ';
       CURSOR_RULES.forEach(function (r) {
@@ -1095,6 +1103,7 @@ var CPLFX = (function () {
   var cursorEl = null;
   function applyCursors() {
     var m = S('mouse');
+    if (m.scheme !== 'inverted') invertedOff();
     if (!POINTER_SCHEMES[m.scheme] && !m.shadow) { if (cursorEl) { cursorEl.remove(); cursorEl = null; } return; }
     if (!cursorEl) { cursorEl = document.createElement('style'); cursorEl.id = 'c2k-cursors'; }
     cursorEl.textContent = cursorCss(m.scheme, m.shadow);
@@ -1126,6 +1135,7 @@ var CPLFX = (function () {
     return { x: r.left + (ptr.x + 0.5) * k, y: r.top + (ptr.y + 0.5) * k };
   }
   function drawPointer() {
+    if (S('mouse').scheme === 'inverted') { pointerOff(); invertedAt(ptr.x, ptr.y, targetAt()); return; }
     if (!ptr.el) {
       ptr.el = el('img', 'fx-pointer', screenEl());
       ptr.el.alt = '';
@@ -1142,6 +1152,37 @@ var CPLFX = (function () {
     }
   }
   function pointerOff() { if (ptr.el) { ptr.el.remove(); ptr.el = null; } }
+
+  /* Windows Inverted, as its own pointer files have it: the outline black, the body the
+     screen under it inverted. Its outline and body are two pictures, the body white and
+     drawn with mix-blend-mode: difference, which inverts what is under it; the pointer
+     follows the mouse, the browser's own hidden by the scheme's cursor:none. */
+  var inv = null;
+  function invertedAt(x, y, t) {
+    var kind = t && t.nodeType === 1 ? getComputedStyle(t).getPropertyValue('--c2k-cur').trim() : '';
+    if (!kind || !CURSORS[kind]) { invertedOff(); return; }
+    if (!inv) {
+      inv = el('div', 'fx-inv', screenEl());
+      inv.edge = el('img', 'fx-inv-edge', inv); inv.body = el('img', 'fx-inv-body', inv);
+      inv.edge.alt = inv.body.alt = '';
+    }
+    var dir = cursorDir('inverted', S('mouse').shadow);
+    if (inv.kind !== kind || inv.dir !== dir) {
+      inv.edge.src = dir + kind + '-edge.png'; inv.body.src = dir + kind + '-body.png';
+      inv.kind = kind; inv.dir = dir;
+    }
+    var c = CURSORS[kind];
+    inv.style.left = (x - c[2]) + 'px'; inv.style.top = (y - c[3]) + 'px';
+  }
+  function invertedOff() { if (inv) { inv.remove(); inv = null; } }
+  window.addEventListener('mousemove', function (e) {
+    if (S('mouse').scheme !== 'inverted' || !e.isTrusted || locked()) return;
+    if (!e.target.closest || !e.target.closest('#screen')) { invertedOff(); return; }
+    var r = screenEl().getBoundingClientRect(), k = WM.screenScale();
+    invertedAt(Math.floor((e.clientX - r.left) / k), Math.floor((e.clientY - r.top) / k), e.target);
+  }, true);
+  document.addEventListener('mouseleave', invertedOff);
+  document.documentElement.addEventListener('mouseleave', invertedOff);
   function fire(type, t, o) {
     var c = clientOf();
     var ev = new MouseEvent(type, { bubbles: type !== 'mouseenter' && type !== 'mouseleave', cancelable: true, view: window,
@@ -1405,7 +1446,7 @@ var CPLFX = (function () {
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
     latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
-    moveTo: moveTo, drawnWanted: drawnWanted, applyCaret: applyCaret, caretWanted: caretWanted,
+    moveTo: moveTo, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();
