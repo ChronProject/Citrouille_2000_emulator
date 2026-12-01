@@ -1438,3 +1438,6 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 .lg-press{cursor:default}
 /* the pointer the machine draws itself while it holds the computer's (js/cplfx.js) */
 .fx-pointer{position:absolute;z-index:9990;pointer-events:none;image-rendering:pixelated}
+/* the text caret the machine draws itself when its blink rate or width is not the default */
+#screen.fx-caret input,#screen.fx-caret textarea{caret-color:transparent}
+.fx-caretbar{position:absolute;z-index:8600;pointer-events:none;background:#fff;mix-blend-mode:difference}

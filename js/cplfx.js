@@ -523,6 +523,7 @@ var CPLFX = (function () {
     applyAccess();
     applyPower();
     applyPointer();
+    applyCaret();
   }
 
 
@@ -1271,6 +1272,87 @@ var CPLFX = (function () {
     if (!drawnWanted() && locked()) document.exitPointerLock();
   }
 
+  /* ---------- the text caret: blink rate and width ---------- */
+
+  /* A browser blinks its own caret at the rate of the computer it runs on. When Keyboard's
+     Cursor blink rate, or Accessibility Options' blink rate or width, is not the default,
+     the machine hides the browser's caret in its text boxes and text areas (caret-color)
+     and draws its own: a bar of the width set, the height of the line, inverting what is
+     under it as Windows' caret does, at the place a copy of the box with the same type
+     and padding puts the character after the caret. The slider's None leaves it on;
+     otherwise it is on and off for 1.2 seconds less a tenth for each step, as Keyboard
+     Properties' sample is. While text is selected there is no caret, as in Windows. */
+  function caretWanted() {
+    var k = S('keyboard'), a = S('access');
+    return (k && k.blink !== 6) || (a && (a.blink !== 5 || a.width !== 1));
+  }
+  function caretPeriod() {
+    var k = S('keyboard'), a = S('access');
+    var b = a && a.blink !== 5 ? a.blink : k.blink;
+    return b ? 1200 - b * 100 : 0;
+  }
+  var caret = { el: null, timer: null, box: null };
+  function caretBox(t) {
+    return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|password|search|url|email|tel|number|)$/i.test(t.type))) &&
+           t.closest && t.closest('#screen') ? t : null;
+  }
+  /* where the caret of an input or a text area is, in the screen's pixels */
+  function caretPlace(box) {
+    var cs = getComputedStyle(box), m = document.createElement('div'), area = box.tagName === 'TEXTAREA';
+    ['fontFamily', 'fontSize', 'fontWeight', 'fontStyle', 'letterSpacing', 'wordSpacing', 'lineHeight', 'textIndent',
+     'textTransform', 'paddingTop', 'paddingRight', 'paddingBottom', 'paddingLeft', 'borderTopWidth', 'borderRightWidth',
+     'borderBottomWidth', 'borderLeftWidth', 'boxSizing', 'textAlign', 'tabSize'].forEach(function (k) { m.style[k] = cs[k]; });
+    m.style.borderStyle = 'solid'; m.style.borderColor = 'transparent';
+    m.style.position = 'absolute'; m.style.visibility = 'hidden'; m.style.left = '0'; m.style.top = '0';
+    m.style.width = box.offsetWidth + 'px';
+    m.style.whiteSpace = area ? (cs.whiteSpace === 'pre' ? 'pre' : 'pre-wrap') : 'pre';
+    m.style.overflowWrap = area && cs.whiteSpace !== 'pre' ? 'break-word' : 'normal';
+    var v = box.type === 'password' ? new Array(box.value.length + 1).join('●') : box.value;
+    var at = box.selectionEnd;
+    m.appendChild(document.createTextNode(v.slice(0, at)));
+    var mark = document.createElement('span');
+    mark.textContent = '​';
+    m.appendChild(mark);
+    screenEl().appendChild(m);
+    var k = WM.screenScale(), sr = screenEl().getBoundingClientRect(), br = box.getBoundingClientRect();
+    var mr = m.getBoundingClientRect(), r = mark.getBoundingClientRect();
+    var x = (br.left - sr.left) / k + (r.left - mr.left) / k - box.scrollLeft;
+    var y = (br.top - sr.top) / k + (r.top - mr.top) / k - box.scrollTop;
+    var h = parseInt(cs.lineHeight, 10) || Math.round(r.height / k);
+    m.remove();
+    /* clipped to the box's inside, as a real caret is */
+    var inL = (br.left - sr.left) / k + parseInt(cs.borderLeftWidth, 10), inR = inL + box.clientWidth;
+    var inT = (br.top - sr.top) / k + parseInt(cs.borderTopWidth, 10), inB = inT + box.clientHeight;
+    return { x: Math.round(x), y: Math.round(y), h: h, shown: x >= inL - 1 && x <= inR && y >= inT - 1 && y + h <= inB + 1 };
+  }
+  function caretDraw() {
+    var box = caretBox(document.activeElement);
+    if (!caretWanted() || !box || box.selectionStart !== box.selectionEnd || box.disabled) { caretHide(); return; }
+    var p = caretPlace(box), a = S('access');
+    if (!caret.el) caret.el = el('div', 'fx-caretbar', screenEl());
+    caret.box = box;
+    caret.el.style.left = p.x + 'px'; caret.el.style.top = p.y + 'px';
+    caret.el.style.height = p.h + 'px'; caret.el.style.width = (a && a.width || 1) + 'px';
+    caret.el.style.display = p.shown ? '' : 'none';
+    caret.el.style.visibility = '';
+    clearInterval(caret.timer);
+    var per = caretPeriod();
+    if (per) caret.timer = setInterval(function () {
+      if (!caret.el) return;
+      caret.el.style.visibility = caret.el.style.visibility ? '' : 'hidden';
+    }, per);
+  }
+  function caretHide() { clearInterval(caret.timer); if (caret.el) { caret.el.remove(); caret.el = null; } caret.box = null; }
+  function caretSoon() { if (caretWanted()) setTimeout(caretDraw, 0); }
+  ['selectionchange', 'input', 'keydown', 'keyup', 'mouseup', 'focusin', 'focusout'].forEach(function (t) {
+    document.addEventListener(t, caretSoon, true);
+  });
+  document.addEventListener('scroll', caretSoon, true);
+  function applyCaret() {
+    screenEl().classList.toggle('fx-caret', !!caretWanted());
+    if (caretWanted()) caretDraw(); else caretHide();
+  }
+
   return {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
@@ -1278,7 +1360,7 @@ var CPLFX = (function () {
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
     latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
-    moveTo: moveTo, drawnWanted: drawnWanted,
+    moveTo: moveTo, drawnWanted: drawnWanted, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();

@@ -847,7 +847,7 @@ var CPANEL = (function () {
       ['Hardware', function (p) {
         hardwareTab(p, [['Standard 101/102-Key PS/2 Keyboard', 'Keyboards', 'plugged into keyboard port']]);
       }]
-    ] });
+    ], apply: function () { CPLFX.applyCaret(); } });
   }
 
   /* the Hardware tab several sheets share: the devices of one kind and how each is */

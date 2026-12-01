@@ -125,7 +125,10 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     held key itself, from a quarter of a second to one second and from about 2.5 to 30
     characters a second, as Windows' sliders did; at the defaults the computer running the
     page repeats the key as it always has. The test box follows the sliders before they are
-    applied.
+    applied. A Cursor blink rate other than the default, or Accessibility Options' blink
+    rate or width, has the machine draw the caret of its text boxes and text areas itself,
+    the browser's own hidden: a bar of the width set, inverting what is under it, blinking
+    at the rate set or, at None, not at all.
   - **Keyboard** and **Regional Options**' Input Locales: the installed input locales,
     Kanish (Kanland) the default. The tray's indicator shows the current one's code; a
     click on it lists them to switch, and Left Alt+Shift steps through them. Set as
@@ -528,14 +531,14 @@ To add or finish a language:
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a
   character off. Windows+Pause, like the Windows key, usually never arrives.
 - Display: Appearance's Size and Font lists stay empty, the type being pixel fonts made at
-  one size, and a title bar's second gradient colour is the scheme's and cannot be set. The default Fade effect fades tooltips only, as before, so that a machine
-  at its defaults is unchanged. A scheme recolours the chrome and the colours the programs'
+  one size, and a title bar's second gradient colour is the scheme's and cannot be set. The
+  default Fade effect fades tooltips only, as before, so that a machine at its defaults is
+  unchanged. A scheme recolours the chrome and the colours the programs'
   style sheets name, but not their pictures (toolbar buttons, Paint's tools), and a colour a
   program sets on an element directly stays. 256 Colours rounds each colour without
   Windows' dithering, and Show icons using all possible colours and the Web tab change
   nothing.
-- The
-  sound devices, hard disk and hibernation settings, game controllers, scanners, modems and Internet Options
+- The sound devices, hard disk and hibernation settings, game controllers, scanners, modems and Internet Options
   change nothing, the machine having nothing they could change.
 - Accessibility Options: a key StickyKeys or FilterKeys holds back is handed to the page
   again in script, and a browser does nothing itself with such a key, so the machine types
@@ -566,6 +569,8 @@ To add or finish a language:
   anything that only CSS lights. Inverted cannot invert the screen under it as Windows'
   did, so it is drawn like Black. The pointer's own Speed and Acceleration are Windows'
   steps, with its acceleration thresholds approximated.
+- The drawn caret is for text boxes and text areas only; Taperlettre's page, which is
+  edited as formatted text, keeps the browser's caret and its blink.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
 - A new language of menus and dialogs takes effect only at the next startup, since Log
