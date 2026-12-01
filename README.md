@@ -28,7 +28,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - Windows: drag, resize from the corner, minimise, maximise, close, correct z-order,
   double click the title bar to maximise.
 - Taskbar with buttons for open windows, quick launch, tray, and a live clock.
-- Start menu, including Run and Shut Down.
+- Start menu, including Run and the Shut Down dialog (Log off, Shut down, Restart, Stand by).
 - **Citrouille Search**: tabbed browser with back, forward, reload, an address bar and a
   working site index. Typing something without a dot searches instead of navigating.
 - **Finder**: the Current Events 3 chat room, replaying the transcript from the artwork.
@@ -150,7 +150,11 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     movement, which does nothing else; the default scheme, Home/Office Desk, turns it off
     after 20 minutes, as Windows 2000's did. Always show icon on the taskbar puts the
     plug in the tray: a click lists the power schemes to switch to, a double click opens
-    Power Options, and its shortcut menu has Adjust Power Properties.
+    Power Options, and its shortcut menu has Adjust Power Properties. Stand by, in the Shut
+    Down dialog or after the scheme's System standby time, darkens the screen until a key
+    or a mouse button, and with Prompt for password when computer goes off standby the
+    machine comes back as Computer Locked; Ctrl-Alt-Delete (or Ctrl+Alt+End, or a click on
+    the box) gives Unlock Computer, where the owner's empty password unlocks it.
   - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.
   - **Users and Passwords**: the one user Log Off mentions. Users must enter a user name and
     password starts the machine on the logon desktop, the desktop colour with Log On to
@@ -556,9 +560,6 @@ To add or finish a language:
   Accessibility Options' are, and a browser cannot tell how long its own delay before the
   first repeat is, so the setting replaces the browser's repeats rather than adjusting
   them.
-- Power Options: the machine has no Stand By and its one user no password, so Prompt for
-  password when computer goes off standby has nothing to ask, as on Windows without a
-  password.
 - The logon boxes have no Options button, there being no domain or dial-up connection to log
   on through, and no Help, Help not having started yet.
 - Mouse: a page can neither move the computer's pointer nor change its speed, so with a

@@ -1112,32 +1112,33 @@ var CPANEL = (function () {
 
   /* ---------- Power Options ---------- */
 
-  var SCHEMES = [['home', 'Home/Office Desk', 20, 0], ['portable', 'Portable/Laptop', 15, 30], ['present', 'Presentation', 0, 0],
-                 ['always', 'Always On', 20, 0], ['minimal', 'Minimal Power Management', 15, 0], ['max', 'Max Battery', 15, 30]];
+  /* each scheme's monitor, hard disk and system standby times on mains power, in minutes */
+  var SCHEMES = [['home', 'Home/Office Desk', 20, 0, 0], ['portable', 'Portable/Laptop', 15, 30, 20], ['present', 'Presentation', 0, 0, 0],
+                 ['always', 'Always On', 20, 0, 0], ['minimal', 'Minimal Power Management', 15, 0, 0], ['max', 'Max Battery', 15, 30, 20]];
   var AFTER = [[1, 'After 1 min'], [2, 'After 2 mins'], [3, 'After 3 mins'], [5, 'After 5 mins'], [10, 'After 10 mins'],
                [15, 'After 15 mins'], [20, 'After 20 mins'], [25, 'After 25 mins'], [30, 'After 30 mins'], [45, 'After 45 mins'],
                [60, 'After 1 hour'], [120, 'After 2 hours'], [180, 'After 3 hours'], [240, 'After 4 hours'], [300, 'After 5 hours'],
                [0, 'Never']];
-  var POWER = settings('power', { scheme: 'home', monitor: 20, disks: 0, icon: false, password: false, hibernate: false, apm: false });
+  var POWER = settings('power', { scheme: 'home', monitor: 20, disks: 0, standby: 0, icon: false, password: false, hibernate: false, apm: false });
   function powerOptions() {
     var P = ICON + 'power16.png';
     return sheet({ id: 'cpl-power', title: 'Power Options Properties', icon: P, w: 404, h: 448, key: 'power', pages: [
       ['Power Schemes', function (p, c, v) {
         lead(ICON + 'power32.png', 'Select the power scheme with the most appropriate settings for this computer. Note that changing the settings below will modify the selected scheme.', p);
         var g = group('Power schemes', p);
-        var mon, dsk, leg;
+        var mon, dsk, sby, leg;
         g.appendChild(c.combo('scheme', SCHEMES.map(function (s) { return [s[0], s[1]]; }), 0, function (x) {
           var s = SCHEMES.filter(function (y) { return y[0] === x; })[0];
-          v.monitor = s[2]; v.disks = s[3]; mon.set(v.monitor); dsk.set(v.disks); name();
+          v.monitor = s[2]; v.disks = s[3]; v.standby = s[4]; mon.set(v.monitor); dsk.set(v.disks); sby.set(v.standby); name();
         }));
         g.appendChild(right(g, button('Save As...', null), button('Delete', null)));
         var g2 = group('', p);
         leg = g2.querySelector('legend');
         function name() { leg.textContent = 'Settings for ' + SCHEMES.filter(function (y) { return y[0] === v.scheme; })[0][1] + ' power scheme'; }
         name();
-        mon = c.combo('monitor', AFTER, 140); dsk = c.combo('disks', AFTER, 140);
+        mon = c.combo('monitor', AFTER, 140); dsk = c.combo('disks', AFTER, 140); sby = c.combo('standby', AFTER, 140);
         var r1 = row(text('Turn off monitor:'), spacer(), mon), r2 = row(text('Turn off hard disks:'), spacer(), dsk);
-        g2.appendChild(r1); g2.appendChild(r2);
+        g2.appendChild(r1); g2.appendChild(r2); g2.appendChild(row(text('System standby:'), spacer(), sby));
       }],
       ['Advanced', function (p, c) {
         lead(ICON + 'power32.png', 'Select the power-saving settings you want to use.', p);
@@ -1754,7 +1755,7 @@ var CPANEL = (function () {
     OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
     el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
     sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
-    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more,
+    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: SCHEMES,
     systemProperties: systemProperties, mouse: M,
     computerName: function () { return S.system.name; },
     /* set by js/cpanel2.js */

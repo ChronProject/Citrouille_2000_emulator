@@ -1475,7 +1475,7 @@
         SND.play('shutdown');
         APPS.dialog('Log Off', 'There is only one user on this machine.',
                     { icon: I + 'sm-logoff.png' }); } },
-      { label: 'Sh&ut Down...', icon: I + 'sm-shutdown.png', action: shutdown }
+      { label: 'Sh&ut Down...', icon: I + 'sm-shutdown.png', action: shutdownDialog }
     ];
 
     return pinned.length ? pinned.concat(['-'], fixed) : fixed;
@@ -1538,6 +1538,43 @@
         body.appendChild(d);
         setTimeout(function () { inp.focus(); }, 30);
       }
+    });
+  }
+
+  /* Shut Down Citrouille: what the computer is to do, each choice described under it as
+     Windows 2000 described it. Stand by is there because the machine has APM. */
+  var SHUTDOWN = [['logoff', 'Log off ' + CPANEL.OWNER, 'Ends your session, leaving the computer running on full power.'],
+                  ['shutdown', 'Shut down', 'Ends your session and shuts down Citrouille so that you can safely turn off power.'],
+                  ['restart', 'Restart', 'Ends your session, shuts down Citrouille, and starts Citrouille again.'],
+                  ['standby', 'Stand by', 'Maintains your session, keeping the computer running on low power with data still in memory.']];
+  var lastShutdown = 'shutdown';
+  function shutdownDialog() {
+    var pick = lastShutdown;
+    SHELL._ui.box('shutdown', 'Shut Down Citrouille', ICON16 + 'sm-shutdown.png', 400, 236, function (d, win) {
+      var banner = document.createElement('div'); banner.className = 'lg-banner';
+      var logo = document.createElement('img'); logo.className = 'wl-logo'; logo.src = 'assets/ui/welcome-banner.png'; logo.alt = '';
+      banner.appendChild(logo); d.appendChild(banner);
+      var r = document.createElement('div'); r.className = 'cp-lead';
+      var pic = document.createElement('img'); pic.src = ICON16 + 'sm-shutdown.png'; pic.alt = ''; r.appendChild(pic);
+      var col = document.createElement('div'); col.className = 'cp-col'; r.appendChild(col);
+      col.appendChild(SHELL._ui.text('What do you want the computer to do?'));
+      var say = SHELL._ui.text('');
+      function show() { say.textContent = SHUTDOWN.filter(function (s) { return s[0] === pick; })[0][2]; }
+      var cb = SHELL._ui.combo(SHUTDOWN.map(function (s) { return { value: s[0], label: s[1] }; }), pick, function (v) { pick = v; show(); });
+      col.appendChild(cb); col.appendChild(say);
+      d.appendChild(r);
+      show();
+      var ok = SHELL._ui.button('OK', function () {
+        WM.close(win);
+        lastShutdown = pick;
+        if (pick === 'shutdown') shutdown();
+        else if (pick === 'restart') { shutdown(); setTimeout(function () { location.reload(); }, 1500); }
+        else if (pick === 'standby') CPLFX.standby();
+        else { SND.play('shutdown'); APPS.dialog('Log Off', 'There is only one user on this machine.', { icon: ICON16 + 'sm-logoff.png' }); }
+      });
+      win.defButton = ok;
+      d.appendChild(SHELL._ui.btnRow(ok, SHELL._ui.button('Cancel', function () { WM.close(win); }),
+                                     SHELL._ui.button('Help', function () { HELP.open(); })));
     });
   }
 
@@ -1619,7 +1656,7 @@
     if (k === 'Pause' && e.metaKey) { swallow(e); CPANEL.systemProperties(); return; }
     if (closing) {
       swallow(e);
-      if (w) WM.close(w); else shutdown();
+      if (w) WM.close(w); else shutdownDialog();
       return;
     }
     if (e.altKey && !e.ctrlKey && (k === ' ' || e.code === 'Space')) {
@@ -1719,6 +1756,7 @@
     SHELL.deskFit = deskFit;
     SHELL.deskBuild = buildIcons;
     SHELL.shutdown = shutdown;
+    SHELL.shutdownDialog = shutdownDialog;
     SHELL.tickClock = tickClock;
     SHELL.trayVolumeShown = function () { return document.getElementById('trayvol').style.display !== 'none'; };
     SHELL.setTrayVolume = function (on) { document.getElementById('trayvol').style.display = on ? '' : 'none'; };

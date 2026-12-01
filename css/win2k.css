@@ -1434,6 +1434,7 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 #traypower{flex:0 0 16px;margin-left:3px;width:16px;height:16px;border:0;padding:0;cursor:default;
   background:transparent url(../assets/icons/power16.png) no-repeat 0 0}
 #monitoroff{position:absolute;inset:0;z-index:9700;background:#000}
+#standby{position:absolute;inset:0;z-index:9750;background:#000}
 /* Users and Passwords' logon desktop: the desktop colour, and the Welcome and Log On boxes
    with Getting Started's banner (css/welcome.css) along their top */
 #logon{position:absolute;inset:0;z-index:9600;background:var(--desktop)}

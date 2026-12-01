@@ -912,8 +912,7 @@ var CPLFX = (function () {
   /* Always show icon on the taskbar: the plug in the tray. A click on it lists the power
      schemes to switch to, a double click opens Power Options, and its shortcut menu has
      Adjust Power Properties. */
-  var POWER_SCHEMES = [['home', 'Home/Office Desk', 20], ['portable', 'Portable/Laptop', 15], ['present', 'Presentation', 0],
-                       ['always', 'Always On', 20], ['minimal', 'Minimal Power Management', 15], ['max', 'Max Battery', 15]];
+  var POWER_SCHEMES = CPANEL.powerSchemes;
   function trayPower() {
     var b = document.getElementById('traypower');
     if (!P().icon) { if (b) b.remove(); return; }
@@ -931,7 +930,7 @@ var CPLFX = (function () {
       clickTimer = setTimeout(function () {
         Menu.show(p.x, p.y - 4 - POWER_SCHEMES.length * 18, POWER_SCHEMES.map(function (s) {
           return { label: s[1], checked: P().scheme === s[0], action: function () {
-            P().scheme = s[0]; P().monitor = s[2]; CPANEL.store('power'); applyPower();
+            P().scheme = s[0]; P().monitor = s[2]; P().disks = s[3]; P().standby = s[4]; CPANEL.store('power'); applyPower();
           } };
         }));
       }, 250);
@@ -943,10 +942,41 @@ var CPLFX = (function () {
       Menu.show(p.x, p.y - 26, [{ label: '&Adjust Power Properties', bold: true, action: function () { APPS.run('cpl-power'); } }]);
     };
   }
-  /* Prompt for password when computer goes off standby: the machine has no Stand By and its
-     one user no password, so, as on Windows with no password, there is nothing to ask */
+  /* Stand By, from the Shut Down dialog or after the scheme's System standby time with no
+     key pressed or mouse moved: the screen goes dark and the machine waits, until a key is
+     pressed or a mouse button clicked, which does nothing else. With Prompt for password
+     when computer goes off standby ticked, it comes back locked, as Windows 2000 did. */
+  var standbyEl = null, standbyTimer = null;
+  function standby() {
+    if (standbyEl) return;
+    Menu.hide(); StartMenu.hide(); Tip.hide();
+    standbyEl = el('div', null, screenEl());
+    standbyEl.id = 'standby';
+    var born = Date.now();
+    function wake(e) {
+      e.preventDefault(); e.stopImmediatePropagation();
+      if (Date.now() - born < 500) return;
+      ['mousedown', 'keydown', 'mouseup', 'click', 'keyup'].forEach(function (t) { window.removeEventListener(t, wake, true); });
+      standbyEl.remove(); standbyEl = null;
+      if (P().password) lock(function () { standbyIdle(); });
+      else standbyIdle();
+    }
+    setTimeout(function () {
+      ['mousedown', 'keydown', 'mouseup', 'click', 'keyup'].forEach(function (t) { window.addEventListener(t, wake, true); });
+    }, 0);
+  }
+  function standbyIdle() {
+    clearTimeout(standbyTimer);
+    var m = P().standby;
+    if (!m || standbyEl) return;
+    standbyTimer = setTimeout(standby, m * 60000);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) {
+    document.addEventListener(t, function () { if (P().standby) standbyIdle(); }, true);
+  });
   function applyPower() {
     monitorIdle();
+    standbyIdle();
     trayPower();
   }
 
@@ -960,6 +990,72 @@ var CPLFX = (function () {
      so Ctrl+Alt+End and a click on the box's prompt are taken for it as well. Nothing of
      the desktop shows, and nothing starts, until he is logged on. */
   var logonEl = null;
+  var LOCK_KEYS = null;
+  /* Computer Locked, and Unlock Computer after Ctrl-Alt-Delete (or Ctrl+Alt+End, or a click
+     on the box), as Windows 2000 showed after standby with a password asked for; the
+     owner's empty password unlocks it */
+  function lock(done) {
+    if (logonEl) return;
+    logonEl = el('div', null, screenEl());
+    logonEl.id = 'logon';
+    var who = CPANEL.computerName() + '\\' + CPANEL.OWNER, step = 'locked', current = null;
+    function end() { window.removeEventListener('keydown', LOCK_KEYS, true); logonEl.remove(); logonEl = null; done(); }
+    function locked() {
+      logonEl.innerHTML = '';
+      var d = logonBox('Computer Locked', 400);
+      var r = el('div', 'cp-lead lg-press', d.body);
+      r.appendChild(CPANEL.img(ICON + 'key16.png'));
+      var col = el('div', 'cp-col', r);
+      col.appendChild(ui.text('This computer is in use and has been locked.'));
+      col.appendChild(ui.text('Only ' + who + ' or an administrator can unlock this computer.'));
+      d.body.appendChild(ui.text('Press Ctrl-Alt-Delete to unlock this computer.'));
+      d.box.onclick = unlock;
+      centre(d.box);
+      step = 'locked';
+    }
+    function unlock() {
+      logonEl.innerHTML = '';
+      var d = logonBox('Unlock Computer', 400);
+      var r = el('div', 'cp-lead', d.body);
+      r.appendChild(CPANEL.img(ICON + 'key16.png'));
+      r.appendChild(ui.text('This computer is in use and has been locked. Only ' + who + ' or an administrator can unlock this computer.'));
+      var name = ui.field(CPANEL.OWNER), pass = ui.field('');
+      pass.type = 'password';
+      [['User name:', name], ['Password:', pass]].forEach(function (x) {
+        var row = ui.row(ui.text(x[0]), x[1]); row.firstChild.style.width = '80px'; x[1].classList.add('sh-grow');
+        d.body.appendChild(row);
+      });
+      function go() {
+        if (name.value.toLowerCase() === CPANEL.OWNER.toLowerCase() && pass.value === '') { end(); return; }
+        step = 'message';
+        var m = logonBox('Unlock Computer', 380);
+        m.box.removeChild(m.box.querySelector('.lg-banner'));
+        var mr = el('div', 'cp-lead', m.body);
+        mr.appendChild(CPANEL.img(ICON + 'msg-error32.png'));
+        mr.appendChild(ui.text('The computer is locked. Only ' + who + ' or an administrator can unlock this computer.'));
+        var b = ui.button('OK', function () { m.box.remove(); step = 'unlock'; current = d; pass.value = ''; pass.focus(); });
+        m.body.appendChild(ui.btnRow(b));
+        centre(m.box);
+        current = { go: function () { b.click(); }, cancel: b };
+      }
+      var ok = ui.button('OK', go), cancel = ui.button('Cancel', locked);
+      d.body.appendChild(ui.btnRow(ok, cancel));
+      d.go = go; d.cancel = cancel; current = d;
+      centre(d.box);
+      step = 'unlock';
+      setTimeout(function () { pass.focus(); }, 0);
+    }
+    LOCK_KEYS = function (e) {
+      if (!logonEl) return;
+      e.stopPropagation();
+      var cad = e.ctrlKey && e.altKey && (e.key === 'Delete' || e.key === 'End');
+      if (step === 'locked') { e.preventDefault(); if (cad) unlock(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); current.go(); }
+      else if (e.key === 'Escape') { e.preventDefault(); current.cancel.click(); }
+    };
+    window.addEventListener('keydown', LOCK_KEYS, true);
+    locked();
+  }
   function logonBox(title, w) {
     var b = el('div', 'window lg-box', logonEl);
     b.style.width = w + 'px';
@@ -1444,7 +1540,7 @@ var CPLFX = (function () {
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
-    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, monitorMinutes: monitorMinutes, logon: logon,
+    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot

@@ -82,3 +82,4 @@ PrintScreen
 CapsLock
 ScrollLock
 :not(.busy):not(.tracking-move):not(.tracking-size)
+{0}{cursor:none{1};--c2k-cur:{2}}
