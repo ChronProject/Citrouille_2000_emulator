@@ -105,6 +105,8 @@ var DRAG = (function () {
         if (t && t.el) t.el.classList.add('droptarget');
         lastTarget = t;
       }
+      /* nowhere to drop it, or a place that refuses it: the "no drop" pointer */
+      document.getElementById('screen').classList.toggle('nodrop', !t || !!t.refused);
       hoverTask(e2);
     }
 
@@ -130,6 +132,7 @@ var DRAG = (function () {
       document.removeEventListener('mousemove', move);
       document.removeEventListener('mouseup', up);
       clearTimeout(hoverTimer);
+      document.getElementById('screen').classList.remove('nodrop');
       if (!started) return;
       if (ghost) ghost.remove();
       if (lastTarget && lastTarget.el) lastTarget.el.classList.remove('droptarget');

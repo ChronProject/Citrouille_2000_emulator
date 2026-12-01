@@ -1285,6 +1285,11 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .cur2 #screen.tracking-size, .cur2 #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse@2x.png) 16 16, nwse-resize; }
 .cur3 #screen.tracking-move, .cur3 #screen.tracking-move * { cursor: url(../assets/cursors/move@3x.png) 21 21, move; }
 .cur3 #screen.tracking-size, .cur3 #screen.tracking-size * { cursor: url(../assets/cursors/size-nwse@3x.png) 24 24, nwse-resize; }
+/* A file dragged over a place that will not take it, such as My Computer, a document or
+   the taskbar, shows ole32's "no drop" pointer (js/drag.js sets the class). */
+#screen.nodrop, #screen.nodrop * { cursor: url(../assets/cursors/no.png) 9 9, no-drop !important; }
+.cur2 #screen.nodrop, .cur2 #screen.nodrop * { cursor: url(../assets/cursors/no@2x.png) 18 18, no-drop !important; }
+.cur3 #screen.nodrop, .cur3 #screen.nodrop * { cursor: url(../assets/cursors/no@3x.png) 27 27, no-drop !important; }
 
 /* ---------- volume control ---------- */
 #volpanel{
