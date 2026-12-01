@@ -14,6 +14,10 @@ var HELP = (function () {
   function bullets(list) { return '<ul>' + list.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ul>'; }
   function notes(list) { return '<p class="hp-head">Notes</p>' + bullets(list); }
   function b(s) { return '<b>' + s + '</b>'; }
+  /* typed text and key names, which are not the names of controls */
+  function t(s) { return '<b class="in">' + s + '</b>'; }
+  /* the label over a task in a topic that has several */
+  function h(s) { return '<p class="hp-head">' + s + '</p>'; }
 
   /* id: [title, index words, body, related topics] */
   var T = {
@@ -44,16 +48,44 @@ var HELP = (function () {
       ['taskbar', 'calc', 'notepad']],
 
     taskbar: ['Using the taskbar', ['taskbar', 'windows, switching', 'Quick Launch'],
-      '<p>Each open window has a button on the taskbar. Click a button to bring its window to the front, and click it again to minimise the window.</p>' +
-      '<p>The icons beside the ' + b('Start') + ' button are Quick Launch. Click one to start its program.</p>' +
-      '<p>Right-click an empty part of the taskbar to cascade or tile the open windows, to open Task Manager, or to choose the toolbars the taskbar shows.</p>',
-      ['startprog', 'taskmgr']],
+      '<p>' + 'Each open window has a button on the taskbar. Click a button to bring its window to the front, and click it again to minimise the window. Right-click a button for the window\'s own menu.' + '</p>' +
+      '<p>' + 'The icons beside the ' + b('Start') + ' button are ' + 'Quick Launch' + '. Click one to start its program.' + '</p>' +
+      '<p>' + 'Right-click an empty part of the taskbar to cascade or tile the open windows, to open ' + 'Task Manager' + ', or to choose the toolbars the taskbar shows.' + '</p>' +
+      notes([
+        'To change what the taskbar shows, right-click an empty part of it, and then click ' + b('Properties') + '.',
+        'While you drag a file, hold the pointer over a taskbar button for half a second to bring that window to the front. You can then drop the file into it.']),
+      ['startprog', 'startmenu', 'taskmgr']],
 
-    shutdown: ['Shutting down the computer', ['shutting down', 'turning off'],
-      steps(['Save any documents you have open.',
-             'Click ' + b('Start') + ', and then click ' + b('Shut Down') + '.',
-             'When the screen says <b>It is now safe to turn off your computer</b>, you can switch it off.']),
-      ['desktop']],
+    shutdown: ['Shutting down the computer', ['shutting down', 'turning off', 'restarting', 'logging off'],
+      h('To shut down the computer') +
+      steps([
+        'Save any documents you have open.',
+        'Click ' + b('Start') + ', and then click ' + b('Shut Down') + '.',
+        'In the ' + b('What do you want the computer to do?') + ' list, click ' + b('Shut down') + ', and then click ' + b('OK') + '.',
+        'When the screen says ' + t('It is now safe to turn off your computer') + ', you can switch it off.']) +
+      h('To restart the computer') +
+      steps([
+        'Click ' + b('Start') + ', and then click ' + b('Shut Down') + '.',
+        'In the ' + b('What do you want the computer to do?') + ' list, click ' + b('Restart') + ', and then click ' + b('OK') + '.']) +
+      h('To put the computer on stand by') +
+      steps([
+        'Click ' + b('Start') + ', and then click ' + b('Shut Down') + '.',
+        'In the ' + b('What do you want the computer to do?') + ' list, click ' + b('Stand by') + ', and then click ' + b('OK') + '.']) +
+      h('To log off') +
+      steps([
+        'Click ' + b('Start') + ', click ' + b('Log Off Citrouille') + ', and then click ' + b('Yes') + '.']) +
+      h('To lock the computer') +
+      steps([
+        'Press CTRL+ALT+END.',
+        'In the ' + b('Citrouille Security') + ' dialog box, click ' + b('Lock Computer') + '.']) +
+      notes([
+        'Logging off closes every program. The ' + b('Log off') + ' choice in the ' + b('Shut Down') + ' dialog box does the same without asking first.',
+        'Stand by turns the screen dark and keeps the computer on low power. To wake it, press any key or click.',
+        'To unlock the computer, press CTRL+ALT+END or click the box, type your password, and then click ' + b('OK') + '.',
+        'Pressing CTRL+ALT+END opens the same dialog box as CTRL+ALT+DELETE. From it you can also click ' + b('Log Off') + ', ' + b('Shut Down') + ', ' + b('Change Password') + ' or ' + b('Task Manager') + '.',
+        'To make the computer ask for CTRL+ALT+DELETE before anyone logs on, select ' + b('Require users to press Ctrl-Alt-Delete before logging on') + ' in ' + 'Users and Passwords' + '.',
+        'On the desktop, ALT+F4 opens the ' + b('Shut Down') + ' dialog box.']),
+      ['desktop', 'users', 'power']],
 
     browse: ['Finding your way around your disks', ['folders, opening', 'drives', 'Address bar', 'File Explorer'],
       steps(['Double-click ' + b('My Computer') + '.',
@@ -76,28 +108,45 @@ var HELP = (function () {
       notes(['A name cannot contain any of these characters: \\ / : * ? " &lt; &gt; |']),
       ['newitem']],
 
-    copy: ['Copying and moving files', ['copying', 'moving', 'floppy disks', 'Send To'],
-      '<p>To move a file or folder, drag it to the folder where you want it.</p>' +
-      '<p>To copy a file or folder:</p>' +
-      steps(['Right-click it, and then click ' + b('Copy') + '.',
-             'Open the folder where you want the copy, right-click a blank part of it, and then click ' + b('Paste') + '.']) +
-      notes(['To copy a file to a floppy disk, right-click it, point to ' + b('Send To') + ', and then click ' + b('3\u00BD Floppy (A:)') + '.']),
-      ['delete', 'shortcuts']],
+    copy: ['Copying and moving files', ['copying', 'moving', 'floppy disks', 'Send To', 'dragging'],
+      '<p>' + 'To move a file or folder, drag it to the folder where you want it. If the folder is on another drive, dragging copies the file instead.' + '</p>' +
+      '<p>' + 'To copy a file or folder:' + '</p>' +
+      steps([
+        'Right-click it, and then click ' + b('Copy') + '.',
+        'Open the folder where you want the copy, right-click a blank part of it, and then click ' + b('Paste') + '.']) +
+      notes([
+        'To move a file with the menu, click ' + b('Cut') + ' instead of ' + b('Copy') + '. The file moves when you paste it.',
+        'To copy a file to a floppy disk, right-click it, point to ' + b('Send To') + ', and then click ' + b('3\u00BD Floppy (A:)') + '.',
+        b('Send To') + ' also has ' + b('Desktop (create shortcut)') + ' and ' + b('My Documents') + '.',
+        'To take back a copy or a move, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu.']),
+      ['delete', 'shortcuts', 'draganddrop']],
 
-    delete: ['Deleting files and using the Recycle Bin', ['deleting', 'Recycle Bin', 'restoring files'],
-      '<p>To delete a file or folder, right-click it, and then click ' + b('Delete') + '. It goes to the Recycle Bin and stays there until the bin is emptied.</p>' +
-      '<p>To get a deleted file back:</p>' +
-      steps(['Double-click ' + b('Recycle Bin') + '.',
-             'Right-click the file, and then click ' + b('Restore') + '.']) +
-      notes(['To remove everything in the Recycle Bin for good, right-click ' + b('Recycle Bin') + ', and then click ' + b('Empty Recycle Bin') + '.']),
-      ['copy']],
+    delete: ['Deleting files and using the Recycle Bin', ['deleting', 'Recycle Bin', 'restoring files', 'undoing'],
+      '<p>' + 'To delete a file or folder, right-click it, and then click ' + b('Delete') + '. It goes to the ' + 'Recycle Bin' + ' and stays there until the bin is emptied.' + '</p>' +
+      '<p>' + 'To get a deleted file back:' + '</p>' +
+      steps([
+        'Double-click ' + b('Recycle Bin') + '.',
+        'Right-click the file, and then click ' + b('Restore') + '.']) +
+      '<p>' + 'To take back your last action, such as a delete, a move, a rename or a copy:' + '</p>' +
+      steps([
+        'In the folder window, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu, or press CTRL+Z.']) +
+      notes([
+        'To remove everything in the ' + 'Recycle Bin' + ' for good, right-click ' + b('Recycle Bin') + ', and then click ' + b('Empty Recycle Bin') + '.',
+        'To delete a file without sending it to the ' + 'Recycle Bin' + ', click it and press SHIFT+DELETE, and then click ' + b('Yes') + '. Deleting from the ' + 'Recycle Bin' + ' or from a floppy disk asks the same.',
+        'The ' + b('Undo') + ' command names the action it takes back, such as ' + t('Undo Delete') + '. The last ten actions can be taken back, one after another.']),
+      ['copy', 'rename']],
 
-    find: ['Searching for files and folders', ['searching', 'finding files', 'Find'],
-      steps(['Click ' + b('Start') + ', point to ' + b('Find') + ', and then click ' + b('Files or Folders') + '.',
-             'In ' + b('Search for files or folders named') + ', type all or part of the name.',
-             'To find files that contain a word, type the word in ' + b('Containing text') + '.',
-             'In ' + b('Look in') + ', click the drive or folder to search, and then click ' + b('Search Now') + '.']),
-      ['browse']],
+    find: ['Searching for files and folders', ['searching', 'finding files', 'Find', 'hidden files'],
+      steps([
+        'Click ' + b('Start') + ', point to ' + b('Find') + ', and then click ' + b('Files or Folders') + '.',
+        'In ' + b('Search for files or folders named') + ', type all or part of the name.',
+        'To find files that contain a word, type the word in ' + b('Containing text') + '.',
+        'In ' + b('Look in') + ', click the drive or folder to search, and then click ' + b('Search Now') + '.']) +
+      notes([
+        'Type ' + t('*') + ' for any number of characters and ' + t('?') + ' for one character. For example, ' + t('*.txt') + ' finds every text file.',
+        'To open a file in the list, double-click it. To see the folder it is in, right-click it, and then click ' + b('Open Containing Folder') + '.',
+        'Search does not list hidden files, or system files while they are hidden. To search for them as well, click ' + b('Folder Options') + ' on the ' + b('Tools') + ' menu in a folder window, click the ' + b('View') + ' tab, and then click ' + b('Show hidden files and folders') + '. To include system files too, clear ' + b('Hide protected operating system files (Recommended)') + '.']),
+      ['browse', 'folderopts']],
 
     shortcuts: ['Creating a shortcut', ['shortcuts'],
       '<p>A shortcut opens a file, a folder or a program from somewhere else, such as the desktop.</p>' +
@@ -114,26 +163,32 @@ var HELP = (function () {
       ['startprog']],
 
     cmd: ['Using Command Prompt', ['Command Prompt', 'commands', 'DIR', 'batch files'],
-      '<p>Command Prompt carries out commands typed at the keyboard. Type a command, and then press ENTER.</p>' +
-      bullets([b('DIR') + ' lists the files in the current folder.',
-               b('CD') + ' changes to another folder, and ' + b('CD..') + ' goes up one.',
-               b('COPY') + ', ' + b('MOVE') + ', ' + b('REN') + ' and ' + b('DEL') + ' copy, move, rename and delete files.',
-               b('MD') + ' and ' + b('RD') + ' make and remove folders.',
-               b('TYPE') + ' shows what a text file contains, and ' + b('CLS') + ' clears the screen.',
-               b('EXIT') + ' closes Command Prompt.']) +
-      '<p>To see every command, type <b>HELP</b>.</p>' +
-      notes(['Typing the name of a program, such as <b>notepad</b>, starts it. Typing the name of a document opens it, and a batch file (.bat) runs its commands one after another.',
-             'The UP ARROW key brings back the commands you typed before. TAB finishes a file name.']),
-      ['startprog']],
+      '<p>' + 'Command Prompt' + ' carries out commands typed at the keyboard. Type a command, and then press ENTER.' + '</p>' +
+      bullets([
+        t('DIR') + ' lists the files in the current folder. ' + t('DIR /W') + ' lists the names across the screen, and ' + t('DIR /B') + ' lists the names alone.',
+        t('DIR /A') + ' lists every file, hidden and system files too. ' + t('DIR /A:H') + ', ' + t('DIR /A:S') + ', ' + t('DIR /A:R') + ' and ' + t('DIR /A:D') + ' list only the hidden files, the system files, the read-only files or the folders. A minus sign before the letter leaves those out: ' + t('DIR /A:-D') + ' lists the files and no folders.',
+        t('CD') + ' changes to another folder, and ' + t('CD..') + ' goes up one.',
+        t('COPY') + ', ' + t('MOVE') + ', ' + t('REN') + ' and ' + t('DEL') + ' copy, move, rename and delete files.',
+        t('MD') + ' and ' + t('RD') + ' make and remove folders.',
+        t('TYPE') + ' shows what a text file contains, and ' + t('CLS') + ' clears the screen.',
+        t('SET') + ' shows the environment variables, ' + t('DATE') + ' and ' + t('TIME') + ' show the date and time, and ' + t('VER') + ' shows the version.',
+        t('EXIT') + ' closes ' + 'Command Prompt' + '.']) +
+      '<p>' + 'To see every command, type ' + t('HELP') + '.' + '</p>' +
+      notes([
+        'Typing the name of a program, such as ' + t('notepad') + ', starts it. Typing the name of a document opens it, and a batch file (.bat) runs its commands one after another.',
+        'The UP ARROW key brings back the commands you typed before. TAB finishes a file name.',
+        'Without ' + t('/A') + ', ' + t('DIR') + ' leaves out hidden and system files.']),
+      ['startprog', 'folderopts']],
 
     paint: ['Using Citrouille Paint', ['Citrouille Paint', 'drawing', 'pictures, editing', 'Magnifier', 'zoom'],
-      steps(['Click a tool in the tool box on the left.',
-             'Click a colour at the bottom of the window. The left mouse button picks the drawing colour, and the right button the background colour.',
-             'Drag on the picture to draw.']) +
-      notes([b('Undo') + ' on the ' + b('Edit') + ' menu takes back the last three changes.',
-             'To see part of the picture larger, click the ' + b('Magnifier') + ', and then click that part. Click it again to go back to normal size. ' +
-             b('Zoom') + ' on the ' + b('View') + ' menu has more sizes, and ' + b('Show Grid') + ' at 400% and over.',
-             'To use the picture as the desktop background, click ' + b('Set As Wallpaper') + ' on the ' + b('File') + ' menu.']),
+      steps([
+        'Click a tool in the tool box on the left.',
+        'Click a colour at the bottom of the window. The left mouse button picks the drawing colour, and the right button the background colour.',
+        'Drag on the picture to draw.']) +
+      notes([
+        b('Undo') + ' on the ' + b('Edit') + ' menu takes back the last three changes.',
+        'To see part of the picture larger, click the ' + b('Magnifier') + ', and then click that part. Click it again to go back to normal size. ' + b('Zoom') + ' on the ' + b('View') + ' menu has more sizes, and ' + b('Show Grid') + ' at 400% and over.',
+        'To use the picture as the desktop background, click ' + b('Set As Wallpaper (Tiled)') + ' or ' + b('Set As Wallpaper (Centred)') + ' on the ' + b('File') + ' menu.']),
       ['imageview', 'display']],
 
     imageview: ['Using Image Viewer', ['Image Viewer', 'pictures, viewing'],
@@ -144,12 +199,14 @@ var HELP = (function () {
       ['paint']],
 
     notepad: ['Using Notepad', ['Notepad', 'text files'],
-      '<p>Notepad writes and edits plain text, with no fonts or formatting.</p>' +
-      bullets(['To find a word, click ' + b('Find') + ' on the ' + b('Search') + ' menu. ' + b('Find Next') + ' finds the next one.',
-               'To put the time and date in the text, click ' + b('Time/Date') + ' on the ' + b('Edit') + ' menu.',
-               b('Word Wrap') + ' on the ' + b('Edit') + ' menu fits long lines into the window.']) +
-      '<p>For documents with fonts and formatting, use Taperlettre.</p>',
-      ['taperlettre']],
+      '<p>' + 'Notepad' + ' writes and edits plain text.' + '</p>' +
+      bullets([
+        'To find a word, click ' + b('Find') + ' on the ' + b('Search') + ' menu. ' + b('Find Next') + ' finds the next one.',
+        'To put the time and date in the text, click ' + b('Time/Date') + ' on the ' + b('Edit') + ' menu.',
+        b('Word Wrap') + ' on the ' + b('Edit') + ' menu fits long lines into the window.',
+        'To change the font, click ' + b('Set Font') + ' on the ' + b('Edit') + ' menu, click a font, a font style and a size, and then click ' + b('OK') + '. The whole document is shown in that font.']) +
+      '<p>' + 'For documents with different fonts and formatting in them, use ' + 'Taperlettre' + '.' + '</p>',
+      ['taperlettre', 'fonts']],
 
     sound: ['Using Sound', ['Sound', 'playing sounds', 'volume'],
       '<p>Sound plays sound files. Double-click a sound file to open it, and then click ' + b('Play') + '. ' + b('Stop') + ' stops it.</p>' +
@@ -157,16 +214,18 @@ var HELP = (function () {
       ['sounds']],
 
     taperlettre: ['Using Taperlettre', ['Taperlettre', 'documents', 'formatting', 'bold', 'cunaric', 'font size', 'objects'],
-      '<p>Taperlettre writes documents with fonts and formatting, and saves them as .doc files.</p>' +
-      bullets(['Select the text to change, and then click ' + b('B') + ' for bold, ' + b('C') + ' for cunaric or ' + b('U') +
-               ' for underline on the format bar, or pick a font in the font box.',
-               'To change the size of the text, pick a size in the size box on the format bar. To use a size that is not in the list, click in the box, type a size from 1 to 1638, and then press ENTER. ' +
-               b('Font') + ' on the ' + b('Format') + ' menu sets the font, style and size together.',
-               'The alignment buttons line text up on the left, in the centre or on the right, and the bullet button makes a list.',
-               'To put a picture in a document, click ' + b('Object') + ' on the ' + b('Insert') + ' menu. ' + b('Create New') +
-               ' draws one in Citrouille Paint, and ' + b('Create from File') + ' uses a picture or file you already have.',
-               'To put in the date or the time, click ' + b('Date and Time') + ' on the ' + b('Insert') + ' menu.']),
-      ['notepad', 'paint']],
+      '<p>' + 'Taperlettre' + ' writes documents with fonts and formatting, and saves them as .doc files.' + '</p>' +
+      bullets([
+        'Select the text to change, and then click ' + b('B') + ' for bold, ' + b('C') + ' for cunaric or ' + b('U') + ' for underline on the format bar, or pick a font in the font box.',
+        'To change the size of the text, pick a size in the size box on the format bar. To use a size that is not in the list, click in the box, type a size from 1 to 1638, and then press ENTER.',
+        'To set the font, style and size together, click ' + b('Font') + ' on the ' + b('Format') + ' menu, make your choices, and then click ' + b('OK') + '.',
+        'To set how a paragraph lines up and how far it is indented, click ' + b('Paragraph') + ' on the ' + b('Format') + ' menu, set ' + b('Alignment') + ' and, under ' + b('Indentation') + ', the ' + b('Left') + ', ' + b('Right') + ' and ' + b('First line') + ' distances, and then click ' + b('OK') + '. The alignment buttons on the format bar line up a paragraph at once.',
+        'To show or hide the ruler, click ' + b('Ruler') + ' on the ' + b('View') + ' menu.',
+        'To take back your last action, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu, or press CTRL+Z. CTRL+Y does it again.',
+        'The bullet button, or ' + b('Bullet Style') + ' on the ' + b('Format') + ' menu, makes a list.',
+        'To put a picture in a document, click ' + b('Object') + ' on the ' + b('Insert') + ' menu. ' + b('Create New') + ' draws one in ' + 'Citrouille Paint' + ', and ' + b('Create from File') + ' uses a picture or file you already have.',
+        'To put in the date or the time, click ' + b('Date and Time') + ' on the ' + b('Insert') + ' menu.']),
+      ['taperruler', 'tapobject', 'notepad', 'paint', 'fonts']],
 
     taskmgr: ['Using Task Manager', ['Task Manager', 'programs, closing', 'End Task'],
       '<p>Task Manager shows the programs that are running and how busy the computer is. To open it, right-click an empty part of the taskbar, and then click ' + b('Task Manager') + '.</p>' +
@@ -176,28 +235,40 @@ var HELP = (function () {
       ['taskbar']],
 
     control: ['Using Control Panel', ['Control Panel', 'settings'],
-      '<p>Control Panel holds the computer\'s settings. To open it, click ' + b('Start') + ', point to ' + b('Settings') +
-      ', and then click ' + b('Control Panel') + '. It is also in My Computer.</p>' +
-      '<p>Double-click an icon to change its settings.</p>',
-      ['display', 'datetime', 'sounds', 'fonts']],
+      '<p>' + 'Control Panel' + ' holds the computer\'s settings. To open it, click ' + b('Start') + ', point to ' + b('Settings') + ', and then click ' + b('Control Panel') + '. It is also in ' + 'My Computer' + '.' + '</p>' +
+      '<p>' + 'Double-click an icon to change its settings. These are the icons:' + '</p>' +
+      bullets([
+        b('Accessibility Options') + ', ' + b('Add/Remove Hardware') + ', ' + b('Add/Remove Programs') + ', ' + b('Administrative Tools') + ' and ' + b('Date/Time') + '.',
+        b('Display') + ', ' + b('Folder Options') + ', ' + b('Fonts') + ', ' + b('Game Controllers') + ', ' + b('Internet Options') + ', ' + b('Keyboard') + ' and ' + b('Mouse') + '.',
+        b('Network and Dial-up Connections') + ', ' + b('Phone and Modem Options') + ', ' + b('Power Options') + ', ' + b('Printers') + ' and ' + b('Regional Options') + '.',
+        b('Scanners and Cameras') + ', ' + b('Scheduled Tasks') + ', ' + b('Sounds and Multimedia') + ', ' + b('System') + ' and ' + b('Users and Passwords') + '.']) +
+      notes([
+        'Each setting you change takes effect when you click ' + b('OK') + ' or ' + b('Apply') + '. ' + b('Apply') + ' is dimmed until something has changed.']),
+      ['display', 'mouse', 'keyboard', 'access', 'power', 'regional', 'users', 'system', 'datetime', 'sounds', 'fonts']],
 
     display: ['Changing the desktop background', ['wallpaper', 'background', 'Display'],
-      steps(['Right-click a blank part of the desktop, and then click ' + b('Properties') + '.',
-             'On the ' + b('Background') + ' tab, click a picture in the list, or click ' + b('Browse') + ' to find one.',
-             'In ' + b('Picture Display') + ', click ' + b('Centre') + ', ' + b('Tile') + ' or ' + b('Stretch') + '.',
-             'Click ' + b('OK') + '.']) +
-      notes(['For a plain background, click ' + b('(None)') + '.',
-             'Display in Control Panel opens the same window.']),
-      ['saver', 'paint']],
+      steps([
+        'Right-click a blank part of the desktop, and then click ' + b('Properties') + '.',
+        'On the ' + b('Background') + ' tab, click a picture in the list, or click ' + b('Browse') + ' to find one.',
+        'In ' + b('Picture Display') + ', click ' + b('Centre') + ', ' + b('Tile') + ' or ' + b('Stretch') + '.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'For a plain background, click ' + b('(None)') + '.',
+        'Display in ' + 'Control Panel' + ' opens the same window. Its other tabs are ' + b('Screen Saver') + ', ' + b('Appearance') + ', ' + b('Web') + ', ' + b('Effects') + ' and ' + b('Settings') + '.']),
+      ['saver', 'appearance', 'effects', 'settings', 'paint']],
 
-    saver: ['Using a screen saver', ['screen saver'],
-      '<p>A screen saver blanks the screen when the computer has not been used for a while.</p>' +
-      steps(['Right-click a blank part of the desktop, click ' + b('Properties') + ', and then click the ' + b('Screen Saver') + ' tab.',
-             'In the ' + b('Screen Saver') + ' box, click ' + b('Blank') + '.',
-             'In ' + b('Wait') + ', type the number of minutes, and then click ' + b('OK') + '.']) +
-      notes(['To bring the screen back, move the mouse or press any key.',
-             'Click ' + b('Preview') + ' to see the screen saver straight away.']),
-      ['display']],
+    saver: ['Using a screen saver', ['screen saver', 'Starfield', 'Marquee'],
+      '<p>' + 'A screen saver blanks the screen when the computer has not been used for a while.' + '</p>' +
+      steps([
+        'Right-click a blank part of the desktop, click ' + b('Properties') + ', and then click the ' + b('Screen Saver') + ' tab.',
+        'In the ' + b('Screen Saver') + ' box, click ' + b('Blank') + ', ' + b('Starfield') + ' or ' + b('Marquee') + '.',
+        'In ' + b('Wait') + ', type the number of minutes, and then click ' + b('OK') + '.']) +
+      notes([
+        'To bring the screen back, move the mouse or press any key.',
+        'Click ' + b('Preview') + ' to see the screen saver straight away.',
+        'To change a screen saver, click ' + b('Settings') + '. For ' + b('Starfield') + ', drag the ' + b('Starfield density') + ' and ' + b('Warp speed') + ' sliders. For ' + b('Marquee') + ', choose the ' + b('Position') + ' and ' + b('Speed') + ', click ' + b('Choose') + ' to pick the ' + b('Background colour') + ', type the ' + b('Text') + ', and click ' + b('Format Text') + ' to set its font, size and colour.',
+        b('Blank') + ' has no settings, so ' + b('Settings') + ' stays dimmed.']),
+      ['display', 'power']],
 
     datetime: ['Setting the date and time', ['date', 'time', 'clock', 'calendar'],
       steps(['Double-click the clock on the taskbar.',
@@ -217,8 +288,567 @@ var HELP = (function () {
       ['sound', 'control']],
 
     fonts: ['Looking at your fonts', ['fonts'],
-      '<p>The fonts on the computer are kept in the Fonts folder. To see them, double-click ' + b('Fonts') + ' in Control Panel.</p>',
-      ['control']]
+      '<p>' + 'The fonts on the computer are kept in the Fonts folder. To see them, double-click ' + b('Fonts') + ' in ' + 'Control Panel' + '.' + '</p>' +
+      notes([
+        'To use a font in a document, select the text in ' + 'Taperlettre' + ', and then click the font in the font box on the format bar, or click ' + b('Font') + ' on the ' + b('Format') + ' menu.',
+        'In ' + 'Notepad' + ', click ' + b('Set Font') + ' on the ' + b('Edit') + ' menu. The font you choose applies to the whole document.']),
+      ['control', 'taperlettre', 'notepad', 'appearance']],
+
+    appearance: ['Set or change the look of individual desktop items', ['Appearance', 'colour schemes', 'High Contrast'],
+      h('To set or change the look of individual desktop items') +
+      steps([
+        'Open ' + 'Display' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Appearance') + ' tab, in the ' + b('Item') + ' list, click the item you want to change, such as ' + b('Window') + ', ' + b('Menu') + ' or ' + b('Scrollbar') + '.',
+        'Change the ' + b('Size') + ', ' + b('Colour 1') + ' and ' + b('Colour 2') + ' of the item. For an item that shows text, also change its ' + b('Font') + ', the ' + b('Size') + ' of the font and its ' + b('Colour') + '.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'To use a ready-made set of colours and fonts, click a scheme in the ' + b('Scheme') + ' list.',
+        'To keep your own scheme, set the items as you want them, click ' + b('Save As') + ', type a name, and then click ' + b('OK') + '. The new scheme is added to the ' + b('Scheme') + ' list. To remove a scheme you saved, click it in the list, and then click ' + b('Delete') + '.',
+        'Click ' + b('B') + ' to make the text of the item bold, and ' + b('C') + ' to make it cunaric.']),
+      ['display', 'effects', 'fonts', 'access']],
+
+    effects: ['Set or change visual effects', ['Effects', 'large icons'],
+      h('To set or change visual effects') +
+      steps([
+        'Open ' + 'Display' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Effects') + ' tab, select or clear the check boxes under ' + b('Visual effects') + '.',
+        'Click ' + b('OK') + '.']) +
+      bullets([
+        b('Use transition effects for menus and tooltips') + ' fades or scrolls menus and tooltips into view. Click ' + b('Fade effect') + ' or ' + b('Scroll effect') + ' in the list beside it.',
+        b('Smooth edges of screen fonts') + ' makes text easier to read.',
+        b('Use large icons') + ' makes the icons on the desktop larger.',
+        b('Show icons using all possible colours') + ' shows the icons in every colour the display has.',
+        b('Show window contents while dragging') + ' shows the whole window as you move it. When it is cleared, only an outline moves.',
+        b('Hide keyboard navigation indicators until I use the Alt key') + ' hides the underlines in menus and controls until you press ALT.']) +
+      h('To change a desktop icon') +
+      steps([
+        'On the ' + b('Effects') + ' tab, click the icon in the ' + b('Desktop icons') + ' list, such as ' + b('My Computer') + ' or ' + b('Recycle Bin (empty)') + '.',
+        'Click ' + b('Change Icon') + ', click the icon you want, and then click ' + b('OK') + '.']) +
+      notes([
+        'To go back to the original icon, click it in the list, and then click ' + b('Default Icon') + '.']),
+      ['display', 'appearance', 'settings']],
+
+    settings: ['Change your screen area and colours', ['Settings', 'screen resolution'],
+      h('To change your screen area') +
+      steps([
+        'Open ' + 'Display' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Settings') + ' tab, under ' + b('Screen area') + ', drag the slider toward ' + b('Less') + ' or ' + b('More') + ', and then click ' + b('Apply') + '.',
+        'When asked whether to keep the settings, click ' + b('Yes') + '.']) +
+      h('To change the number of colours') +
+      steps([
+        'Open ' + 'Display' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Settings') + ' tab, in the ' + b('Colours') + ' list, click ' + b('256 Colours') + ', ' + b('High Colour (16 bit)') + ' or ' + b('True Colour (24 bit)') + '.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'The screen area can be 640 by 480, 800 by 600 or 1024 by 768 pixels. A larger screen area makes items smaller and the desktop bigger.',
+        'If you do not answer, the screen goes back to the earlier screen area after 15 seconds. Click ' + b('No') + ' to go back at once.',
+        'To see the properties of the display adapter, click ' + b('Advanced') + '.']),
+      ['display', 'effects']],
+
+    mouse: ['Change how the mouse works', ['Mouse', 'pointers'],
+      h('To switch the mouse buttons') +
+      steps([
+        'Open ' + 'Mouse' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Buttons') + ' tab, under ' + b('Button configuration') + ', click ' + b('Right-handed') + ' or ' + b('Left-handed') + '.']) +
+      h('To open items with a single click') +
+      steps([
+        'Open ' + 'Mouse' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Buttons') + ' tab, under ' + b('Files and Folders') + ', click ' + b('Single-click to open an item (point to select)') + ' or ' + b('Double-click to open an item (single-click to select)') + '.']) +
+      h('To adjust the double-click speed') +
+      steps([
+        'Open ' + 'Mouse' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Buttons') + ' tab, under ' + b('Double-click speed') + ', drag the slider. To test the speed, double-click in the ' + b('Test area') + '.']) +
+      h('To adjust the speed of the pointer') +
+      steps([
+        'Open ' + 'Mouse' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Motion') + ' tab, under ' + b('Speed') + ', drag the slider.']) +
+      h('To change the appearance of the pointer') +
+      steps([
+        'Open ' + 'Mouse' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Pointers') + ' tab, click a scheme in the ' + b('Scheme') + ' list.',
+        'To change one pointer, click it in the ' + b('Customise') + ' list, click ' + b('Browse') + ', and then double-click the pointer you want.']) +
+      notes([
+        'Under ' + b('Acceleration') + ', click ' + b('None') + ', ' + b('Low') + ', ' + b('Medium') + ' or ' + b('High') + ' to set how quickly the pointer speeds up. Select ' + b('Move pointer to the default button in dialog boxes') + ' to have the pointer jump to the default button when a dialog box opens.',
+        'To keep your own set of pointers, click ' + b('Save As') + ' and type a name. To remove a scheme you saved, click it and then click ' + b('Delete') + '.',
+        'Select ' + b('Enable pointer shadow') + ' to give the pointer a shadow.']),
+      ['folderopts', 'keyboard', 'access', 'control']],
+
+    keyboard: ['Change the way your keyboard responds', ['Keyboard', 'repeat rate'],
+      h('To change the way your keyboard responds') +
+      steps([
+        'Open ' + 'Keyboard' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Speed') + ' tab, under ' + b('Character repeat') + ', drag the ' + b('Repeat delay') + ' slider to change how long a key is held down before it repeats.',
+        'Drag the ' + b('Repeat rate') + ' slider to change how quickly characters repeat.',
+        'To try the settings, click in the test box, and then hold down a key.',
+        'Click ' + b('OK') + '.']) +
+      h('To adjust the cursor blink rate') +
+      steps([
+        'Open ' + 'Keyboard' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Speed') + ' tab, drag the ' + b('Cursor blink rate') + ' slider. The cursor beside the slider blinks at the new rate.']) +
+      notes([
+        'The ' + b('Input Locales') + ' tab lists the keyboard layouts that are installed. See ' + 'Regional Options' + ' to add one.']),
+      ['regional', 'access', 'mouse']],
+
+    access: ['Turn on accessibility features', ['Accessibility Options', 'StickyKeys', 'FilterKeys', 'ToggleKeys', 'SoundSentry', 'MouseKeys'],
+      h('To turn on an accessibility feature') +
+      steps([
+        'Open ' + 'Accessibility Options' + ' in ' + 'Control Panel' + '.',
+        'Click the tab for the feature: ' + b('Keyboard') + ' for ' + 'StickyKeys' + ', ' + 'FilterKeys' + ' and ' + 'ToggleKeys' + ', ' + b('Sound') + ' for ' + 'SoundSentry' + ', ' + b('Display') + ' for ' + 'High Contrast' + ' and ' + b('Mouse') + ' for ' + 'MouseKeys' + '.',
+        'Select the check box for the feature, such as ' + b('Use StickyKeys') + '.',
+        'To change how the feature works, click ' + b('Settings') + ' beside it.',
+        'Click ' + b('OK') + '.']) +
+      bullets([
+        'StickyKeys' + ' lets you press SHIFT, CTRL or ALT one key at a time, instead of together with another key.',
+        'FilterKeys' + ' makes the keyboard ignore brief or repeated keystrokes and slows down the repeat rate.',
+        'ToggleKeys' + ' plays a high tone when you turn CAPS LOCK, NUM LOCK or SCROLL LOCK on and a low tone when you turn it off.',
+        'SoundSentry' + ' flashes the title bar of the window, the window or the screen whenever the computer plays a sound.',
+        'High Contrast' + ' puts on colours and fonts that are easier to read.',
+        'MouseKeys' + ' moves the pointer with the numeric keypad.']) +
+      h('To turn a feature on from the keyboard') +
+      bullets([
+        'StickyKeys' + ': press SHIFT five times.',
+        'FilterKeys' + ': hold down the right SHIFT key for eight seconds.',
+        'ToggleKeys' + ': hold down NUM LOCK for five seconds.',
+        'High Contrast' + ': press left ALT, left SHIFT and PRINT SCREEN together.',
+        'MouseKeys' + ': press left ALT, left SHIFT and NUM LOCK together.']) +
+      h('To turn the features off after a time') +
+      steps([
+        'On the ' + b('General') + ' tab, under ' + b('Automatic reset') + ', select the check box, and then click the time in the list.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'The shortcut works only while ' + b('Use shortcut') + ' is selected in the feature\'s ' + b('Settings') + '.',
+        'On the ' + b('General') + ' tab, under ' + b('Notification') + ', select ' + b('Give warning message when turning a feature on') + ' or ' + b('Make a sound when turning a feature on or off') + ' to be told when a shortcut turns a feature on or off.',
+        'On the ' + b('Display') + ' tab, the sliders under ' + b('Cursor Options') + ' change how fast the cursor blinks and how wide it is.']),
+      ['keyboard', 'mouse', 'appearance']],
+
+    power: ['Choose a power scheme', ['Power Options', 'power schemes', 'stand by'],
+      h('To choose a power scheme') +
+      steps([
+        'Open ' + 'Power Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Power Schemes') + ' tab, click a scheme in the ' + b('Power schemes') + ' list.',
+        'Click ' + b('OK') + '.']) +
+      h('To change when the monitor turns off or the computer goes on stand by') +
+      steps([
+        'Open ' + 'Power Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Power Schemes') + ' tab, click the time in ' + b('Turn off monitor') + ', ' + b('Turn off hard disks') + ' or ' + b('System standby') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To show the power icon on the taskbar') +
+      steps([
+        'Open ' + 'Power Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Advanced') + ' tab, select the ' + b('Always show icon on the taskbar') + ' check box.']) +
+      notes([
+        'To keep your own scheme, change the times, click ' + b('Save As') + ', and then type a name. To remove a scheme you saved, click it and then click ' + b('Delete') + '.',
+        'The screen goes black when the monitor turns off. Move the mouse or press any key to bring it back.',
+        'To put the computer on stand by at once, click ' + b('Start') + ', click ' + b('Shut Down') + ', and then click ' + b('Stand by') + '.',
+        'To ask for your password when the computer comes back from stand by, select ' + b('Prompt for password when computer goes off standby') + '.',
+        'Click the power icon on the taskbar to switch to another scheme, or double-click it to open ' + 'Power Options' + '.']),
+      ['shutdown', 'saver', 'control']],
+
+    regional: ['Change regional settings and the language of menus', ['Regional Options', 'language'],
+      h('To change the language used for menus and dialogs') +
+      steps([
+        'Open ' + 'Regional Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('General') + ' tab, in the ' + b('Menus and dialogs') + ' list, click the language you want.',
+        'Click ' + b('OK') + '.']) +
+      h('To change the way the computer displays numbers, currency, time and dates') +
+      steps([
+        'Open ' + 'Regional Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('General') + ' tab, click the locale in the ' + b('Your locale (location)') + ' list.',
+        'To change one setting, click the ' + b('Numbers') + ', ' + b('Currency') + ', ' + b('Time') + ' or ' + b('Date') + ' tab, and then change the setting you want.',
+        'Click ' + b('OK') + '.']) +
+      h('To add an input locale') +
+      steps([
+        'Open ' + 'Regional Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Input Locales') + ' tab, click ' + b('Add') + ', click the ' + b('Input locale') + ', and then click ' + b('OK') + '.']) +
+      notes([
+        'The language for menus and dialogs changes the next time you log off or restart the computer.',
+        'To go to another input locale, click the indicator on the taskbar, or press left ALT+SHIFT. To change the keys, click ' + b('Change Key Sequence') + '.',
+        'To make an input locale the one that is used first, click it, and then click ' + b('Set as Default') + '.']),
+      ['keyboard', 'datetime', 'control']],
+
+    users: ['Manage users and passwords', ['Users and Passwords', 'passwords'],
+      h('To change your password') +
+      steps([
+        'Press CTRL+ALT+END.',
+        'In the ' + b('Citrouille Security') + ' dialog box, click ' + b('Change Password') + '.',
+        'Type your current password in ' + b('Old Password') + ', and then type the new one in ' + b('New Password') + ' and again in ' + b('Confirm New Password') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To ask for a user name and password when the computer starts') +
+      steps([
+        'Open ' + 'Users and Passwords' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Users') + ' tab, select the ' + b('Users must enter a user name and password to use this computer') + ' check box.',
+        'Click ' + b('OK') + '.']) +
+      h('To ask for CTRL+ALT+DELETE before anyone logs on') +
+      steps([
+        'Open ' + 'Users and Passwords' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Advanced') + ' tab, under ' + b('Secure Boot Settings') + ', select the ' + b('Require users to press Ctrl-Alt-Delete before logging on') + ' check box.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'CTRL+ALT+END does what CTRL+ALT+DELETE does, wherever the computer asks for CTRL+ALT+DELETE.',
+        'To change the full name or the description of the user, click the user in ' + b('Users for this computer') + ', and then click ' + b('Properties') + '. The ' + b('Group Membership') + ' tab shows what access the user has.',
+        'This computer is set up for one user only, so ' + b('Add') + ' and ' + b('Remove') + ' cannot add or remove a user.']),
+      ['shutdown', 'control']],
+
+    system: ['View and change system properties', ['System', 'environment variables'],
+      h('To view the system properties') +
+      steps([
+        'Right-click ' + b('My Computer') + ', and then click ' + b('Properties') + '.']) +
+      '<p>' + 'Or open ' + b('System') + ' in ' + 'Control Panel' + '.' + '</p>' +
+      h('To rename the computer') +
+      steps([
+        'In ' + 'System Properties' + ', on the ' + b('Network Identification') + ' tab, click ' + b('Properties') + '.',
+        'In ' + b('Computer name') + ', type the new name, and then click ' + b('OK') + '.',
+        'Restart the computer when it asks you to.']) +
+      h('To add or change an environment variable') +
+      steps([
+        'In ' + 'System Properties' + ', on the ' + b('Advanced') + ' tab, click ' + b('Environment Variables') + '.',
+        'Click ' + b('New') + ' under the user variables or the system variables, or click a variable and then click ' + b('Edit') + '.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'The ' + b('General') + ' tab shows the system, who it is registered to, the processor and the memory.',
+        'On the ' + b('Hardware') + ' tab, click ' + b('Device Manager') + ' to see the devices, ' + b('Hardware Wizard') + ' to add or remove hardware and ' + b('Hardware Profiles') + ' to keep sets of hardware.',
+        'On the ' + b('User Profiles') + ' tab, click ' + b('Change Type') + ' to switch between a local and a roaming profile, or ' + b('Copy To') + ' to copy a profile.',
+        'On the ' + b('Advanced') + ' tab, click ' + b('Performance Options') + ' to choose how the computer shares its time and memory, or ' + b('Startup and Recovery') + ' to choose what the computer does when it starts or stops.',
+        'A ' + 'Command Prompt' + ' opened after you change an environment variable starts with the new value.']),
+      ['hardware', 'control']],
+
+    folderopts: ['Change how folders look and work', ['Folder Options', 'hidden files', 'File Types'],
+      h('To show hidden files and folders') +
+      steps([
+        'Open ' + 'Folder Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('View') + ' tab, under ' + b('Hidden files and folders') + ', click ' + b('Show hidden files and folders') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To show system files') +
+      steps([
+        'On the ' + b('View') + ' tab, clear the ' + b('Hide protected operating system files (Recommended)') + ' check box.',
+        'When you are asked whether you are sure, click ' + b('Yes') + ', and then click ' + b('OK') + '.']) +
+      h('To show or hide file extensions') +
+      steps([
+        'On the ' + b('View') + ' tab, select or clear the ' + b('Hide file extensions for known file types') + ' check box.',
+        'Click ' + b('OK') + '.']) +
+      h('To open each folder in its own window') +
+      steps([
+        'On the ' + b('General') + ' tab, under ' + b('Browse Folders') + ', click ' + b('Open each folder in its own window') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To change the program that opens a file type') +
+      steps([
+        'On the ' + b('File Types') + ' tab, in ' + b('Registered file types') + ', click the type.',
+        'Click ' + b('Change') + ', click the program, and then click ' + b('OK') + '.']) +
+      notes([
+        'In a folder window you can also click ' + b('Folder Options') + ' on the ' + b('Tools') + ' menu.',
+        'On the ' + b('General') + ' tab, the choices under ' + b('Click items as follows') + ' make an item open with a single click or a double click.',
+        'On the ' + b('View') + ' tab, ' + b('Display the full path in the address bar') + ' and ' + b('Display the full path in title bar') + ' show where a folder is. ' + b('Show pop-up description for folder and desktop items') + ' shows a description when you point at an item.',
+        'Click ' + b('Like Current Folder') + ' to give every folder the view of the one that is open, and ' + b('Reset All Folders') + ' to put them back.']),
+      ['views', 'offline', 'find']],
+
+    views: ['Change the way a folder is shown', ['views', 'sorting'],
+      h('To change the way a folder is shown') +
+      steps([
+        'Open the folder.',
+        'On the ' + b('View') + ' menu, click ' + b('Large Icons') + ', ' + b('Small Icons') + ', ' + b('List') + ' or ' + b('Details') + '.']) +
+      h('To sort the items in a folder') +
+      steps([
+        'On the ' + b('View') + ' menu, point to ' + b('Arrange Icons') + ', and then click ' + b('by Name') + ', ' + b('by Type') + ' or ' + b('by Size') + '.']) +
+      h('To give a folder a background picture or a comment') +
+      steps([
+        'Right-click a blank part of the folder, and then click ' + b('Customise This Folder') + '.',
+        'Follow the steps in the wizard.']) +
+      notes([
+        'In ' + b('Details') + ', click a column heading to sort by it. Click it again to reverse the order.',
+        'To show the folders in a list on the left, click ' + b('Explorer Bar') + ' on the ' + b('View') + ' menu, and then click ' + b('Folders') + '.',
+        'To tidy the icons, click ' + b('Line Up Icons') + ' on the ' + b('View') + ' menu.']),
+      ['folderopts', 'browse']],
+
+    startmenu: ['Change taskbar and Start menu settings', ['Start menu', 'taskbar'],
+      h('To change the taskbar settings') +
+      steps([
+        'Click ' + b('Start') + ', point to ' + b('Settings') + ', and then click ' + b('Taskbar &amp; Start Menu') + '.',
+        'Select or clear the ' + b('Show clock') + ' check box.',
+        'Click ' + b('OK') + '.']) +
+      h('To add a program to the Start menu') +
+      steps([
+        'Drag the program, or a shortcut to it, onto the ' + b('Start') + ' button.']) +
+      notes([
+        'You can also right-click an empty part of the taskbar, and then click ' + b('Properties') + '.',
+        b('Always on top') + ' stays selected and dimmed, because the taskbar always stays in front of the windows.',
+        'The programs you add are kept in the Start Menu folder, which is in the Citrouille folder on drive C. To take a program off the Start menu, delete it from that folder.']),
+      ['taskbar', 'startprog', 'shortcuts']],
+
+    draganddrop: ['Move and copy by dragging', ['dragging', 'moving files'],
+      '<p>' + 'To move or copy a file or folder by dragging, point to it, hold down the mouse button, move the pointer to where you want it, and then release the button.' + '</p>' +
+      bullets([
+        'Drop it on a folder, or on an empty part of a folder window, to put it there. Within a drive the file is moved. Dropped on another drive, such as the floppy disk in A:, it is copied.',
+        'Drop it on an empty part of the desktop to put it on the desktop.',
+        'Drop it on ' + b('Recycle Bin') + ' to delete it.',
+        'Drop a document on a program, or on a shortcut to a program, to open it in that program. ' + 'Notepad' + ', ' + 'Taperlettre' + ', ' + 'Citrouille Paint' + ', ' + 'Image Viewer' + ' and ' + 'Sound' + ' open the document, and ' + 'File Explorer' + ' opens a folder in its own window.',
+        'Drop a program on the ' + b('Start') + ' button to add it to the Start menu.',
+        'Hold the pointer over a button on the taskbar for half a second to bring that window to the front, and then drop the file into it.']) +
+      notes([
+        'To take back a move, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu, or press CTRL+Z.',
+        'To copy a file within a drive, use ' + b('Copy') + ' and ' + b('Paste') + '.']),
+      ['copy', 'delete', 'taskbar']],
+
+    printers: ['Add and manage printers', ['Printers', 'Add Printer', 'default printer'],
+      h('To add a printer') +
+      steps([
+        'Open ' + 'Printers' + ' in ' + 'Control Panel' + ', and then double-click ' + b('Add Printer') + '.',
+        'In the ' + 'Add Printer Wizard' + ', click ' + b('Next') + ', and then click ' + b('Local printer') + '.',
+        'Clear the ' + b('Automatically detect and install my Plug and Play printer') + ' check box, and then click ' + b('Next') + '.',
+        'Click the ' + b('Use the following port') + ' list and a port, and then click ' + b('Next') + '.',
+        'Click the manufacturer in ' + b('Manufacturers') + ' and the printer in ' + b('Printers') + ', and then click ' + b('Next') + '.',
+        'Type a name in ' + b('Printer name') + ', and then click ' + b('Next') + '.',
+        'Click ' + b('Do not share this printer') + ', and then click ' + b('Next') + '.',
+        'Click ' + b('Yes') + ' to print a test page, or ' + b('No') + ', click ' + b('Next') + ', and then click ' + b('Finish') + '.']) +
+      h('To set the default printer') +
+      steps([
+        'Right-click the printer, and then click ' + b('Set as Default Printer') + '.']) +
+      h('To pause or cancel printing') +
+      steps([
+        'Double-click the printer, and then click ' + b('Pause Printing') + ' or ' + b('Cancel All Documents') + ' on the ' + b('Printer') + ' menu.']) +
+      h('To add a port') +
+      steps([
+        'Right-click the printer, and then click ' + b('Properties') + '.',
+        'On the ' + b('Ports') + ' tab, click ' + b('Add Port') + ', click ' + b('Local Port') + ', and then click ' + b('OK') + '.',
+        'Type a name for the port, and then click ' + b('OK') + '.']) +
+      notes([
+        'No printer is attached to the computer, so every document waits in the printer\'s queue and cannot be printed.',
+        'Once a printer is installed, ' + b('Print') + ' and ' + b('Page Setup') + ' in a program show their dialog boxes.',
+        'To remove a printer, right-click it, click ' + b('Delete') + ', and then click ' + b('Yes') + '.',
+        'To change the paper size or the page orientation, right-click the printer, click ' + b('Printing Preferences') + ', and then use the ' + b('Layout') + ' and ' + b('Paper/Quality') + ' tabs.']),
+      ['control', 'hardware']],
+
+    phone: ['Set dialling rules and look at modems', ['Phone and Modem Options', 'modems'],
+      h('To create a new location') +
+      steps([
+        'Open ' + 'Phone and Modem Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Dialling Rules') + ' tab, click ' + b('New') + '.',
+        'On the ' + b('General') + ' tab, type a name in ' + b('Location name') + ', and then click the country or region, the area code and the way to dial an outside line.',
+        'Click ' + b('OK') + '.']) +
+      h('To dial from a location') +
+      steps([
+        'On the ' + b('Dialling Rules') + ' tab, click the location in the ' + b('Locations') + ' list.',
+        'Click ' + b('OK') + '.']) +
+      h('To specify area code rules') +
+      steps([
+        'On the ' + b('Dialling Rules') + ' tab, click the location, and then click ' + b('Edit') + '.',
+        'On the ' + b('Area Code Rules') + ' tab, click ' + b('New') + ', and then type the area code and what to dial.']) +
+      notes([
+        'The ' + b('Modems') + ' tab lists the modems that are installed. This computer has no modem.',
+        'The ' + b('Advanced') + ' tab lists the telephony providers. Click one and then click ' + b('Remove') + ' to remove it, or click ' + b('Add') + ' to put one back.',
+        'The first time you open ' + 'Phone and Modem Options' + ' it asks where you are, in ' + b('Location Information') + '.']),
+      ['network', 'control']],
+
+    tasks: ['Schedule a task', ['Scheduled Tasks'],
+      h('To schedule a new task') +
+      steps([
+        'Open ' + 'Scheduled Tasks' + ' in ' + 'Control Panel' + ', and then double-click ' + b('Add Scheduled Task') + '.',
+        'In the ' + 'Scheduled Task Wizard' + ', click ' + b('Next') + ', click the program you want to run, and then click ' + b('Next') + '.',
+        'Type a name for the task, click how often to perform it, and then click ' + b('Next') + '.',
+        'Set the ' + b('Start time') + ' and the ' + b('Start date') + ', and then click ' + b('Next') + '.',
+        'Type your user name and password, and then click ' + b('Next') + ' and ' + b('Finish') + '.']) +
+      h('To change a scheduled task') +
+      steps([
+        'Right-click the task, and then click ' + b('Properties') + '.',
+        'Use the ' + b('Task') + ', ' + b('Schedule') + ' and ' + b('Settings') + ' tabs, and then click ' + b('OK') + '.']) +
+      h('To run a task now') +
+      steps([
+        'Right-click the task, and then click ' + b('Run') + '.']) +
+      h('To remove a scheduled task') +
+      steps([
+        'Right-click the task, and then click ' + b('Delete') + '.']) +
+      notes([
+        'A task runs at its time while the computer is on. A task whose time passes while the computer is off does not run.',
+        'To pause a task, clear the ' + b('Enabled (scheduled task runs at specified time)') + ' check box on the ' + b('Task') + ' tab.',
+        'A task that runs a program that is no longer there shows ' + t('Could not start') + ' as its status.']),
+      ['startprog', 'control']],
+
+    hardware: ['Add or remove hardware and use Device Manager', ['Add/Remove Hardware', 'Device Manager'],
+      h('To add or troubleshoot a device') +
+      steps([
+        'Open ' + 'Add/Remove Hardware' + ' in ' + 'Control Panel' + '.',
+        'In the ' + 'Add/Remove Hardware Wizard' + ', click ' + b('Next') + '.',
+        'Click ' + b('Add/Troubleshoot a device') + ', and then click ' + b('Next') + '.',
+        'Click ' + b('Add a new device') + ', or the device you are having problems with, and then click ' + b('Next') + '.',
+        'Follow the steps in the wizard, and then click ' + b('Finish') + '.']) +
+      h('To uninstall a device') +
+      steps([
+        'In the ' + 'Add/Remove Hardware Wizard' + ', click ' + b('Uninstall/Unplug a device') + ', and then click ' + b('Next') + '.',
+        'Click ' + b('Uninstall a device') + ', click ' + b('Next') + ', and then click the device you want to remove.']) +
+      h('To view the status of a device') +
+      steps([
+        'In ' + 'System Properties' + ', on the ' + b('Hardware') + ' tab, click ' + b('Device Manager') + '.',
+        'Double-click the kind of device, and then double-click the device.',
+        'The ' + b('Device status') + ' box on the ' + b('General') + ' tab tells you if the device is working properly.']) +
+      h('To update a device driver') +
+      steps([
+        'In ' + 'Device Manager' + ', double-click the device, and then click the ' + b('Driver') + ' tab.',
+        'Click ' + b('Update Driver') + ', and then follow the steps in the ' + 'Upgrade Device Driver Wizard' + '.']) +
+      notes([
+        'The wizard searches for new hardware, and finds none, as there is nothing to add to this computer.',
+        'Clearing ' + b('Use this device (enable)') + ' on the ' + b('General') + ' tab turns a device off.',
+        'Click ' + b('Uninstall') + ' on the ' + b('Driver') + ' tab to take a device off the lists. It is found again the next time the computer starts.',
+        'Click ' + b('Driver Details') + ' to see the files of a driver.']),
+      ['system', 'printers', 'gamectl']],
+
+    inet: ['Change Internet options', ['Internet Options', 'home page'],
+      h('To change the home page') +
+      steps([
+        'Open ' + 'Internet Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('General') + ' tab, under ' + b('Home page') + ', type an address in ' + b('Address') + ', or click ' + b('Use Default') + ' or ' + b('Use Blank') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To clear the history or the temporary Internet files') +
+      steps([
+        'On the ' + b('General') + ' tab, click ' + b('Clear History') + ' or ' + b('Delete Files') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To set the security level of a zone') +
+      steps([
+        'On the ' + b('Security') + ' tab, click the zone: ' + b('Internet') + ', ' + b('Local intranet') + ', ' + b('Trusted sites') + ' or ' + b('Restricted sites') + '.',
+        'Click ' + b('Default Level') + ', or click ' + b('Custom Level') + ' to choose each setting.',
+        'Click ' + b('OK') + '.']) +
+      notes([
+        'The ' + b('Connections') + ' tab holds the dial-up and LAN settings, ' + b('Content') + ' has the Content Advisor and certificates, and ' + b('Programs') + ' picks the program for each Internet service.',
+        'The ' + b('Advanced') + ' tab lists settings for browsing, multimedia, printing and security. Click ' + b('Restore Defaults') + ' to put them back.',
+        'The settings are kept, but there is no way onto the Internet from this computer yet.']),
+      ['network', 'control']],
+
+    network: ['Look at network connections and TCP/IP settings', ['Network and Dial-up Connections', 'TCP/IP'],
+      h('To change the TCP/IP settings') +
+      steps([
+        'Open ' + 'Network and Dial-up Connections' + ' in ' + 'Control Panel' + '.',
+        'Right-click ' + b('Local Area Connection') + ', and then click ' + b('Properties') + '.',
+        'On the ' + b('General') + ' tab, click ' + b('Internet Protocol (TCP/IP)') + ', and then click ' + b('Properties') + '.',
+        'Click ' + b('Obtain an IP address automatically') + ', or click ' + b('Use the following IP address') + ' and type the ' + b('IP address') + ', the ' + b('Subnet mask') + ' and the ' + b('Default gateway') + '.',
+        'Click ' + b('Obtain DNS server address automatically') + ', or click ' + b('Use the following DNS server addresses') + ' and type the ' + b('Preferred DNS server') + ' and the ' + b('Alternate DNS server') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To turn a connection off') +
+      steps([
+        'Right-click ' + b('Local Area Connection') + ', and then click ' + b('Disable') + '. To turn it on again, click ' + b('Enable') + '.']) +
+      notes([
+        'The network cable is unplugged, so the connection shows that it is not connected, and nothing uses the settings.',
+        'Click ' + b('Advanced') + ' to set several IP addresses, gateways, DNS servers and WINS addresses.',
+        'Select ' + b('Show icon in taskbar when connected') + ' to show the connection on the taskbar.',
+        'To create a connection, double-click ' + b('Make New Connection') + ' and follow the ' + 'Network Connection Wizard' + '.']),
+      ['inet', 'phone', 'control']],
+
+    addremove: ['Add or remove programs', ['Add/Remove Programs'],
+      h('To change or remove a program') +
+      steps([
+        'Open ' + 'Add/Remove Programs' + ' in ' + 'Control Panel' + '.',
+        'Click ' + b('Change or Remove Programs') + '.',
+        'In ' + b('Currently installed programs') + ', click the program, and then click ' + b('Change/Remove') + '.',
+        'Click ' + b('Yes') + ' when asked if you are sure.']) +
+      h('To add or remove a Tarte component') +
+      steps([
+        'Click ' + b('Add/Remove Tarte Components') + '.',
+        'In the ' + 'Tarte Components Wizard' + ', select the check box of a component to add it, or clear the check box to remove it.',
+        'Click ' + b('Next') + ', and then click ' + b('Finish') + '.']) +
+      h('To add a program from a floppy disk or CD-ROM') +
+      steps([
+        'Click ' + b('Add New Programs') + ', and then click ' + b('CD or Floppy') + '.',
+        'Insert the first disk, and then follow the steps in the wizard.']) +
+      notes([
+        'To sort the list, click ' + b('Name') + ', ' + b('Size') + ', ' + b('Used') + ' or ' + b('Last Used On') + ' in the ' + b('Sort by') + ' list.',
+        'Removing a program deletes its folder and the shortcuts it made, so it no longer starts.',
+        'Calculator' + ', ' + 'Citrouille Paint' + ' and ' + 'Sound' + ' are Tarte components. The desktop, ' + 'Notepad' + ', ' + 'Command Prompt' + ' and ' + 'Task Manager' + ' are not, and cannot be removed.']),
+      ['startprog', 'control']],
+
+    gamectl: ['Set up game controllers', ['Game Controllers'],
+      h('To add a game controller') +
+      steps([
+        'Open ' + 'Game Controllers' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('General') + ' tab, click ' + b('Add') + '.',
+        'In the list, click the controller you want to add, and then click ' + b('OK') + '.']) +
+      h('To remove a game controller') +
+      steps([
+        'On the ' + b('General') + ' tab, click the controller in the list, and then click ' + b('Remove') + '.',
+        'Click ' + b('Yes') + '.']) +
+      notes([
+        'No controller is plugged in to the game port, so ' + b('Properties') + ' and ' + b('Troubleshoot') + ' tell you that the controller is not connected.',
+        'On the ' + b('Advanced') + ' tab, click ' + b('Change') + ' to give a controller another ID, or select ' + b('Poll with interrupts enabled') + ' to set how the game port is read.']),
+      ['hardware', 'control']],
+
+    scanners: ['Install a scanner or digital camera', ['Scanners and Cameras'],
+      h('To install a scanner or digital camera') +
+      steps([
+        'Open ' + 'Scanners and Cameras' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Devices') + ' tab, click ' + b('Add') + '.',
+        'In the ' + 'Scanner and Camera Installation Wizard' + ', click ' + b('Next') + '.',
+        'Click the ' + b('Manufacturer') + ' and the ' + b('Model') + ', and then click ' + b('Next') + '.',
+        'Click the port in ' + b('Available ports') + ', and then click ' + b('Next') + '.',
+        'Type a ' + b('Name') + ' for the device, click ' + b('Next') + ', and then click ' + b('Finish') + '.']) +
+      h('To remove a scanner or digital camera') +
+      steps([
+        'On the ' + b('Devices') + ' tab, click the device, and then click ' + b('Remove') + '.']) +
+      notes([
+        'Nothing is connected to the computer, so the device you install reports that it is not connected.']),
+      ['hardware', 'control']],
+
+    offline: ['Set up Offline Files', ['Offline Files'],
+      h('To set up your computer to use ' + 'Offline Files') +
+      steps([
+        'Open ' + 'Folder Options' + ' in ' + 'Control Panel' + '.',
+        'On the ' + b('Offline Files') + ' tab, select the ' + b('Enable Offline Files') + ' check box.',
+        'To synchronise before you log off, select ' + b('Synchronise all offline files before logging off') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To change what happens when a network connection is lost') +
+      steps([
+        'On the ' + b('Offline Files') + ' tab, click ' + b('Advanced') + '.',
+        'Under ' + b('When a network connection is lost') + ', click ' + b('Notify me and begin working offline') + ' or ' + b('Never allow my computer to go offline') + ', and then click ' + b('OK') + '.']) +
+      notes([
+        'Select ' + b('Enable reminders') + ' to see a reminder balloon at the interval you set in ' + b('Display reminder balloons every') + '.',
+        'Select ' + b('Place shortcut to Offline Files folder on the desktop') + ' to put a shortcut on the desktop.',
+        'Drag the slider under ' + b('Amount of disk space to use for temporary offline files') + ' to set the space for them.',
+        'The computer has no network to take files from, so there are no offline files to see or delete.']),
+      ['folderopts', 'network']],
+
+    taperruler: ['Set indents and tab stops', ['ruler', 'tab stops'],
+      h('To change the indents of a paragraph') +
+      steps([
+        'Click in the paragraph, or select the paragraphs you want to change.',
+        'On the ruler, drag the first-line marker, the left indent marker or the right indent marker. The box under the left markers moves the first-line and left indents together.',
+        'Release the button. The indents snap to a sixteenth of an inch, and a dotted line shows where the marker will land.']) +
+      h('To set indents by distance') +
+      steps([
+        'Click ' + b('Paragraph') + ' on the ' + b('Format') + ' menu.',
+        'Under ' + b('Indentation') + ', type a distance in ' + b('Left') + ', ' + b('Right') + ' or ' + b('First line') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To set a tab stop') +
+      steps([
+        'Click in the paragraph, or select the paragraphs you want to change.',
+        'Click the lower half of the ruler where you want the tab stop.']) +
+      h('To set a tab stop by distance') +
+      steps([
+        'Click ' + b('Tabs') + ' on the ' + b('Format') + ' menu.',
+        'In ' + b('Tab stop position') + ', type a distance, and then click ' + b('Set') + '.',
+        'Click ' + b('OK') + '.']) +
+      h('To move or clear a tab stop') +
+      steps([
+        'To move a tab stop, drag it along the ruler. To clear it, drag it off the ruler.',
+        'To clear a tab stop by distance, click ' + b('Tabs') + ' on the ' + b('Format') + ' menu, click the stop, and then click ' + b('Clear') + '. Click ' + b('Clear All') + ' to clear every stop.']) +
+      notes([
+        'To show the ruler, click ' + b('Ruler') + ' on the ' + b('View') + ' menu. The ruler is marked in inches with a tick every eighth of an inch.',
+        'The markers show the indents of the paragraph the caret is in, or of the paragraphs you have selected.',
+        'Distances can be typed in inches, centimetres (' + t('cm') + '), millimetres (' + t('mm') + '), points (' + t('pt') + ') or picas (' + t('pi') + ').',
+        'Tab stops belong to a paragraph. Press the TAB key to go to the next one. After the last stop you set, there is a stop every half inch.',
+        'In a bulleted paragraph, the first-line marker moves the whole paragraph.',
+        'To take back a change to the indents or tab stops, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu.']),
+      ['taperlettre', 'tapobject']],
+
+    tapobject: ['Resize an object in a document', ['resizing objects'],
+      h('To resize an object') +
+      steps([
+        'Click the picture or icon. A hatched frame with eight handles shows that it is selected.',
+        'Drag a handle on a side to change the object in one direction, or a handle on a corner to change both. Hold down SHIFT while you drag a corner to keep the proportions.']) +
+      h('To delete an object') +
+      steps([
+        'Click the object, and then press DELETE.']) +
+      notes([
+        'To stop selecting an object, press ESC or click somewhere else in the document.',
+        'Double-click an object to open it.',
+        'The size of an object is kept when you save the document, open it again, or copy and paste it.',
+        'To put an object in a document, click ' + b('Object') + ' on the ' + b('Insert') + ' menu.',
+        'To take back a resize or an insert, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu. Up to sixty actions can be taken back.']),
+      ['taperlettre', 'taperruler']]
   };
 
   /* A topic the dictionary of the language of menus and dialogs translates is shown in
@@ -229,10 +859,33 @@ var HELP = (function () {
   });
 
   var BOOKS = [
-    ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'taskbar', 'shutdown']],
-    ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'delete', 'find', 'shortcuts']],
-    ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taskmgr']],
-    ['Control Panel', ['control', 'display', 'saver', 'datetime', 'sounds', 'fonts']]
+    ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'shutdown']],
+    ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'find', 'shortcuts', 'views']],
+    ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
+    ['Personalising your computer', ['taskbar', 'startmenu']],
+    ['Control Panel', ['control',
+      ['Accessibility Options', ['access']],
+      ['Add/Remove Hardware', ['hardware']],
+      ['Add/Remove Programs', ['addremove']],
+      ['Date/Time', ['datetime']],
+      ['Display', ['display', 'appearance', 'effects', 'settings', 'saver']],
+      ['Folder Options', ['folderopts', 'offline']],
+      ['Fonts', ['fonts']],
+      ['Game Controllers', ['gamectl']],
+      ['Internet Options', ['inet']],
+      ['Keyboard', ['keyboard']],
+      ['Mouse', ['mouse']],
+      ['Network and Dial-up Connections', ['network']],
+      ['Phone and Modem Options', ['phone']],
+      ['Power Options', ['power']],
+      ['Printers', ['printers']],
+      ['Regional Options', ['regional']],
+      ['Scanners and Cameras', ['scanners']],
+      ['Scheduled Tasks', ['tasks']],
+      ['Sounds and Multimedia', ['sounds']],
+      ['System', ['system']],
+      ['Users and Passwords', ['users']]
+    ]]
   ];
   var HOME = 'usinghelp';
 
@@ -483,29 +1136,36 @@ var HELP = (function () {
     ]);
   }
 
-  /* the Contents tree: books that open and close, and the topics in them */
-  /* st.at is the row picked in the tree, 'b' and a book's number or 't' and a topic's
-     id; it follows the topic on show, and the arrow keys move it. treeRows lists the rows
-     as they are drawn. */
+  /* the Contents tree: books that open and close, books inside books, and the topics in
+     them. A book's key is 'b' and its place in BOOKS, such as b2.4 for the fifth item of
+     the third book; a topic's is 't' and its id. st.at is the row picked in the tree; it
+     follows the topic on show, and the arrow keys move it. treeRows lists the rows as they
+     are drawn, each with the key of the book that holds it. */
   var treeRows = [];
+  function isBook(x) { return typeof x !== 'string'; }
   function drawTree() {
     if (!treeEl) return;
     treeEl.innerHTML = '';
     treeRows = [];
-    BOOKS.forEach(function (bk, i) {
-      var openBk = !!st.openBooks[i];
-      var r = row(bk[0], I + 'help-book16.png', 0, st.at === 'b' + i);
-      treeRows.push('b' + i);
-      r.onmousedown = function () { st.at = 'b' + i; st.openBooks[i] = !openBk; drawTree(); };
-      if (!openBk) return;
-      bk[1].forEach(function (id) {
-        var t = row(T[id][0], I + 'help-page16.png', 1, st.at === 't' + id);
-        treeRows.push('t' + id);
-        t.onmousedown = function () { show(id); };
-      });
-    });
+    walk(BOOKS, 0, '', null);
     var on = treeEl.querySelector('.hp-trow.sel');
     if (on && treeEl === document.activeElement) on.scrollIntoView({ block: 'nearest' });
+    function walk(list, depth, base, parent) {
+      list.forEach(function (x, i) {
+        var path = base + (base ? '.' : '') + i;
+        if (!isBook(x)) {
+          var t = row(T[x][0], I + 'help-page16.png', depth, st.at === 't' + x);
+          treeRows.push({ key: 't' + x, parent: parent });
+          t.onmousedown = function () { show(x); };
+          return;
+        }
+        var key = 'b' + path, openBk = !!st.openBooks[key];
+        var r = row(x[0], I + 'help-book16.png', depth, st.at === key);
+        treeRows.push({ key: key, parent: parent, book: true });
+        r.onmousedown = function () { st.at = key; st.openBooks[key] = !openBk; drawTree(); };
+        if (openBk) walk(x[1], depth + 1, path, key);
+      });
+    }
     function row(label, icon, depth, sel) {
       var d = document.createElement('div');
       d.className = 'hp-trow' + (sel ? ' sel' : '');
@@ -517,29 +1177,47 @@ var HELP = (function () {
       return d;
     }
   }
+  /* the keys of the books that hold a topic, outermost first */
+  function booksOf(id, list, base) {
+    list = list || BOOKS; base = base || '';
+    for (var i = 0; i < list.length; i++) {
+      var path = base + (base ? '.' : '') + i;
+      if (!isBook(list[i])) { if (list[i] === id) return []; continue; }
+      var r = booksOf(id, list[i][1], path);
+      if (r) return ['b' + path].concat(r);
+    }
+    return null;
+  }
+  /* every topic id in the tree, in order */
+  function topicsIn(list) {
+    var out = [];
+    (list || BOOKS).forEach(function (x) { if (isBook(x)) out = out.concat(topicsIn(x[1])); else out.push(x); });
+    return out;
+  }
 
   /* The Contents tree from the keyboard: Up and Down pick a row, Right opens a book and
-     Left closes it, or goes from a topic up to its book, and Enter shows the topic or
-     opens and closes the book. */
+     Left closes it, or goes from a topic or a closed book up to the book that holds it,
+     and Enter shows the topic or opens and closes the book. */
   function treeKeys(e) {
-    var k = e.key, i = treeRows.indexOf(st.at);
+    var k = e.key;
     if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Home', 'End', 'Enter'].indexOf(k) < 0) return;
     if (e.altKey || e.ctrlKey) return;
     e.preventDefault();
     e.stopPropagation();
-    var at = st.at || '', book = at.charAt(0) === 'b' ? +at.slice(1) : -1;
-    if (book < 0 && at) BOOKS.forEach(function (bk, j) { if (bk[1].indexOf(at.slice(1)) >= 0 && book < 0) book = j; });
+    var at = st.at || '', cur = -1;
+    treeRows.forEach(function (r, j) { if (r.key === at) cur = j; });
+    var me = cur >= 0 ? treeRows[cur] : null, isB = !!(me && me.book);
     if (k === 'ArrowDown' || k === 'ArrowUp') {
-      st.at = treeRows[Math.max(0, Math.min(treeRows.length - 1, i < 0 ? 0 : i + (k === 'ArrowDown' ? 1 : -1)))];
-    } else if (k === 'Home') st.at = treeRows[0];
-    else if (k === 'End') st.at = treeRows[treeRows.length - 1];
-    else if (k === 'ArrowRight') { if (at.charAt(0) === 'b') st.openBooks[book] = true; }
+      st.at = treeRows[Math.max(0, Math.min(treeRows.length - 1, cur < 0 ? 0 : cur + (k === 'ArrowDown' ? 1 : -1)))].key;
+    } else if (k === 'Home') st.at = treeRows[0].key;
+    else if (k === 'End') st.at = treeRows[treeRows.length - 1].key;
+    else if (k === 'ArrowRight') { if (isB) st.openBooks[at] = true; }
     else if (k === 'ArrowLeft') {
-      if (at.charAt(0) === 'b') st.openBooks[book] = false;
-      else if (book >= 0) st.at = 'b' + book;
+      if (isB && st.openBooks[at]) st.openBooks[at] = false;
+      else if (me && me.parent) st.at = me.parent;
     } else if (k === 'Enter') {
-      if (at.charAt(0) === 't') { show(at.slice(1)); return; }
-      if (book >= 0) st.openBooks[book] = !st.openBooks[book];
+      if (me && !isB) { show(at.slice(1)); return; }
+      if (isB) st.openBooks[at] = !st.openBooks[at];
     }
     drawTree();
   }
@@ -560,7 +1238,7 @@ var HELP = (function () {
     });
     page.scrollTop = 0;
     /* the book holding the topic opens, so Contents shows where it is */
-    BOOKS.forEach(function (bk, i) { if (bk[1].indexOf(id) >= 0) st.openBooks[i] = true; });
+    (booksOf(id) || []).forEach(function (key) { st.openBooks[key] = true; });
     drawTree();
     backBtn.disabled = !st.back.length;
     fwdBtn.disabled = !st.fwd.length;
@@ -624,5 +1302,5 @@ var HELP = (function () {
     run: function (node) { return open(node && CHM[node.name.toLowerCase()] || null, !!node); }
   };
 
-  return { open: open, TOPICS: T };
+  return { open: open, TOPICS: T, BOOKS: BOOKS, INDEX: INDEX };
 })();
