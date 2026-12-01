@@ -899,7 +899,9 @@ var FS = (function () {
     jpg:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'JPEG Image',   open: 'imageview' },
     jpeg: { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'JPEG Image',   open: 'imageview' },
     /* the Communications programs' files: a HyperTerminal session and the Address Book's */
-    ht:   { icon: I + 'hypertrm16.png',    big: I + 'hypertrm32.png',    type: 'HyperTerminal Session',  open: 'hypertrm' }
+    ht:   { icon: I + 'hypertrm16.png',    big: I + 'hypertrm32.png',    type: 'HyperTerminal Session',  open: 'hypertrm' },
+    wab:  { icon: I + 'wab16.png',         big: I + 'wab32.png',         type: 'Address Book File',      open: 'wab' },
+    vcf:  { icon: I + 'wab16.png',         big: I + 'wab32.png',         type: 'vCard File',             open: 'wab' }
   };
 
   function extOf(name) {
