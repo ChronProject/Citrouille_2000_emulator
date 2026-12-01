@@ -223,9 +223,9 @@ var CPLFX = (function () {
 
   /* The machine's type is pixel fonts: Loxbury (Tahoma) at every pixel size from 4 to 48,
      regular and bold, Taperlettre's (css/font-sizes.css), Citrouille Sans Serif bold at 11
-     pixels for captions, and Citrouille Mono. Any other font, those of the Fonts folder
-     included, is drawn in Loxbury, as Taperlettre draws a font the machine does not have,
-     and cunaric (italic) is the browser's slant. */
+     pixels for captions, and Citrouille Mono. The other fonts of the Fonts folder
+     are drawn in their own pixel fonts (see familyOf); one the machine does not have is
+     drawn in Loxbury, as Taperlettre draws it, and cunaric (italic) is the browser's slant. */
   var INSTALLED = { 'loxbury.ttf': 'Loxbury', 'citmono.ttf': 'Citrouille Mono', 'arial.ttf': 'Arial',
     'ariblk.ttf': 'Arial Black', 'verdana.ttf': 'Verdana', 'impact.ttf': 'Impact', 'cour.ttf': 'Courier New',
     'lucon.ttf': 'Lucida Console', 'times.ttf': 'Times New Curan', 'giorgia.ttf': 'Giorgia',
@@ -241,8 +241,21 @@ var CPLFX = (function () {
     });
     return out.sort();
   }
+  /* The faces the system's own schemes name (Citrouille Sans Serif, Times New Curan and Small
+     Fonts) keep the look the machine has always drawn them in, Loxbury, so that every
+     scheme looks as it did. Every other font of the Fonts folder is drawn in its own pixel
+     font at the size set, the family Taperlettre uses ("Citrouille Verdana 16"), with the
+     UI font behind it for what it lacks. */
+  var SCHEME_FACES = ['Loxbury', 'Citrouille Mono', 'Citrouille Sans Serif', 'Times New Curan', 'Small Fonts'];
+  function stockFont(name) {
+    var fx = window.ACCESSORIES && ACCESSORIES.fonts;
+    if (!fx || SCHEME_FACES.indexOf(name) >= 0 || installedFonts().indexOf(name) < 0) return null;
+    return fx.list.filter(function (x) { return x.name === name; })[0] || null;
+  }
   function familyOf(f) {
     if (f.face === 'Citrouille Sans Serif' && f.px === 11 && f.bold) return '"Citrouille Caption",var(--caption)';
+    var stock = stockFont(f.face);
+    if (stock) return ACCESSORIES.fonts.familiesAtPx(stock, f.px);
     var mono = f.face === 'Citrouille Mono', base = mono ? 'Citrouille Mono' : 'Citrouille UI', own = mono ? 12 : 11;
     var gen = mono ? 'monospace' : 'sans-serif';
     if (f.px === own) return '"' + base + '",' + gen;
