@@ -1890,7 +1890,7 @@ var ACCESSORIES = (function () {
     }
     function cmd(c, v) {
       focusEd();
-      pushUndo();
+      if (c !== 'selectAll') pushUndo();
       inCmd = true;
       document.execCommand(c, false, v == null ? null : v);
       inCmd = false;
@@ -2265,7 +2265,7 @@ var ACCESSORIES = (function () {
     function paragraphDialog() {
       keepSel();
       var u = ui(), bl = blocksNow(), c = commonFmt(bl), fields = {}, W = textW();
-      u.box('tlpara:' + id, 'Paragraph', I + 'taper16.png', 262, 206, function (d, w) {
+      u.box('tlpara:' + id, 'Paragraph', I + 'taper16.png', 262, 196, function (d, w) {
         var g = el('fieldset', 'sh-group', d);
         el('legend', null, g, 'Indentation');
         function line(label, key, val) {
@@ -2637,6 +2637,7 @@ var ACCESSORIES = (function () {
        so this places it by hand. */
     function insertObject(html) {
       focusEd();
+      pushUndo();
       var s = window.getSelection(), r;
       if (s.rangeCount && ed.contains(s.anchorNode)) r = s.getRangeAt(0);
       else { r = document.createRange(); r.selectNodeContents(ed.lastElementChild || ed); r.collapse(false); }

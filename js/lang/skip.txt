@@ -116,3 +116,4 @@ M{0} {1}h1v{2}H{3}z
 *::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:{0}}
 img, [style]
 {0}{1}Temporary Internet Files
+p,li,div,h1,h2,h3,h4,h5,h6,blockquote,pre
