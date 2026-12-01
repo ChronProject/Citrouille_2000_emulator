@@ -2429,7 +2429,15 @@ LANG.add('kr', {
   "New System Variable": "Ny systemvariabel",
   "Edit System Variable": "Redigera systemvariabel",
   "Variable Name:": "Variabelnamn:",
-  "Variable Value:": "Variabelvärde:"
+  "Variable Value:": "Variabelvärde:",
+  "Save Scheme": "Spara schema",
+  "Confirm Cursor Scheme Removal": "Bekräfta borttagning av pekarschema",
+  "Are you sure you want to remove the cursor scheme '{0}'?": "Vill du ta bort pekarschemat '{0}'?",
+  "Save this cursor scheme as:": "Spara pekarschemat som:",
+  "Delete Scheme": "Ta bort schema",
+  "Are you sure you want to delete the power scheme: \"{0}\"?": "Vill du ta bort energischemat \"{0}\"?",
+  "Save this power scheme as:": "Spara energischemat som:",
+  "Save this colour scheme as:": "Spara färgschemat som:"
 }, {
   usinghelp: ["Använda Hjälp", ["Hjälp", "söka efter ämnen", "Index", "Sök"], "<p>Hjälp förklarar hur du använder Citrouille Tarte 2000 och de program som medföljer. Det finns tre sätt att hitta ett ämne:</p><ul><li><b>Innehåll</b> visar ämnena efter område. Klicka på en bok för att öppna den och klicka sedan på ett ämne.</li><li><b>Index</b> visar ord i alfabetisk ordning. Skriv de första bokstäverna i ett ord och klicka sedan på <b>Visa</b>.</li><li><b>Sök</b> hittar alla ämnen som innehåller ett visst ord. Skriv ordet, klicka på <b>Visa ämnen</b> och dubbelklicka sedan på ett ämne.</li></ul><p class=\"hp-head\">Anmärkningar</p><ul><li>Kommandot <b>Hjälpämnen</b> på ett programs Hjälp-meny öppnar Hjälp vid det ämne som gäller programmet.</li><li>Om du vill gå tillbaka till ett ämne som du redan har läst klickar du på <b>Bakåt</b>. Om du vill ge ämnet mer utrymme klickar du på <b>Dölj</b>.</li></ul>"],
   desktop: ["Skrivbordet", ["skrivbord", "ikoner", "Den här datorn", "Papperskorgen"], "<p>Skrivbordet är den skärmbild som visas när datorn har startat. Ikonerna öppnar de platser som du använder mest:</p><ul><li><b>Den här datorn</b> visar diskenheterna och Kontrollpanelen.</li><li><b>Utforskaren</b> visar mapparna på enhet C.</li><li><b>Papperskorgen</b> innehåller de filer och mappar som du har tagit bort.</li></ul><p>Dubbelklicka på en ikon om du vill öppna den. Högerklicka på den om du vill se vad mer du kan göra med den.</p>"],

@@ -50,10 +50,17 @@ var CPLFX = (function () {
     'Wheat': 'eeeed0 00401d 808000 bcbc41 dedea0 ffffff 000000 000000 000000 ffffff dedea0 dedea0 bcbc41 808000 ffffff dedea0 bcbc41 bcbc41 000000 ffffff eeeed0 000000 dedea0 000000 ffffff c0c0c0 808000 c8b048 b8b880'
   };
   var DEFAULT_SCHEME = 'Tarte Standard';
-  function schemeNames() { return Object.keys(METRICS).sort(); }
+  /* the owner's own schemes, kept by Appearance's Save As... with their colours and sizes */
+  function userScheme(name) { var d = S('display'), u = d && d.userSchemes || {}; return u[name] || null; }
+  function schemeNames() {
+    var d = S('display'), u = d && d.userSchemes || {};
+    return Object.keys(METRICS).concat(Object.keys(u).filter(function (n) { return !METRICS[n]; })).sort();
+  }
   /* a scheme's colours as { name: '#RRGGBB' }; a "(large)" or "(extra large)" one has its
      plain one's */
   function colours(name) {
+    var own = userScheme(name);
+    if (own) { var cc = {}; ORDER.forEach(function (k) { cc[k] = own.c[k] || '#000000'; }); return cc; }
     var list = (SCHEMES[name] || SCHEMES[String(name).replace(/ \((large|extra large)\)$/, '')] || SCHEMES[DEFAULT_SCHEME]).split(' '), c = {};
     ORDER.forEach(function (k, i) { c[k] = '#' + list[i]; });
     return c;
@@ -67,7 +74,7 @@ var CPLFX = (function () {
     return c;
   }
   function isDefaultLook(d) {
-    return (d.scheme === DEFAULT_SCHEME || !METRICS[d.scheme]) && !Object.keys(d.custom || {}).length &&
+    return (d.scheme === DEFAULT_SCHEME || (!METRICS[d.scheme] && !userScheme(d.scheme))) && !Object.keys(d.custom || {}).length &&
            !Object.keys(d.metrics || {}).length;
   }
 
@@ -184,6 +191,7 @@ var CPLFX = (function () {
   var FACES = { tah: 'Tahoma', mss: 'Microsoft Sans Serif', tnr: 'Times New Roman', sf: 'Small Fonts' };
   var ICON_DEFAULTS = { iconSize: 32, iconH: 43, iconV: 43 };
   function metricsOf(name) {
+    if (userScheme(name)) return copyOf(userScheme(name).m);
     var s = (METRICS[name] || METRICS[DEFAULT_SCHEME]).split(':'), n = s[0].split('-').map(Number), m = {};
     ['border', 'scroll', 'capW', 'capH', 'smW', 'smH', 'menuW', 'menuH'].forEach(function (k, i) { m[k] = n[i]; });
     ['cap', 'sm', 'menu', 'status', 'msg', 'icon'].forEach(function (k, i) {
@@ -1544,7 +1552,7 @@ var CPLFX = (function () {
   /* Always show icon on the taskbar: the plug in the tray. A click on it lists the power
      schemes to switch to, a double click opens Power Options, and its shortcut menu has
      Adjust Power Properties. */
-  var POWER_SCHEMES = CPANEL.powerSchemes;
+  function POWER_SCHEMES() { return CPANEL.powerSchemes(); }
   function trayPower() {
     var b = document.getElementById('traypower');
     if (!P().icon) { if (b) b.remove(); return; }
@@ -1560,7 +1568,7 @@ var CPLFX = (function () {
       var p = at(e);
       clearTimeout(clickTimer);
       clickTimer = setTimeout(function () {
-        Menu.show(p.x, p.y - 4 - POWER_SCHEMES.length * 18, POWER_SCHEMES.map(function (s) {
+        Menu.show(p.x, p.y - 4 - POWER_SCHEMES().length * 18, POWER_SCHEMES().map(function (s) {
           return { label: s[1], checked: P().scheme === s[0], action: function () {
             P().scheme = s[0]; P().monitor = s[2]; P().disks = s[3]; P().standby = s[4]; CPANEL.store('power'); applyPower();
           } };
@@ -1925,7 +1933,15 @@ var CPLFX = (function () {
     ['#screen.nodrop,#screen.nodrop *', 'no', '!important']
   ];
   var POINTER_SCHEMES = { large: 2, xlarge: 3, inverted: 1, black: 1 };
+  /* a pointer scheme the owner saved is the system scheme it was saved from */
+  function baseScheme(s) {
+    if (!/^u:/.test(s || '')) return s;
+    var m = S('mouse'), u = m && m.userSchemes || {};
+    return u[s.slice(2)] || 'standard';
+  }
+  function pScheme() { return baseScheme(S('mouse').scheme); }
   function cursorDir(scheme, shadow) {
+    scheme = baseScheme(scheme);
     if (!POINTER_SCHEMES[scheme]) return shadow ? 'assets/cursors/shadow/' : 'assets/cursors/';
     return 'assets/cursors/' + scheme + (shadow ? '-shadow' : '') + '/';
   }
@@ -1953,10 +1969,11 @@ var CPLFX = (function () {
   var cursorEl = null;
   function applyCursors() {
     var m = S('mouse');
-    if (m.scheme !== 'inverted') invertedOff();
-    if (!POINTER_SCHEMES[m.scheme] && !m.shadow) { if (cursorEl) { cursorEl.remove(); cursorEl = null; } return; }
+    var ms = pScheme();
+    if (ms !== 'inverted') invertedOff();
+    if (!POINTER_SCHEMES[ms] && !m.shadow) { if (cursorEl) { cursorEl.remove(); cursorEl = null; } return; }
     if (!cursorEl) { cursorEl = document.createElement('style'); cursorEl.id = 'c2k-cursors'; }
-    cursorEl.textContent = cursorCss(m.scheme, m.shadow);
+    cursorEl.textContent = cursorCss(ms, m.shadow);
     document.head.appendChild(cursorEl);
   }
 
@@ -1985,7 +2002,7 @@ var CPLFX = (function () {
     return { x: r.left + (ptr.x + 0.5) * k, y: r.top + (ptr.y + 0.5) * k };
   }
   function drawPointer() {
-    if (S('mouse').scheme === 'inverted') { pointerOff(); invertedAt(ptr.x, ptr.y, targetAt()); return; }
+    if (pScheme() === 'inverted') { pointerOff(); invertedAt(ptr.x, ptr.y, targetAt()); return; }
     if (!ptr.el) {
       ptr.el = el('img', 'fx-pointer', screenEl());
       ptr.el.alt = '';
@@ -2026,7 +2043,7 @@ var CPLFX = (function () {
   }
   function invertedOff() { if (inv) { inv.remove(); inv = null; } }
   window.addEventListener('mousemove', function (e) {
-    if (S('mouse').scheme !== 'inverted' || !e.isTrusted || locked()) return;
+    if (pScheme() !== 'inverted' || !e.isTrusted || locked()) return;
     if (!e.target.closest || !e.target.closest('#screen')) { invertedOff(); return; }
     var r = screenEl().getBoundingClientRect(), k = WM.screenScale();
     invertedAt(Math.floor((e.clientX - r.left) / k), Math.floor((e.clientY - r.top) / k), e.target);
@@ -2313,13 +2330,13 @@ var CPLFX = (function () {
   }
 
   return {
-    schemeNames: schemeNames, colours: colours, metrics: metrics, appearanceRows: appearanceRows, installedFonts: installedFonts, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
+    schemeNames: schemeNames, colours: colours, userScheme: userScheme, metrics: metrics, appearanceRows: appearanceRows, installedFonts: installedFonts, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver, accSettings: accSettings,
     latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, security: security, passwordIs: passwordIs, loggedOff: loggedOff,
     session: function () { return { on: session.on, at: session.at }; }, monitorMinutes: monitorMinutes, logon: logon,
-    applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
+    applyPointer: applyPointer, cursorDir: cursorDir, cursorBase: baseScheme, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, moveBy: moveBy, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };

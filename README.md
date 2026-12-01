@@ -135,7 +135,9 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     outline) and Tarte Inverted, which the machine draws itself, as Windows' own Inverted
     pointers are made, with a black outline round a body that inverts the screen under it;
     and the pointer shadow, for every
-    pointer the machine has at 1x, 2x and 3x. A pointer speed or acceleration other than the
+    pointer the machine has at 1x, 2x and 3x; Save As... and Delete keep and remove pointer
+    schemes of the owner's own, and Use Default stays greyed, no pointer having been
+    changed from its scheme's, there being no other pointer files. A pointer speed or acceleration other than the
     default, Snap To, or Accessibility Options' MouseKeys (the numeric keypad with Num Lock
     on: the arrows' keys move, 5 clicks, + double clicks, / and - pick the button, 0 holds it
     and . lets it go) have the machine draw the pointer itself; see Known gaps for the catch.
@@ -169,7 +171,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   - **Power Options**: Turn off monitor blacks the screen after its time with no key pressed
     and the mouse still, over the screen saver if that is on, until the next key or
     movement, which does nothing else; the default scheme, Home/Office Desk, turns it off
-    after 20 minutes, as Windows 2000's did. Always show icon on the taskbar puts the
+    after 20 minutes, as Windows 2000's did. Save As... and Delete keep and remove power schemes of the owner's own. Always show icon on the taskbar puts the
     plug in the tray: a click lists the power schemes to switch to, a double click opens
     Power Options, and its shortcut menu has Adjust Power Properties. Stand by, in the Shut
     Down dialog or after the scheme's System standby time, darkens the screen until a key
@@ -216,7 +218,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     spacing, and the caption, menu, tooltip and status bar, message box and icon fonts. The
     fonts are the machine's installed ones, Tahoma from 4 to 48 pixels regular and bold as
     Taperlettre has them. The Colour buttons pick from the sixteen-colour drop-down or
-    Other..., and the preview shows the result before
+    Other..., Save As... keeps what is on the screen as a scheme of the owner's own, which
+    Delete removes again (the system's schemes cannot be deleted), and the preview shows the result before
     it is applied. A scheme redraws the title bar buttons, check boxes, option buttons,
     sunken edges and arrows in its colours, and the programs' own style sheets and the colours they
     set on elements have their system colours swapped, and the pictures Windows put through

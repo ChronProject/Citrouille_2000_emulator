@@ -2427,7 +2427,15 @@ LANG.add('cu', {
   "New System Variable": "Nuova variabile di sistema",
   "Edit System Variable": "Modifica variabile di sistema",
   "Variable Name:": "Nome variabile:",
-  "Variable Value:": "Valore variabile:"
+  "Variable Value:": "Valore variabile:",
+  "Save Scheme": "Salva combinazione",
+  "Confirm Cursor Scheme Removal": "Conferma rimozione combinazione puntatori",
+  "Are you sure you want to remove the cursor scheme '{0}'?": "Rimuovere la combinazione di puntatori '{0}'?",
+  "Save this cursor scheme as:": "Salva la combinazione di puntatori come:",
+  "Delete Scheme": "Elimina combinazione",
+  "Are you sure you want to delete the power scheme: \"{0}\"?": "Eliminare la combinazione per il risparmio di energia \"{0}\"?",
+  "Save this power scheme as:": "Salva la combinazione per il risparmio di energia come:",
+  "Save this colour scheme as:": "Salva la combinazione di colori come:"
 }, {
   usinghelp: ["Uso della Guida", ["Guida", "ricerca di argomenti", "Indice", "Cerca"], "<p>La Guida spiega come utilizzare Citrouille Tarte 2000 e i programmi inclusi. Esistono tre modi per trovare un argomento:</p><ul><li><b>Sommario</b> elenca gli argomenti per categoria. Fare clic su un libro per aprirlo, quindi fare clic su un argomento.</li><li><b>Indice</b> elenca le parole in ordine alfabetico. Digitare le prime lettere di una parola, quindi fare clic su <b>Mostra</b>.</li><li><b>Cerca</b> trova tutti gli argomenti che contengono una parola. Digitare la parola, fare clic su <b>Elenco argomenti</b>, quindi fare doppio clic su un argomento.</li></ul><p class=\"hp-head\">Note</p><ul><li>Il comando <b>Argomenti della Guida</b> del menu ? di un programma apre la Guida all'argomento relativo al programma.</li><li>Per tornare a un argomento già letto, fare clic su <b>Indietro</b>. Per dare più spazio all'argomento, fare clic su <b>Nascondi</b>.</li></ul>"],
   desktop: ["Il desktop", ["desktop", "icone", "Risorse del computer", "Cestino"], "<p>Il desktop è la schermata visualizzata dopo l'avvio del computer. Le relative icone aprono i luoghi utilizzati più spesso:</p><ul><li><b>Risorse del computer</b> mostra le unità disco e il Pannello di controllo.</li><li><b>Esplora file</b> mostra le cartelle dell'unità C.</li><li><b>Cestino</b> contiene i file e le cartelle eliminati.</li></ul><p>Per aprire un'icona, fare doppio clic su di essa. Per vedere che altro è possibile fare con l'icona, fare clic su di essa con il pulsante destro del mouse.</p>"],

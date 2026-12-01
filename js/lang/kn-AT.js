@@ -34,6 +34,7 @@ LANG.add('kn-AT', {
   "Tone dialling": "Tone dialing",
   "Pulse dialling": "Pulse dialing",
   "Optimise performance for:": "Optimize performance for:",
+  "Save this colour scheme as:": "Save this color scheme as:",
   "Synchronise": "Synchronize",
   "Show icons using all possible colours": "Show icons using all possible colors",
   "256 Colours": "256 Colors",

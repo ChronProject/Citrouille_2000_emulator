@@ -2427,7 +2427,15 @@ LANG.add('fl', {
   "New System Variable": "Ny systemvariabel",
   "Edit System Variable": "Rediger systemvariabel",
   "Variable Name:": "Variabelnavn:",
-  "Variable Value:": "Variabelverdi:"
+  "Variable Value:": "Variabelverdi:",
+  "Save Scheme": "Lagre oppsett",
+  "Confirm Cursor Scheme Removal": "Bekreft fjerning av pekeroppsett",
+  "Are you sure you want to remove the cursor scheme '{0}'?": "Er du sikker på at du vil fjerne pekeroppsettet {0}?",
+  "Save this cursor scheme as:": "Lagre dette pekeroppsettet som:",
+  "Delete Scheme": "Slett oppsett",
+  "Are you sure you want to delete the power scheme: \"{0}\"?": "Er du sikker på at du vil slette strømoppsettet \"{0}\"?",
+  "Save this power scheme as:": "Lagre dette strømoppsettet som:",
+  "Save this colour scheme as:": "Lagre dette fargevalget som:"
 }, {
   usinghelp: ["Slik bruker du Hjelp", ["Hjelp", "finne emner", "Indeks", "Søk"], "<p>Hjelp forklarer hvordan du bruker Citrouille Tarte 2000 og programmene som følger med. Det er tre måter å finne et emne på:</p><ul><li><b>Innhold</b> viser emnene etter fagområde. Klikk en bok for å åpne den, og klikk deretter et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rekkefølge. Skriv de første bokstavene i et ord, og klikk deretter <b>Vis</b>.</li><li><b>Søk</b> finner alle emner som inneholder et ord. Skriv ordet, klikk <b>Vis emner</b>, og dobbeltklikk deretter et emne.</li></ul><p class=\"hp-head\">Merknader</p><ul><li>Kommandoen <b>Hjelpeemner</b> på Hjelp-menyen i et program åpner Hjelp ved emnet for det programmet.</li><li>Hvis du vil gå tilbake til et emne du allerede har lest, klikker du <b>Tilbake</b>. Hvis du vil gi emnet mer plass, klikker du <b>Skjul</b>.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Min datamaskin", "Papirkurv"], "<p>Skrivebordet er bildet du ser når datamaskinen har startet. Ikonene åpner stedene du bruker mest:</p><ul><li><b>Min datamaskin</b> viser diskstasjonene og Kontrollpanel.</li><li><b>Filutforsker</b> viser mappene på stasjon C.</li><li><b>Papirkurv</b> inneholder filene og mappene du har slettet.</li></ul><p>Hvis du vil åpne et ikon, dobbeltklikker du det. Hvis du vil se hva annet du kan gjøre med det, høyreklikker du det.</p>"],

@@ -2427,7 +2427,15 @@ LANG.add('av', {
   "New System Variable": "Ny systemvariabel",
   "Edit System Variable": "Rediger systemvariabel",
   "Variable Name:": "Variabelnavn:",
-  "Variable Value:": "Variabelværdi:"
+  "Variable Value:": "Variabelværdi:",
+  "Save Scheme": "Gem skema",
+  "Confirm Cursor Scheme Removal": "Bekræft fjernelse af markørskema",
+  "Are you sure you want to remove the cursor scheme '{0}'?": "Er du sikker på, at du vil fjerne markørskemaet '{0}'?",
+  "Save this cursor scheme as:": "Gem dette markørskema som:",
+  "Delete Scheme": "Slet skema",
+  "Are you sure you want to delete the power scheme: \"{0}\"?": "Er du sikker på, at du vil slette strømstyringsskemaet \"{0}\"?",
+  "Save this power scheme as:": "Gem dette strømstyringsskema som:",
+  "Save this colour scheme as:": "Gem dette farveskema som:"
 }, {
   usinghelp: ["Brug af Hjælp", ["Hjælp", "finde emner", "Indeks", "Søg"], "<p>Hjælp forklarer, hvordan du bruger Citrouille Tarte 2000 og de programmer, der følger med. Der er tre måder at finde et emne på:</p><ul><li><b>Indhold</b> viser emnerne efter område. Klik på en bog for at åbne den, og klik derefter på et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rækkefølge. Skriv de første bogstaver i et ord, og klik derefter på <b>Vis</b>.</li><li><b>Søg</b> finder alle emner, der indeholder et ord. Skriv ordet, klik på <b>Vis emner</b>, og dobbeltklik derefter på et emne.</li></ul><p class=\"hp-head\">Bemærkninger</p><ul><li>Kommandoen <b>Hjælpemner</b> i et programs menu Hjælp åbner Hjælp ved det emne, der hører til programmet.</li><li>Klik på <b>Tilbage</b> for at gå tilbage til et emne, du allerede har læst. Klik på <b>Skjul</b> for at give emnet mere plads.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Denne computer", "Papirkurv"], "<p>Skrivebordet er den skærm, du ser, når computeren er startet. Dets ikoner åbner de steder, du bruger mest:</p><ul><li><b>Denne computer</b> viser diskdrevene og Kontrolpanel.</li><li><b>Stifinder</b> viser mapperne på drev C.</li><li><b>Papirkurv</b> indeholder de filer og mapper, du har slettet.</li></ul><p>Dobbeltklik på et ikon for at åbne det. Højreklik på det for at se, hvad du ellers kan gøre med det.</p>"],

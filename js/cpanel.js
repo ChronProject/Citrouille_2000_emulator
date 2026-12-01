@@ -222,6 +222,21 @@ var CPANEL = (function () {
     });
   }
 
+  /* Save Scheme, as Display, Mouse and Power Options each had it: what the scheme is to be
+     called; done(name) keeps it */
+  function saveScheme(label, initial, done) {
+    var o = { n: initial || '' };
+    small('savescheme', 'Save Scheme', ICON + 'msg-info16.png', 300, 132, function (d) {
+      d.appendChild(text(label));
+      var f = controls(o, function () { }).field('n'); f.classList.add('sh-grow'); d.appendChild(f);
+      setTimeout(function () { f.focus(); f.select(); }, 0);
+    }, function () {
+      var n = String(o.n).replace(/^\s+|\s+$/g, '');
+      if (!n) return false;
+      done(n);
+    });
+  }
+
   /* ---------- wizards ---------- */
 
   /* The Windows 2000 wizard: a welcome page and a finishing page with the picture down
@@ -309,7 +324,7 @@ var CPANEL = (function () {
      no more than 4 pixels apart, as Windows counts one. With the buttons swapped, the
      left button does what the right one does and the other way round. A test can mark an
      event as a real press with c2kReal. */
-  var M = settings('mouse', { swap: false, dbl: 500, scheme: 'standard', shadow: false, speed: 10, accel: 'medium',
+  var M = settings('mouse', { swap: false, dbl: 500, scheme: 'standard', shadow: false, speed: 10, accel: 'medium', userSchemes: {},
                              snap: false });
   /* while js/cplfx.js draws the pointer itself (Pointer Lock), the browser's own events are
      not the real ones: it hands the screen events of its own, marked c2kReal */
@@ -1008,17 +1023,37 @@ var CPANEL = (function () {
           else last = t;
         };
       }],
-      ['Pointers', function (p, c, v) {
+      ['Pointers', function (p, c, v, win) {
         var g = group('Scheme', p);
         var sr = el('div', 'sh-row', g);
-        var sc = c.combo('scheme', [['none', '(None)'], ['black', 'Tarte Black (system scheme)'], ['inverted', 'Tarte Inverted (system scheme)'],
-                                    ['xlarge', 'Tarte Standard (extra large) (system scheme)'], ['large', 'Tarte Standard (large) (system scheme)'],
-                                    ['standard', 'Tarte Standard (system scheme)']], 200, function () { list(); pi.src = dir() + 'arrow.png'; });
+        var SYSTEM = [['none', '(None)'], ['black', 'Tarte Black (system scheme)'], ['inverted', 'Tarte Inverted (system scheme)'],
+                      ['xlarge', 'Tarte Standard (extra large) (system scheme)'], ['large', 'Tarte Standard (large) (system scheme)'],
+                      ['standard', 'Tarte Standard (system scheme)']];
+        /* the system's schemes and those the owner saved, which Delete can remove */
+        function schemeCombo() {
+          var own = Object.keys(v.userSchemes || {}).sort().map(function (n) { return ['u:' + n, n]; });
+          return c.combo('scheme', [SYSTEM[0]].concat(own, SYSTEM.slice(1)), 200, function () { list(); pi.src = dir() + 'arrow.png'; del.disabled = !/^u:/.test(v.scheme); });
+        }
+        var sc = schemeCombo();
         /* the pointers of the scheme being chosen, with their shadow if it is ticked */
         function dir() { return CPLFX.cursorDir(v.scheme, v.shadow); }
         sr.appendChild(sc);
         var prev = el('div', 'cp-curprev', sr); var pi = img(dir() + 'arrow.png'); prev.appendChild(pi);
-        g.appendChild(row(button('Save As...', null), (function () { var b = button('Delete', null); b.disabled = true; return b; })()));
+        function redo() { var n = schemeCombo(); sr.replaceChild(n, sc); sc = n; del.disabled = !/^u:/.test(v.scheme); list(); pi.src = dir() + 'arrow.png'; }
+        var del = button('Delete', function () {
+          if (!/^u:/.test(v.scheme)) return;
+          var n = v.scheme.slice(2);
+          dialog('Confirm Cursor Scheme Removal', 'Are you sure you want to remove the cursor scheme \'' + n + '\'?', { kind: 'question', buttons: ['Yes', 'No'],
+            onPick: function (a) { if (a !== 'Yes') return; delete v.userSchemes[n]; v.scheme = 'standard'; redo(); win.cp.changed(); } });
+        });
+        del.disabled = !/^u:/.test(v.scheme);
+        g.appendChild(row(button('Save As...', function () {
+          saveScheme('Save this cursor scheme as:', /^u:/.test(v.scheme) ? v.scheme.slice(2) : '', function (n) {
+            v.userSchemes = v.userSchemes || {};
+            v.userSchemes[n] = CPLFX.cursorBase(v.scheme);
+            v.scheme = 'u:' + n; redo(); win.cp.changed();
+          });
+        }), del));
         p.appendChild(text('Customise:'));
         var l = el('div', 'sh-list cp-curs', p);
         function list() {
@@ -1037,7 +1072,10 @@ var CPANEL = (function () {
           });
         }
         list();
-        p.appendChild(row(c.check('Enable pointer shadow', 'shadow', { on: function () { list(); pi.src = dir() + 'arrow.png'; } }), spacer(), button('Use Default', null), button('Browse...', function () {
+        /* Use Default puts back the scheme's own picture for a pointer that has another;
+           the machine has no other pointer files, so it stays greyed, as Windows had it */
+        var useDef = button('Use Default', null); useDef.disabled = true;
+        p.appendChild(row(c.check('Enable pointer shadow', 'shadow', { on: function () { list(); pi.src = dir() + 'arrow.png'; } }), spacer(), useDef, button('Browse...', function () {
           APPS.fileDialog({ mode: 'open', path: 'C:\\Citrouille', exts: ['cur', 'ani'], kind: 'Cursors' });
         })));
       }],
@@ -1188,22 +1226,53 @@ var CPANEL = (function () {
                [15, 'After 15 mins'], [20, 'After 20 mins'], [25, 'After 25 mins'], [30, 'After 30 mins'], [45, 'After 45 mins'],
                [60, 'After 1 hour'], [120, 'After 2 hours'], [180, 'After 3 hours'], [240, 'After 4 hours'], [300, 'After 5 hours'],
                [0, 'Never']];
-  var POWER = settings('power', { scheme: 'home', monitor: 20, disks: 0, standby: 0, icon: false, password: false, hibernate: false, apm: false });
+  var POWER = settings('power', { scheme: 'home', monitor: 20, disks: 0, standby: 0, icon: false, password: false, hibernate: false, apm: false,
+                                 userSchemes: [] });
+  /* the system's schemes and those the owner saved */
+  function powerSchemes() { return SCHEMES.concat((S.power.userSchemes || []).map(function (u) { return u.slice(); })); }
   function powerOptions() {
     var P = ICON + 'power16.png';
     return sheet({ id: 'cpl-power', title: 'Power Options Properties', icon: P, w: 404, h: 448, key: 'power', pages: [
-      ['Power Schemes', function (p, c, v) {
+      ['Power Schemes', function (p, c, v, win) {
+        function changed() { win.cp.changed(); }
         lead(ICON + 'power32.png', 'Select the power scheme with the most appropriate settings for this computer. Note that changing the settings below will modify the selected scheme.', p);
         var g = group('Power schemes', p);
         var mon, dsk, sby, leg;
-        g.appendChild(c.combo('scheme', SCHEMES.map(function (s) { return [s[0], s[1]]; }), 0, function (x) {
-          var s = SCHEMES.filter(function (y) { return y[0] === x; })[0];
-          v.monitor = s[2]; v.disks = s[3]; v.standby = s[4]; mon.set(v.monitor); dsk.set(v.disks); sby.set(v.standby); name();
-        }));
-        g.appendChild(right(g, button('Save As...', null), button('Delete', null)));
+        function all() { return SCHEMES.concat(v.userSchemes || []); }
+        function schemeCombo() {
+          return c.combo('scheme', all().map(function (s) { return [s[0], s[1]]; }), 0, function (x) {
+            var s = all().filter(function (y) { return y[0] === x; })[0];
+            v.monitor = s[2]; v.disks = s[3]; v.standby = s[4]; mon.set(v.monitor); dsk.set(v.disks); sby.set(v.standby); name();
+            del.disabled = !/^u/.test(v.scheme);
+          });
+        }
+        var sc = schemeCombo();
+        g.appendChild(sc);
+        function redo() { var n = schemeCombo(); g.replaceChild(n, sc); sc = n; name(); del.disabled = !/^u/.test(v.scheme); }
+        var del = button('Delete', function () {
+          var s = all().filter(function (y) { return y[0] === v.scheme; })[0];
+          if (!s || !/^u/.test(s[0])) return;
+          dialog('Delete Scheme', 'Are you sure you want to delete the power scheme: "' + s[1] + '"?', { kind: 'question', buttons: ['Yes', 'No'],
+            onPick: function (a) {
+              if (a !== 'Yes') return;
+              v.userSchemes = v.userSchemes.filter(function (y) { return y[0] !== s[0]; });
+              v.scheme = 'home'; v.monitor = 20; v.disks = 0; v.standby = 0; mon.set(20); dsk.set(0); sby.set(0);
+              redo(); changed();
+            } });
+        });
+        del.disabled = !/^u/.test(v.scheme);
+        g.appendChild(right(g, button('Save As...', function () {
+          var s = all().filter(function (y) { return y[0] === v.scheme; })[0];
+          saveScheme('Save this power scheme as:', s ? s[1] : '', function (n) {
+            v.userSchemes = (v.userSchemes || []).filter(function (y) { return y[1] !== n; });
+            var id = 'u' + Date.now();
+            v.userSchemes.push([id, n, v.monitor, v.disks, v.standby]);
+            v.scheme = id; redo(); changed();
+          });
+        }), del));
         var g2 = group('', p);
         leg = g2.querySelector('legend');
-        function name() { leg.textContent = 'Settings for ' + SCHEMES.filter(function (y) { return y[0] === v.scheme; })[0][1] + ' power scheme'; }
+        function name() { var s = all().filter(function (y) { return y[0] === v.scheme; })[0] || SCHEMES[0]; leg.textContent = 'Settings for ' + s[1] + ' power scheme'; }
         name();
         mon = c.combo('monitor', AFTER, 140); dsk = c.combo('disks', AFTER, 140); sby = c.combo('standby', AFTER, 140);
         var r1 = row(text('Turn off monitor:'), spacer(), mon), r2 = row(text('Turn off hard disks:'), spacer(), dsk);
@@ -1739,7 +1808,7 @@ var CPANEL = (function () {
      the colours (8, 16 or 24 bits); js/cplfx.js makes them take effect */
   var DISP = settings('display', { scheme: 'Tarte Standard', item: 'Desktop', web: false, trans: true, transKind: 'fade',
                                   smooth: false, large: false, colours: true, drag: true, hideKeys: true, custom: {},
-                                  icons: {}, area: '800', bits: '24', metrics: {} });
+                                  icons: {}, area: '800', bits: '24', metrics: {}, userSchemes: {} });
   var SOUNDX = settings('sounds', { play: 'dev', rec: 'dev', midi: 'synth', only: false });
   var TIMEZ = settings('timezone', { zone: 'tst', dst: false });
   var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10 });
@@ -1852,8 +1921,29 @@ var CPANEL = (function () {
           '<div class="cp-amsg">Message Text</div><button class="w2k"><span>OK</span></button></div>';
         /* a scheme sets every colour, size and font at once and clears the ones set item by
            item */
-        var r = row(text('Scheme:'), c.combo('scheme', CPLFX.schemeNames(), 160, function () { v.custom = {}; v.metrics = {}; look(); rows.redraw(); }),
-                    button('Save As...', null), button('Delete', null));
+        /* Save As... keeps the colours and sizes on the screen as a scheme of the owner's
+           own, and Delete removes one of those; the system's schemes cannot be deleted */
+        function schemeCombo() {
+          return c.combo('scheme', CPLFX.schemeNames(), 160, function () { v.custom = {}; v.metrics = {}; look(); rows.redraw(); del.disabled = !CPLFX.userScheme(v.scheme); });
+        }
+        var sc = schemeCombo();
+        var del = button('Delete', function () {
+          if (!CPLFX.userScheme(v.scheme)) return;
+          delete S.display.userSchemes[v.scheme]; v.userSchemes = copy(S.display.userSchemes); store('display');
+          v.scheme = 'Tarte Standard'; v.custom = {}; v.metrics = {}; changed();
+          var n = schemeCombo(); r.replaceChild(n, sc); sc = n; look(); rows.redraw(); del.disabled = true;
+        });
+        del.disabled = !CPLFX.userScheme(v.scheme);
+        var r = row(text('Scheme:'), sc, button('Save As...', function () {
+          saveScheme('Save this colour scheme as:', CPLFX.userScheme(v.scheme) ? v.scheme : '', function (name) {
+            var cc = CPLFX.effective(v), mm = CPLFX.metrics(v);
+            S.display.userSchemes = S.display.userSchemes || {};
+            S.display.userSchemes[name] = { c: cc, m: mm }; store('display');
+            v.userSchemes = copy(S.display.userSchemes);
+            v.scheme = name; v.custom = {}; v.metrics = {}; changed();
+            var n = schemeCombo(); r.replaceChild(n, sc); sc = n; look(); rows.redraw(); del.disabled = false;
+          });
+        }), del);
         p.appendChild(r);
         /* Item, Size, Colour 1 and 2, Font, its Size, Colour, B and I (js/cplfx.js) */
         var rows = CPLFX.appearanceRows(p, v, changed, function () { look(); });
@@ -1999,7 +2089,7 @@ var CPANEL = (function () {
     OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
     el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
     sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
-    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: SCHEMES, ITEMS_D: ITEMS_D, envVarsNow: envVarsNow,
+    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: powerSchemes, ITEMS_D: ITEMS_D, envVarsNow: envVarsNow,
     systemProperties: systemProperties, mouse: M,
     computerName: function () { return S.system.name; },
     /* set by js/cpanel2.js */
