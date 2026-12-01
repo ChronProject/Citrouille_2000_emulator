@@ -285,10 +285,90 @@ var HELP = (function () {
       '<p>' + 'For documents with different fonts and formatting in them, use ' + 'Taperlettre' + '.' + '</p>',
       ['taperlettre', 'fonts']],
 
-    sound: ['Using Sound', ['Sound', 'playing sounds', 'volume'],
-      '<p>Sound plays sound files. Double-click a sound file to open it, and then click ' + b('Play') + '. ' + b('Stop') + ' stops it.</p>' +
-      notes(['To set the volume, double-click the speaker next to the clock on the taskbar.']),
-      ['sounds']],
+    sound: ['Using Sound Recorder', ['Sound Recorder', 'sounds', 'playing sounds', 'recording sounds', 'microphone', 'volume'],
+      '<p>Sound Recorder records, plays and edits sounds. A sound is kept in a waveform (.wav) file.</p>' +
+      h('To play a sound') +
+      steps(['On the ' + b('File') + ' menu, click ' + b('Open') + ', locate the sound file you want to play, and then double-click it.',
+             'Click ' + b('Play') + ' to start playing the sound, and then click ' + b('Stop') + ' to stop it.']) +
+      h('To record a sound') +
+      steps(['Make sure a microphone is connected to the computer.',
+             'On the ' + b('File') + ' menu, click ' + b('New') + '.',
+             'To begin recording, click ' + b('Record') + '. To stop recording, click ' + b('Stop') + '.',
+             'On the ' + b('File') + ' menu, click ' + b('Save As') + '.']) +
+      notes(['Rewind goes to the beginning of the sound and Fast Forward to its end. The slider moves to any place in between.',
+             'A recording can last up to 60 seconds. To add more, click ' + b('Record') + ' again.',
+             'If you record in the middle of a sound, the new sound replaces the original sound after the place you started.',
+             'To set the volume, double-click the speaker next to the clock on the taskbar.']),
+      ['soundedit', 'sounds']],
+
+    soundedit: ['Changing a sound', ['Sound Recorder', 'editing sounds', 'effects', 'echo', 'speed', 'mixing sounds', 'format'],
+      h('To delete part of a sound') +
+      steps(['Move the slider to the place you want to cut.',
+             'On the ' + b('Edit') + ' menu, click ' + b('Delete Before Current Position') + ' or ' + b('Delete After Current Position') + '.']) +
+      h('To insert or mix another sound file') +
+      steps(['Move the slider to the place where you want the other sound.',
+             'On the ' + b('Edit') + ' menu, click ' + b('Insert File') + ' or ' + b('Mix with File') + ', and then double-click the file.']) +
+      h('To change the volume, the speed or the direction') +
+      steps(['On the ' + b('Effects') + ' menu, click ' + b('Increase Volume (by 25%)') + ', ' + b('Decrease Volume') + ', ' +
+             b('Increase Speed (by 100%)') + ', ' + b('Decrease Speed') + ', ' + b('Add Echo') + ' or ' + b('Reverse') + '.']) +
+      h('To change the quality of a sound') +
+      steps(['On the ' + b('File') + ' menu, click ' + b('Properties') + '.',
+             'Under ' + b('Format Conversion') + ', click ' + b('Convert Now') + '.',
+             'Click CD, radio or telephone quality in the ' + b('Name') + ' list, or choose the ' + b('Attributes') + ' yourself, and then click ' + b('OK') + '.']) +
+      notes(['You can edit only an uncompressed sound. If you do not see the green line in the wave display, the sound cannot be changed.',
+             'Until you save the sound, you can undo what you have done by clicking ' + b('Revert') + ' on the ' + b('File') + ' menu.']),
+      ['sound']],
+
+    cdplayer: ['Using CD Player', ['CD Player', 'audio CDs', 'tracks', 'playing a CD', 'volume', 'Mute'],
+      '<p>CD Player plays the tracks of an audio CD while you work on other things.</p>' +
+      h('To play a CD') +
+      steps(['Make sure an audio CD is in the CD drive, and then click ' + b('Play') + '.',
+             'To pause the CD, click ' + b('Pause') + ', and then click it again to carry on. To stop it, click ' + b('Stop') + '.',
+             'To take the CD out of the drive, click ' + b('Eject') + '. Click it again to close the tray.']) +
+      h('To play the tracks in another order') +
+      steps(['On the ' + b('Options') + ' menu, click ' + b('Standard') + ', ' + b('Random') + ', ' + b('Repeat Track') + ', ' + b('Repeat All') + ' or ' + b('Preview') + '.']) +
+      h('To change what the time shows') +
+      steps(['On the ' + b('View') + ' menu, click ' + b('Track Time Elapsed') + ', ' + b('Track Time Remaining') + ', ' +
+             b('CD Time Elapsed') + ' or ' + b('CD Time Remaining') + '.']) +
+      notes(['Click ' + b('Next Track') + ' or ' + b('Previous Track') + ' to change track, and ' + b('Skip Forward') + ' or ' + b('Skip Back') + ' to move within one.',
+             'Drag the slider to change the volume. To silence the CD, click ' + b('Mute') + '.',
+             'If the display says No Disc, there is no audio CD in the drive.',
+             'In Preview mode each track plays for a few seconds. To set how long, click ' + b('Preferences') + ' on the ' + b('Options') + ' menu.',
+             b('Download Track Names') + ' on the ' + b('Internet') + ' menu needs a connection to the Internet.']),
+      ['cdlist', 'sound']],
+
+    cdlist: ['Making a playlist', ['CD Player', 'playlist', 'track names', 'Artist', 'Title'],
+      h('To make your own playlist') +
+      steps(['On the ' + b('Options') + ' menu, click ' + b('Playlist') + '.',
+             'In ' + b('Artist') + ' and ' + b('Title') + ', type the artist and the title of the CD.',
+             'Click ' + b('Clear All') + '.',
+             'In ' + b('Available Tracks') + ', click a track you want to add, and then click ' + b('Add to Playlist') + '. Repeat this for each track.',
+             'Click ' + b('OK') + '.']) +
+      h('To name a track') +
+      steps(['In ' + b('Available Tracks') + ', click the track.',
+             'In ' + b('Track name') + ', type its name, and then click ' + b('Set Name') + '.']) +
+      notes(['You can add the same track to the playlist more than once. To take a track off the playlist, click it, and then click ' + b('Remove') + '.',
+             'To make the playlist the same as the Available Tracks again, click ' + b('Reset') + '.',
+             'The playlist and the names are kept for the CD the next time you play it.']),
+      ['cdplayer']],
+
+    mplayer: ['Using Citrouille Media Player', ['Media Player', 'playing sound and video', 'video', 'visualisation', 'Favorites', 'Full Screen'],
+      '<p>Citrouille Media Player plays sound and video files.</p>' +
+      h('To play a file') +
+      steps(['On the ' + b('File') + ' menu, click ' + b('Open') + ', locate the file you want to play, and then double-click it.',
+             'To pause the file, click ' + b('Pause') + ', and then click ' + b('Play') + ' to carry on. To stop it, click ' + b('Stop') + '.']) +
+      h('To change the view') +
+      steps(['On the ' + b('View') + ' menu, click ' + b('Standard') + ', ' + b('Compact') + ' or ' + b('Minimal') + '.',
+             'To fill the screen with the picture, click ' + b('Full Screen') + '. Press ESC or click the picture to go back.']) +
+      h('To keep a file you play often') +
+      steps(['Play the file, and then click ' + b('Add to Favorites') + ' on the ' + b('Favorites') + ' menu.',
+             'To play it again, click its name on the ' + b('Favorites') + ' menu.']) +
+      notes(['A sound shows bars or waves that move with it. To choose between them, click ' + b('Options') + ' on the ' + b('View') + ' menu.',
+             b('Previous') + ' and ' + b('Next') + ' play the other files in the same folder.',
+             'To change the volume, drag the slider next to the buttons. To silence the sound, click ' + b('Mute') + '.',
+             'To repeat a file, click ' + b('Repeat') + ' on the ' + b('Playback') + ' menu under ' + b('View') + '.',
+             b('Open URL') + ' needs a connection to the Internet.']),
+      ['sound', 'cdplayer']],
 
     taperlettre: ['Using Taperlettre', ['Taperlettre', 'documents', 'formatting', 'bold', 'cunaric', 'font size', 'objects'],
       '<p>' + 'Taperlettre' + ' writes documents with fonts and formatting, and saves them as .doc files.' + '</p>' +
@@ -956,6 +1036,7 @@ var HELP = (function () {
     ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'recycle', 'find', 'shortcuts', 'views']],
     ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
     ['Games', [['Minesweeper', ['minesweeper', 'minefield']], ['Solitaire', ['solitaire', 'soloptions']]]],
+    ['Entertainment', ['cdplayer', 'cdlist', 'mplayer', 'soundedit']],
     ['Personalising your computer', ['taskbar', 'startmenu']],
     ['Control Panel', ['control',
       ['Accessibility Options', ['access']],
@@ -1006,6 +1087,7 @@ var HELP = (function () {
   var FILE_OF = { calc: 'calc.chm', paint: 'citpaint.chm', cmd: 'cmd.chm', notepad: 'notepad.chm',
                   imageview: 'imgview.chm', sound: 'sndrec.chm', taskmgr: 'taskmgr.chm', taperlettre: 'taperlettre.chm',
                   minesweeper: 'minesweeper.chm', solitaire: 'sol.chm' };
+  FILE_OF.cdplayer = 'cdplayer.chm'; FILE_OF.mplayer = 'mplayer2.chm';
   function open(topic, fromFile) {
     if (topic && !T[topic]) topic = null;
     var need = 'C:\\Citrouille\\Help\\' + (FILE_OF[topic] || 'tarte.chm');
