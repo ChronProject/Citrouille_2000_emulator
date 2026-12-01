@@ -755,6 +755,374 @@ var ACCESSORIES = (function () {
   var paintCount = 0;
   var PICTURES = ['bmp', 'png', 'gif', 'jpg', 'jpeg'];
 
+  /* ---------- the colour dialog ---------- */
+
+  /* The system's colour dialog (comdlg32's ChooseColor), which Paint opens for Edit
+     Colours. Its 48 basic colours, six rows of eight, are the ones the real dialog has. */
+  var BASIC_COLOURS = [
+    '#FF8080', '#FFFF80', '#80FF80', '#00FF80', '#80FFFF', '#0080FF', '#FF80C0', '#FF80FF',
+    '#FF0000', '#FFFF00', '#80FF00', '#00FF40', '#00FFFF', '#0080C0', '#8080C0', '#FF00FF',
+    '#804040', '#FF8040', '#00FF00', '#008080', '#004080', '#8080FF', '#800040', '#FF0080',
+    '#800000', '#FF8000', '#008000', '#008040', '#0000FF', '#0000A0', '#800080', '#8000FF',
+    '#400000', '#804000', '#004000', '#004040', '#000080', '#000040', '#400040', '#400080',
+    '#000000', '#808000', '#808040', '#808080', '#408080', '#C0C0C0', '#400040', '#FFFFFF'
+  ];
+  /* Hue, saturation and luminosity the way the dialog counts them, in whole steps up to
+     240, worked out with Microsoft's own integer routines for RGB and HLS (Knowledge Base
+     article Q29240), so the fields show the numbers the real ones do. A grey has no hue
+     and is given 160. */
+  var HLSMAX = 240, RGBMAX = 255;
+  function rgbToHls(r, g, b) {
+    var max = Math.max(r, g, b), min = Math.min(r, g, b), sum = max + min, dif = max - min;
+    var l = Math.floor((sum * HLSMAX + RGBMAX) / (2 * RGBMAX)), h, s;
+    if (!dif) return { h: HLSMAX * 2 / 3, s: 0, l: l };
+    if (l <= HLSMAX / 2) s = Math.floor((dif * HLSMAX + Math.floor(sum / 2)) / sum);
+    else s = Math.floor((dif * HLSMAX + Math.floor((2 * RGBMAX - sum) / 2)) / (2 * RGBMAX - sum));
+    function delta(c) { return Math.floor(((max - c) * (HLSMAX / 6) + Math.floor(dif / 2)) / dif); }
+    if (r === max) h = delta(b) - delta(g);
+    else if (g === max) h = HLSMAX / 3 + delta(r) - delta(b);
+    else h = HLSMAX * 2 / 3 + delta(g) - delta(r);
+    if (h < 0) h += HLSMAX;
+    if (h > HLSMAX) h -= HLSMAX;
+    return { h: h, s: s, l: l };
+  }
+  function hueToRgb(n1, n2, hue) {
+    if (hue < 0) hue += HLSMAX;
+    if (hue > HLSMAX) hue -= HLSMAX;
+    if (hue < HLSMAX / 6) return n1 + Math.floor(((n2 - n1) * hue + HLSMAX / 12) / (HLSMAX / 6));
+    if (hue < HLSMAX / 2) return n2;
+    if (hue < HLSMAX * 2 / 3) return n1 + Math.floor(((n2 - n1) * (HLSMAX * 2 / 3 - hue) + HLSMAX / 12) / (HLSMAX / 6));
+    return n1;
+  }
+  function hlsToRgb(h, l, s) {
+    if (!s) { var v = Math.floor(l * RGBMAX / HLSMAX); return [v, v, v]; }
+    var m2 = l <= HLSMAX / 2 ? Math.floor((l * (HLSMAX + s) + HLSMAX / 2) / HLSMAX)
+                             : l + s - Math.floor((l * s + HLSMAX / 2) / HLSMAX);
+    var m1 = 2 * l - m2;
+    function part(x) {
+      return Math.max(0, Math.min(RGBMAX, Math.floor((hueToRgb(m1, m2, x) * RGBMAX + HLSMAX / 2) / HLSMAX)));
+    }
+    return [part(h + HLSMAX / 3), part(h), part(h - HLSMAX / 3)];
+  }
+  function rgbHex(c) { return '#' + c.map(function (v) { return ('0' + v.toString(16)).slice(-2); }).join('').toUpperCase(); }
+  function hexRgb(s) { return [1, 3, 5].map(function (i) { return parseInt(s.slice(i, i + 2), 16) || 0; }); }
+
+  /* The 16 custom colours, white until one is added. They are kept with the other
+     settings (localStorage c2k.cpl.customcolours), so they outlast the session. */
+  var customList = null;
+  function customColours() {
+    if (customList) return customList;
+    customList = [];
+    for (var i = 0; i < 16; i++) customList.push('#FFFFFF');
+    try {
+      var k = JSON.parse(localStorage.getItem('c2k.cpl.customcolours') || 'null');
+      if (k && k.length === 16) k.forEach(function (c, j) { if (/^#[0-9A-F]{6}$/.test(c)) customList[j] = c; });
+    } catch (e) { }
+    return customList;
+  }
+  function keepCustomColours() {
+    try { localStorage.setItem('c2k.cpl.customcolours', JSON.stringify(customList)); } catch (e) { }
+  }
+
+  /* The dialog itself, laid out from the real one's resource, its dialog units turned
+     into pixels at Tahoma 8 (base units of 6 by 13, so x times 1.5 and y times 1.625);
+     the buttons and fields keep the machine's own heights. It opens compact, and Define
+     Custom Colours widens it to the right with the spectrum, the luminosity bar, the
+     preview and the six fields. The spectrum and the bar are painted in the real
+     dialog's steps: 48 columns of hue by 24 rows of saturation, and 24 bands of
+     luminosity. A translation that needs more room widens the dialog.
+     o: { id, title, icon, colour: '#RRGGBB', onOK(colour) } */
+  function colourDialog(o) {
+    var u = ui();
+    var custom = customColours();
+    return u.box(o.id, o.title, o.icon, 231, 323, function (d, w) {
+      var rgb = hexRgb(o.colour), hls = rgbToHls(rgb[0], rgb[1], rgb[2]);
+      var picked = BASIC_COLOURS.indexOf(rgbHex(rgb)), next = 0, full = false, keys = {};
+      d.classList.add('cc-wrap');
+      function at(e, x, y, wd, ht) {
+        e.style.left = x + 'px'; e.style.top = y + 'px';
+        if (wd != null) e.style.width = wd + 'px';
+        if (ht != null) e.style.height = ht + 'px';
+        return e;
+      }
+      /* A label with its access key, translated whole. The letter is not underlined, as
+         Windows 2000 hides the underlines until Alt is used, but Alt and the letter
+         still work. */
+      function caption(s, fn) {
+        var r = LANG.menu(s), m = /&([^&])/.exec(r);
+        if (m && fn) keys[m[1].toLowerCase()] = fn;
+        return r.replace(/&(.)/g, '$1');
+      }
+      function words(e, s) { LANG.raw(function () { e.textContent = s; }); return e; }
+      function label(s, fn, cls) { return words(el('div', 'cc-text' + (cls ? ' ' + cls : ''), d), caption(s, fn)); }
+      function wide(e) { e.classList.add('cc-full'); return e; }
+
+      /* the two grids of colours; the chosen one is framed in black */
+      function grid(list, rows, y, pick) {
+        var g = at(el('div', 'cc-grid', d), 6, y, 210, rows * 23);
+        g.tabIndex = 0;
+        g.cur = -1;
+        var frame = el('div', 'cc-frame', g);
+        var cells = list.map(function (c, i) {
+          var s = at(el('div', 'cc-sw', g), (i % 8) * 26, Math.floor(i / 8) * 23);
+          s.onmousedown = function (e) { if (e.button === 0) { e.preventDefault(); g.focus(); pick(i); } };
+          return s;
+        });
+        g.addEventListener('keydown', function (e) {
+          var i = g.cur, n = list.length;
+          if (!/^Arrow/.test(e.key) || e.altKey || e.ctrlKey) return;
+          if (i < 0) i = 0;
+          else if (e.key === 'ArrowLeft') i = Math.max(0, i - 1);
+          else if (e.key === 'ArrowRight') i = Math.min(n - 1, i + 1);
+          else if (e.key === 'ArrowUp') i = i >= 8 ? i - 8 : i;
+          else if (e.key === 'ArrowDown') i = i + 8 < n ? i + 8 : i;
+          e.preventDefault();
+          pick(i);
+        });
+        g.draw = function (cur) {
+          g.cur = cur;
+          cells.forEach(function (s, i) { s.style.background = list[i]; });
+          frame.style.display = cur < 0 ? 'none' : 'block';
+          if (cur >= 0) at(frame, (cur % 8) * 26 - 2, Math.floor(cur / 8) * 23 - 2);
+        };
+        return g;
+      }
+      /* Add to Custom Colours fills the slots a column at a time, top then bottom */
+      function slot(n) { return (n % 2) * 8 + Math.floor(n / 2); }
+
+      var lBasic = label('&Basic colours:', function () { gBasic.focus(); });
+      var gBasic = grid(BASIC_COLOURS, 6, 23, function (i) {
+        picked = i; setRgb(hexRgb(BASIC_COLOURS[i]));
+      });
+      var lCustom = label('&Custom colours:', function () { gCustom.focus(); });
+      var gCustom = grid(custom, 2, 189, function (i) {
+        next = (i % 8) * 2 + Math.floor(i / 8); picked = -1; setRgb(hexRgb(custom[i]));
+      });
+      var bDefine = u.button('', function () { expand(); });
+      words(bDefine.firstChild, caption('&Define Custom Colours >>', function () { expand(); }));
+      d.appendChild(bDefine);
+      var bOK = d.appendChild(u.button('OK', function () { WM.close(w); o.onOK(rgbHex(rgb)); }));
+      var bCancel = d.appendChild(u.button('Cancel', function () { WM.close(w); }));
+
+      var spec = wide(el('canvas', 'cc-spec', d)), lum = wide(el('canvas', 'cc-lum', d));
+      var arrow = wide(el('canvas', 'cc-arrow', d));
+      var preview = wide(el('div', 'cc-prev', d));
+      /* "Colour|Solid" under the preview, its bar at the preview's middle */
+      var both = caption('Colour|S&olid', function () { }), cut = both.indexOf('|');
+      var lColour = wide(words(el('div', 'cc-text cc-r', d), cut < 0 ? both : both.slice(0, cut)));
+      var lSolid = wide(words(el('div', 'cc-text', d), cut < 0 ? '' : both.slice(cut)));
+      var F = {};
+      function number(s, k, max) {
+        var f = wide(u.field(''));
+        f.maxLength = 3;
+        d.appendChild(f);
+        var l = wide(label(s, function () { if (full) { f.focus(); f.select(); } }, 'cc-r'));
+        /* only digits, and nothing over the field's highest value */
+        f.addEventListener('input', function () {
+          var v = f.value.replace(/[^0-9]/g, ''), n = v ? parseInt(v, 10) : 0;
+          if (n > max) { n = max; v = String(max); }
+          if (v !== f.value) f.value = v;
+          typed(k, n);
+        });
+        F[k] = { f: f, l: l };
+      }
+      number('Hu&e:', 'h', HLSMAX - 1); number('&Sat:', 's', HLSMAX); number('&Lum:', 'l', HLSMAX);
+      number('&Red:', 'r', RGBMAX); number('&Green:', 'g', RGBMAX); number('Bl&ue:', 'b', RGBMAX);
+      var bAdd = wide(u.button('', function () { add(); }));
+      words(bAdd.firstChild, caption('&Add to Custom Colours', function () { if (full) add(); }));
+      d.appendChild(bAdd);
+
+      /* Where everything goes, worked out again once the type has loaded. X is where the
+         wide part starts, and r1 and r2 are the right edges of the two columns of labels;
+         at the real dialog's size they come to 228, 321 and 401. */
+      var X = 228, specW = 177, FW = 447;
+      function nat(e) {
+        var r = document.createRange();
+        r.selectNodeContents(e);
+        return Math.ceil(r.getBoundingClientRect().width / (WM.screenScale() || 1));
+      }
+      function layout() {
+        d.classList.add('cc-open');
+        var extra = Math.max(0, nat(lBasic) - 210, nat(lCustom) - 210, nat(bDefine.firstChild) + 16 - 210);
+        X = 228 + extra;
+        var wSolid = nat(lSolid), wLum = nat(F.l.l);
+        var w1 = Math.max(nat(F.h.l), nat(F.s.l), wLum), w2 = Math.max(nat(F.r.l), nat(F.g.l), nat(F.b.l));
+        if (!full) d.classList.remove('cc-open');
+        var r1 = Math.max(X + 93, X + 63 + w1, X + 36 + wSolid + wLum);
+        var r2 = Math.max(r1 + 80, r1 + 34 + w2);
+        at(lBasic, 6, 7); at(lCustom, 6, 172);
+        at(bDefine, 6, 245, 210 + extra, 21); at(bOK, 6, 271, 66, 21); at(bCancel, 78, 271, 66, 21);
+        at(preview, X, 202, 60, 42);
+        at(lColour, X - 130, 245, 160, 14); at(lSolid, X + 30, 245);
+        [['h', 202], ['s', 224], ['l', 247]].forEach(function (p) {
+          at(F[p[0]].l, X + 60, p[1] + 2, r1 - X - 60, 14); at(F[p[0]].f, r1 + 3, p[1], 27, 19);
+        });
+        [['r', 202], ['g', 224], ['b', 247]].forEach(function (p) {
+          at(F[p[0]].l, r1 + 30, p[1] + 2, r2 - r1 - 30, 14); at(F[p[0]].f, r2 + 3, p[1], 27, 19);
+        });
+        FW = r2 + 46;
+        var lumX = r2 + 19;
+        specW = lumX - 15 - X;
+        at(bAdd, X, 271, r2 + 40 - X, 21);
+        at(spec, X, 7, specW, 189); spec.width = specW; spec.height = 189;
+        at(lum, lumX, 7, 12, 189); lum.width = 12; lum.height = 189;
+        at(arrow, lumX + 13, 0, 5, 210); arrow.width = 5; arrow.height = 210;
+        paintSpectrum();
+        size();
+        draw();
+      }
+      /* the window: 225 by 299 inside its frame when compact, 447 by 299 when full */
+      function size() {
+        var cw = full ? FW : X - 3;
+        w.el.style.width = (cw + 6) + 'px';
+        if (w.rect) w.rect.w = cw + 6;
+      }
+
+      /* the thin sunken edge Windows draws round the spectrum, the bar and the preview */
+      function edge(c, wd, ht) {
+        c.fillStyle = '#808080'; c.fillRect(0, 0, wd - 1, 1); c.fillRect(0, 0, 1, ht - 1);
+        c.fillStyle = '#FFFFFF'; c.fillRect(0, ht - 1, wd, 1); c.fillRect(wd - 1, 0, 1, ht);
+      }
+      var specImg = null;
+      function paintSpectrum() {
+        var c = spec.getContext('2d'), ht = 189;
+        var xdif = Math.floor(specW / 48), ydif = Math.floor(ht / 24) + 1;
+        var hdif = Math.floor((HLSMAX - 1) / 48), sdif = HLSMAX / 24;
+        for (var x = 0, hue = 0; hue < HLSMAX - 1 + hdif; hue += hdif, x += xdif) {
+          for (var sat = 0, bottom = ht; sat < HLSMAX + sdif; sat += sdif, bottom -= ydif) {
+            c.fillStyle = rgbHex(hlsToRgb(hue, HLSMAX / 2, sat));
+            c.fillRect(x, bottom - ydif, xdif, ydif);
+          }
+        }
+        edge(c, specW, ht);
+        specImg = c.getImageData(0, 0, specW, ht);
+      }
+      /* the cross on the spectrum: four short black bars round the colour's point */
+      function paintCross() {
+        var c = spec.getContext('2d');
+        c.putImageData(specImg, 0, 0);
+        var x = Math.floor(specW * hls.h / (HLSMAX - 1)), y = 189 - Math.floor(189 * hls.s / HLSMAX);
+        c.fillStyle = '#000000';
+        c.fillRect(x - 8, y - 1, 4, 3); c.fillRect(x + 5, y - 1, 4, 3);
+        c.fillRect(x - 1, y - 8, 3, 4); c.fillRect(x - 1, y + 5, 3, 4);
+      }
+      function paintLum() {
+        var c = lum.getContext('2d'), ht = 189, ydif = Math.floor(ht / 24) + 1, bottom = ht;
+        for (var l = 0; l < HLSMAX + 10; l += 10, bottom -= ydif) {
+          var top = Math.max(0, bottom - ydif);
+          c.fillStyle = rgbHex(hlsToRgb(hls.h, l, hls.s));
+          c.fillRect(0, top, 12, bottom - top);
+        }
+        edge(c, 12, ht);
+      }
+      /* the arrow beside the bar, its point at the colour's luminosity */
+      function paintArrow() {
+        var c = arrow.getContext('2d'), y = 7 + 189 - Math.floor(189 * hls.l / HLSMAX);
+        c.clearRect(0, 0, 5, 210);
+        c.fillStyle = '#000000';
+        for (var k = -4; k <= 4; k++) c.fillRect(Math.abs(k), y + k, 5 - Math.abs(k), 1);
+      }
+      function fill(which) {
+        var v = { h: hls.h, s: hls.s, l: hls.l, r: rgb[0], g: rgb[1], b: rgb[2] };
+        which.forEach(function (k) { F[k].f.value = String(v[k]); });
+      }
+      function draw() {
+        gBasic.draw(picked);
+        gCustom.draw(slot(next));
+        preview.style.background = rgbHex(rgb);
+        fill(['h', 's', 'l', 'r', 'g', 'b']);
+        paintCross(); paintLum(); paintArrow();
+      }
+      function setRgb(c) {
+        rgb = c; hls = rgbToHls(c[0], c[1], c[2]);
+        draw();
+      }
+      /* a number typed into a field: the fields of the other kind follow it */
+      function typed(k, n) {
+        if (k === 'r' || k === 'g' || k === 'b') {
+          rgb['rgb'.indexOf(k)] = n;
+          hls = rgbToHls(rgb[0], rgb[1], rgb[2]);
+          fill(['h', 's', 'l']);
+        } else {
+          hls[k] = n;
+          rgb = hlsToRgb(hls.h, hls.l, hls.s);
+          fill(['r', 'g', 'b']);
+        }
+        preview.style.background = rgbHex(rgb);
+        paintCross(); paintLum(); paintArrow();
+      }
+      function expand() {
+        if (full) return;
+        full = true;
+        d.classList.add('cc-open');
+        bDefine.disabled = true;
+        size();
+        F.h.f.focus(); F.h.f.select();
+      }
+      function add() {
+        custom[slot(next)] = rgbHex(rgb);
+        keepCustomColours();
+        next = (next + 1) % 16;
+        gCustom.draw(slot(next));
+      }
+
+      /* pressing on the spectrum or the bar, and dragging */
+      function drag(target, fn) {
+        target.addEventListener('mousedown', function (e) {
+          if (e.button !== 0) return;
+          e.preventDefault();
+          fn(e);
+          function up() {
+            document.removeEventListener('mousemove', fn, true);
+            document.removeEventListener('mouseup', up, true);
+          }
+          document.addEventListener('mousemove', fn, true);
+          document.addEventListener('mouseup', up, true);
+        });
+      }
+      function point(e, c) {
+        var r = c.getBoundingClientRect();
+        return { x: (e.clientX - r.left) * c.width / r.width, y: (e.clientY - r.top) * c.height / r.height };
+      }
+      function clamp(v, max) { return Math.max(0, Math.min(max, Math.floor(v))); }
+      drag(spec, function (e) {
+        var p = point(e, spec);
+        hls.h = clamp(p.x * (HLSMAX - 1) / specW, HLSMAX - 1);
+        hls.s = clamp((189 - p.y) * HLSMAX / 189, HLSMAX);
+        rgb = hlsToRgb(hls.h, hls.l, hls.s);
+        fill(['h', 's', 'r', 'g', 'b']);
+        preview.style.background = rgbHex(rgb);
+        paintCross(); paintLum();
+      });
+      /* the arrow's strip works the bar as well; both are read against the bar */
+      function lumAt(e) {
+        var p = point(e, lum);
+        hls.l = clamp((189 - p.y) * HLSMAX / 189, HLSMAX);
+        rgb = hlsToRgb(hls.h, hls.l, hls.s);
+        fill(['l', 'r', 'g', 'b']);
+        preview.style.background = rgbHex(rgb);
+        paintArrow();
+      }
+      drag(lum, lumAt);
+      drag(arrow, lumAt);
+
+      /* Alt and a label's letter */
+      w.accel = function (e) {
+        if (!e.altKey || e.ctrlKey) return false;
+        var k = /^[a-z]$/i.test(e.key) ? e.key.toLowerCase() : (e.code || '').replace(/^Key/, '').toLowerCase();
+        if (!keys[k]) return false;
+        keys[k]();
+        return true;
+      };
+
+      layout();
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(function () { if (w.el.isConnected) layout(); });
+      }
+      setTimeout(function () { if (w.el.isConnected) gBasic.focus(); }, 0);
+    });
+  }
+
   /* opts.embed is set when the picture belongs to a document rather than a file:
      { doc: the document's name, onUpdate(url): puts the picture back into it } */
   function paint(node, path, opts) {
@@ -763,10 +1131,13 @@ var ACCESSORIES = (function () {
     var id = 'paint:' + paintCount;
     /* zoom is the magnification now; back is the one the Magnifier goes to from normal
        size, which is Large Size until another is picked */
+    /* palette is this window's Colour Box, which Edit Colours changes; swatch is the box
+       last picked for the foreground, the one Edit Colours edits */
     var st = { tool: 'pencil', prev: 'pencil', fg: '#000000', bg: '#FFFFFF', zoom: 1, back: 4, grid: false,
+               palette: PALETTE.slice(), swatch: 0,
                size: { eraser: 8, brush: 2, airbrush: 8, line: 1, rect: 1, ellipse: 1 },
                file: null, path: null, dirty: false, undo: [], redo: [], thumb: null };
-    var cv, ov, ctx, octx, area, wrap, gridEl, magEl, statusXY, curBox, toolEls = {}, optsEl, win;
+    var cv, ov, ctx, octx, area, wrap, gridEl, magEl, statusXY, curBox, swatchEls = [], toolEls = {}, optsEl, win;
 
     function W() { return cv.width; } function H() { return cv.height; }
     function title() {
@@ -1251,21 +1622,17 @@ var ACCESSORIES = (function () {
       for (var i = 0; i < d.length; i += 4) { d[i] = 255 - d[i]; d[i + 1] = 255 - d[i + 1]; d[i + 2] = 255 - d[i + 2]; }
       ctx.putImageData(img, 0, 0);
     }
-    function editColors() {
-      var u = ui();
-      var basic = [];
-      [0, 128, 192, 255].forEach(function (r) { [0, 128, 255].forEach(function (g) { [0, 128, 255].forEach(function (b) {
-        basic.push(hex(r, g, b)); }); }); });
-      u.box('ptcol:' + id, 'Edit Colours', I + 'paint16.png', 250, 190, function (d, w) {
-        d.appendChild(u.text('Basic colours:'));
-        var grid = el('div', 'pt-basic', d);
-        basic.forEach(function (c) {
-          var sw = el('div', 'pt-sw', grid);
-          sw.style.background = c;
-          sw.onmousedown = function () { st.fg = c; paintColors(); WM.close(w); };
-        });
-        d.appendChild(u.btnRow(u.button('Cancel', function () { WM.close(w); })));
-      });
+    /* Colours, Edit Colours, or a double click on a box of the Colour Box: the colour
+       dialog, opened on the box's colour. OK puts the colour in that box and makes it the
+       foreground colour. */
+    function editColors(i) {
+      var at = i == null ? st.swatch : i;
+      colourDialog({ id: 'ptcol:' + id, title: 'Edit Colours', icon: I + 'paint16.png',
+        colour: i == null ? st.fg : st.palette[at],
+        onOK: function (c) {
+          st.palette[at] = c; swatchEls[at].style.background = c;
+          st.fg = c; st.swatch = at; paintColors();
+        } });
     }
 
     win = WM.open({
@@ -1319,7 +1686,7 @@ var ACCESSORIES = (function () {
           { label: '&Attributes...', key: 'Ctrl+E', action: attributes },
           { label: '&Clear Image', key: 'Ctrl+Shft+N', action: clearImage }
         ] },
-        { label: '&Colours', items: [{ label: '&Edit Colours...', action: editColors }] },
+        { label: '&Colours', items: [{ label: '&Edit Colours...', action: function () { editColors(); } }] },
         { label: '&Help', items: [
           { label: '&Help Topics', action: function () { APPS.helpTopics('paint'); } },
           '-',
@@ -1370,11 +1737,17 @@ var ACCESSORIES = (function () {
         curBox = el('div', 'pt-cur', colors);
         el('div', 'pt-bg', curBox); el('div', 'pt-fg', curBox);
         var sws = el('div', 'pt-swatches', colors);
-        PALETTE.forEach(function (c) {
+        st.palette.forEach(function (c, i) {
           var sw = el('div', 'pt-sw', sws);
           sw.style.background = c;
-          sw.onmousedown = function (e) { e.preventDefault(); if (e.button === 2) st.bg = c; else st.fg = c; paintColors(); };
+          sw.onmousedown = function (e) {
+            e.preventDefault();
+            if (e.button === 2) st.bg = st.palette[i]; else { st.fg = st.palette[i]; st.swatch = i; }
+            paintColors();
+          };
+          sw.ondblclick = function (e) { if (e.button === 0) editColors(i); };
           sw.oncontextmenu = function (e) { e.preventDefault(); e.stopPropagation(); };
+          swatchEls.push(sw);
         });
         var sb = el('div', 'statusbar pt-status', wrapAll);
         el('span', 'grow', sb, 'For Help, click Help Topics on the Help Menu.');
@@ -2314,8 +2687,21 @@ var ACCESSORIES = (function () {
       '.pt-fg{left:6px;top:6px}.pt-bg{left:13px;top:13px}' +
       '.pt-swatches{display:grid;grid-template-columns:repeat(14,16px)}' +
       '.pt-sw{width:16px;height:16px;box-shadow:inset 1px 1px 0 #808080,inset -1px -1px 0 #fff,inset 2px 2px 0 #404040;cursor:default}' +
-      '.pt-basic{display:grid;grid-template-columns:repeat(9,18px);gap:2px}' +
-      '.pt-basic .pt-sw{width:18px;height:14px}' +
+      /* the colour dialog */
+      '.cc-wrap{padding:0}' +
+      '.cc-wrap > *{position:absolute}' +
+      '.cc-full{display:none!important}' +
+      '.cc-open .cc-full{display:block!important}' +
+      '.cc-wrap button.w2k{min-width:0;padding-left:0;padding-right:0}' +
+      '.cc-text{line-height:14px;white-space:nowrap;pointer-events:none}' +
+      '.cc-r{text-align:right}' +
+      '.cc-grid{outline:0}' +
+      '.cc-sw{position:absolute;width:22px;height:19px;' +
+        'box-shadow:inset -1px -1px 0 #fff,inset 1px 1px 0 #808080,inset -2px -2px 0 #D4D0C8,inset 2px 2px 0 #404040}' +
+      '.cc-frame{position:absolute;width:26px;height:23px;border:1px solid #000;pointer-events:none}' +
+      '.cc-prev{box-shadow:inset -1px -1px 0 #fff,inset 1px 1px 0 #808080}' +
+      '.cc-wrap canvas{display:block;image-rendering:pixelated}' +
+      '.cc-wrap .w2k-field{padding-left:3px;padding-right:2px}' +
       '.pt-xy{width:90px}' +
       '.pt-notools .pt-tools,.pt-nocolors .pt-colors,.pt-nostatus .pt-status{display:none}' +
       /* Taperlettre */
