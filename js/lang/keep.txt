@@ -202,3 +202,5 @@ Vosenais (Vosennac)
 Microsoft Sans Serif
 Times New Roman
 Small Fonts
+B5 (JIS)
+Xon / Xoff

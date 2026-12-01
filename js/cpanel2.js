@@ -653,7 +653,7 @@
 
   /* ---------- Printers ---------- */
 
-  var PR = C.settings('printers', { list: [] });
+  var PR = C.settings('printers', { list: [], ports: ['LPT1:', 'LPT2:', 'LPT3:', 'COM1:', 'COM2:', 'COM3:', 'COM4:', 'FILE:'], lptRetry: 90 });
   var jobs = {};
   function printers() { return S.printers.list; }
   function defPrinter() { return printers().filter(function (p) { return p.def; })[0] || printers()[0]; }
@@ -738,7 +738,7 @@
         var a = el('div', 'cp-col', r), b = el('div', 'cp-col', r);
         a.appendChild(text('Manufacturers:')); a.appendChild(ui.listBox([{ label: 'Generic' }], { picked: 0 }));
         b.appendChild(text('Printers:')); b.appendChild(ui.listBox([{ label: 'Generic / Text Only' }], { picked: 0 }));
-        right(h, button('Tarte Actualisation', actualisation), button('Have Disk...', null));
+        right(h, button('Tarte Actualisation', actualisation), button('Have Disk...', function () { C.haveDisk(true); }));
       } },
       { title: 'Name Your Printer', sub: 'You must assign a name for this printer.', build: function (h) {
         h.appendChild(text('Supply a name for this printer. Some programs do not support server and printer name combinations of more than 31 characters.'));
@@ -830,6 +830,25 @@
         EXPLORERS.onChange(function () { if (win.el.isConnected) draw(); });
       } });
   }
+  /* the Add Printer Driver Wizard: the one driver the machine has, put in again */
+  function newDriver() {
+    C.wizard({ id: 'adddrv', title: 'Add Printer Driver Wizard', icon: ICON + 'printer16.png', big: ICON + 'printer32.png', pages: [
+      { outer: true, title: 'Welcome to the Add Printer Driver Wizard', build: function (h) {
+        h.appendChild(text('This wizard helps you install a printer driver.\n\nTo continue, click Next.'));
+      } },
+      { title: 'Printer Driver Selection', sub: 'Select the manufacturer and model of your printer.', build: function (h) {
+        var r = el('div', 'cp-two', h);
+        var a = el('div', 'cp-col', r), b = el('div', 'cp-col', r);
+        a.appendChild(text('Manufacturers:')); a.appendChild(ui.listBox([{ label: 'Generic' }], { picked: 0 }));
+        b.appendChild(text('Printers:')); b.appendChild(ui.listBox([{ label: 'Generic / Text Only' }], { picked: 0 }));
+        right(h, button('Have Disk...', function () { C.haveDisk(true); }));
+      } },
+      { outer: true, last: true, title: 'Completing the Add Printer Driver Wizard', build: function (h) {
+        h.appendChild(text('You have successfully completed the Add Printer Driver Wizard. You specified the following printer driver settings:\n\n' +
+                           'Manufacturer:\tGeneric\nModel:\tGeneric / Text Only\n\nTo close this wizard, click Finish.'));
+      } }
+    ] });
+  }
   function preferences(name) {
     C.small('prpref:' + name, name + ' Printing Preferences', ICON + 'printer16.png', 360, 380, function (d) {
       ui.tabs(d, [{ label: 'Layout', build: function (p) {
@@ -837,7 +856,15 @@
         var g = group('Orientation', p); c.radios('o', [['portrait', 'Portrait'], ['landscape', 'Landscape']]).forEach(function (r) { g.appendChild(r); });
         var g2 = group('Page Order', p); c.radios('order', [['front', 'Front to Back'], ['back', 'Back to Front']]).forEach(function (r) { g2.appendChild(r); });
         p.appendChild(row(text('Pages Per Sheet:'), c.combo('pages', ['1', '2', '4', '6', '9', '16'], 60)));
-        right(p, button('Advanced...', null));
+        right(p, button('Advanced...', function () {
+          var pr = find(name) || {}, q = { paper: pr.paper || 'Letter', copies: pr.copies || 1 };
+          C.small('pradv:' + name, 'Generic / Text Only Advanced Options', ICON + 'printer16.png', 340, 210, function (d) {
+            var cc = C.controls(q, function () { });
+            var g = group('Paper/Output', d);
+            g.appendChild(row(text('Paper Size:'), spacer(), cc.combo('paper', ['Letter', 'Legal', 'A4', 'A5', 'B5 (JIS)', 'Executive'], 130)));
+            g.appendChild(row(text('Copy Count:'), spacer(), cc.spin('copies', 1, 999, 40)));
+          }, function () { pr.paper = q.paper; pr.copies = q.copies; C.store('printers'); });
+        }));
       } }, { label: 'Paper/Quality', build: function (p) {
         var g = group('Tray Selection', p);
         g.appendChild(row(text('Paper Source:'), ui.combo([{ value: 'a', label: 'Automatically Select' }], 'a')));
@@ -871,19 +898,71 @@
         { label: 'Ports', build: function (pp) {
           lead(ICON + 'printer32.png', name, pp);
           pp.appendChild(text('Print to the following port(s). Documents will print to the first free checked port.'));
-          var l = el('div', 'sh-list cp-comps', pp);
-          ['LPT1:', 'LPT2:', 'LPT3:', 'COM1:', 'COM2:', 'COM3:', 'COM4:', 'FILE:'].forEach(function (x) {
-            var r = el('label', 'sh-row', l); var b = el('input', null, r); b.type = 'radio'; b.name = 'prport' + name; b.checked = o.port === x;
-            b.onchange = function () { o.port = x; };
-            r.appendChild(document.createTextNode(x + '\t' + (x === 'FILE:' ? 'Print to File' : x.charAt(0) === 'L' ? 'Printer Port' : 'Serial Port')));
-          });
-          right(pp, button('Add Port...', null), button('Delete Port', null), button('Configure Port...', null));
+          var l = el('div', 'sh-list cp-comps', pp), sel = o.port;
+          function kind(x) { return x === 'FILE:' ? 'Print to File' : /^LPT/.test(x) ? 'Printer Port' : /^COM/.test(x) ? 'Serial Port' : 'Local Port'; }
+          function draw() {
+            l.innerHTML = '';
+            S.printers.ports.forEach(function (x) {
+              var r = el('label', 'sh-row', l); var b = el('input', null, r); b.type = 'radio'; b.name = 'prport' + name; b.checked = o.port === x;
+              b.onchange = function () { o.port = x; sel = x; };
+              r.onmousedown = function () { sel = x; };
+              r.appendChild(document.createTextNode(x + '\t' + kind(x)));
+            });
+          }
+          draw();
+          /* Add Port... adds a local port, Delete Port takes one away unless a printer uses
+             it, and Configure Port... has each kind of port's settings */
+          right(pp, button('Add Port...', function () {
+            var at = 0, types = ['Local Port', 'Standard TCP/IP Port'];
+            C.small('prports', 'Printer Ports', ICON + 'printer16.png', 300, 220, function (d) {
+              d.appendChild(text('Available port types:'));
+              var tl = ui.listBox(types.map(function (x) { return { label: x }; }), { picked: 0, onPick: function (i) { at = i; } }); tl.style.flex = '1 1 auto'; d.appendChild(tl);
+            }, function () {
+              if (at === 1) { dialog.error('Add Standard TCP/IP Printer Port Wizard', 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.'); return false; }
+              var q = { n: '' };
+              C.small('portname', 'Port Name', ICON + 'printer16.png', 300, 130, function (d) {
+                d.appendChild(text('Enter a port name:'));
+                var f = C.controls(q, function () { }).field('n'); f.classList.add('sh-grow'); d.appendChild(f);
+              }, function () {
+                var n = String(q.n).replace(/^\s+|\s+$/g, '');
+                if (!n) return false;
+                if (S.printers.ports.some(function (x) { return x.toLowerCase() === n.toLowerCase(); })) { dialog.error('Port Name', 'The port already exists.'); return false; }
+                S.printers.ports.push(n); C.store('printers'); draw();
+              });
+            });
+          }), button('Delete Port', function () {
+            if (!sel) return;
+            if (S.printers.list.some(function (pr) { return pr.port === sel; }) || o.port === sel) { dialog.error('Printer Ports', 'The requested resource is in use.'); return; }
+            dialog('Printer Ports', 'Are you sure you want to delete this port?', { kind: 'question', buttons: ['Yes', 'No'], onPick: function (a) {
+              if (a !== 'Yes') return;
+              S.printers.ports = S.printers.ports.filter(function (x) { return x !== sel; }); C.store('printers'); sel = o.port; draw();
+            } });
+          }), button('Configure Port...', function () {
+            if (!sel) return;
+            if (/^LPT/.test(sel)) {
+              var q = { s: S.printers.lptRetry };
+              C.small('lptcfg', 'Configure LPT Port', ICON + 'printer16.png', 300, 140, function (d) {
+                var g = group('Timeout (seconds)', d);
+                g.appendChild(row(text('Transmission Retry:'), C.controls(q, function () { }).spin('s', 1, 999, 40)));
+              }, function () { S.printers.lptRetry = q.s; C.store('printers'); });
+            } else if (/^COM/.test(sel)) {
+              var k = 'com' + sel.charAt(3), s = PR[k] || { bps: '9600', data: '8', parity: 'None', stop: '1', flow: 'None' };
+              C.small('comcfg', 'Port Settings', ICON + 'printer16.png', 300, 230, function (d) {
+                var cc = C.controls(s, function () { });
+                [['Bits per second:', 'bps', ['110', '300', '1200', '2400', '4800', '9600', '19200', '38400', '57600', '115200']],
+                 ['Data bits:', 'data', ['5', '6', '7', '8']], ['Parity:', 'parity', ['Even', 'Odd', 'None', 'Mark', 'Space']],
+                 ['Stop bits:', 'stop', ['1', '1.5', '2']], ['Flow control:', 'flow', ['Xon / Xoff', 'Hardware', 'None']]].forEach(function (x) {
+                  d.appendChild(row(text(x[0]), spacer(), cc.combo(x[1], x[2], 110)));
+                });
+              }, function () { PR[k] = s; C.store('printers'); });
+            } else dialog.quiet('Printer Ports', 'There is nothing to configure for this port.');
+          }));
         } },
         { label: 'Advanced', build: function (pp) {
           var rs = c.radios('always', [[true, 'Always available'], [false, 'Available from']]);
           pp.appendChild(rs[0]); pp.appendChild(rs[1]);
           pp.appendChild(row(text('Priority:'), c.spin('priority', 1, 99, 36)));
-          pp.appendChild(row(text('Driver:'), ui.combo([{ value: 'g', label: p.model }], 'g'), button('New Driver...', null)));
+          pp.appendChild(row(text('Driver:'), ui.combo([{ value: 'g', label: p.model }], 'g'), button('New Driver...', newDriver)));
           var g = group('', pp); g.querySelector('legend').remove();
           C.controls({ sp: 'spool', start: 'after' }, function () { }).radios('sp', [['spool', 'Spool print documents so program finishes printing faster'],
                                                                                     ['direct', 'Print directly to the printer']]).forEach(function (r) { g.appendChild(r); });
@@ -976,7 +1055,8 @@
   /* ---------- Network and Dial-up Connections ---------- */
 
   var NET = C.settings('network', { name: 'Local Area Connection', off: false, ip: 'auto', addr: '', mask: '', gw: '', dns: 'auto',
-                                    dns1: '', dns2: '', show: false, client: true, share: true, tcp: true });
+                                    dns1: '', dns2: '', show: false, client: true, share: true, tcp: true,
+                                    adv: { metric: true, append: true, register: true, suffixReg: false, lmhosts: true, netbios: 'default' } });
   function lanStatus() { return S.network.off ? 'Disabled' : 'Network cable unplugged'; }
   function netItems() {
     var n = S.network;
@@ -1032,6 +1112,39 @@
       }]
     ] });
   }
+  /* Advanced TCP/IP Settings: its four tabs' settings, kept with the connection */
+  function tcpipAdvanced(o) {
+    var a = C.copy(o.adv || S.network.adv);
+    C.small('tcpipadv', 'Advanced TCP/IP Settings', ICON + 'netproto16.png', 404, 448, function (d) {
+      var c = C.controls(a, function () { });
+      ui.tabs(d, [{ label: 'IP Settings', build: function (p) {
+        p.appendChild(text('IP addresses'));
+        var t = C.table(['IP address', 'Subnet mask'], [180, 180], [{ cols: [o.ip === 'auto' ? 'DHCP Enabled' : o.addr, o.ip === 'auto' ? '' : o.mask] }]);
+        t.style.flex = '0 0 70px'; p.appendChild(t);
+        p.appendChild(text('Default gateways:'));
+        var t2 = C.table(['Gateway', 'Metric'], [180, 180], o.ip !== 'auto' && o.gw ? [{ cols: [o.gw, 'Automatic'] }] : []);
+        t2.style.flex = '0 0 70px'; p.appendChild(t2);
+        p.appendChild(c.check('Automatic metric', 'metric'));
+      } }, { label: 'DNS', build: function (p) {
+        p.appendChild(text('DNS server addresses, in order of use:'));
+        var t = C.table(['Address'], [360], [o.dns1, o.dns2].filter(Boolean).map(function (x) { return { cols: [x] }; })); t.style.flex = '0 0 80px'; p.appendChild(t);
+        p.appendChild(text('The following three settings are applied to all connections with TCP/IP enabled. For resolution of unqualified names:'));
+        p.appendChild(c.check('Append primary and connection specific DNS suffixes', 'append'));
+        p.appendChild(c.check('Register this connection\'s addresses in DNS', 'register'));
+        p.appendChild(c.check('Use this connection\'s DNS suffix in DNS registration', 'suffixReg'));
+      } }, { label: 'WINS', build: function (p) {
+        p.appendChild(text('WINS addresses, in order of use:'));
+        var t = C.table(['Address'], [360], []); t.style.flex = '0 0 80px'; p.appendChild(t);
+        p.appendChild(c.check('Enable LMHOSTS lookup', 'lmhosts'));
+        var g = group('NetBIOS setting', p);
+        c.radios('netbios', [['default', 'Default: Use NetBIOS setting from the DHCP server'], ['on', 'Enable NetBIOS over TCP/IP'],
+                             ['off', 'Disable NetBIOS over TCP/IP']]).forEach(function (r) { g.appendChild(r); });
+      } }, { label: 'Options', build: function (p) {
+        p.appendChild(text('Optional settings:'));
+        var l = ui.listBox([{ label: 'IP security' }, { label: 'TCP/IP filtering' }], { picked: 0 }); l.style.flex = '1 1 auto'; p.appendChild(l);
+      } }]);
+    }, function () { o.adv = a; });
+  }
   function tcpip(v, sheetWin) {
     var o = C.copy(v);
     C.small('tcpip', 'Internet Protocol (TCP/IP) Properties', ICON + 'netproto16.png', 404, 448, function (d) {
@@ -1048,7 +1161,7 @@
         var g2 = group('', p); g2.querySelector('legend').appendChild(ds[1]);
         var f2 = [['Preferred DNS server:', 'dns1'], ['Alternate DNS server:', 'dns2']].map(function (x) {
           var fl = c.field(x[1], 130); var r = row(text(x[0]), spacer(), fl); g2.appendChild(r); return fl; });
-        right(p, button('Advanced...', null));
+        right(p, button('Advanced...', function () { tcpipAdvanced(o); }));
         function sync() {
           if (o.ip === 'auto') o.dns = 'auto';
           ds[0].box.disabled = o.ip !== 'auto';
@@ -1277,12 +1390,33 @@
       var c = C.controls(o, function () { });
       ui.tabs(d, [{ label: 'Task', build: function (p) {
         lead(R[t.app] ? R[t.app].icon : ICON + 'task32.png', 'C:\\Citrouille\\Tasks\\' + t.name + '.job', p);
-        p.appendChild(row(text('Run:'), (function () { var f = ui.field(APPS.exePath(t.app) || ''); f.classList.add('sh-grow'); return f; })()));
-        p.appendChild(right(p, button('Browse...', null)));
+        var run = ui.field(APPS.exePath(o.app || t.app) || ''); run.classList.add('sh-grow');
+        p.appendChild(row(text('Run:'), run));
+        /* Browse... picks the program the task runs, from the programs on the disk */
+        p.appendChild(right(p, button('Browse...', function () {
+          APPS.fileDialog({ mode: 'open', path: 'C:\\Program Files', exts: ['exe'], kind: 'Programs', onPick: function (n, full) {
+            var id = Object.keys(R).filter(function (k) { return APPS.exePath(k) && APPS.exePath(k).toLowerCase() === String(full).toLowerCase(); })[0];
+            if (!id) { dialog.error(t.name, 'The file is not a program that can be scheduled.'); return; }
+            o.app = id; run.value = full;
+          } });
+        })));
         p.appendChild(row(text('Start in:'), (function () { var f = ui.field(FS.parentPath(APPS.exePath(t.app) || '') || ''); f.classList.add('sh-grow'); return f; })()));
         p.appendChild(text('Comments:'));
         var cm = el('textarea', 'w2k-field cp-comment', p); cm.value = o.comment; cm.oninput = function () { o.comment = cm.value; };
-        p.appendChild(row(text('Run as:'), (function () { var f = ui.field(C.computerName() + '\\' + OWNER); f.classList.add('sh-grow'); return f; })(), button('Set password...', null)));
+        p.appendChild(row(text('Run as:'), (function () { var f = ui.field(C.computerName() + '\\' + OWNER); f.classList.add('sh-grow'); return f; })(), button('Set password...', function () {
+          var q = { a: '', b: '' };
+          C.small('taskpw', 'Set Password', ICON + 'key16.png', 300, 150, function (d) {
+            var cc = C.controls(q, function () { });
+            var f1 = cc.field('a'), f2 = cc.field('b'); f1.type = f2.type = 'password';
+            var r1 = row(text('Password:'), spacer(), f1), r2 = row(text('Confirm password:'), spacer(), f2); d.appendChild(r1); d.appendChild(r2);
+          }, function () {
+            if (q.a !== q.b) { dialog.error('Set Password', 'The passwords you typed do not match.'); return false; }
+            if (!CPLFX.passwordIs(q.a)) {
+              dialog.error(t.name, 'The account information could not be set.\n\nThe specific error is:\n0x8007052e: Logon failure: unknown user name or bad password.');
+              return false;
+            }
+          });
+        })));
         p.appendChild(c.check('Enabled (scheduled task runs at specified time)', 'on'));
       } }, { label: 'Schedule', build: function (p) {
         p.appendChild(text(freqText(o)));
@@ -1295,7 +1429,7 @@
         var g2 = group('Power Management', p);
         g2.appendChild(C.controls({ a: true }, function () { }).check('Don\'t start the task if the computer is running on batteries.', 'a'));
       } }]);
-      function apply() { t.on = o.on; t.freq = o.freq; t.time = o.time; t.start = o.start; t.comment = o.comment; C.store('tasks'); C.refresh(); }
+      function apply() { if (o.app) t.app = o.app; t.on = o.on; t.freq = o.freq; t.time = o.time; t.start = o.start; t.comment = o.comment; C.store('tasks'); C.refresh(); }
       d.appendChild(btnRow(button('OK', function () { apply(); WM.close(win); }), button('Cancel', function () { WM.close(win); }), button('Apply', apply)));
     });
   }

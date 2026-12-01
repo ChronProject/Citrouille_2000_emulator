@@ -237,6 +237,22 @@ var CPANEL = (function () {
     });
   }
 
+  /* Have Disk...: Install From Disk asks for the manufacturer's disk, and the floppy in A:
+     holds no driver information, so it ends where Windows ended without one */
+  function haveDisk(printer) {
+    var o = { from: 'A:\\' };
+    small('havedisk', 'Install From Disk', ICON + 'cdinstall32.png', 360, 170, function (d) {
+      lead(ICON + 'cdinstall32.png', 'Insert the manufacturer\'s installation disk into the drive selected, and then click OK.', d);
+      d.appendChild(text('Copy manufacturer\'s files from:'));
+      var f = controls(o, function () { }).field('from'); f.classList.add('sh-grow');
+      d.appendChild(row(f, button('Browse...', function () { browseFolder(function (p) { f.value = p; o.from = p; }); })));
+    }, function () {
+      dialog.error('Install From Disk', printer ? 'The specified location does not contain information about your printer.'
+                                                 : 'The specified location does not contain information about your hardware.');
+      return false;
+    });
+  }
+
   /* ---------- wizards ---------- */
 
   /* The Windows 2000 wizard: a welcome page and a finishing page with the picture down
@@ -620,7 +636,7 @@ var CPANEL = (function () {
      not on this disk. */
   var INET = settings('inet', { home: 'about:blank', days: 20, level: 2, zone: 0, dial: 'never', advisor: false,
                                html: '', mail: '', news: '', call: '', cal: '', contacts: '', check: true,
-                               adv: {} });
+                               adv: {}, cache: 'C:\\Citrouille\\Web\\Temporary Internet Files' });
   var ADV = [
     ['Accessibility', ['Always expand ALT text for images', 'Move system caret with focus/selection changes']],
     ['Browsing', ['Disable script debugging', 'Display a notification about every script error', 'Enable folder view for FTP sites',
@@ -805,11 +821,25 @@ var CPANEL = (function () {
       c.radios('when', [['visit', 'Every visit to the page'], ['start', 'Every time you start the browser'],
                         ['auto', 'Automatically'], ['never', 'Never']]).forEach(function (r) { r.style.paddingLeft = '16px'; d.appendChild(r); });
       var g = group('Temporary Internet files folder', d);
-      g.appendChild(text('Current location:\n    C:\\Citrouille\\Web\\Temporary Internet Files\\'));
+      g.appendChild(text('Current location:\n    ' + S.inet.cache + '\\'));
       g.appendChild(text('Amount of disk space to use:'));
       g.appendChild(row(ui.slider('h', 200, 0.03, function () { }), text('16 MB')));
-      g.appendChild(right(g, button('Move Folder...', null), button('View Files...', function () { APPS.explorer('C:\\Citrouille\\Web\\Temporary Internet Files'); }),
-                          button('View Objects...', null)));
+      /* Move Folder... picks another folder for the cache, which, as in Windows, takes a log off
+         to finish; View Objects... opens Downloaded Program Files */
+      g.appendChild(right(g, button('Move Folder...', function () {
+        browseFolder(function (p) {
+          dialog('Internet Options', 'Citrouille will log you off to finish moving the Temporary Internet Files folder. Do you want to continue?',
+                 { kind: 'question', buttons: ['Yes', 'No'], onPick: function (a) {
+                   if (a !== 'Yes') return;
+                   S.inet.cache = p + (/\\$/.test(p) ? '' : '\\') + 'Temporary Internet Files'; FS.ensureFolder(S.inet.cache); store('inet');
+                   if (SHELL.logOff) SHELL.logOff();
+                 } });
+        });
+      }), button('View Files...', function () { FS.ensureFolder(S.inet.cache); APPS.explorer(S.inet.cache); }),
+                          button('View Objects...', function () {
+                            FS.ensureFolder('C:\\Citrouille\\Downloaded Program Files');
+                            APPS.explorer('C:\\Citrouille\\Downloaded Program Files');
+                          })));
     });
   }
   function lanSettings() {
@@ -1107,7 +1137,12 @@ var CPANEL = (function () {
 
   /* every country and dependency, with its calling code where the wiki gives one (js/countries.js) */
   var COUNTRIES = window.CPANEL_COUNTRIES || [['Kanland', '19']];
-  var PHONE = settings('phone', { asked: false, country: 'Kanland', area: '', carrier: '', outside: '', tone: true, locs: [], cur: 0 });
+  var PHONE = settings('phone', { asked: false, country: 'Kanland', area: '', carrier: '', outside: '', tone: true, locs: [], cur: 0,
+                                 providers: ['CT H.323 Telephony Service Provider', 'NDIS Proxy TAPI Service Provider', 'NDISWAN TAPI Service Provider',
+                                             'TAPI Kernel-Mode Service Provider', 'Unimodem 5 Service Provider'] });
+  /* the providers Add... can put back, those Windows 2000 came with */
+  var PROVIDERS = ['CT H.323 Telephony Service Provider', 'NDIS Proxy TAPI Service Provider', 'NDISWAN TAPI Service Provider',
+                   'TAPI Kernel-Mode Service Provider', 'Unimodem 5 Service Provider'];
   /* the locations dialed from, each with its own country, codes and dialing */
   function newLoc(name, from) {
     return { name: name, country: from.country || 'Kanland', area: from.area || '', carrier: from.carrier || '', outside: from.outside || '',
@@ -1157,15 +1192,29 @@ var CPANEL = (function () {
           dialog('Install New Modem', 'Citrouille did not find a modem attached to this computer.', { icon: P });
         }), rm, pr);
       }],
-      ['Advanced', function (p) {
+      ['Advanced', function (p, c, v, win) {
         p.appendChild(text('The following telephony providers are installed on this computer:'));
         p.appendChild(text('Providers:'));
-        var l = ui.listBox(['CT H.323 Telephony Service Provider', 'NDIS Proxy TAPI Service Provider', 'NDISWAN TAPI Service Provider',
-                            'TAPI Kernel-Mode Service Provider', 'Unimodem 5 Service Provider'].map(function (s) { return { label: s }; }),
-                           { picked: 0 });
+        var l = ui.listBox([], { picked: 0 });
         l.style.flex = '1 1 auto';
         p.appendChild(l);
-        right(p, button('Add...', null), button('Remove', null), button('Configure...', null));
+        function draw() { l.redraw(v.providers.map(function (s) { return { label: s }; })); if (v.providers.length) l.pick(0); }
+        draw();
+        right(p, button('Add...', function () {
+          var can = PROVIDERS.filter(function (x) { return v.providers.indexOf(x) < 0; }), at = 0;
+          if (!can.length) { dialog.quiet('Add Provider', 'All the telephony providers are already installed.'); return; }
+          small('addprov', 'Add Provider', ICON + 'telephony16.png', 340, 240, function (d) {
+            d.appendChild(text('Select the telephony provider you want to install from the list below, and then click Add.'));
+            var ll = ui.listBox(can.map(function (x) { return { label: x }; }), { picked: 0, onPick: function (i) { at = i; } }); ll.style.flex = '1 1 auto'; d.appendChild(ll);
+          }, function () { v.providers.push(can[at]); draw(); win.cp.changed(); });
+        }), button('Remove', function () {
+          var i = l.picked(); if (i < 0) return;
+          dialog('Phone and Modem Options', 'Are you sure you want to remove this telephony provider?', { kind: 'question', buttons: ['Yes', 'No'],
+            onPick: function (a) { if (a === 'Yes') { v.providers.splice(i, 1); draw(); win.cp.changed(); } } });
+        }), button('Configure...', function () {
+          if (l.picked() < 0) return;
+          dialog.error('Phone and Modem Options', 'The selected telephony provider has no settings that can be configured.');
+        }));
       }]
     ] });
   }
@@ -1194,6 +1243,26 @@ var CPANEL = (function () {
       setTimeout(phoneModem, 0);
     });
   }
+  /* New Area Code Rule and Edit Area Code Rule, the rule kept with the location */
+  function areaRule(r, done) {
+    var o = r ? copy(r) : { area: '', all: true, prefixes: '', dial: false, dialNum: '', include: false };
+    small('arearule', r ? 'Edit Area Code Rule' : 'New Area Code Rule', ICON + 'telephony16.png', 380, 360, function (d) {
+      var c = controls(o, function () { });
+      d.appendChild(text('This area code rule will only apply to calls made to the area code and prefix combination you specify below.'));
+      d.appendChild(row(text('Area code:'), c.field('area', 60)));
+      var g = group('Prefixes', d);
+      g.appendChild(text('Specify the prefixes to be used for this area code rule.'));
+      c.radios('all', [[true, 'Include all the prefixes within this area code'], [false, 'Include only the prefixes in the list below:']]).forEach(function (x) { g.appendChild(x); });
+      var pf = c.field('prefixes'); pf.classList.add('sh-grow'); g.appendChild(row(text('Prefixes:'), pf));
+      var g2 = group('Rules', d);
+      g2.appendChild(text('When dialling phone numbers that contain the prefixes above:'));
+      g2.appendChild(row(c.check('Dial:', 'dial'), c.field('dialNum', 80)));
+      g2.appendChild(c.check('Include the area code', 'include'));
+    }, function () {
+      if (!/^\d+$/.test(String(o.area))) { dialog.error('Phone and Modem Options', 'Type an area code.'); return false; }
+      done(o);
+    });
+  }
   function editLocation(loc, v, done) {
     var o = loc ? copy(loc) : newLoc('New Location', v.locs[v.cur] || S.phone);
     small('editloc', loc ? 'Edit Location' : 'New Location', ICON + 'telephony16.png', 404, 400, function (d) {
@@ -1204,8 +1273,16 @@ var CPANEL = (function () {
         locationFields(p, o, c);
       } }, { label: 'Area Code Rules', build: function (p) {
         p.appendChild(text('This location has the area code rules shown below.'));
-        var t = table(['Area Code', 'Prefixes'], [120, 200], []); t.style.flex = '1 1 auto'; p.appendChild(t);
-        right(p, button('New...', null), button('Edit...', null), button('Delete', null));
+        o.rules = o.rules || [];
+        var t = table(['Area Code', 'Prefixes'], [120, 200], [], { onPick: function () { ed.disabled = dl.disabled = false; } }); t.style.flex = '1 1 auto'; p.appendChild(t);
+        function draw() {
+          t.list.redraw(o.rules.map(function (r) { return { cols: [r.area, r.all ? 'All' : r.prefixes] }; }));
+          ed.disabled = dl.disabled = true;
+        }
+        var ed = button('Edit...', function () { var i = t.list.picked(); if (i >= 0) areaRule(o.rules[i], function (r) { o.rules[i] = r; draw(); }); });
+        var dl = button('Delete', function () { var i = t.list.picked(); if (i >= 0) { o.rules.splice(i, 1); draw(); } });
+        right(p, button('New...', function () { areaRule(null, function (r) { o.rules.push(r); draw(); }); }), ed, dl);
+        draw();
       } }, { label: 'Calling Card', build: function (p) {
         p.appendChild(text('Select the calling card you will use, or click New to add a different card.'));
         var l = ui.listBox([{ label: 'None (Direct Dial)' }], { picked: 0 }); l.style.flex = '1 1 auto'; p.appendChild(l);
@@ -1359,7 +1436,7 @@ var CPANEL = (function () {
         b.appendChild(text('Model:'));
         var md = ui.listBox([{ label: 'Generic Scanner' }, { label: 'Generic Digital Camera' }], { picked: st.model, onPick: function (i) { st.model = i; } });
         b.appendChild(md);
-        right(h, button('Have Disk...', null));
+        right(h, button('Have Disk...', function () { haveDisk(false); }));
       } },
       { title: 'Scanner and Camera Installation Wizard', sub: 'Select the port your device is attached to.', build: function (h, st) {
         h.appendChild(text('Available ports:'));
@@ -1811,7 +1888,7 @@ var CPANEL = (function () {
                                   icons: {}, area: '800', bits: '24', metrics: {}, userSchemes: {} });
   var SOUNDX = settings('sounds', { play: 'dev', rec: 'dev', midi: 'synth', only: false });
   var TIMEZ = settings('timezone', { zone: 'tst', dst: false });
-  var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10 });
+  var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10, lost: 'notify' });
   /* Every time zone in Chron, from the Weltenzyklopaedie's "List of time zones": the id,
      the name and places as Windows wrote them, the offset from CUT in minutes, and
      whether the zone keeps a summer time. Places are the countries and dependencies the
@@ -2055,8 +2132,24 @@ var CPANEL = (function () {
         p.appendChild(text('Amount of disk space to use for temporary offline files:'));
         p.appendChild(row(c.slider('space', 200, 1, 100), text(v.space + '% of drive')));
         spacer(p);
-        right(p, button('Delete Files...', null), button('View Files...', function () { dialog.quiet('Offline Files', 'There are no offline files.'); }),
-              button('Advanced...', null));
+        right(p, button('Delete Files...', function () {
+          var o = { which: 'temp' };
+          small('offdel', 'Confirm File Delete', ICON + 'folderopt16.png', 340, 170, function (d) {
+            d.appendChild(text('Delete these offline files?'));
+            controls(o, function () { }).radios('which', [['temp', 'Delete only the temporary offline files'], ['all', 'Delete all the offline files']])
+              .forEach(function (r) { d.appendChild(r); });
+          }, function () { dialog.quiet('Offline Files', 'There are no offline files.'); });
+        }), button('View Files...', function () { dialog.quiet('Offline Files', 'There are no offline files.'); }),
+              button('Advanced...', function () {
+                var o = { lost: v.lost };
+                small('offadv', 'Offline Files - Advanced Settings', ICON + 'folderopt16.png', 360, 260, function (d) {
+                  var g = group('When a network connection is lost', d);
+                  controls(o, function () { }).radios('lost', [['notify', 'Notify me and begin working offline'], ['never', 'Never allow my computer to go offline']])
+                    .forEach(function (r) { g.appendChild(r); });
+                  var g2 = group('Exception list', d);
+                  g2.appendChild(text('There are no exceptions.'));
+                }, function () { v.lost = o.lost; });
+              }));
       } }
     ];
     return { pages: pages, apply: function () {
@@ -2089,7 +2182,7 @@ var CPANEL = (function () {
     OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
     el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
     sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
-    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: powerSchemes, ITEMS_D: ITEMS_D, envVarsNow: envVarsNow,
+    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, haveDisk: haveDisk, browseFolder: browseFolder, powerSchemes: powerSchemes, ITEMS_D: ITEMS_D, envVarsNow: envVarsNow,
     systemProperties: systemProperties, mouse: M,
     computerName: function () { return S.system.name; },
     /* set by js/cpanel2.js */

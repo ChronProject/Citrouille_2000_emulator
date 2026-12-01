@@ -33,6 +33,7 @@ LANG.add('kn-AT', {
   "Location from which you are dialling: {0}": "Location from which you are dialing: {0}",
   "Tone dialling": "Tone dialing",
   "Pulse dialling": "Pulse dialing",
+  "When dialling phone numbers that contain the prefixes above:": "When dialing phone numbers that contain the prefixes above:",
   "Optimise performance for:": "Optimize performance for:",
   "Save this colour scheme as:": "Save this color scheme as:",
   "Synchronise": "Synchronize",

@@ -168,6 +168,11 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   - **Printers**: Add Printer installs one, after which Print and Page Setup in the programs
     give their dialogs instead of asking for a printer. Nothing is attached to the port, so
     every job fails to print, as on a real machine, and waits in the printer's queue.
+    The Ports tab adds, deletes (unless a printer uses the port) and configures local ports,
+    LPT's timeout and COM's port settings kept; New Driver... and Server Properties' Add...
+    run the Add Printer Driver Wizard, and Printing Preferences' Advanced... keeps the paper
+    size and copy count. Have Disk..., here and in the hardware wizards, asks for the
+    manufacturer's disk in A: and finds no driver information on it, as Windows did.
   - **Power Options**: Turn off monitor blacks the screen after its time with no key pressed
     and the mouse still, over the screen saver if that is on, until the next key or
     movement, which does nothing else; the default scheme, Home/Office Desk, turns it off
@@ -179,6 +184,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     machine comes back as Computer Locked; Ctrl-Alt-Delete (or Ctrl+Alt+End, or a click on
     the box) gives Unlock Computer, where the owner's empty password unlocks it.
   - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.
+    TCP/IP's Advanced... keeps its IP Settings, DNS and WINS tabs, though nothing uses them.
   - **Users and Passwords**: the one user Log Off mentions. Users must enter a user name and
     password starts the machine on the logon desktop, the desktop colour with Log On to
     Citrouille and the owner's name filled in, before anything of the desktop shows or the
@@ -202,12 +208,20 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     Task Scheduler's "When I log on" tasks, Getting Started if it shows at startup, and a
     new Logon Date.
   - **Phone and Modem Options**: locations, with every country and its telephone code from
-    the Weltenzyklopädie (`js/countries.js`).
+    the Weltenzyklopädie (`js/countries.js`). Area code rules are kept with their location,
+    and Advanced's telephony providers can be removed and added again; none has settings
+    of its own to configure.
   - **Scheduled Tasks**: a task runs at its time on the machine's clock while the page is
     open, or when the machine starts, opening its program as a double-click would, and its
     pop-up description gives the Next Run Time, Last Run Time and Status ("Could not start"
     once the program is gone). Times that pass while the page is closed are missed, as on a
-    switched-off computer. The run history is kept with the tasks.
+    switched-off computer. The run history is kept with the tasks. A task's Browse... picks
+    its program, and Set password... wants the owner's own password, anything else ending on
+    Windows' logon failure.
+  - **Internet Options**: Move Folder... moves the Temporary Internet Files folder after
+    Windows' log off, View Files... opens it and View Objects... opens Downloaded Program
+    Files. **Offline Files**: Delete Files... and Advanced... keep their choices; there are no
+    offline files to view or delete.
   - **Display**: Appearance has Windows 2000's colour schemes, Brick to Wheat and the four
     High Contrast ones, with Windows' own colours for every item, as its registry kept them
     under `Control Panel\Appearance\Schemes`; Tarte Classic is Windows Classic and Tarte
