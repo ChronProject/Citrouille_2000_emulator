@@ -49,11 +49,9 @@ public class PixelFont
         public byte[] A { get { return M.ToArray(); } }
     }
 
-    public static void Build(string fontName, int pixelSize, bool bold, string outPath, string familyName)
+    // The characters of the UI fonts: ASCII, all of Windows-1252, and a few arrows.
+    static List<int> LatinChars()
     {
-        DESIGN_PPEM = pixelSize;
-        UPEM = pixelSize * PX;
-
         var chars = new List<int>();
         for (int c = 0x20; c <= 0x7E; c++) chars.Add(c);
         // The whole of Windows-1252 on top of ASCII. That is the set Notepad shows when
@@ -66,7 +64,46 @@ public class PixelFont
                         0x0153, 0x017E, 0x0178,
                         0x2190, 0x2192, 0x25B2, 0x25BC, 0x25C4, 0x25BA };
         foreach (int c in extra) chars.Add(c);
-        BuildChars(fontName, pixelSize, bold, chars, 0, outPath, familyName);
+        return chars;
+    }
+
+    public static void Build(string fontName, int pixelSize, bool bold, string outPath, string familyName)
+    {
+        BuildChars(fontName, pixelSize, bold, LatinChars(), 0, outPath, familyName);
+    }
+
+    // Taperlettre's other faces, Arial and the rest. They are built like the UI fonts, with
+    // four differences that faces of other designs need:
+    //   - the face has to be the one asked for: GDI quietly hands back another face for a
+    //     name it does not have, and this stops instead
+    //   - the baseline is the face's own ascent from GetTextMetrics, since in a symbol face
+    //     "x" is a picture and does not sit on the baseline
+    //   - a character the face has no glyph for is left out, so the browser draws it from
+    //     the next family in the stack (the UI font) and not as the face's empty box
+    //   - the backslash is mirrored from the slash only where the face draws U+005C as a
+    //     yen sign, which the Japanese builds of Tahoma and Microsoft Sans Serif do
+    // A symbol face (Symbol, Wingdings, Webdings, Marlett) is asked for with
+    // SYMBOL_CHARSET (2). GDI draws the picture at each character's byte, so "J" in Wingdings
+    // is the smiling face and the characters 0x20 to 0xFF are all there is; that is how
+    // WordPad shows a letter typed in one.
+    static bool Faithful = false;
+    public static void BuildFace(string fontName, int pixelSize, bool bold, bool symbol,
+                                 string outPath, string familyName)
+    {
+        Faithful = true;
+        try
+        {
+            List<int> chars;
+            if (symbol)
+            {
+                chars = new List<int>();
+                for (int c = 0x20; c <= 0x7E; c++) chars.Add(c);
+                for (int c = 0xA0; c <= 0xFF; c++) chars.Add(c);
+            }
+            else chars = LatinChars();
+            BuildChars(fontName, pixelSize, bold, chars, symbol ? 2 : 0, outPath, familyName);
+        }
+        finally { Faithful = false; }
     }
 
     // The GDI charset the face is asked for: ANSI_CHARSET (0) for the Western fonts. A
@@ -88,11 +125,20 @@ public class PixelFont
 
         var style = bold ? FontStyle.Bold : FontStyle.Regular;
         var font = new Font(fontName, pixelSize, style, GraphicsUnit.Pixel);
+        if (Faithful)
+        {
+            string got = FaceOf(font);
+            if (!string.Equals(got, fontName, StringComparison.OrdinalIgnoreCase))
+                throw new Exception(fontName + " is not installed (GDI gave " + got + ")");
+            chars = chars.FindAll(c => HasGlyph(font, c));
+        }
 
         // find the baseline by rendering a tall glyph and measuring
         int canvasW = pixelSize * 4 + 20, canvasH = pixelSize * 4 + 20;
         int originY = pixelSize * 2;
-        int baseline = FindBaseline(font, canvasW, canvasH, originY);
+        int baseline = Faithful ? originY + AscentOf(font) : FindBaseline(font, canvasW, canvasH, originY);
+        bool yen = !Faithful || (charset == 0 && SameMask(Render(font, "\\", canvasW, canvasH, originY),
+                                                           Render(font, "\u00A5", canvasW, canvasH, originY), canvasW, canvasH));
 
         var glyphs = new List<Glyph>();
         int ascent = 0, descent = 0, maxAdv = 0;
@@ -105,7 +151,7 @@ public class PixelFont
             if (g.Advance > maxAdv) maxAdv = g.Advance;
 
             bool[,] mask = Render(font, s, canvasW, canvasH, originY);
-            if (code == 0x5C) mask = MirrorSlash(font, canvasW, canvasH, originY, g);
+            if (code == 0x5C && yen) mask = MirrorSlash(font, canvasW, canvasH, originY, g);
             RectsFromMask(mask, canvasW, canvasH, baseline, g);
 
 
@@ -208,6 +254,55 @@ public class PixelFont
         lf.lfQuality = 3;                       // NONANTIALIASED_QUALITY
         lf.lfCharSet = (byte)GdiCharSet;        // ANSI_CHARSET unless BuildChars asks otherwise
         return CreateFontIndirectW(lf);
+    }
+
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    static extern int GetTextFaceW(IntPtr hdc, int n, System.Text.StringBuilder s);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    static extern bool GetTextMetricsW(IntPtr hdc, [Out] byte[] tm);
+    [DllImport("gdi32.dll", CharSet = CharSet.Unicode)]
+    static extern uint GetGlyphIndicesW(IntPtr hdc, string s, int n, [Out] ushort[] idx, uint flags);
+
+    // runs f on a screen DC with the face selected, the way Render and Metrics select it
+    static T WithDc<T>(Font font, Func<IntPtr, T> f)
+    {
+        using (var bmp = new Bitmap(1, 1))
+        using (var g = Graphics.FromImage(bmp))
+        {
+            IntPtr hdc = g.GetHdc();
+            IntPtr hf = AnsiHfont(font);
+            IntPtr old = SelectObject(hdc, hf);
+            try { return f(hdc); }
+            finally { SelectObject(hdc, old); DeleteObject(hf); g.ReleaseHdc(hdc); }
+        }
+    }
+
+    // the face GDI really drew with
+    static string FaceOf(Font font)
+    {
+        return WithDc(font, hdc => { var sb = new System.Text.StringBuilder(64); GetTextFaceW(hdc, 64, sb); return sb.ToString(); });
+    }
+
+    // tmAscent, the second field of TEXTMETRIC: the pixels from the top of the cell to the
+    // baseline, where TextOut puts the top of the cell at the y it is given
+    static int AscentOf(Font font)
+    {
+        return WithDc(font, hdc => { var tm = new byte[64]; GetTextMetricsW(hdc, tm); return BitConverter.ToInt32(tm, 4); });
+    }
+
+    // GGI_MARK_NONEXISTING_GLYPHS gives 0xFFFF for a character the face has no glyph for
+    static bool HasGlyph(Font font, int code)
+    {
+        if (code > 0xFFFF) return false;
+        return WithDc(font, hdc => { var idx = new ushort[1]; GetGlyphIndicesW(hdc, ((char)code).ToString(), 1, idx, 1); return idx[0] != 0xFFFF; });
+    }
+
+    static bool SameMask(bool[,] a, bool[,] b, int w, int h)
+    {
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (a[x, y] != b[x, y]) return false;
+        return true;
     }
 
     // The Japanese-region builds of Tahoma and Microsoft Sans Serif, which are what is

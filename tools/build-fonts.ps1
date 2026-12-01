@@ -4,22 +4,36 @@
 #
 # The fonts are generated from the real Tahoma, Microsoft Sans Serif and Consolas
 # installed on this machine, rendered by GDI with anti-aliasing off, then traced as
-# rectangles. See tools/PixelFont.cs for why.
+# rectangles. See tools/PixelFont.cs for why. Taperlettre's other faces, Windows 2000's own
+# font set, are traced the same way from the real Arial, Times New Roman and the rest.
+#
+#   -Only 'Arial','Verdana'   builds just those faces' sizes (by the name the machine shows,
+#                             the family or the real font); css/fonts.css is left alone and
+#                             css/font-sizes.css is written for every face from the files
+#                             that are there. Several runs can go side by side this way.
+#   -CssOnly                  writes css/font-sizes.css from the files that are there
+param([string[]]$Only, [switch]$CssOnly)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
+# powershell -File passes a list as one string, so 'Arial,Verdana' is two names
+if ($Only) { $Only = @($Only | ForEach-Object { $_ -split ',' }) }
 
 Add-Type -TypeDefinition (Get-Content "$root\tools\PixelFont.cs" -Raw) `
          -ReferencedAssemblies System.Drawing, System.Windows.Forms
 
 if (-not (Test-Path "$root\assets\fonts")) { New-Item -ItemType Directory "$root\assets\fonts" | Out-Null }
 
+# the base fonts are only rebuilt by a plain run, not by -Only or -CssOnly
+$baseFonts = (-not $Only) -and (-not $CssOnly)
+if ($baseFonts) {
 [PixelFont]::Build('Tahoma', 11, $false, "$root\assets\fonts\CitrouilleUI-Regular.ttf", 'Citrouille UI')
 [PixelFont]::Build('Tahoma', 11, $true,  "$root\assets\fonts\CitrouilleUI-Bold.ttf", 'Citrouille UI')
 [PixelFont]::Build('Microsoft Sans Serif', 11, $true, "$root\assets\fonts\CitrouilleCaption-Bold.ttf", 'Citrouille Caption')
 # The fixed-pitch face, for Notepad. Consolas is the monospace the Citrouille artwork
 # already uses, and C:\Citrouille\Fonts lists citmono.ttf, so the name follows that.
 [PixelFont]::Build('Consolas', 12, $false, "$root\assets\fonts\CitrouilleMono-Regular.ttf", 'Citrouille Mono')
+}
 
 $defs = @(
   @('Citrouille UI',      '400', 'CitrouilleUI-Regular.ttf'),
@@ -41,8 +55,10 @@ foreach ($d in $defs) {
   [void]$sb.AppendLine('  src:url(data:font/ttf;base64,' + $b + ') format("truetype");')
   [void]$sb.AppendLine('}')
 }
-[System.IO.File]::WriteAllText("$root\css\fonts.css", $sb.ToString())
-Write-Output ("css/fonts.css rebuilt, {0} bytes" -f (Get-Item "$root\css\fonts.css").Length)
+if ($baseFonts) {
+  [System.IO.File]::WriteAllText("$root\css\fonts.css", $sb.ToString())
+  Write-Output ("css/fonts.css rebuilt, {0} bytes" -f (Get-Item "$root\css\fonts.css").Length)
+}
 
 # ---------- Taperlettre's font sizes ----------
 # WordPad offers a TrueType font in the sizes below, in points. The screen is 96 dots to
@@ -66,25 +82,74 @@ $points = 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72
 $pixels = @(4..48) + @($points | ForEach-Object { [int][Math]::Round($_ * 96 / 72, [MidpointRounding]::AwayFromZero) })
 $pixels = $pixels | Sort-Object -Unique
 $faces = @(
-  # system font, family, file prefix, the pixel size css/fonts.css has, the weights it has
-  @('Tahoma',   'Citrouille UI',   'CitrouilleUI',   11, @('Regular', 'Bold')),
-  @('Consolas', 'Citrouille Mono', 'CitrouilleMono', 12, @('Regular'))
+  # system font, family, file prefix, the pixel size css/fonts.css has, the weights it has,
+  # the name the machine shows
+  @('Tahoma',   'Citrouille UI',   'CitrouilleUI',   11, @('Regular', 'Bold'), 'Loxbury'),
+  @('Consolas', 'Citrouille Mono', 'CitrouilleMono', 12, @('Regular'),         'Citrouille Mono')
 )
+# The rest of Windows 2000's fonts, which Taperlettre lists after the two above. Each is the
+# real face, built at every size like the two above but by PixelFont.BuildFace (see there).
+# The machine shows some under a name of its own, which js/accessories.js and the Fonts
+# folder use: Times New Roman is Times New Curan, Georgia Giorgia, Palatino Linotype Valdino
+# Linetype, Lucida Sans Unicode Lucida Sans Universal, Wingdings Citdings, Microsoft Sans
+# Serif Citrouille Sans Serif, Comic Sans MS Comic Sans CT and Trebuchet MS Trebuchet CT.
+# The family is "Citrouille " and the name, and the files are named after it.
+# Weights: 'real' faces have a bold of their own. 'made' ones have none, and their bold is
+# the one GDI makes up, which is what Windows draws them in (the caption font above is
+# Microsoft Sans Serif bold the same way). 'none' ones are Arial Black, Impact and the
+# symbol faces, which are drawn in the one weight whatever is asked, so a browser does not
+# smear a bold of its own over a pixel font. None of them has a cunaric of its own, so
+# cunaric is the browser's slant, as it is for Tahoma, which has none either.
+# name the machine shows, system font, weights, symbol face (SYMBOL_CHARSET)
+$more = @(
+  @('Arial',                'Arial',                'real',     $false),
+  @('Arial Black',          'Arial Black',          'none',     $false),
+  @('Verdana',              'Verdana',              'real',     $false),
+  @('Impact',               'Impact',               'none',     $false),
+  @('Courier New',          'Courier New',          'real',     $false),
+  @('Lucida Console',       'Lucida Console',       'made',     $false),
+  @('Times New Curan',      'Times New Roman',      'real',     $false),
+  @('Giorgia',              'Georgia',              'real',     $false),
+  @('Valdino Linetype',     'Palatino Linotype',    'real',     $false),
+  @('Lucida Sans Universal','Lucida Sans Unicode',  'made',     $false),
+  @('Citdings',             'Wingdings',            'none',     $true),
+  @('Citrouille Sans Serif','Microsoft Sans Serif', 'made',     $false),
+  @('Comic Sans CT',        'Comic Sans MS',        'real',     $false),
+  @('Trebuchet CT',         'Trebuchet MS',         'real',     $false),
+  @('Symbol',               'Symbol',               'none',     $true),
+  @('Webdings',             'Webdings',             'none',     $true),
+  @('Marlett',              'Marlett',              'none',     $true)
+) | ForEach-Object {
+  $name = $_[0]
+  $family = if ($name -like 'Citrouille *') { $name } else { "Citrouille $name" }
+  @{ Name = $name; Real = $_[1]; Family = $family; Prefix = ($family -replace ' ', '');
+     Kind = ($_[2] -split ' ')[0]; Symbol = $_[3] }
+}
+function Wanted($names) {
+  if ($CssOnly) { return $false }
+  if (-not $Only) { return $true }
+  foreach ($n in $names) { if ($Only -contains $n) { return $true } }
+  return $false
+}
 $sizeDir = "$root\assets\fonts\sizes"
-if (Test-Path $sizeDir) { Get-ChildItem $sizeDir -Filter *.woff | Remove-Item }
-else { New-Item -ItemType Directory $sizeDir | Out-Null }
-$tmp = Join-Path ([System.IO.Path]::GetTempPath()) 'citrouille-size.ttf'
+if (-not (Test-Path $sizeDir)) { New-Item -ItemType Directory $sizeDir | Out-Null }
+$tmp = Join-Path ([System.IO.Path]::GetTempPath()) ('citrouille-size-' + $PID + '.ttf')
 
 $css = New-Object System.Text.StringBuilder
 [void]$css.AppendLine('/* Generated by tools/build-fonts.ps1 - do not edit.')
 [void]$css.AppendLine('   Taperlettre''s font sizes: one pixel font per size, used only at the font-size its')
 [void]$css.AppendLine('   family name ends in. "Citrouille Mono" bold has no number because it is the bold of')
 [void]$css.AppendLine('   the 12px face in css/fonts.css. Loaded by url(), so over file:// a browser that')
-[void]$css.AppendLine('   refuses to fetch fonts draws them in the installed Tahoma or Consolas instead.')
+[void]$css.AppendLine('   refuses to fetch fonts draws them in the installed face they were traced from.')
 [void]$css.AppendLine('   The Scalable families are the installed outlines themselves, for a size that has no')
 [void]$css.AppendLine('   pixel font; Taperlettre cuts them to whole pixels with an SVG filter. */')
-foreach ($f in @(@('Citrouille UI Scalable', 'Tahoma'), @('Citrouille Mono Scalable', 'Consolas'))) {
-  foreach ($w in @(@('400', $f[1]), @('700', "$($f[1]) Bold"))) {
+$scalable = @(@('Citrouille UI Scalable', 'Tahoma', 'Tahoma Bold'), @('Citrouille Mono Scalable', 'Consolas', 'Consolas Bold'))
+foreach ($f in $more) {
+  $bold = if ($f.Kind -eq 'real') { "$($f.Real) Bold" } else { $f.Real }
+  $scalable += ,@("$($f.Family) Scalable", $f.Real, $bold)
+}
+foreach ($f in $scalable) {
+  foreach ($w in @(@('400', $f[1]), @('700', $f[2]))) {
     [void]$css.AppendLine('@font-face{')
     [void]$css.AppendLine('  font-family:"' + $f[0] + '";')
     [void]$css.AppendLine('  font-weight:' + $w[0] + ';font-style:normal;src:local("' + $w[1] + '");')
@@ -92,13 +157,20 @@ foreach ($f in @(@('Citrouille UI Scalable', 'Tahoma'), @('Citrouille Mono Scala
   }
 }
 foreach ($f in $faces) {
+  $build = Wanted @($f[0], $f[1], $f[5])
+  if ($build) {
+    # only this face's own files go before a rebuild; the script fonts and the others stay
+    Get-ChildItem $sizeDir -Filter "$($f[2])-*.woff" | Remove-Item
+  }
   foreach ($px in $pixels) {
     foreach ($w in 'Regular', 'Bold') {
       if ($px -eq $f[3] -and $f[4] -contains $w) { continue }
       $family = if ($px -eq $f[3]) { $f[1] } else { "$($f[1]) $px" }
       $file = "$($f[2])-$px-$w.woff"
-      [PixelFont]::Build($f[0], $px, ($w -eq 'Bold'), $tmp, $family)
-      [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
+      if ($build) {
+        [PixelFont]::Build($f[0], $px, ($w -eq 'Bold'), $tmp, $family)
+        [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
+      }
       $local = if ($w -eq 'Bold') { "$($f[0]) Bold" } else { $f[0] }
       [void]$css.AppendLine('@font-face{')
       [void]$css.AppendLine('  font-family:"' + $family + '";')
@@ -108,7 +180,36 @@ foreach ($f in $faces) {
     }
   }
 }
-Remove-Item $tmp
-[System.IO.File]::WriteAllText("$root\css\font-sizes.css", $css.ToString())
-$all = Get-ChildItem $sizeDir -Filter *.woff
-Write-Output ("assets/fonts/sizes: {0} fonts, {1} bytes; css/font-sizes.css rebuilt" -f $all.Count, ($all | Measure-Object Length -Sum).Sum)
+foreach ($f in $more) {
+  $build = Wanted @($f.Name, $f.Family, $f.Real)
+  if ($build) { Get-ChildItem $sizeDir -Filter "$($f.Prefix)-*.woff" | Remove-Item }
+  $weights = if ($f.Kind -eq 'none') { @('Regular') } else { @('Regular', 'Bold') }
+  foreach ($px in $pixels) {
+    foreach ($w in $weights) {
+      $family = "$($f.Family) $px"
+      $file = "$($f.Prefix)-$px-$w.woff"
+      if ($build) {
+        [PixelFont]::BuildFace($f.Real, $px, ($w -eq 'Bold'), $f.Symbol, $tmp, $family)
+        [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
+      }
+      $local = if ($w -eq 'Bold' -and $f.Kind -eq 'real') { "$($f.Real) Bold" } else { $f.Real }
+      # a face with one weight serves both, so the browser does not make up a bold
+      $ws = if ($f.Kind -eq 'none') { @('400', '700') } elseif ($w -eq 'Bold') { @('700') } else { @('400') }
+      foreach ($wt in $ws) {
+        [void]$css.AppendLine('@font-face{')
+        [void]$css.AppendLine('  font-family:"' + $family + '";')
+        [void]$css.AppendLine('  font-weight:' + $wt + ';font-style:normal;font-display:block;')
+        [void]$css.AppendLine('  src:url(../assets/fonts/sizes/' + $file + ') format("woff"),local("' + $local + '");')
+        [void]$css.AppendLine('}')
+      }
+    }
+  }
+}
+if (Test-Path $tmp) { Remove-Item $tmp }
+if (-not $Only -or $CssOnly) {
+  [System.IO.File]::WriteAllText("$root\css\font-sizes.css", $css.ToString())
+  $all = Get-ChildItem $sizeDir -Filter *.woff
+  Write-Output ("assets/fonts/sizes: {0} fonts, {1} bytes; css/font-sizes.css rebuilt" -f $all.Count, ($all | Measure-Object Length -Sum).Sum)
+} else {
+  Write-Output "built $($Only -join ', '); run with -CssOnly to write css/font-sizes.css"
+}
