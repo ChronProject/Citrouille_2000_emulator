@@ -16,6 +16,9 @@
 #   a .wav or .mp3                          also has its format read, for Sound's Properties
 #   a .doc that is text, plain or with simple tags like <b> and <p>
 #                                           its text is copied in, so Taperlettre opens it
+# tools\system-files.txt   the system files (libraries, drivers, cursors, hives ...): each is added as
+#                           a name and a size, and what it holds is made when it is opened
+#                           (js\sysfile.js). See the header of that file for its columns.
 # desktop.ini, Thumbs.db, .gitkeep and hidden or system files are skipped. Google Drive puts a
 # desktop.ini in every folder, so they would otherwise turn up everywhere.
 
@@ -160,6 +163,114 @@ foreach ($letter in Get-ChildItem -LiteralPath $drive -Directory | Sort-Object N
     $disk[$key] = @(Read-Folder $letter.FullName $letter.Name)
 }
 
+# The system files: names and sizes from tools\system-files.txt, put on the drive as
+# placeholders. A placeholder is a node with only a size, plus a kind (gen) that tells
+# js\sysfile.js what to make when it is opened.
+function Find-Child($list, $name) {
+    foreach ($n in $list) { if ($n['name'] -ieq $name) { return $n } }
+    return $null
+}
+
+function Get-Folder($disk, $parts) {
+    # the folder list for the path parts after the drive, made as needed
+    $key = $parts[0].ToUpperInvariant()
+    if (-not $disk.Contains($key)) { throw "system-files.txt names a drive that is not in drive\: $key" }
+    if ($disk[$key] -isnot [System.Collections.ArrayList]) { $disk[$key] = [System.Collections.ArrayList]@($disk[$key]) }
+    $list = $disk[$key]
+    for ($i = 1; $i -lt $parts.Count - 1; $i++) {
+        $f = Find-Child $list $parts[$i]
+        if (-not $f) {
+            $f = [ordered]@{ name = $parts[$i]; children = (New-Object System.Collections.ArrayList) }
+            [void]$list.Add($f)
+        } elseif (-not $f.Contains('children')) {
+            throw "system-files.txt: $($parts[$i]) is a file, not a folder"
+        }
+        if ($f['children'] -isnot [System.Collections.ArrayList]) { $f['children'] = [System.Collections.ArrayList]@($f['children']) }
+        $list = $f['children']
+    }
+    return ,$list
+}
+
+function Get-Sum($text) {
+    # a short checksum for setup.log, the same every build
+    $h = [uint32]2166136261
+    foreach ($c in $text.ToCharArray()) { $h = [uint32](([uint64]($h -bxor [uint32]$c) * 16777619) % 4294967296) }
+    return $h.ToString('x8').Substring(0, 5)
+}
+
+$tableFile = Join-Path $PSScriptRoot 'system-files.txt'
+$tableCount = 0
+if (Test-Path -LiteralPath $tableFile) {
+    $date = ''
+    $logLines = New-Object System.Collections.ArrayList
+    $setupLogNode = $null
+    foreach ($line in [IO.File]::ReadAllLines($tableFile, $utf8)) {
+        $t = $line.Trim()
+        if (-not $t -or $t.StartsWith('#')) { continue }
+        if ($t -match '^@date\s+(\d{4})-(\d\d)-(\d\d)\s+(\d\d):(\d\d)$') {
+            $date = "$($Matches[1])-$($Matches[2])-$($Matches[3])T$($Matches[4]):$($Matches[5])"
+            continue
+        }
+        $f = $t -split '\s*\|\s*'
+        if ($f.Count -lt 5) { throw "system-files.txt: a line has too few fields: $t" }
+        $path = $f[0]
+        $kind = $f[2].ToLowerInvariant()
+        $flags = $f[3]
+        $desc = if ($f[4] -ne '-') { $f[4] } else { $null }
+        $imp = if ($f.Count -gt 5) { $f[5] } else { '' }
+        $parts = $path.Split([char]92)
+        $name = $parts[$parts.Count - 1]
+        $list = Get-Folder $disk $parts
+        $old = Find-Child $list $name
+
+        if ($kind -eq 'note' -or $kind -eq 'file' -or $kind -eq 'setuplog') {
+            if ($kind -ne 'setuplog' -and -not $old) { throw "system-files.txt: $path is not in drive\ (kind $kind)" }
+            if ($kind -eq 'setuplog') {
+                if ($old) { throw "system-files.txt: $path is already in drive\" }
+                $setupLogNode = [ordered]@{ name = $name; size = 1 }
+                [void]$list.Add($setupLogNode)
+                $setupLogNode['date'] = $date
+                continue
+            }
+            if ($kind -eq 'note') {
+                # a file of drive\ that stays as it is, with a description and imports of its own
+                $old['gen'] = [IO.Path]::GetExtension($name).TrimStart('.').ToLowerInvariant()
+                if ($desc) { $old['desc'] = $desc }
+                if ($imp -and $imp -ne '-') { $old['imp'] = $imp }
+            } else {
+                $old['date'] = $date
+            }
+            continue
+        }
+        if ($old) { throw "system-files.txt: $path is already in drive\" }
+        if ($f[1] -notmatch '^~?(\d+)$') { throw "system-files.txt: a size is not a number: $t" }
+        $node = [ordered]@{ name = $name; size = [int]$Matches[1]; gen = $kind }
+        if ($desc) { $node['desc'] = $desc }
+        if ($imp -and $imp -ne '-') { $node['imp'] = $imp }
+        elseif ($imp -eq '-' -and @('dll','exe','cpl','drv','sys','ocx') -contains $kind) { $node['imp'] = '-' }
+        if ($date) { $node['date'] = $date }
+        if ($flags -match 'u') { $node['use'] = $true }
+        [void]$list.Add($node)
+        [void]$logLines.Add($path)
+        $tableCount++
+    }
+
+    # Repair\setup.log lists every file the table put in, the way Windows 2000's does
+    if ($setupLogNode) {
+        $sb = New-Object System.Text.StringBuilder
+        [void]$sb.Append("[Paths]`r`nTargetDirectory = \Citrouille`r`nTargetDevice = \Device\Harddisk0\Partition1`r`n")
+        [void]$sb.Append("SystemPartitionDirectory = \`r`nSystemPartition = \Device\Harddisk0\Partition1`r`n")
+        [void]$sb.Append("[Signature]`r`nVersion = `"Tarte5.0`"`r`n[Files.WinNt]`r`n")
+        foreach ($p in $logLines) {
+            $rel = $p.Substring(2)
+            if ($rel -like '\Citrouille\Cursors\*') { continue }
+            [void]$sb.Append("$rel = `"$($p.Substring($p.LastIndexOf('\') + 1))`",`"$(Get-Sum $p)`"`r`n")
+        }
+        $setupLogNode['text'] = $sb.ToString()
+        $setupLogNode['size'] = Get-Kb ([Text.Encoding]::UTF8.GetByteCount($setupLogNode['text']))
+    }
+}
+
 $json = $disk | ConvertTo-Json -Depth 100 -Compress
 $js = "/* Generated by tools\build-disk.ps1 from the drive folder. Do not edit this file:`r`n" +
       "   change what is in drive\ and run build-disk.bat again. */`r`n" +
@@ -173,4 +284,4 @@ function Count-Nodes($list) {
     }
 }
 foreach ($k in $disk.Keys) { Count-Nodes $disk[$k] }
-Write-Host "Wrote js\disk.js: $($disk.Count) drives, $folders folders, $files files."
+Write-Host "Wrote js\disk.js: $($disk.Count) drives, $folders folders, $files files ($tableCount from system-files.txt)."

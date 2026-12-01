@@ -1,0 +1,36 @@
+; LAYOUT.INF
+; Where each file of the system comes from and goes to
+; Copyright (c) Citrouille Corporation. All rights reserved.
+
+[Version]
+Signature="$Tarte$"
+Provider=%CITROUILLE%
+DriverVer=12/07/1999,5.00.2195.1
+
+[SourceDisksNames]
+1="Citrouille Tarte 2000 Setup Disk",,0
+
+[SourceDisksFiles]
+kernel.dll=1,,692
+tardll.dll=1,,432
+user.dll=1,,396
+gdi.dll=1,,316
+shell.dll=1,,204
+advapi.dll=1,,296
+comctl.dll=1,,578
+citcrt.dll=1,,266
+ole.dll=1,,1000
+tarkrnl.exe=1,,1640
+hal.dll=1,,70
+tarte.sys=1,,1650
+citvid.drv=1,,64
+citsnd.drv=1,,48
+
+[DestinationDirs]
+DefaultDestDir=11
+Drivers.Dir=12
+Cursors.Dir=10,Cursors
+Inf.Dir=17
+
+[Strings]
+CITROUILLE="Citrouille Corporation"
