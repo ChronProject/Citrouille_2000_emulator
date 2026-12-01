@@ -16,6 +16,7 @@
 # Writes css/script-fonts.css: the 11px fonts embedded as data URIs like css/fonts.css, and
 # the other sizes as files in assets/fonts/sizes that css/script-fonts.css loads by url().
 #   powershell -File "tools\build-script-fonts.ps1"
+param([int[]]$Sizes)   # -Sizes 80 builds only those sizes and leaves the other files alone
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
@@ -88,21 +89,24 @@ foreach ($f in $faces) {
 # The same sizes as tools/build-fonts.ps1 builds. A size's fonts are loaded by url() only
 # when text uses a character in their unicode-range, which here is the whole block of
 # runes or of Japanese, so a character the font lacks is a fetch and then the next family.
-$points = 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72
+$points = 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 60, 72
 $pixels = @(4..48) + @($points | ForEach-Object { [int][Math]::Round($_ * 96 / 72, [MidpointRounding]::AwayFromZero) })
 $pixels = $pixels | Sort-Object -Unique
 $sizeDir = "$root\assets\fonts\sizes"
 $out = Join-Path $tmp 'citrouille-script-size.ttf'
 if (-not (Test-Path $sizeDir)) { New-Item -ItemType Directory $sizeDir | Out-Null }
-Get-ChildItem $sizeDir -Filter 'CitrouilleScript-*.woff' | Remove-Item
+if ($Sizes) { $Sizes = @($Sizes | ForEach-Object { "$_" -split ',' } | ForEach-Object { [int]$_ }) }
+else { Get-ChildItem $sizeDir -Filter 'CitrouilleScript-*.woff' | Remove-Item }
 $blocks = @{ 'runes' = 'U+16A0-16FF,U+102D0'; 'gothic' = 'U+3000-9FFF,U+FF00-FFEF' }
 $css += '/* The other sizes: one family per size, the same files for regular and bold except the signs. */'
 foreach ($px in $pixels) {
   if ($px -eq 11) { continue }
   foreach ($f in $faces) {
     $file = "CitrouilleScript-$px-" + $f[4] + '.woff'
-    [PixelFont]::BuildChars($f[0], $px, $f[1], $f[2], $f[3], $out, "Citrouille UI $px " + $f[4])
-    [PixelFont]::ToWoff($out, "$sizeDir\$file")
+    if (-not $Sizes -or $Sizes -contains $px) {
+      [PixelFont]::BuildChars($f[0], $px, $f[1], $f[2], $f[3], $out, "Citrouille UI $px " + $f[4])
+      [PixelFont]::ToWoff($out, "$sizeDir\$file")
+    }
     $range = if ($blocks.ContainsKey($f[4])) { $blocks[$f[4]] } else { ($f[2] | ForEach-Object { 'U+{0:X}' -f $_ }) -join ',' }
     $weights = if ($f[4] -eq 'signs') { @('400') } elseif ($f[4] -eq 'signs-bold') { @('700') } else { @('400', '700') }
     foreach ($w in $weights) {
