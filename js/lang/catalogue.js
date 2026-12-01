@@ -81,7 +81,7 @@ var LANG_CATALOGUE = [
   "Eraser/Colour Eraser", // accessories.js:764
   "Fill With Colour", // accessories.js:764
   "Pick Colour", // accessories.js:765
-  "Magnifier", // accessories.js:765 help.js:1039 magnify.js:521
+  "Magnifier", // accessories.js:765 help.js:1039 magnify.js:533
   "Pencil", // accessories.js:766
   "Brush", // accessories.js:766
   "Airbrush", // accessories.js:767
@@ -255,7 +255,7 @@ var LANG_CATALOGUE = [
   "Bold", // accessories.js:3127 accessories.js:3307 apps.js:1787
   "Bold Cunaric", // accessories.js:3127
   "Font:", // accessories.js:3157 apps.js:1825 cplfx.js:436
-  "Font style:", // accessories.js:3160 apps.js:1825 osk.js:554
+  "Font style:", // accessories.js:3160 apps.js:1825 osk.js:559
   "Size:", // accessories.js:3161 apps.js:1825 cpanel2.js:1035
   "Underline", // accessories.js:3166 accessories.js:3309
   "Size must be a number.", // accessories.js:3170
@@ -278,7 +278,7 @@ var LANG_CATALOGUE = [
   "&Date and Time...", // accessories.js:3237
   "&Object...", // accessories.js:3238
   "F&ormat", // accessories.js:3240
-  "&Font...", // accessories.js:3241 accessories.js:3412 osk.js:489
+  "&Font...", // accessories.js:3241 accessories.js:3412 osk.js:494
   "&Bullet Style", // accessories.js:3242 accessories.js:3413
   "&Paragraph...", // accessories.js:3244 accessories.js:3415
   "&Tabs...", // accessories.js:3245
@@ -403,7 +403,7 @@ var LANG_CATALOGUE = [
   "Up", // apps.js:1736 apps.js:2576
   "Down", // apps.js:1736
   "Sample", // apps.js:1825
-  "AaBbYyZz", // apps.js:1825 osk.js:558
+  "AaBbYyZz", // apps.js:1825 osk.js:563
   "De&lete", // apps.js:1954
   "Time/&Date", // apps.js:1957
   "&Word Wrap", // apps.js:1959
@@ -723,7 +723,7 @@ var LANG_CATALOGUE = [
   "Use a proxy server", // cpanel.js:856
   "Advanced...", // cpanel.js:858 cpanel.js:2070 cpanel.js:2085
   "Keyboard Properties", // cpanel.js:868
-  "Speed", // cpanel.js:869 cpanel.js:1113 narrator.js:357
+  "Speed", // cpanel.js:869 cpanel.js:1113 narrator.js:377
   "Character repeat", // cpanel.js:870
   "Repeat delay:", // cpanel.js:872 cplfx.js:1242
   "Long", // cpanel.js:873
@@ -916,7 +916,7 @@ var LANG_CATALOGUE = [
   "You must type a name for this location.", // cpanel.js:1292
   "Home/Office Desk", // cpanel.js:1300
   "Portable/Laptop", // cpanel.js:1300
-  "Presentation", // cpanel.js:1300 magnify.js:375
+  "Presentation", // cpanel.js:1300 magnify.js:383
   "Always On", // cpanel.js:1301
   "Minimal Power Management", // cpanel.js:1301
   "Max Battery", // cpanel.js:1301
@@ -2326,8 +2326,8 @@ var LANG_CATALOGUE = [
   "Games", // help.js:1038 extra.txt
   "Minesweeper", // help.js:1038 minesweeper.js:81 minesweeper.js:552
   "Solitaire", // help.js:1038 solitaire.js:66 solitaire.js:464
-  "Narrator", // help.js:1039 narrator.js:281 narrator.js:286
-  "On-Screen Keyboard", // help.js:1039 osk.js:151 osk.js:165
+  "Narrator", // help.js:1039 narrator.js:301 narrator.js:306
+  "On-Screen Keyboard", // help.js:1039 osk.js:156 osk.js:170
   "Utility Manager", // help.js:1039 utilman.js:113 utilman.js:184
   "Personalising your computer", // help.js:1040
   "Folder Options", // help.js:1047 shell.js:1917 shell.js:2071
@@ -2351,20 +2351,20 @@ var LANG_CATALOGUE = [
   "No topics found.", // help.js:1305
   "Related Topics", // help.js:1410
   "Show", // help.js:1429
-  "Help", // help.js:1476 magnify.js:383 main.js:1574
-  "Citrouille Magnifier", // magnify.js:336
-  "Citrouille Magnifier is intended to provide a minimum level of functionality for users with slight visual impairments. Most users with visual impairments will need a magnification utility with higher functionality for daily use.", // magnify.js:338
-  "Magnifier Settings", // magnify.js:365
-  "Magnification level:", // magnify.js:367
-  "Tracking", // magnify.js:370
-  "Follow mouse cursor", // magnify.js:372
-  "Follow keyboard focus", // magnify.js:373
-  "Follow text editing", // magnify.js:374
-  "Invert colours", // magnify.js:377
-  "Start Minimised", // magnify.js:378
-  "Show Magnifier", // magnify.js:379
-  "Exit", // magnify.js:382 narrator.js:338 welcome.js:75
-  "Enlarges part of the screen for people with low vision", // magnify.js:523
+  "Help", // help.js:1476 magnify.js:391 main.js:1574
+  "Citrouille Magnifier", // magnify.js:344
+  "Citrouille Magnifier is intended to provide a minimum level of functionality for users with slight visual impairments. Most users with visual impairments will need a magnification utility with higher functionality for daily use.", // magnify.js:346
+  "Magnifier Settings", // magnify.js:373
+  "Magnification level:", // magnify.js:375
+  "Tracking", // magnify.js:378
+  "Follow mouse cursor", // magnify.js:380
+  "Follow keyboard focus", // magnify.js:381
+  "Follow text editing", // magnify.js:382
+  "Invert colours", // magnify.js:385
+  "Start Minimised", // magnify.js:386
+  "Show Magnifier", // magnify.js:387
+  "Exit", // magnify.js:390 narrator.js:358 welcome.js:75
+  "Enlarges part of the screen for people with low vision", // magnify.js:535
   "Active Des&ktop", // main.js:658
   "&Show Web Content", // main.js:659
   "Show Desktop &Icons", // main.js:660
@@ -2406,7 +2406,7 @@ var LANG_CATALOGUE = [
   "&Programs", // main.js:1450
   "F&avourites", // main.js:1452
   "&Documents", // main.js:1454
-  "&Settings", // main.js:1455 osk.js:169
+  "&Settings", // main.js:1455 osk.js:174
   "&Control Panel", // main.js:1456
   "&Network and Dial-up Connections", // main.js:1457
   "&Printers", // main.js:1458
@@ -2462,7 +2462,7 @@ var LANG_CATALOGUE = [
   "You have the fastest time for expert level.", // minesweeper.js:548
   "Please enter your name.", // minesweeper.js:564
   "Clears a field of mines without setting one off", // minesweeper.js:624
-  "{0}, menu", // narrator.js:139 narrator.js:248
+  "{0}, menu", // narrator.js:139 narrator.js:255 narrator.js:263
   "{0}, button", // narrator.js:140 narrator.js:141
   "{0}, check box, checked", // narrator.js:143
   "{0}, check box, not checked", // narrator.js:143
@@ -2470,48 +2470,48 @@ var LANG_CATALOGUE = [
   "{0}, option button, not selected", // narrator.js:144
   "{0}, edit box", // narrator.js:146
   "{0}, unavailable", // narrator.js:152
-  "Active window, {0}", // narrator.js:161 narrator.js:175 narrator.js:210
-  "Spacebar", // narrator.js:191 osk.js:539
-  "Insert", // narrator.js:203 osk.js:107 osk.js:107
-  "Start", // narrator.js:248 shell.js:765 shell.js:795
-  "Narrator could not open.", // narrator.js:281
-  "Citrouille Tarte 2000 could not start this program. Your computer may not have the required text-to-speech hardware or software required to use Narrator.", // narrator.js:281
-  "Narrator is a text-to-speech utility for users who are blind or have low vision. It reads what is displayed on the screen: the active window, menu options and the text you type.", // narrator.js:288
-  "Narrator is designed to work with Notepad, Taperlettre, Control Panel programs and the desktop, and may not read words aloud correctly in other programs. It is intended to provide a minimum level of functionality. Most users who are blind or have low vision will need a screen reader with higher functionality for daily use.", // narrator.js:288
-  "Announce events on screen", // narrator.js:333
-  "Read typed characters", // narrator.js:334
-  "Move mouse pointer to the active item", // narrator.js:335
-  "Start Narrator minimised", // narrator.js:336
-  "Voice...", // narrator.js:339
-  "Voice Settings", // narrator.js:355
-  "Pitch", // narrator.js:357
-  "Reads what is on the screen aloud", // narrator.js:379
-  "On-Screen Keyboard is intended to provide a minimum level of functionality for users with mobility impairments. Most users with mobility impairments will need a utility program with higher functionality for daily use.", // osk.js:153
-  "&Keyboard", // osk.js:168
-  "Num", // osk.js:254
-  "Caps", // osk.js:254
-  "Scroll", // osk.js:254
-  "Enhanced Keyboard", // osk.js:470
-  "Standard Keyboard", // osk.js:471
-  "Regular Layout", // osk.js:473
-  "Block Layout", // osk.js:474
-  "Always on Top", // osk.js:483
-  "&Use Click Sound", // osk.js:485
-  "&Typing Mode...", // osk.js:487
-  "&About On-Screen Keyboard...", // osk.js:496
-  "About On-Screen Keyboard", // osk.js:497
-  "Citrouille On-Screen Keyboard", // osk.js:497
-  "Typing Mode", // osk.js:508
-  "Click to select", // osk.js:510
-  "Hover to select", // osk.js:510
-  "Joystick or key to select", // osk.js:510
-  "Minimum time to hover:", // osk.js:513
-  "Scanning interval:", // osk.js:516
-  "Advanced Settings", // osk.js:532
-  "Select with", // osk.js:534
-  "Serial, parallel, or game port", // osk.js:536
-  "Keyboard key:", // osk.js:536
-  "Types with a keyboard shown on the screen", // osk.js:611
+  "Active window, {0}", // narrator.js:161 narrator.js:175 narrator.js:220
+  "Spacebar", // narrator.js:191 osk.js:544
+  "Start", // narrator.js:204 narrator.js:204 shell.js:765
+  "Insert", // narrator.js:213 osk.js:107 osk.js:107
+  "Narrator could not open.", // narrator.js:301
+  "Citrouille Tarte 2000 could not start this program. Your computer may not have the required text-to-speech hardware or software required to use Narrator.", // narrator.js:301
+  "Narrator is a text-to-speech utility for users who are blind or have low vision. It reads what is displayed on the screen: the active window, menu options and the text you type.", // narrator.js:308
+  "Narrator is designed to work with Notepad, Taperlettre, Control Panel programs and the desktop, and may not read words aloud correctly in other programs. It is intended to provide a minimum level of functionality. Most users who are blind or have low vision will need a screen reader with higher functionality for daily use.", // narrator.js:308
+  "Announce events on screen", // narrator.js:353
+  "Read typed characters", // narrator.js:354
+  "Move mouse pointer to the active item", // narrator.js:355
+  "Start Narrator minimised", // narrator.js:356
+  "Voice...", // narrator.js:359
+  "Voice Settings", // narrator.js:375
+  "Pitch", // narrator.js:377
+  "Reads what is on the screen aloud", // narrator.js:399
+  "On-Screen Keyboard is intended to provide a minimum level of functionality for users with mobility impairments. Most users with mobility impairments will need a utility program with higher functionality for daily use.", // osk.js:158
+  "&Keyboard", // osk.js:173
+  "Num", // osk.js:259
+  "Caps", // osk.js:259
+  "Scroll", // osk.js:259
+  "Enhanced Keyboard", // osk.js:475
+  "Standard Keyboard", // osk.js:476
+  "Regular Layout", // osk.js:478
+  "Block Layout", // osk.js:479
+  "Always on Top", // osk.js:488
+  "&Use Click Sound", // osk.js:490
+  "&Typing Mode...", // osk.js:492
+  "&About On-Screen Keyboard...", // osk.js:501
+  "About On-Screen Keyboard", // osk.js:502
+  "Citrouille On-Screen Keyboard", // osk.js:502
+  "Typing Mode", // osk.js:513
+  "Click to select", // osk.js:515
+  "Hover to select", // osk.js:515
+  "Joystick or key to select", // osk.js:515
+  "Minimum time to hover:", // osk.js:518
+  "Scanning interval:", // osk.js:521
+  "Advanced Settings", // osk.js:537
+  "Select with", // osk.js:539
+  "Serial, parallel, or game port", // osk.js:541
+  "Keyboard key:", // osk.js:541
+  "Types with a keyboard shown on the screen", // osk.js:616
   "Mithalvan", // regional.js:25 rundean.js:16
   "Sithvan", // regional.js:25 rundean.js:17
   "Ungertre", // regional.js:25 rundean.js:18
