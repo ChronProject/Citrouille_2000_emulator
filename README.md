@@ -86,7 +86,10 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   - **System** (also My Computer's Properties, Explorer's Properties in My Computer, and
     Windows+Pause where the browser lets it through): the owner, Tarlen Ashbrow, the
     product's name as VER prints it, the memory Task Manager reports; the computer's name
-    and workgroup can be changed. My Computer's Manage opens Computer Management.
+    and workgroup can be changed. My Computer's Manage opens Computer Management. User
+    Profiles' Change Type... opens Change Profile Type, its Roaming profile greyed, there
+    being no roaming profile; Delete and Copy To... are greyed, as Windows greyed them for
+    the profile of the user who is logged on.
   - **Add/Remove Programs**: the programs under Program Files, with sizes. Remove deletes
     the program's folder and the shortcuts Setup made, so it no longer starts. Calculator,
     Citrouille Paint and Sound are Tarte components, removed and put back in the Tarte

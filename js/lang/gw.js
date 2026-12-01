@@ -2360,7 +2360,11 @@ LANG.add('gw', {
   "Please wait...": "Arhoswch...",
   "Saving your settings...": "Yn cadw'ch gosodiadau...",
   "Log Off Citrouille": "Allgofnodi o Citrouille",
-  "Are you sure you want to log off?": "Ydych chi'n siŵr eich bod am allgofnodi?"
+  "Are you sure you want to log off?": "Ydych chi'n siŵr eich bod am allgofnodi?",
+  "Change Profile Type": "Newid Math y Proffil",
+  "When {0} logs onto this computer, should the operating system use the roaming profile or just the locally cached copy of the roaming profile.": "Pan fydd {0} yn mewngofnodi i'r cyfrifiadur hwn, a ddylai'r system weithredu ddefnyddio'r proffil crwydrol neu ddim ond y copi lleol o'r proffil crwydrol?",
+  "Roaming profile": "Proffil crwydrol",
+  "Local profile": "Proffil lleol"
 }, {
   usinghelp: ["Defnyddio Cymorth", ["Cymorth", "canfod pynciau", "Mynegai", "Chwilio"], "<p>Mae Cymorth yn esbonio sut i ddefnyddio Citrouille Tarte 2000 a'r rhaglenni sy'n dod gydag ef. Mae tair ffordd o ddod o hyd i bwnc:</p><ul><li>Mae <b>Cynnwys</b> yn rhestru'r pynciau fesul maes. Cliciwch lyfr i'w agor, ac yna cliciwch bwnc.</li><li>Mae <b>Mynegai</b> yn rhestru geiriau yn nhrefn yr wyddor. Teipiwch lythrennau cyntaf gair, ac yna cliciwch <b>Dangos</b>.</li><li>Mae <b>Chwilio</b> yn dod o hyd i bob pwnc sy'n cynnwys gair. Teipiwch y gair, cliciwch <b>Rhestru Pynciau</b>, ac yna cliciwch bwnc ddwywaith.</li></ul><p class=\"hp-head\">Nodiadau</p><ul><li>Mae'r gorchymyn <b>Pynciau Cymorth</b> ar ddewislen Cymorth rhaglen yn agor Cymorth ar bwnc y rhaglen honno.</li><li>I fynd yn ôl at bwnc rydych wedi'i ddarllen eisoes, cliciwch <b>Nôl</b>. I roi mwy o le i'r pwnc, cliciwch <b>Cuddio</b>.</li></ul>"],
   desktop: ["Y bwrdd gwaith", ["bwrdd gwaith", "eiconau", "Fy Nghyfrifiadur", "Bin Ailgylchu"], "<p>Y bwrdd gwaith yw'r sgrin a welwch pan fydd y cyfrifiadur wedi cychwyn. Mae ei eiconau'n agor y lleoedd rydych yn eu defnyddio fwyaf:</p><ul><li>Mae <b>Fy Nghyfrifiadur</b> yn dangos y gyriannau disg a'r Panel Rheoli.</li><li>Mae <b>Archwiliwr Ffeiliau</b> yn dangos y ffolderi ar yriant C.</li><li>Mae <b>Bin Ailgylchu</b> yn dal y ffeiliau a'r ffolderi rydych wedi'u dileu.</li></ul><p>I agor eicon, cliciwch ef ddwywaith. I weld beth arall y gallwch ei wneud ag ef, de-gliciwch ef.</p>"],

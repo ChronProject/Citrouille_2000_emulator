@@ -2358,7 +2358,11 @@ LANG.add('vn', {
   "Please wait...": "Veuillez patienter...",
   "Saving your settings...": "Enregistrement de vos paramètres...",
   "Log Off Citrouille": "Fermeture de session Citrouille",
-  "Are you sure you want to log off?": "Voulez-vous vraiment fermer la session ?"
+  "Are you sure you want to log off?": "Voulez-vous vraiment fermer la session ?",
+  "Change Profile Type": "Modifier le type de profil",
+  "When {0} logs onto this computer, should the operating system use the roaming profile or just the locally cached copy of the roaming profile.": "Quand {0} ouvre une session sur cet ordinateur, le système d'exploitation doit-il utiliser le profil itinérant, ou simplement la copie mise en cache localement du profil itinérant ?",
+  "Roaming profile": "Profil itinérant",
+  "Local profile": "Profil local"
 }, {
   usinghelp: ["Utilisation de l'aide", ["aide", "recherche de rubriques", "Index", "Rechercher"], "<p>L'aide explique comment utiliser Citrouille Tarte 2000 et les programmes fournis avec lui. Il y a trois façons de trouver une rubrique :</p><ul><li><b>Sommaire</b> répertorie les rubriques par thème. Cliquez sur un livre pour l'ouvrir, puis cliquez sur une rubrique.</li><li><b>Index</b> répertorie les mots par ordre alphabétique. Tapez les premières lettres d'un mot, puis cliquez sur <b>Affichage</b>.</li><li><b>Rechercher</b> trouve toutes les rubriques qui contiennent un mot. Tapez le mot, cliquez sur <b>Afficher</b>, puis double-cliquez sur une rubrique.</li></ul><p class=\"hp-head\">Remarques</p><ul><li>La commande <b>Rubriques d'aide</b> du menu ? d'un programme ouvre l'aide à la rubrique de ce programme.</li><li>Pour revenir à une rubrique que vous avez déjà lue, cliquez sur <b>Précédent</b>. Pour donner plus de place à la rubrique, cliquez sur <b>Masquer</b>.</li></ul>"],
   desktop: ["Le Bureau", ["Bureau", "icônes", "Poste de travail", "Corbeille"], "<p>Le Bureau est l'écran que vous voyez lorsque l'ordinateur a démarré. Ses icônes ouvrent les emplacements que vous utilisez le plus souvent :</p><ul><li><b>Poste de travail</b> affiche les lecteurs de disque et le Panneau de configuration.</li><li><b>Explorateur de fichiers</b> affiche les dossiers du lecteur C.</li><li><b>Corbeille</b> contient les fichiers et les dossiers que vous avez supprimés.</li></ul><p>Pour ouvrir une icône, double-cliquez dessus. Pour voir ce que vous pouvez faire d'autre avec elle, cliquez dessus avec le bouton droit.</p>"],

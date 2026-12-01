@@ -1289,8 +1289,12 @@ var CPANEL = (function () {
                       [{ cols: [S.system.name + '\\' + OWNER, (kb / 1024).toFixed(2) + ' MB', 'Local', REGIONAL.shortDate()] }], { picked: 0 });
         t.style.flex = '1 1 auto';
         p.appendChild(t);
+        /* The one profile is the logged-on owner's, so, as Windows had it, it cannot be
+           deleted or copied while it is in use; Change Type... shows that it is local,
+           there being no roaming profile path to choose */
         var dl = button('Delete', null); dl.disabled = true;
-        right(p, dl, button('Change Type...', null), button('Copy To...', null));
+        var cp = button('Copy To...', null); cp.disabled = true;
+        right(p, dl, button('Change Type...', profileType), cp);
       }],
       ['Advanced', function (p) {
         var g = group('Performance', p);
@@ -1304,6 +1308,21 @@ var CPANEL = (function () {
         g3.appendChild(right(g3, button('Startup and Recovery...', startup)));
       }]
     ] });
+  }
+  /* Change Profile Type, as Windows 2000 laid it out: the roaming choice greyed, the
+     profile having no roaming path, and OK greyed until the choice changes, which here it
+     cannot */
+  function profileType() {
+    var o = { kind: 'local' };
+    small('proftype', 'Change Profile Type', ICON + 'system16.png', 340, 170, function (d, win) {
+      d.appendChild(text('When ' + OWNER + ' logs onto this computer, should the operating system use the roaming profile or just the locally cached copy of the roaming profile.'));
+      var c = controls(o, function () { });
+      var rs = c.radios('kind', [['roaming', 'Roaming profile'], ['local', 'Local profile']]);
+      rs[0].box.disabled = true;
+      rs.forEach(function (r) { r.style.paddingLeft = '86px'; d.appendChild(r); });
+      spacer(d);
+      setTimeout(function () { var ok = win.defButton; if (ok) ok.disabled = true; }, 0);
+    });
   }
   function identChanges(v, show) {
     var o = { name: v.name, workgroup: v.workgroup, member: 'wg', domain: '' };

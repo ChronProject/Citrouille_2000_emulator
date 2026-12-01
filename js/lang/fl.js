@@ -2358,7 +2358,11 @@ LANG.add('fl', {
   "Please wait...": "Vent litt...",
   "Saving your settings...": "Lagrer innstillingene...",
   "Log Off Citrouille": "Logg av Citrouille",
-  "Are you sure you want to log off?": "Er du sikker på at du vil logge av?"
+  "Are you sure you want to log off?": "Er du sikker på at du vil logge av?",
+  "Change Profile Type": "Endre profiltype",
+  "When {0} logs onto this computer, should the operating system use the roaming profile or just the locally cached copy of the roaming profile.": "Når {0} logger på denne datamaskinen, skal operativsystemet bruke den flyttbare profilen eller bare den lokalt bufrede kopien av den flyttbare profilen?",
+  "Roaming profile": "Flyttbar profil",
+  "Local profile": "Lokal profil"
 }, {
   usinghelp: ["Slik bruker du Hjelp", ["Hjelp", "finne emner", "Indeks", "Søk"], "<p>Hjelp forklarer hvordan du bruker Citrouille Tarte 2000 og programmene som følger med. Det er tre måter å finne et emne på:</p><ul><li><b>Innhold</b> viser emnene etter fagområde. Klikk en bok for å åpne den, og klikk deretter et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rekkefølge. Skriv de første bokstavene i et ord, og klikk deretter <b>Vis</b>.</li><li><b>Søk</b> finner alle emner som inneholder et ord. Skriv ordet, klikk <b>Vis emner</b>, og dobbeltklikk deretter et emne.</li></ul><p class=\"hp-head\">Merknader</p><ul><li>Kommandoen <b>Hjelpeemner</b> på Hjelp-menyen i et program åpner Hjelp ved emnet for det programmet.</li><li>Hvis du vil gå tilbake til et emne du allerede har lest, klikker du <b>Tilbake</b>. Hvis du vil gi emnet mer plass, klikker du <b>Skjul</b>.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Min datamaskin", "Papirkurv"], "<p>Skrivebordet er bildet du ser når datamaskinen har startet. Ikonene åpner stedene du bruker mest:</p><ul><li><b>Min datamaskin</b> viser diskstasjonene og Kontrollpanel.</li><li><b>Filutforsker</b> viser mappene på stasjon C.</li><li><b>Papirkurv</b> inneholder filene og mappene du har slettet.</li></ul><p>Hvis du vil åpne et ikon, dobbeltklikker du det. Hvis du vil se hva annet du kan gjøre med det, høyreklikker du det.</p>"],
