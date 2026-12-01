@@ -122,7 +122,7 @@ var HELP = (function () {
       ['delete', 'shortcuts', 'draganddrop']],
 
     delete: ['Deleting files and using the Recycle Bin', ['deleting', 'Recycle Bin', 'restoring files', 'undoing'],
-      '<p>' + 'To delete a file or folder, right-click it, and then click ' + b('Delete') + '. It goes to the ' + 'Recycle Bin' + ' and stays there until the bin is emptied.' + '</p>' +
+      '<p>' + 'To delete a file or folder, right-click it, and then click ' + b('Delete') + '. Click ' + b('Yes') + ' to confirm. It goes to the ' + 'Recycle Bin' + ' and stays there until the bin is emptied.' + '</p>' +
       '<p>' + 'To get a deleted file back:' + '</p>' +
       steps([
         'Double-click ' + b('Recycle Bin') + '.',
@@ -133,8 +133,32 @@ var HELP = (function () {
       notes([
         'To remove everything in the ' + 'Recycle Bin' + ' for good, right-click ' + b('Recycle Bin') + ', and then click ' + b('Empty Recycle Bin') + '.',
         'To delete a file without sending it to the ' + 'Recycle Bin' + ', click it and press SHIFT+DELETE, and then click ' + b('Yes') + '. Deleting from the ' + 'Recycle Bin' + ' or from a floppy disk asks the same.',
-        'The ' + b('Undo') + ' command names the action it takes back, such as ' + t('Undo Delete') + '. The last ten actions can be taken back, one after another.']),
-      ['copy', 'rename']],
+        'The ' + b('Undo') + ' command names the action it takes back, such as ' + t('Undo Delete') + '. The last ten actions can be taken back, one after another.',
+        'When the ' + 'Recycle Bin' + ' is full, the oldest items are removed from it to make room. A file that is larger than the whole ' + 'Recycle Bin' + ' is not saved: you are asked whether to delete it for good.',
+        'To change how much room the ' + 'Recycle Bin' + ' has, or to stop it asking, right-click ' + b('Recycle Bin') + ', and then click ' + b('Properties') + '.']),
+      ['copy', 'rename', 'recycle']],
+
+    recycle: ['Changing how the Recycle Bin works', ['Recycle Bin', 'Recycle Bin, size', 'confirmation, delete', 'deleting, permanently'],
+      h('To change the size of the Recycle Bin') +
+      steps([
+        'Right-click ' + b('Recycle Bin') + ', and then click ' + b('Properties') + '.',
+        'To use the same settings for every drive, click ' + b('Use one setting for all drives') + '. To use different settings for each drive, click ' + b('Configure drives independently') + ', and then click the tab of the drive.',
+        'Move the slider to set the largest size of the ' + 'Recycle Bin' + ', as a percentage of the drive. The tab of a drive also shows the size of the drive and the largest size of the ' + 'Recycle Bin' + ' in megabytes.',
+        'Click ' + b('Apply') + '.']) +
+      h('To delete files without sending them to the Recycle Bin') +
+      steps([
+        'Right-click ' + b('Recycle Bin') + ', and then click ' + b('Properties') + '.',
+        'Select the ' + b('Do not move files to the Recycle Bin. Remove files immediately when deleted') + '. check box, and then click ' + b('OK') + '.']) +
+      h('To stop the delete confirmation from appearing') +
+      steps([
+        'Right-click ' + b('Recycle Bin') + ', and then click ' + b('Properties') + '.',
+        'Clear the ' + b('Display delete confirmation dialog') + ' check box, and then click ' + b('OK') + '.']) +
+      notes([
+        'If you select ' + b('Do not move files to the Recycle Bin. Remove files immediately when deleted') + '., you cannot get back any file that you delete. The computer still asks before it deletes a file.',
+        'The delete confirmation applies only when you send items to the ' + 'Recycle Bin' + '. Deleting from the ' + 'Recycle Bin' + ' or with SHIFT+DELETE always asks.',
+        'A deleted item that is larger than the whole ' + 'Recycle Bin' + ' is not saved. You are asked whether to delete it for good.',
+        'There is one ' + 'Recycle Bin' + ' for each hard disk. Items deleted from a floppy disk are deleted for good.']),
+      ['delete', 'fonts']],
 
     find: ['Searching for files and folders', ['searching', 'finding files', 'Find', 'hidden files'],
       steps([
@@ -291,8 +315,24 @@ var HELP = (function () {
       '<p>' + 'The fonts on the computer are kept in the Fonts folder. To see them, double-click ' + b('Fonts') + ' in ' + 'Control Panel' + '.' + '</p>' +
       notes([
         'To use a font in a document, select the text in ' + 'Taperlettre' + ', and then click the font in the font box on the format bar, or click ' + b('Font') + ' on the ' + b('Format') + ' menu.',
+        'To see what a font looks like, double-click it in the Fonts folder.',
         'In ' + 'Notepad' + ', click ' + b('Set Font') + ' on the ' + b('Edit') + ' menu. The font you choose applies to the whole document.']),
-      ['control', 'taperlettre', 'notepad', 'appearance']],
+      ['control', 'fontview', 'taperlettre', 'notepad', 'appearance']],
+
+    fontview: ['Viewing a font', ['fonts, viewing', 'fonts, printing a sample', 'Font Viewer'],
+      h('To view a font on your computer') +
+      steps([
+        'Double-click ' + b('Fonts') + ' in ' + 'Control Panel' + '.',
+        'Double-click the font you want to view.']) +
+      '<p>' + 'The window shows the name of the typeface, the size of its file, its version and its copyright, and then the letters, the figures and a line of text at 12, 18, 24, 36, 48, 60 and 72 points. If the window is not tall enough for them all, use the scroll bar.' + '</p>' +
+      h('To print a font sample') +
+      steps([
+        'Double-click the font you want to print.',
+        'Click ' + b('Print') + '.']) +
+      notes([
+        'To close the window, click ' + b('Done') + '.',
+        'A file in the Fonts folder that is not a font on this computer cannot be shown.']),
+      ['fonts', 'control']],
 
     appearance: ['Set or change the look of individual desktop items', ['Appearance', 'colour schemes', 'High Contrast'],
       h('To set or change the look of individual desktop items') +
@@ -860,7 +900,7 @@ var HELP = (function () {
 
   var BOOKS = [
     ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'shutdown']],
-    ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'find', 'shortcuts', 'views']],
+    ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'recycle', 'find', 'shortcuts', 'views']],
     ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
     ['Personalising your computer', ['taskbar', 'startmenu']],
     ['Control Panel', ['control',
@@ -870,7 +910,7 @@ var HELP = (function () {
       ['Date/Time', ['datetime']],
       ['Display', ['display', 'appearance', 'effects', 'settings', 'saver']],
       ['Folder Options', ['folderopts', 'offline']],
-      ['Fonts', ['fonts']],
+      ['Fonts', ['fonts', 'fontview']],
       ['Game Controllers', ['gamectl']],
       ['Internet Options', ['inet']],
       ['Keyboard', ['keyboard']],

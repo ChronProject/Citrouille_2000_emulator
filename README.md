@@ -42,6 +42,36 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   Delete, Shift+Delete, F2, F3 (Search), F5, F4 and F6 (the address bar), Enter,
   Alt+Enter, Backspace, Alt+Left and Alt+Right, Shift+F10, the arrow keys, and typing the
   start of a name to pick it.
+- **The Recycle Bin**: its Properties (the desktop icon's menu, File > Properties in the
+  bin's window, Alt+Enter) are Windows 2000's sheet: a Global tab, with "Configure drives
+  independently" or "Use one setting for all drives", "Do not move files to the Recycle
+  Bin. Remove files immediately when deleted.", the size slider (a percentage of each
+  drive, 10% to begin with) and "Display delete confirmation dialog"; and a tab for each
+  hard disk, with the disk's size and the bin's largest size in megabytes. C: is 4,095 MB,
+  so 10% is 409 MB. Apply stays grey until something changes; the settings are kept as
+  `c2k.cpl.recycle` and put back at startup. They are in force: a delete asks to send the
+  file, folder or items to the Recycle Bin unless the confirmation is off; with nothing
+  kept a delete asks "Are you sure you want to delete" and removes the file for good (as
+  Shift+Delete, the bin and the floppy do, always after asking); when the bin would pass
+  its size the oldest items are emptied from it to make room, which also takes their
+  Undo; an item larger than the whole bin is offered for permanent deletion ("is too
+  large for the Recycle Bin"); dragging onto the bin asks the same. The desktop's My
+  Computer and Recycle Bin, the ones the system made, cannot be deleted or moved off the
+  desktop. A shortcut to either, such as the pin a drag to the Start button makes (one
+  pin only), is an ordinary shortcut that can be cut, deleted and renamed, and files
+  dropped on a shortcut to the bin are deleted. By design shortcuts have no arrow over
+  their icons, which Windows 2000 drew, here or anywhere.
+- **The font viewer**: a font in the Fonts folder opens (double click, Open, or from any
+  Explorer window or Search) in a window titled with its typeface and kind, "Arial
+  (TrueType)", as fontview.exe showed it: typeface name, file size, version and copyright
+  at the top beside Done and Print, then the alphabet in both cases, the figures, and the
+  pangram at 12, 18, 24, 36, 48, 60 and 72 points in the machine's pixel font for each
+  size (the same families as Taperlettre; 60 pt, 80 pixels, has none and falls to the
+  scalable outline), with a scroll bar when it is taller than the window. A font file
+  that is not one of the machine's fonts says it is not a valid font file. The versions
+  and copyright lines are in the table at the top of `js/fontview.js`. The Fonts folder
+  is an ordinary folder: it has none of the real one's View > List Fonts By Similarity,
+  Hide Variations or Font icon, and shows file names rather than typeface names.
 - **Keyboard everywhere else**: Alt+F4 closes the window in front (on the desktop it is
   Shut Down) and Alt+Space drops its window menu. Every menu bar answers to Alt or F10,
   Alt and a heading's letter, the arrows, Enter and Escape, and every menu, the Start menu
