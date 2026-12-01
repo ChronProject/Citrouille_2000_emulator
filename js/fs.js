@@ -29,15 +29,29 @@ var FS = (function () {
     return path.split('/').map(encodeURIComponent).join('/');
   }
 
-  function fromDisk(list) {
+  /* The system files the disk says are in use, as paths. A file listed here cannot be
+     deleted, renamed or moved, and nor can the folder it is in (see busy). */
+  var diskInUse = [];
+
+  function fromDisk(list, at) {
     return (list || []).map(function (n) {
+      var here = at + '\\' + n.name;
       /* marked as the disk's, so its name is shown as it is in every language */
-      if (n.children) { var d = folder(n.name, fromDisk(n.children)); d.disk = true; return d; }
+      if (n.children) { var d = folder(n.name, fromDisk(n.children, here)); d.disk = true; if (n.attr) d.attr = n.attr; return d; }
       var f = file(n.name, extOf(n.name), n.size, n.text);
       f.disk = true;
       if (n.src) f.src = urlOf(n.src);
       if (n.wave) f.wave = n.wave;          /* a sound's format, for Sound's Properties */
       if (n.rich) f.rich = true;            /* a document whose text is marked up, for Taperlettre */
+      /* A system file kept only as a size: gen says what js/sysfile.js makes of it when
+         it is opened, desc and imp go into its version resource and import table. */
+      if (n.gen) f.gen = n.gen;
+      if (n.desc) f.desc = n.desc;
+      if (n.imp) f.imp = n.imp;
+      if (n.date) f.mtime = n.date;         /* when it was made, as 1999-12-07T05:00 */
+      if (n.use) diskInUse.push(here);
+      if (n.opens) f.opens = n.opens;       /* a .cpl file: the Control Panel applet it opens */
+      if (n.attr) f.attr = n.attr;          /* h hidden, s system, r read-only */
       return f;
     });
   }
@@ -50,7 +64,7 @@ var FS = (function () {
     disk = { 'C:': [] };
   }
   Object.keys(disk).sort().forEach(function (key) {
-    root[key] = folder(LABELS[key] || 'Local Disk (' + key + ')', fromDisk(disk[key]));
+    root[key] = folder(LABELS[key] || 'Local Disk (' + key + ')', fromDisk(disk[key], key));
   });
   if (!root['C:']) root['C:'] = folder(LABELS['C:']);
 
@@ -149,7 +163,10 @@ var FS = (function () {
      files it has open: its own program and libraries, the fonts on the screen, and
      whatever the shell says is in use (a running program, a console's folder). */
   var PROTECTED = SHELL_FOLDERS.concat(['C:\\My Documents', 'C:\\Citrouille\\Fonts', 'C:\\Citrouille\\Help',
-    'C:\\Citrouille\\Media', 'C:\\Citrouille\\System', 'C:\\Citrouille\\Temp', 'C:\\Citrouille\\Web']);
+    'C:\\Citrouille\\Media', 'C:\\Citrouille\\System', 'C:\\Citrouille\\Temp', 'C:\\Citrouille\\Web',
+    'C:\\Citrouille\\System\\drivers', 'C:\\Citrouille\\Config', 'C:\\Citrouille\\Cursors',
+    'C:\\Citrouille\\Inf', 'C:\\Citrouille\\Repair', 'C:\\Program Files\\Common Files',
+    'C:\\Program Files\\Uninstall Information']);
   var IN_USE = ['C:\\Citrouille\\explorer.exe', 'C:\\Citrouille\\tarte.dll',
                 'C:\\Citrouille\\System\\gdi.dll', 'C:\\Citrouille\\System\\shell.dll',
                 'C:\\Citrouille\\System\\citvid.drv', 'C:\\Citrouille\\System\\citsnd.drv',
@@ -157,7 +174,7 @@ var FS = (function () {
   var busyFns = [];
   function addBusy(fn) { busyFns.push(fn); }
   function busy(path) {
-    var all = IN_USE.slice();
+    var all = IN_USE.concat(diskInUse);
     busyFns.forEach(function (fn) { all = all.concat(fn() || []); });
     /* a folder is in use when anything inside it is */
     return all.some(function (b) { return within(b, path); });
@@ -554,6 +571,7 @@ var FS = (function () {
     }
     function walkIn(node, path) {
       (node.children || []).forEach(function (c) {
+        if (!listable(c)) return;
         var p = path + '\\' + c.name;
         if (nameOk(c.name) && textOk(c)) out.push({ node: c, path: p });
         if (c.type === 'folder') walkIn(c, p);
@@ -785,6 +803,13 @@ var FS = (function () {
     drv:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Device Driver' },
     sys:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'System File' },
     dat:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'DAT File' },
+    cpl:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Control Panel extension' },
+    ocx:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'ActiveX Control' },
+    nls:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'NLS File' },
+    evt:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'EVT File' },
+    /* a cursor opens in Image Viewer, which draws the one js/sysfile.js makes of it */
+    com:  { icon: I + 'file-exe16.png',   big: I + 'file-exe32.png',   type: 'CT-DOS Application' },
+    cur:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Cursor', open: 'imageview' },
     ttf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'TrueType Font File' },
     wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
     mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'sound' },
@@ -811,7 +836,14 @@ var FS = (function () {
   /* 16px icons, used at 16px. Nothing here is scaled. */
   /* a program's file shows the program's icon, unless it has been renamed away from .exe */
   function ownArt(node) { return node.kind !== 'exe' || extOf(node.name) === 'exe'; }
+  /* a .cpl file wears the face of the applet it opens, the way Windows 2000 shows it */
+  function appletOf(node) {
+    var a = node.opens && window.APPS && APPS.registry[node.opens];
+    return a || null;
+  }
   function iconFor(node) {
+    var ap = appletOf(node);
+    if (ap) return ap.icon16 || ap.icon;
     if (node.icon && ownArt(node)) return node.icon;   /* an app's executable uses the app's icon */
     if (node.type === 'folder') return I + 'folder16.png';
     return assoc(node).icon;
@@ -820,6 +852,8 @@ var FS = (function () {
   /* 32px icons, for the desktop. A node that carries its own art gives both sizes:
      icon is the 16px used in lists, icon32 the large one used here. */
   function largeIconFor(node) {
+    var ap = appletOf(node);
+    if (ap) return ap.icon;
     if (node.icon32 && ownArt(node)) return node.icon32;
     if (node.type === 'folder') return I + 'folder32.png';
     return assoc(node).big || assoc(node).icon;
@@ -901,8 +935,25 @@ var FS = (function () {
     return I + 'folder' + z + '.png';
   }
 
-  /* folders first, then files, each alphabetically, the way Explorer lists them */
-  function sortChildren(list) {
+  /* ---------- hidden and system files ---------- */
+
+  /* A node's attributes are the letters in attr: h hidden, s system, r read-only. Whether a
+     hidden one is listed is Folder Options' say (SHELL.folderOpts): not at all by default;
+     with "Show hidden files and folders" the hidden ones are, but one that is hidden and
+     system stays out while "Hide protected operating system files" is ticked. */
+  function isHidden(node) { return !!node && String(node.attr || '').indexOf('h') >= 0; }
+  function isSystem(node) { return !!node && String(node.attr || '').indexOf('s') >= 0; }
+  function listable(node) {
+    if (!isHidden(node)) return true;
+    var o = window.SHELL && SHELL.folderOpts;
+    if (!o || !o.hidden) return false;
+    return !(isSystem(node) && o.hideProtected);
+  }
+
+  /* folders first, then files, each alphabetically, the way Explorer lists them; hidden
+     ones are left out as the options say, unless all is given (Command Prompt asks) */
+  function sortChildren(list, all) {
+    if (!all) list = list.filter(listable);
     return list.slice().sort(function (a, b) {
       if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
       return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
@@ -911,7 +962,8 @@ var FS = (function () {
 
   /* Arrange Icons and the Details column headings: folders still come first, then by the
      key, then by name; desc turns the key round but leaves the folders first. */
-  function sortBy(list, key, desc) {
+  function sortBy(list, key, desc, all) {
+    if (!all) list = list.filter(listable);
     function size(n) { return n.type === 'file' ? (n.size || 0) : 0; }
     function byName(a, b) {
       var x = a.name.toLowerCase(), y = b.name.toLowerCase();
@@ -1047,6 +1099,11 @@ var FS = (function () {
   /* a short fingerprint of a file as the drive folder gives it */
   function sig(n) {
     var t = JSON.stringify([n.name, n.size, n.text, n.src, n.wave, n.rich, !!n.children]), h = 0;
+    /* the system files' fields are added only where there are any, so a copy kept before
+       they existed still matches the files that were already there */
+    if (n.gen) t += JSON.stringify([n.gen, n.desc, n.imp, n.date, n.use]);
+    if (n.attr) t += JSON.stringify(n.attr);
+    if (n.opens) t += JSON.stringify(n.opens);
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return h;
   }
@@ -1125,7 +1182,11 @@ var FS = (function () {
               if (dest && indexIn(dest, c.name) < 0) dest.children.push(c);
               return;
             }
-            if (r.children) { merge(r.children, c, p); return; }
+            if (r.children) {
+              if (r.attr && !c.attr) c.attr = r.attr;
+              merge(r.children, c, p);
+              return;
+            }
             if (was === DISK_SIGS[p.toLowerCase()]) return;
             var dir = resolve(at), j = dir && dir.type === 'folder' ? indexIn(dir, r.name) : -1;
             if (j >= 0 && dir.children[j].type === 'file') dir.children[j] = c;
@@ -1156,7 +1217,7 @@ var FS = (function () {
     setOpener: setOpener, ensureFolder: ensureFolder,
     driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,
     formatDrive: formatDrive,
-    sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize,
+    sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize, isHidden: isHidden, isSystem: isSystem, listable: listable,
     add: add, move: move, removeAt: removeAt, rename: rename, createIn: createIn,
     setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,
     batch: batch, undo: undo, canUndo: canUndo, undoLabel: undoLabel,

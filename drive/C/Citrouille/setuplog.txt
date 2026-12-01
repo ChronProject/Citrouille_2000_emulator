@@ -1,0 +1,8 @@
+Citrouille Tarte 2000 Setup log
+Setup started.
+Copying files to C:\Citrouille.
+Registry hives created.
+Locale and code page tables installed.
+Display driver citvid.drv installed.
+Sound driver citsnd.drv installed.
+Setup completed successfully.

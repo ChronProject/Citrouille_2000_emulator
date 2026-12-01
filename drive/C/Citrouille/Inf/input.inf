@@ -1,0 +1,51 @@
+; INPUT.INF
+; Keyboard and pointing device drivers
+; Copyright (c) Citrouille Corporation. All rights reserved.
+
+[Version]
+Signature="$Tarte$"
+Class=Keyboard
+ClassGUID={4D36E96B-E325-11CE-BFC1-08002BE10318}
+Provider=%CITROUILLE%
+LayoutFile=layout.inf
+DriverVer=12/07/1999,5.00.2195.1
+
+[ControlFlags]
+ExcludeFromSelect=*
+
+[Manufacturer]
+%STD%=Standard
+
+[Standard]
+%*PNP0303.DeviceDesc%=Keyboard_Inst,*PNP0303
+%*PNP0F03.DeviceDesc%=Mouse_Inst,*PNP0F03
+
+[Keyboard_Inst]
+CopyFiles=Keyboard_Files
+AddReg=Keyboard_AddReg
+
+[Keyboard_Inst.Services]
+AddService=i8042prt,0x00000002,I8042_Service_Inst
+AddService=kbdclass,,Kbdclass_Service_Inst
+
+[Mouse_Inst.Services]
+AddService=i8042prt,0x00000002,I8042_Service_Inst
+AddService=mouclass,,Mouclass_Service_Inst
+
+[I8042_Service_Inst]
+DisplayName=%I8042.SvcDesc%
+ServiceType=1
+StartType=1
+ErrorControl=1
+ServiceBinary=%12%\i8042prt.sys
+
+[Keyboard_Files]
+kbdclass.sys
+i8042prt.sys
+
+[Strings]
+CITROUILLE="Citrouille Corporation"
+STD="(Standard system devices)"
+*PNP0303.DeviceDesc="Standard 101/102-Key Keyboard"
+*PNP0F03.DeviceDesc="PS/2 Compatible Mouse"
+I8042.SvcDesc="i8042 Port Driver"

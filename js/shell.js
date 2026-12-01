@@ -1865,7 +1865,16 @@ var SHELL = (function () {
         var l = document.createElement('label'); l.className = 'sh-row';
         if (indent) l.style.paddingLeft = indent + 'px';
         var c = document.createElement('input'); c.type = 'checkbox'; c.checked = !!o[key];
-        c.onchange = function () { o[key] = c.checked; };
+        c.onchange = function () {
+          /* showing the protected operating system files asks first, as Windows 2000 does */
+          if (key === 'hideProtected' && !c.checked) {
+            c.checked = true;
+            dialog.warning('Warning', 'These files are required for Citrouille to start and run properly.\nAre you sure you want to display them?',
+              { buttons: ['Yes', 'No'], onPick: function (a) { if (a === 'Yes') { c.checked = false; o[key] = false; } } });
+            return;
+          }
+          o[key] = c.checked;
+        };
         l.appendChild(c); l.appendChild(document.createTextNode(label));
         host.appendChild(l);
         return c;

@@ -76,6 +76,9 @@ var APPS = (function () {
       if (inFolder) { inFolder(path); return null; }
       return explorer(path);
     }
+    /* a .cpl file opens the Control Panel applet it stands for, the way the applet's own icon in
+       the Control Panel folder does */
+    if (node.opens && registry[node.opens]) return run(node.opens, null, null, { direct: true });
     /* a program's file renamed to, say, notes.txt is opened as what its name says */
     var program = node.app && !(node.kind === 'exe' && FS.extOf(node.name) !== 'exe');
     if (program) {
@@ -933,7 +936,7 @@ var APPS = (function () {
              the same three gestures the real list uses. */
           items.forEach(function (it, index) {
             var d = document.createElement('div');
-            d.className = 'ex-item' + (state.sel[it.name] ? ' sel' : '');
+            d.className = 'ex-item' + (state.sel[it.name] ? ' sel' : '') + (FS.isHidden(it.node) ? ' ghost' : '');
             var im = document.createElement('img'); im.src = it.icon; im.alt = '';
             var sp = document.createElement('span');
             if (state.path) LANG.name(sp, SHELL.shownName(it.node), it.node); else sp.textContent = it.name;
@@ -1351,6 +1354,8 @@ var APPS = (function () {
       '.ex-item{width:96px;display:flex;align-items:center;gap:4px;padding:2px 3px;cursor:default}' +
       '.ex-item img{width:auto;height:auto;max-width:16px;max-height:16px;flex:0 0 16px}' +
       '.ex-item span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}' +
+      '.ex-item.ghost img,.fd-item.ghost img{opacity:.5}' +
+      '.ex-item.ghost:not(.sel) span,.fd-item.ghost:not(.sel) span{color:#808080}' +
       '.ex-item.sel{background:#0A246A;color:#fff}' +
       /* the selection rectangle: a dotted line that inverts what it crosses */
       '.ex-band{position:absolute;display:none;box-sizing:border-box;border:1px dotted #fff;' +
@@ -1439,6 +1444,8 @@ var APPS = (function () {
      it as gibberish either way. */
   function fileText(node) {
     if (!node) return '';
+    /* a system file or program file shows its header, tables and version resource */
+    if (window.SYSFILE && SYSFILE.can(node)) return SYSFILE.text(node, MOJI);
     if (FS.isBinary(node) || node.kind === 'exe') return mojibake(node);
     if (typeof node.body === 'string' && node.body.length) return node.body;
     return '';
@@ -2296,7 +2303,9 @@ var APPS = (function () {
     field.innerHTML = '';
     WM.setTitle(win, imgName(win) + ' - Image Viewer');
     if (!node) return;
-    if (!node.src) {
+    /* a cursor is drawn from the file js/sysfile.js makes of it */
+    var shown = node.src || (window.SYSFILE ? SYSFILE.imageSrc(node) : null);
+    if (!shown) {
       field.innerHTML = '<div class="img-none">No preview available.</div>';
       return;
     }
@@ -2307,7 +2316,7 @@ var APPS = (function () {
       field.innerHTML = '<div class="img-none">Drawing failed.</div>';
     };
     im.onload = function () { imgPaint(win); };
-    im.src = node.src;
+    im.src = shown;
     field.appendChild(im);
     win.img = im;
   }
@@ -2671,7 +2680,7 @@ var APPS = (function () {
           if (!folder || folder.type !== 'folder') return;
           FS.sortChildren(folder.children).filter(matches).forEach(function (node) {
             var d = document.createElement('div');
-            d.className = 'fd-item';
+            d.className = 'fd-item' + (FS.isHidden(node) ? ' ghost' : '');
             var im = document.createElement('img');
             im.src = FS.iconFor(node); im.alt = '';
             var sp = document.createElement('span');

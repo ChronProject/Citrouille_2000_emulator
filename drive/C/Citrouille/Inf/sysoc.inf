@@ -1,0 +1,15 @@
+; SYSOC.INF
+; Optional components for Add/Remove Programs
+; Copyright (c) Citrouille Corporation. All rights reserved.
+
+[Version]
+Signature="$Tarte$"
+DriverVer=12/07/1999,5.00.2195.1
+
+[Components]
+accessories=ocgen.dll,OcEntry,accessories.inf,HIDE,7
+games=ocgen.dll,OcEntry,games.inf,,7
+
+[Strings]
+Accessories="Accessories and Utilities"
+Games="Games"

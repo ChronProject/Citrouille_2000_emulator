@@ -5,6 +5,14 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('vn', {
+  "Control Panel extension": "Extension du Panneau de configuration",
+  "ActiveX Control": "Contrôle ActiveX",
+  "NLS File": "Fichier NLS",
+  "EVT File": "Fichier EVT",
+  "CT-DOS Application": "Application CT-DOS",
+  "Cursor": "Curseur",
+  "These files are required for Citrouille to start and run properly.": "Ces fichiers sont nécessaires au démarrage et au bon fonctionnement de Citrouille.",
+  "Are you sure you want to display them?": "Voulez-vous vraiment les afficher ?",
   "Starfield": "Champ d'étoiles",
   "Marquee": "Texte défilant",
   "Settings for Starfield": "Paramètres de Champ d'étoiles",

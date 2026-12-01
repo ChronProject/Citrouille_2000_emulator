@@ -7,6 +7,14 @@
    runes as it takes it in, and puts each access key after its label, as "(&F)". */
 
 LANG.add('kr', {
+  "Control Panel extension": "Kontrollpanelstillägg",
+  "ActiveX Control": "ActiveX-kontroll",
+  "NLS File": "NLS-fil",
+  "EVT File": "EVT-fil",
+  "CT-DOS Application": "CT-DOS-program",
+  "Cursor": "Pekare",
+  "These files are required for Citrouille to start and run properly.": "Dessa filer behövs för att Citrouille ska starta och fungera som det ska.",
+  "Are you sure you want to display them?": "Är du säker på att du vill visa dem?",
   "Starfield": "Stjärnfält",
   "Marquee": "Rullande text",
   "Settings for Starfield": "Inställningar för Stjärnfält",

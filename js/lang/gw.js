@@ -7,6 +7,14 @@
    runes as it takes it in, and puts each access key after its label, as "(&F)". */
 
 LANG.add('gw', {
+  "Control Panel extension": "Estyniad y Panel Rheoli",
+  "ActiveX Control": "Rheolydd ActiveX",
+  "NLS File": "Ffeil NLS",
+  "EVT File": "Ffeil EVT",
+  "CT-DOS Application": "Rhaglen CT-DOS",
+  "Cursor": "Cyrchwr",
+  "These files are required for Citrouille to start and run properly.": "Mae angen y ffeiliau hyn er mwyn i Citrouille ddechrau a rhedeg yn iawn.",
+  "Are you sure you want to display them?": "Ydych chi'n siŵr eich bod am eu dangos?",
   "Starfield": "Maes Sêr",
   "Marquee": "Testun Sgrolio",
   "Settings for Starfield": "Gosodiadau ar gyfer Maes Sêr",

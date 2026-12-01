@@ -5,6 +5,14 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('av', {
+  "Control Panel extension": "Kontrolpanel-udvidelse",
+  "ActiveX Control": "ActiveX-kontrolelement",
+  "NLS File": "NLS-fil",
+  "EVT File": "EVT-fil",
+  "CT-DOS Application": "CT-DOS-program",
+  "Cursor": "Markør",
+  "These files are required for Citrouille to start and run properly.": "Disse filer er nødvendige, for at Citrouille kan starte og køre korrekt.",
+  "Are you sure you want to display them?": "Er du sikker på, at du vil vise dem?",
   "Starfield": "Stjernehimmel",
   "Marquee": "Rulletekst",
   "Settings for Starfield": "Indstillinger for Stjernehimmel",

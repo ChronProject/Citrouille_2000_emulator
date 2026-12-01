@@ -1,0 +1,40 @@
+; INTL.INF
+; Regional Options: code pages and locale tables
+; Copyright (c) Citrouille Corporation. All rights reserved.
+
+[Version]
+Signature="$Tarte$"
+Provider=%CITROUILLE%
+LayoutFile=layout.inf
+DriverVer=12/07/1999,5.00.2195.1
+
+[DefaultInstall]
+CopyFiles=Nls_Files,CodePage_Files
+
+[Nls_Files]
+c_1252.nls
+ctype.nls
+l_except.nls
+l_intl.nls
+locale.nls
+sortkey.nls
+sorttbls.nls
+unicode.nls
+
+[CodePage_Files]
+c_437.nls
+c_850.nls
+c_932.nls
+
+[CodePages]
+437=c_437.nls
+850=c_850.nls
+932=c_932.nls
+1252=c_1252.nls
+
+[DestinationDirs]
+Nls_Files=11
+CodePage_Files=11
+
+[Strings]
+CITROUILLE="Citrouille Corporation"

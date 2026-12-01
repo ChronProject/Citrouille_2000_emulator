@@ -1,0 +1,236 @@
+# The system files of the machine's drive: names, sizes and what each one stands for.
+# tools\build-disk.ps1 reads this and puts the files in js\disk.js. They are placeholders: only a
+# name and a size are kept, and what Notepad shows when one is opened is made on the spot by
+# js\sysfile.js from the kind (an MZ header, a PE header, the import tables, a version
+# resource, then filler up to the size). Change a name, a size or a description here and run
+# build-disk.bat again.
+#
+# One file to a line, fields separated by a bar:
+#   path | size in KB | kind | flags | description | imports | opens
+#
+#   path         where the file goes on the machine. Folders on the way are made.
+#   size         what Explorer lists, in KB. Windows 2000's own size where it is known.
+#   kind         dll exe cpl drv sys ocx   a program file (MZ and PE header, imports, version)
+#                hive evt nls cur          a registry hive, an event log, a code page, a cursor
+#                page                      the paging file: it has a size and nothing to show
+#                file                      a file already in drive\ (only gets a date and its flags)
+#                attr                      a file or folder already in drive\ (only gets its flags)
+#                note                      a file already on the machine whose size stays as it is
+#                                          (only gets its description and imports here)
+#                setuplog                  Repair\setup.log, written from the lines below
+#   flags        u  the file is in use: it cannot be deleted, renamed or moved, and nor can
+#                   the folder it is in.
+#                h  hidden: not listed unless Folder Options shows hidden files
+#                s  system: with h, not listed while Hide protected operating system files is ticked
+#                r  read-only
+#                - for none.
+#   description  the file description in the version resource. - for none.
+#   imports      the files its import table names, separated by spaces. - for none, and a
+#                blank gives the usual set for the kind.
+#   opens        (cpl only) the Control Panel applet that double clicking the file opens
+#
+# @date sets the date of the files below it. Windows 2000's own files carry the retail date
+# 12/07/1999 5:00 AM. The machine does not show dates yet; each file carries it as mtime.
+# Names: Windows' technical names stay where they are plain words (kernel.dll, user.dll);
+# a name with win, microsoft or ms in it has the Citrouille or Tarte word instead.
+# A ~ in front of a size means the size is a believable one, not one that was remembered.
+
+@date 1999-12-07 05:00
+
+# ---- C:\Citrouille\System: libraries and programs
+C:\Citrouille\System\kernel.dll | 692 | dll | u | Kernel Library | tardll.dll
+C:\Citrouille\System\tardll.dll | ~432 | dll | u | Native Layer Library | -
+C:\Citrouille\System\user.dll | 396 | dll | u | User Interface Library | kernel.dll gdi.dll tardll.dll advapi.dll rpcrt.dll
+C:\Citrouille\System\advapi.dll | 296 | dll | u | Advanced Services Library | kernel.dll tardll.dll rpcrt.dll secur.dll
+C:\Citrouille\System\rpcrt.dll | ~392 | dll | u | Remote Procedure Call Runtime Library | kernel.dll tardll.dll advapi.dll
+C:\Citrouille\System\secur.dll | ~36 | dll | u | Security Support Provider Interface | kernel.dll tardll.dll advapi.dll
+C:\Citrouille\System\comctl.dll | ~578 | dll | u | Common Controls Library | kernel.dll gdi.dll user.dll advapi.dll shlwapi.dll
+C:\Citrouille\System\comdlg.dll | ~250 | dll | - | Common Dialogs Library | kernel.dll gdi.dll user.dll advapi.dll shell.dll comctl.dll shlwapi.dll
+C:\Citrouille\System\citcrt.dll | 266 | dll | u | Citrouille C Runtime Library | kernel.dll tardll.dll
+C:\Citrouille\System\ole.dll | ~1000 | dll | u | Object Linking and Embedding Library | kernel.dll user.dll gdi.dll advapi.dll rpcrt.dll citcrt.dll
+C:\Citrouille\System\oleaut.dll | ~560 | dll | - | Object Automation Library | kernel.dll user.dll gdi.dll ole.dll advapi.dll citcrt.dll
+C:\Citrouille\System\shlwapi.dll | ~284 | dll | u | Shell Light-weight Utility Library | kernel.dll user.dll gdi.dll advapi.dll
+C:\Citrouille\System\version.dll | 18 | dll | u | Version Checking and File Installation Library | kernel.dll
+C:\Citrouille\System\imm.dll | ~90 | dll | u | Input Method Manager | kernel.dll user.dll gdi.dll advapi.dll
+C:\Citrouille\System\lz.dll | ~10 | dll | - | LZ Expand and Compress Library | kernel.dll
+C:\Citrouille\System\mpr.dll | ~62 | dll | u | Multiple Provider Router Library | kernel.dll user.dll advapi.dll
+C:\Citrouille\System\netapi.dll | ~254 | dll | - | Net API Library | kernel.dll advapi.dll rpcrt.dll
+C:\Citrouille\System\setupapi.dll | ~818 | dll | - | Setup API Library | kernel.dll user.dll gdi.dll advapi.dll comctl.dll
+C:\Citrouille\System\tarmm.dll | 168 | dll | - | Multimedia API Library | kernel.dll user.dll gdi.dll advapi.dll
+C:\Citrouille\System\wsock.dll | ~20 | dll | - | Sockets Library | kernel.dll
+C:\Citrouille\System\dnsapi.dll | ~130 | dll | - | DNS Client API Library | kernel.dll advapi.dll
+C:\Citrouille\System\iphlpapi.dll | ~114 | dll | - | IP Helper API Library | kernel.dll advapi.dll
+C:\Citrouille\System\avifile.dll | ~130 | dll | - | AVI File Library | kernel.dll user.dll gdi.dll
+C:\Citrouille\System\acm.dll | ~52 | dll | - | Audio Compression Manager Library | kernel.dll user.dll
+C:\Citrouille\System\vfw.dll | ~88 | dll | - | Video Compression Manager Library | kernel.dll user.dll gdi.dll
+C:\Citrouille\System\spool.drv | ~106 | drv | - | Print Spooler Client Driver | kernel.dll user.dll gdi.dll advapi.dll
+C:\Citrouille\System\wdmaud.drv | ~80 | drv | - | Audio Driver Model Interface | kernel.dll user.dll
+C:\Citrouille\System\t2embed.dll | ~56 | dll | - | Font Embedding Library | kernel.dll gdi.dll
+C:\Citrouille\System\clbcatq.dll | ~460 | dll | - | COM+ Configuration Catalog | kernel.dll advapi.dll ole.dll
+C:\Citrouille\System\sfc.dll | ~12 | dll | - | File Protection Client Library | kernel.dll
+C:\Citrouille\System\sfcfiles.dll | ~142 | dll | - | File Protection Catalog | -
+C:\Citrouille\System\ocgen.dll | ~44 | dll | - | Optional Component Manager Library | kernel.dll user.dll advapi.dll setupapi.dll
+C:\Citrouille\System\hal.dll | ~70 | dll | u | Hardware Abstraction Layer DLL | tarkrnl.exe
+C:\Citrouille\System\gina.dll | ~560 | dll | u | Graphical Identification and Authentication Library | kernel.dll user.dll gdi.dll advapi.dll shell.dll
+C:\Citrouille\System\tarkrnl.exe | 1640 | exe | u | Kernel and System | hal.dll
+C:\Citrouille\System\logon.exe | ~210 | exe | u | Logon Application | kernel.dll user.dll gdi.dll advapi.dll gina.dll
+C:\Citrouille\System\lsass.exe | ~33 | exe | u | Local Security Authority Process | kernel.dll tardll.dll advapi.dll rpcrt.dll
+C:\Citrouille\System\services.exe | ~108 | exe | u | Services and Controller App | kernel.dll tardll.dll advapi.dll rpcrt.dll
+C:\Citrouille\System\smss.exe | ~36 | exe | u | Session Manager | tardll.dll
+C:\Citrouille\System\csrss.exe | ~6 | exe | u | Client Server Runtime Process | tardll.dll
+C:\Citrouille\System\svchost.exe | ~14 | exe | u | Generic Host Process for Services | kernel.dll tardll.dll advapi.dll rpcrt.dll
+C:\Citrouille\System\spoolsv.exe | ~52 | exe | - | Spooler SubSystem App | kernel.dll user.dll gdi.dll advapi.dll rpcrt.dll
+C:\Citrouille\System\rundll.exe | ~26 | exe | - | Run a DLL as an App | kernel.dll user.dll advapi.dll
+C:\Citrouille\System\regsvr.exe | ~36 | exe | - | Register Server | kernel.dll user.dll advapi.dll ole.dll oleaut.dll
+C:\Citrouille\System\tarte.sys | ~1650 | sys | u | Graphics and Window Manager Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\kbdclass.sys | ~14 | sys | u | Keyboard Class Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\mouclass.sys | ~14 | sys | u | Mouse Class Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\i8042prt.sys | ~53 | sys | u | i8042 Port Driver | tarkrnl.exe hal.dll
+
+# ---- the existing files of C:\Citrouille\System and C:\Citrouille, which keep the size they have
+C:\Citrouille\System\gdi.dll | = | note | - | Graphics Device Interface Library | kernel.dll user.dll tardll.dll advapi.dll
+C:\Citrouille\System\shell.dll | = | note | - | Shell Common Library | kernel.dll user.dll gdi.dll advapi.dll comctl.dll shlwapi.dll ole.dll
+C:\Citrouille\System\citvid.drv | = | note | - | Citrouille Display Driver | kernel.dll user.dll gdi.dll
+C:\Citrouille\System\citsnd.drv | = | note | - | Citrouille Sound Driver | kernel.dll user.dll tarmm.dll
+C:\Citrouille\tarte.dll | = | note | - | Citrouille Tarte Core Library | kernel.dll user.dll gdi.dll
+
+# ---- code pages and locale tables
+C:\Citrouille\System\c_437.nls | ~1 | nls | u | - | -
+C:\Citrouille\System\c_850.nls | ~1 | nls | u | - | -
+C:\Citrouille\System\c_932.nls | ~59 | nls | u | - | -
+C:\Citrouille\System\c_1252.nls | ~1 | nls | u | - | -
+C:\Citrouille\System\ctype.nls | ~17 | nls | u | - | -
+C:\Citrouille\System\l_except.nls | ~1 | nls | u | - | -
+C:\Citrouille\System\l_intl.nls | ~12 | nls | u | - | -
+C:\Citrouille\System\locale.nls | ~203 | nls | u | - | -
+C:\Citrouille\System\sortkey.nls | ~262 | nls | u | - | -
+C:\Citrouille\System\sorttbls.nls | ~6 | nls | u | - | -
+C:\Citrouille\System\unicode.nls | ~66 | nls | u | - | -
+
+# ---- Control Panel applets, one file for each the machine has (main.cpl holds Mouse, Keyboard, Printers and Fonts)
+C:\Citrouille\System\access.cpl | ~106 | cpl | - | Accessibility Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-access
+C:\Citrouille\System\appwiz.cpl | ~356 | cpl | - | Add/Remove Programs Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-programs
+C:\Citrouille\System\desk.cpl | ~1052 | cpl | - | Display Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-display
+C:\Citrouille\System\hdwwiz.cpl | ~138 | cpl | - | Add/Remove Hardware Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-hardware
+C:\Citrouille\System\inetcpl.cpl | ~480 | cpl | - | Internet Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-inet
+C:\Citrouille\System\intl.cpl | ~150 | cpl | - | Regional Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-regional
+C:\Citrouille\System\joy.cpl | ~90 | cpl | - | Game Controllers Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-game
+C:\Citrouille\System\main.cpl | ~456 | cpl | - | Mouse, Keyboard, Printers and Fonts Control Panels | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-mouse
+C:\Citrouille\System\mmsys.cpl | ~780 | cpl | - | Sounds and Multimedia Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-sounds
+C:\Citrouille\System\ncpa.cpl | ~86 | cpl | - | Network and Dial-up Connections Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-network
+C:\Citrouille\System\powercfg.cpl | ~200 | cpl | - | Power Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-power
+C:\Citrouille\System\sticpl.cpl | ~64 | cpl | - | Scanners and Cameras Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-scan
+C:\Citrouille\System\sysdm.cpl | ~450 | cpl | - | System Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-system
+C:\Citrouille\System\telephon.cpl | ~217 | cpl | - | Phone and Modem Options Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-phone
+C:\Citrouille\System\timedate.cpl | ~190 | cpl | - | Date and Time Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-datetime
+C:\Citrouille\System\users.cpl | ~272 | cpl | - | Users and Passwords Control Panel | kernel.dll user.dll gdi.dll advapi.dll shell.dll comctl.dll | cpl-users
+
+# ---- C:\Citrouille\System\drivers
+C:\Citrouille\System\drivers\acpi.sys | ~164 | sys | u | ACPI Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\atapi.sys | ~76 | sys | u | IDE/ATAPI Port Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\beep.sys | ~4 | sys | u | BEEP Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\cdrom.sys | ~50 | sys | u | SCSI CD-ROM Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\classpnp.sys | ~44 | sys | u | SCSI Class System Dll | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\disk.sys | ~24 | sys | u | PnP Disk Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\fastfat.sys | ~128 | sys | u | FAT File System Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\fdc.sys | ~22 | sys | u | Floppy Disk Controller Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\flpydisk.sys | ~24 | sys | u | Floppy Disk Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\ftdisk.sys | ~154 | sys | u | Fault Tolerant Disk Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\ks.sys | ~130 | sys | u | Kernel CSA Library | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\ksecdd.sys | ~36 | sys | u | Kernel Security Support Provider Interface | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\mountmgr.sys | ~44 | sys | u | Mount Point Manager | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\ndis.sys | ~138 | sys | u | NDIS 5.0 Wrapper Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\null.sys | ~3 | sys | u | NULL Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\parport.sys | ~50 | sys | u | Parallel Port Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\partmgr.sys | ~26 | sys | u | Partition Manager | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\pci.sys | ~38 | sys | u | PCI Bus Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\portcls.sys | ~142 | sys | u | WDM Audio Port Class Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\scsiport.sys | ~64 | sys | u | SCSI Port Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\serial.sys | ~58 | sys | u | Serial Device Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\sysaudio.sys | ~72 | sys | u | System Audio Device | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\tcpip.sys | ~360 | sys | u | TCP/IP Driver | tarkrnl.exe hal.dll
+C:\Citrouille\System\drivers\videoprt.sys | ~78 | sys | u | Video Port Driver | tarkrnl.exe hal.dll
+
+# ---- C:\Citrouille\Config: the registry hives and event logs
+C:\Citrouille\Config\DEFAULT | ~256 | hive | u | - | -
+C:\Citrouille\Config\DEFAULT.LOG | ~1 | hive | - | - | -
+C:\Citrouille\Config\SAM | ~24 | hive | u | - | -
+C:\Citrouille\Config\SAM.LOG | ~1 | hive | - | - | -
+C:\Citrouille\Config\SECURITY | ~24 | hive | u | - | -
+C:\Citrouille\Config\SECURITY.LOG | ~1 | hive | - | - | -
+C:\Citrouille\Config\SOFTWARE | ~3072 | hive | u | - | -
+C:\Citrouille\Config\SOFTWARE.LOG | ~1 | hive | - | - | -
+C:\Citrouille\Config\SYSTEM | ~2048 | hive | u | - | -
+C:\Citrouille\Config\SYSTEM.LOG | ~1 | hive | - | - | -
+C:\Citrouille\Config\userdiff | ~256 | hive | - | - | -
+C:\Citrouille\Config\AppEvent.Evt | ~64 | evt | u | - | -
+C:\Citrouille\Config\SecEvent.Evt | ~64 | evt | u | - | -
+C:\Citrouille\Config\SysEvent.Evt | ~64 | evt | u | - | -
+
+# ---- C:\Citrouille\Cursors: the stock cursors. _m is the Windows Standard pair, _l large, _i inverted
+C:\Citrouille\Cursors\arrow_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\arrow_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\arrow_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\busy_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\busy_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\busy_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\cross_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\cross_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\cross_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\hand_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\hand_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\hand_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\help_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\help_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\help_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\ibeam_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\ibeam_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\ibeam_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\move_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\move_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\move_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\no_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\no_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\no_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\pen_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\pen_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\pen_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size1_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size1_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size1_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size2_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size2_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size2_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size3_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size3_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size3_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size4_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size4_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\size4_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\up_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\up_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\up_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\wait_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\wait_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\wait_m.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\working_i.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\working_l.cur | 1 | cur | - | - | -
+C:\Citrouille\Cursors\working_m.cur | 1 | cur | - | - | -
+
+# ---- text files already in drive\ that only get a date, and the one that is written from this table
+C:\Citrouille\Inf\input.inf | = | file | - | - | -
+C:\Citrouille\Inf\intl.inf | = | file | - | - | -
+C:\Citrouille\Inf\layout.inf | = | file | - | - | -
+C:\Citrouille\Inf\sysoc.inf | = | file | - | - | -
+C:\Citrouille\Repair\setup.log | = | setuplog | - | - | -
+C:\Citrouille\setuplog.txt | = | file | - | - | -
+
+# ---- the root of C: and what is hidden. h hidden, s system, r read-only (flags go with u in the fourth column)
+# The paging file is as big as the machine's paging file in js\cpanel.js (PAGING_MB, 181 MB). Nothing can open it.
+C:\pagefile.sys | 185344 | page | uhs | - | -
+C:\boot.ini | = | file | hsr | - | -
+C:\tarldr | 214 | exe | hs | Boot Loader | -
+C:\tardetect.com | 34 | exe | hs | Hardware Detection Program | -
+C:\Recycled | = | attr | hs | - | -
+C:\Citrouille\Inf | = | attr | h | - | -
+C:\Program Files\Uninstall Information | = | attr | hs | - | -

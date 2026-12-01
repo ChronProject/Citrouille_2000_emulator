@@ -1477,3 +1477,7 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 /* the text caret the machine draws itself when its blink rate or width is not the default */
 #screen.fx-caret input,#screen.fx-caret textarea,#screen.fx-caret [contenteditable=true]{caret-color:transparent}
 .fx-caretbar{position:absolute;z-index:8600;pointer-events:none;background:#fff;mix-blend-mode:difference}
+
+/* a hidden file that Folder Options chooses to show is drawn dimmed */
+.dicon.ghost .art img{opacity:.5}
+.dicon.ghost:not(.sel) .cap{color:#808080}

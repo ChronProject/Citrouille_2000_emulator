@@ -9,26 +9,26 @@ var LANG_CATALOGUE = [
   "Cannot divide by zero.", // accessories.js:38 accessories.js:90 accessories.js:105
   "Invalid input for function.", // accessories.js:111
   "Backspace", // accessories.js:142 accessories.js:185 accessories.js:185
-  "Calculator", // accessories.js:157 accessories.js:2799
-  "&Edit", // accessories.js:160 accessories.js:1667 accessories.js:2493
-  "&Copy", // accessories.js:161 accessories.js:2497 accessories.js:2642
-  "Ctrl+C", // accessories.js:161 accessories.js:2497 apps.js:424
-  "&Paste", // accessories.js:162 accessories.js:2498 accessories.js:2643
-  "Ctrl+V", // accessories.js:162 accessories.js:2498 apps.js:426
-  "&View", // accessories.js:164 accessories.js:1671 accessories.js:2505
+  "Calculator", // accessories.js:157 accessories.js:2816
+  "&Edit", // accessories.js:160 accessories.js:1684 accessories.js:2510
+  "&Copy", // accessories.js:161 accessories.js:2514 accessories.js:2659
+  "Ctrl+C", // accessories.js:161 accessories.js:2514 apps.js:427
+  "&Paste", // accessories.js:162 accessories.js:2515 accessories.js:2660
+  "Ctrl+V", // accessories.js:162 accessories.js:2515 apps.js:429
+  "&View", // accessories.js:164 accessories.js:1688 accessories.js:2522
   "S&tandard", // accessories.js:165
   "&Digit grouping", // accessories.js:167
-  "&Help", // accessories.js:169 accessories.js:1692 accessories.js:2521
-  "&Help Topics", // accessories.js:170 accessories.js:1693 accessories.js:2522
+  "&Help", // accessories.js:169 accessories.js:1709 accessories.js:2538
+  "&Help Topics", // accessories.js:170 accessories.js:1710 accessories.js:2539
   "&About Calculator", // accessories.js:172
   "About Calculator", // accessories.js:173
   "Citrouille Calculator", // accessories.js:173
-  "Citrouille Tarte 2000", // accessories.js:173 accessories.js:289 accessories.js:563
-  "Enter", // accessories.js:219 accessories.js:678 accessories.js:700
-  "Delete", // accessories.js:221 apps.js:504 apps.js:638
+  "Citrouille Tarte 2000", // accessories.js:173 accessories.js:289 accessories.js:580
+  "Enter", // accessories.js:219 accessories.js:695 accessories.js:717
+  "Delete", // accessories.js:221 apps.js:507 apps.js:641
   "Access is denied.", // accessories.js:247 accessories.js:388 accessories.js:390
   "The process cannot access the file because it is being used by another process.", // accessories.js:248 accessories.js:251
-  "The device is not ready.", // accessories.js:249 accessories.js:347 fs.js:217
+  "The device is not ready.", // accessories.js:249 accessories.js:347 fs.js:234
   "There is not enough space on the disk.", // accessories.js:250
   "For more information on a specific command, type HELP command-name", // accessories.js:262
   "CD       Displays the name of or changes the current directory.", // accessories.js:263
@@ -52,419 +52,419 @@ var LANG_CATALOGUE = [
   "TYPE     Displays the contents of a text file.", // accessories.js:281
   "VER      Displays the version.", // accessories.js:282
   "VOL      Displays a disk volume label and serial number.", // accessories.js:283
-  "(C) Copyright 1979-2000 Citrouille Corporation.", // accessories.js:289 accessories.js:588 cpanel.js:23
-  "The system cannot find the path specified.", // accessories.js:373 accessories.js:386 accessories.js:488
-  "The syntax of the command is incorrect.", // accessories.js:378 accessories.js:411 accessories.js:485
-  "The system cannot find the file specified.", // accessories.js:380 accessories.js:495 accessories.js:526
+  "(C) Copyright 1979-2000 Citrouille Corporation.", // accessories.js:289 accessories.js:605 cpanel.js:23
+  "The system cannot find the path specified.", // accessories.js:373 accessories.js:386 accessories.js:505
+  "The syntax of the command is incorrect.", // accessories.js:378 accessories.js:411 accessories.js:502
+  "The system cannot find the file specified.", // accessories.js:380 accessories.js:512 accessories.js:543
   "The file cannot be copied onto itself.", // accessories.js:385
   "{0} file(s) copied.", // accessories.js:405
   "The current date is: {0}", // accessories.js:408
   "Could Not Find {0}", // accessories.js:413
-  "File Not Found", // accessories.js:432 accessories.js:435
-  "Volume in drive {0} has no label.", // accessories.js:440 accessories.js:567
-  "Volume Serial Number is {0}", // accessories.js:441 accessories.js:568
-  "Directory of {0}", // accessories.js:443
-  "{0} File(s) {1} bytes", // accessories.js:472
-  "{0} Dir(s) {1} bytes free", // accessories.js:473
-  "ECHO is on.", // accessories.js:477
-  "ECHO is off.", // accessories.js:477
-  "A subdirectory or file {0} already exists.", // accessories.js:487
-  "The directory is not empty.", // accessories.js:527
-  "A duplicate file name exists, or the file cannot be found.", // accessories.js:536
-  "Environment variable {0} not defined", // accessories.js:542
-  "The current time is: {0}", // accessories.js:550
-  "Command Prompt", // accessories.js:551 accessories.js:671 accessories.js:2805
-  "The system cannot find the drive specified.", // accessories.js:626
-  "'{0}' is not recognised as an internal or external command,", // accessories.js:639
-  "operable program or batch file.", // accessories.js:640
-  "Tab", // accessories.js:678 accessories.js:705 accessories.js:2618
-  "Eraser/Colour Eraser", // accessories.js:747
-  "Fill With Colour", // accessories.js:747
-  "Pick Colour", // accessories.js:748
-  "Magnifier", // accessories.js:748
-  "Pencil", // accessories.js:749
-  "Brush", // accessories.js:749
-  "Airbrush", // accessories.js:750
-  "Line", // accessories.js:750
-  "Rectangle", // accessories.js:751
-  "Ellipse", // accessories.js:751
-  "&Basic colours:", // accessories.js:895
-  "&Custom colours:", // accessories.js:899
-  "&Define Custom Colours >>", // accessories.js:904
-  "Cancel", // accessories.js:907 accessories.js:1254 accessories.js:1497
-  "Colour|S&olid", // accessories.js:913
-  "Hu&e:", // accessories.js:931
-  "&Sat:", // accessories.js:931
-  "&Lum:", // accessories.js:931
-  "&Red:", // accessories.js:932
-  "&Green:", // accessories.js:932
-  "Bl&ue:", // accessories.js:932
-  "&Add to Custom Colours", // accessories.js:934
-  "Bitmap Image in {0}", // accessories.js:1146
-  "{0} - Citrouille Paint", // accessories.js:1146
-  "Custom Zoom", // accessories.js:1241
-  "Current zoom:", // accessories.js:1243
-  "Zoom to", // accessories.js:1245
-  "Thumbnail", // accessories.js:1263
-  "Citrouille Paint", // accessories.js:1447 accessories.js:1457 accessories.js:1467
-  "Citrouille Paint cannot read this file.", // accessories.js:1447 accessories.js:1457
-  "This is not a valid bitmap file, or its format is not currently supported.", // accessories.js:1447
-  "Citrouille Paint cannot save this picture.", // accessories.js:1467 accessories.js:1608
-  "24-bit Bitmap", // accessories.js:1481 accessories.js:1605
-  "Save As", // accessories.js:1486 accessories.js:2096 apps.js:1607
-  "Cannot write to {0}.", // accessories.js:1486 accessories.js:1612 accessories.js:2096
-  "Save changes to {0}?", // accessories.js:1496 accessories.js:2106
-  "Yes", // accessories.js:1497 accessories.js:2107 apps.js:515
-  "No", // accessories.js:1497 accessories.js:1499 accessories.js:2107
-  "Citrouille Paint cannot set this picture as the wallpaper.", // accessories.js:1505
-  "Flip and Rotate", // accessories.js:1535
-  "Flip or rotate", // accessories.js:1536
-  "Flip horizontal", // accessories.js:1538
-  "Flip vertical", // accessories.js:1538
-  "Rotate by angle 90°", // accessories.js:1538
-  "Rotate by angle 180°", // accessories.js:1539
-  "Rotate by angle 270°", // accessories.js:1539
-  "Attributes", // accessories.js:1551
-  "Width:", // accessories.js:1554 cpanel.js:542
-  "Height:", // accessories.js:1554
-  "Units: Pixels", // accessories.js:1555
-  "Please enter a whole number between 1 and 2000.", // accessories.js:1559
-  "Pictures", // accessories.js:1571 apps.js:2380 apps.js:2399
-  "Citrouille Paint cannot update {0}.", // accessories.js:1598
-  "Save Copy As", // accessories.js:1612
-  "Edit Colours", // accessories.js:1632
-  "untitled - Citrouille Paint", // accessories.js:1641
-  "&File", // accessories.js:1644 accessories.js:2482 apps.js:170
-  "&Update Document", // accessories.js:1645
-  "Ctrl+S", // accessories.js:1645 accessories.js:1657 accessories.js:2485
-  "Save Copy &As...", // accessories.js:1646
-  "&Print...", // accessories.js:1648 accessories.js:1660 accessories.js:2488
-  "Ctrl+P", // accessories.js:1648 accessories.js:1660 accessories.js:2488
-  "Set As &Wallpaper (Tiled)", // accessories.js:1650 accessories.js:1662
-  "Set As Wa&llpaper (Centred)", // accessories.js:1651 accessories.js:1663
-  "E&xit && Return to {0}", // accessories.js:1653
-  "&New", // accessories.js:1655 accessories.js:2483 apps.js:1674
-  "Ctrl+N", // accessories.js:1655 accessories.js:2483 apps.js:1674
-  "&Open...", // accessories.js:1656 accessories.js:2484 apps.js:1675
-  "Ctrl+O", // accessories.js:1656 accessories.js:2484 apps.js:1675
-  "&Save", // accessories.js:1657 accessories.js:2485 apps.js:1676
-  "Save &As...", // accessories.js:1658 accessories.js:2486 apps.js:1677
-  "E&xit", // accessories.js:1665 accessories.js:2491 apps.js:1682
-  "Alt+F4", // accessories.js:1665 wm.js:329 wm.js:347
-  "&Undo", // accessories.js:1668 accessories.js:2494 apps.js:1959
-  "Ctrl+Z", // accessories.js:1668 accessories.js:2494 apps.js:382
-  "&Repeat", // accessories.js:1669
-  "&Tool Box", // accessories.js:1672
-  "Ctrl+T", // accessories.js:1672
-  "&Colour Box", // accessories.js:1673
-  "Ctrl+L", // accessories.js:1673
-  "&Status Bar", // accessories.js:1674 accessories.js:2509 cpanel2.js:816
-  "&Zoom", // accessories.js:1676
-  "&Normal Size", // accessories.js:1677
-  "Ctrl+PgUp", // accessories.js:1677
-  "&Large Size", // accessories.js:1678
-  "Ctrl+PgDn", // accessories.js:1678
-  "C&ustom...", // accessories.js:1679
-  "Show &Grid", // accessories.js:1681
-  "Ctrl+G", // accessories.js:1681
-  "Show T&humbnail", // accessories.js:1682
-  "&Image", // accessories.js:1685
-  "&Flip/Rotate...", // accessories.js:1686
-  "Ctrl+R", // accessories.js:1686
-  "&Invert Colours", // accessories.js:1687
-  "Ctrl+I", // accessories.js:1687
-  "&Attributes...", // accessories.js:1688
-  "Ctrl+E", // accessories.js:1688
-  "&Clear Image", // accessories.js:1689
-  "Ctrl+Shft+N", // accessories.js:1689
-  "&Colours", // accessories.js:1691
-  "&Edit Colours...", // accessories.js:1691
-  "&About Citrouille Paint", // accessories.js:1695
-  "About Citrouille Paint", // accessories.js:1696
-  "For Help, click Help Topics on the Help Menu.", // accessories.js:1755
-  "Loxbury", // accessories.js:1787 accessories.js:2572 apps.js:1793
-  "Citrouille UI", // accessories.js:1787 accessories.js:1836 cplfx.js:259
-  "Citrouille Mono", // accessories.js:1788 accessories.js:1788 apps.js:1792
-  "Arial", // accessories.js:1789 cplfx.js:229
-  "Arial Black", // accessories.js:1790 cplfx.js:230
-  "Verdana", // accessories.js:1791 cplfx.js:230
-  "Impact", // accessories.js:1792 cplfx.js:230
-  "Courier New", // accessories.js:1793 cplfx.js:230
-  "Lucida Console", // accessories.js:1794 cplfx.js:231
-  "Giorgia", // accessories.js:1796 cplfx.js:231
-  "Valdino Linetype", // accessories.js:1797 cplfx.js:232
-  "Lucida Sans Universal", // accessories.js:1798 cplfx.js:232
-  "Citdings", // accessories.js:1799 cplfx.js:232
-  "Citrouille Sans Serif", // accessories.js:1800 accessories.js:1800 cplfx.js:192
-  "Comic Sans CT", // accessories.js:1801 cplfx.js:233
-  "Trebuchet CT", // accessories.js:1802 cplfx.js:233
-  "Symbol", // accessories.js:1803 cplfx.js:234
-  "Webdings", // accessories.js:1804 cplfx.js:234
-  "Marlett", // accessories.js:1805 cplfx.js:234
-  "Document", // accessories.js:1865 apps.js:1420
-  "{0} - Taperlettre", // accessories.js:1866
-  "Bitmap Image", // accessories.js:1900 accessories.js:1950 apps.js:370
-  "Taperlettre", // accessories.js:1964 accessories.js:2106 accessories.js:2138
-  "Cannot find {0}.", // accessories.js:1964 accessories.js:2058
-  "Insert Object", // accessories.js:1970 accessories.js:2058
-  "Create New", // accessories.js:1980
-  "Create from File", // accessories.js:1981
-  "Object Type:", // accessories.js:1985
-  "File:", // accessories.js:1991
-  "Browse...", // accessories.js:1995 cpanel.js:248 cpanel.js:1108
-  "Link", // accessories.js:2003
-  "Display As Icon", // accessories.js:2012
-  "Result", // accessories.js:2016
-  "It will be displayed as an icon.", // accessories.js:2026
-  "Inserts a new {0} object into your document.{1}", // accessories.js:2027
-  "Inserts the contents of the file as an object into your document so that you may activate it using the program which created it.{0}", // accessories.js:2028
-  "Inserts a picture of the file contents into your document. The picture will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2030
-  "Inserts an icon into your document which represents the file. The icon will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2032
-  "Package", // accessories.js:2040
-  "Cannot find the file.", // accessories.js:2058
-  "Check the file name, or use Browse to find the file.", // accessories.js:2058
-  "Document.doc", // accessories.js:2091
-  "Taperlettre Documents", // accessories.js:2091 accessories.js:2118
-  "Taperlettre has finished searching the document.", // accessories.js:2138
-  "Find", // accessories.js:2154 accessories.js:2555 apps.js:1741
-  "Find Next", // accessories.js:2157 apps.js:1748 wm.js:469
-  "Find what:", // accessories.js:2158 apps.js:1748
-  "Date and Time", // accessories.js:2170
-  "Available formats:", // accessories.js:2172
-  "This is not a valid number.", // accessories.js:2375
-  "The number must be between 1 and 1638.", // accessories.js:2375
-  "Font", // accessories.js:2390 accessories.js:2435 apps.js:1829
-  "Regular", // accessories.js:2392 apps.js:1799 apps.js:1799
-  "Cunaric", // accessories.js:2392 accessories.js:2582 cplfx.js:430
-  "Bold", // accessories.js:2392 accessories.js:2581 apps.js:1799
-  "Bold Cunaric", // accessories.js:2392
-  "Font:", // accessories.js:2422 apps.js:1836 cplfx.js:432
-  "Font style:", // accessories.js:2425 apps.js:1836
-  "Size:", // accessories.js:2426 apps.js:1836 cpanel2.js:1035
-  "Underline", // accessories.js:2431 accessories.js:2583
-  "Size must be a number.", // accessories.js:2435
-  "Size must be between 1 and 1638 points.", // accessories.js:2435
-  "Paragraph", // accessories.js:2453
-  "Left", // accessories.js:2454 cpanel.js:1033
-  "Right", // accessories.js:2454 cpanel.js:1032
-  "Centre", // accessories.js:2455 accessories.js:2586 savers.js:148
-  "Alignment:", // accessories.js:2457
-  "Document - Taperlettre", // accessories.js:2479
-  "Page Set&up...", // accessories.js:2489
-  "Cu&t", // accessories.js:2496 accessories.js:2641 apps.js:422
-  "Ctrl+X", // accessories.js:2496 apps.js:422 apps.js:1961
-  "Cle&ar", // accessories.js:2499
-  "Del", // accessories.js:2499 apps.js:1964
-  "Select A&ll", // accessories.js:2500
-  "Ctrl+A", // accessories.js:2500 apps.js:429 apps.js:1966
-  "&Find...", // accessories.js:2502 apps.js:1706
-  "Ctrl+F", // accessories.js:2502 apps.js:1706
-  "Find &Next", // accessories.js:2503 apps.js:1707
-  "&Toolbar", // accessories.js:2509
-  "&Format Bar", // accessories.js:2509
-  "&Ruler", // accessories.js:2509
-  "&Insert", // accessories.js:2511
-  "&Date and Time...", // accessories.js:2512
-  "&Object...", // accessories.js:2513
-  "F&ormat", // accessories.js:2515
-  "&Font...", // accessories.js:2516 accessories.js:2645
-  "&Bullet Style", // accessories.js:2517 accessories.js:2646
-  "&Paragraph...", // accessories.js:2519 accessories.js:2648
-  "&About Taperlettre", // accessories.js:2524
-  "About Taperlettre", // accessories.js:2525
-  "Citrouille Corporation", // accessories.js:2525 cpanel.js:22
-  "New", // accessories.js:2550
-  "Open", // accessories.js:2551 apps.js:2575 apps.js:2600
-  "Save", // accessories.js:2552 apps.js:2600 wm.js:469
-  "Print", // accessories.js:2554 cpanel2.js:988 cpanel2.js:1021
-  "Cut", // accessories.js:2557
-  "Copy", // accessories.js:2558 cpanel.js:1709 fs.js:417
-  "Paste", // accessories.js:2559
-  "Undo", // accessories.js:2560
-  "Date/Time", // accessories.js:2562 shell.js:1994
-  "Align Left", // accessories.js:2585
-  "Align Right", // accessories.js:2587
-  "Bullets", // accessories.js:2588
-  "For Help, press F1", // accessories.js:2652
-  "Accessories", // accessories.js:2800 accessories.js:2806 accessories.js:2812
-  "Performs basic arithmetic tasks with an on-screen calculator", // accessories.js:2801
-  "Performs text-based (command-line) functions", // accessories.js:2807
-  "Creates and edits drawings", // accessories.js:2813
-  "Creates and edits text documents with complex formatting", // accessories.js:2820
+  "File Not Found", // accessories.js:436 accessories.js:452
+  "Volume in drive {0} has no label.", // accessories.js:457 accessories.js:584
+  "Volume Serial Number is {0}", // accessories.js:458 accessories.js:585
+  "Directory of {0}", // accessories.js:460
+  "{0} File(s) {1} bytes", // accessories.js:489
+  "{0} Dir(s) {1} bytes free", // accessories.js:490
+  "ECHO is on.", // accessories.js:494
+  "ECHO is off.", // accessories.js:494
+  "A subdirectory or file {0} already exists.", // accessories.js:504
+  "The directory is not empty.", // accessories.js:544
+  "A duplicate file name exists, or the file cannot be found.", // accessories.js:553
+  "Environment variable {0} not defined", // accessories.js:559
+  "The current time is: {0}", // accessories.js:567
+  "Command Prompt", // accessories.js:568 accessories.js:688 accessories.js:2822
+  "The system cannot find the drive specified.", // accessories.js:643
+  "'{0}' is not recognised as an internal or external command,", // accessories.js:656
+  "operable program or batch file.", // accessories.js:657
+  "Tab", // accessories.js:695 accessories.js:722 accessories.js:2635
+  "Eraser/Colour Eraser", // accessories.js:764
+  "Fill With Colour", // accessories.js:764
+  "Pick Colour", // accessories.js:765
+  "Magnifier", // accessories.js:765
+  "Pencil", // accessories.js:766
+  "Brush", // accessories.js:766
+  "Airbrush", // accessories.js:767
+  "Line", // accessories.js:767
+  "Rectangle", // accessories.js:768
+  "Ellipse", // accessories.js:768
+  "&Basic colours:", // accessories.js:912
+  "&Custom colours:", // accessories.js:916
+  "&Define Custom Colours >>", // accessories.js:921
+  "Cancel", // accessories.js:924 accessories.js:1271 accessories.js:1514
+  "Colour|S&olid", // accessories.js:930
+  "Hu&e:", // accessories.js:948
+  "&Sat:", // accessories.js:948
+  "&Lum:", // accessories.js:948
+  "&Red:", // accessories.js:949
+  "&Green:", // accessories.js:949
+  "Bl&ue:", // accessories.js:949
+  "&Add to Custom Colours", // accessories.js:951
+  "Bitmap Image in {0}", // accessories.js:1163
+  "{0} - Citrouille Paint", // accessories.js:1163
+  "Custom Zoom", // accessories.js:1258
+  "Current zoom:", // accessories.js:1260
+  "Zoom to", // accessories.js:1262
+  "Thumbnail", // accessories.js:1280
+  "Citrouille Paint", // accessories.js:1464 accessories.js:1474 accessories.js:1484
+  "Citrouille Paint cannot read this file.", // accessories.js:1464 accessories.js:1474
+  "This is not a valid bitmap file, or its format is not currently supported.", // accessories.js:1464
+  "Citrouille Paint cannot save this picture.", // accessories.js:1484 accessories.js:1625
+  "24-bit Bitmap", // accessories.js:1498 accessories.js:1622
+  "Save As", // accessories.js:1503 accessories.js:2113 apps.js:1614
+  "Cannot write to {0}.", // accessories.js:1503 accessories.js:1629 accessories.js:2113
+  "Save changes to {0}?", // accessories.js:1513 accessories.js:2123
+  "Yes", // accessories.js:1514 accessories.js:2124 apps.js:518
+  "No", // accessories.js:1514 accessories.js:1516 accessories.js:2124
+  "Citrouille Paint cannot set this picture as the wallpaper.", // accessories.js:1522
+  "Flip and Rotate", // accessories.js:1552
+  "Flip or rotate", // accessories.js:1553
+  "Flip horizontal", // accessories.js:1555
+  "Flip vertical", // accessories.js:1555
+  "Rotate by angle 90°", // accessories.js:1555
+  "Rotate by angle 180°", // accessories.js:1556
+  "Rotate by angle 270°", // accessories.js:1556
+  "Attributes", // accessories.js:1568
+  "Width:", // accessories.js:1571 cpanel.js:542
+  "Height:", // accessories.js:1571
+  "Units: Pixels", // accessories.js:1572
+  "Please enter a whole number between 1 and 2000.", // accessories.js:1576
+  "Pictures", // accessories.js:1588 apps.js:2389 apps.js:2408
+  "Citrouille Paint cannot update {0}.", // accessories.js:1615
+  "Save Copy As", // accessories.js:1629
+  "Edit Colours", // accessories.js:1649
+  "untitled - Citrouille Paint", // accessories.js:1658
+  "&File", // accessories.js:1661 accessories.js:2499 apps.js:173
+  "&Update Document", // accessories.js:1662
+  "Ctrl+S", // accessories.js:1662 accessories.js:1674 accessories.js:2502
+  "Save Copy &As...", // accessories.js:1663
+  "&Print...", // accessories.js:1665 accessories.js:1677 accessories.js:2505
+  "Ctrl+P", // accessories.js:1665 accessories.js:1677 accessories.js:2505
+  "Set As &Wallpaper (Tiled)", // accessories.js:1667 accessories.js:1679
+  "Set As Wa&llpaper (Centred)", // accessories.js:1668 accessories.js:1680
+  "E&xit && Return to {0}", // accessories.js:1670
+  "&New", // accessories.js:1672 accessories.js:2500 apps.js:1681
+  "Ctrl+N", // accessories.js:1672 accessories.js:2500 apps.js:1681
+  "&Open...", // accessories.js:1673 accessories.js:2501 apps.js:1682
+  "Ctrl+O", // accessories.js:1673 accessories.js:2501 apps.js:1682
+  "&Save", // accessories.js:1674 accessories.js:2502 apps.js:1683
+  "Save &As...", // accessories.js:1675 accessories.js:2503 apps.js:1684
+  "E&xit", // accessories.js:1682 accessories.js:2508 apps.js:1689
+  "Alt+F4", // accessories.js:1682 wm.js:329 wm.js:347
+  "&Undo", // accessories.js:1685 accessories.js:2511 apps.js:1966
+  "Ctrl+Z", // accessories.js:1685 accessories.js:2511 apps.js:385
+  "&Repeat", // accessories.js:1686
+  "&Tool Box", // accessories.js:1689
+  "Ctrl+T", // accessories.js:1689
+  "&Colour Box", // accessories.js:1690
+  "Ctrl+L", // accessories.js:1690
+  "&Status Bar", // accessories.js:1691 accessories.js:2526 cpanel2.js:816
+  "&Zoom", // accessories.js:1693
+  "&Normal Size", // accessories.js:1694
+  "Ctrl+PgUp", // accessories.js:1694
+  "&Large Size", // accessories.js:1695
+  "Ctrl+PgDn", // accessories.js:1695
+  "C&ustom...", // accessories.js:1696
+  "Show &Grid", // accessories.js:1698
+  "Ctrl+G", // accessories.js:1698
+  "Show T&humbnail", // accessories.js:1699
+  "&Image", // accessories.js:1702
+  "&Flip/Rotate...", // accessories.js:1703
+  "Ctrl+R", // accessories.js:1703
+  "&Invert Colours", // accessories.js:1704
+  "Ctrl+I", // accessories.js:1704
+  "&Attributes...", // accessories.js:1705
+  "Ctrl+E", // accessories.js:1705
+  "&Clear Image", // accessories.js:1706
+  "Ctrl+Shft+N", // accessories.js:1706
+  "&Colours", // accessories.js:1708
+  "&Edit Colours...", // accessories.js:1708
+  "&About Citrouille Paint", // accessories.js:1712
+  "About Citrouille Paint", // accessories.js:1713
+  "For Help, click Help Topics on the Help Menu.", // accessories.js:1772
+  "Loxbury", // accessories.js:1804 accessories.js:2589 apps.js:1800
+  "Citrouille UI", // accessories.js:1804 accessories.js:1853 cplfx.js:259
+  "Citrouille Mono", // accessories.js:1805 accessories.js:1805 apps.js:1799
+  "Arial", // accessories.js:1806 cplfx.js:229
+  "Arial Black", // accessories.js:1807 cplfx.js:230
+  "Verdana", // accessories.js:1808 cplfx.js:230
+  "Impact", // accessories.js:1809 cplfx.js:230
+  "Courier New", // accessories.js:1810 cplfx.js:230
+  "Lucida Console", // accessories.js:1811 cplfx.js:231
+  "Giorgia", // accessories.js:1813 cplfx.js:231
+  "Valdino Linetype", // accessories.js:1814 cplfx.js:232
+  "Lucida Sans Universal", // accessories.js:1815 cplfx.js:232
+  "Citdings", // accessories.js:1816 cplfx.js:232
+  "Citrouille Sans Serif", // accessories.js:1817 accessories.js:1817 cplfx.js:192
+  "Comic Sans CT", // accessories.js:1818 cplfx.js:233
+  "Trebuchet CT", // accessories.js:1819 cplfx.js:233
+  "Symbol", // accessories.js:1820 cplfx.js:234
+  "Webdings", // accessories.js:1821 cplfx.js:234
+  "Marlett", // accessories.js:1822 cplfx.js:234
+  "Document", // accessories.js:1882 apps.js:1425
+  "{0} - Taperlettre", // accessories.js:1883
+  "Bitmap Image", // accessories.js:1917 accessories.js:1967 apps.js:373
+  "Taperlettre", // accessories.js:1981 accessories.js:2123 accessories.js:2155
+  "Cannot find {0}.", // accessories.js:1981 accessories.js:2075
+  "Insert Object", // accessories.js:1987 accessories.js:2075
+  "Create New", // accessories.js:1997
+  "Create from File", // accessories.js:1998
+  "Object Type:", // accessories.js:2002
+  "File:", // accessories.js:2008
+  "Browse...", // accessories.js:2012 cpanel.js:248 cpanel.js:1108
+  "Link", // accessories.js:2020
+  "Display As Icon", // accessories.js:2029
+  "Result", // accessories.js:2033
+  "It will be displayed as an icon.", // accessories.js:2043
+  "Inserts a new {0} object into your document.{1}", // accessories.js:2044
+  "Inserts the contents of the file as an object into your document so that you may activate it using the program which created it.{0}", // accessories.js:2045
+  "Inserts a picture of the file contents into your document. The picture will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2047
+  "Inserts an icon into your document which represents the file. The icon will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2049
+  "Package", // accessories.js:2057
+  "Cannot find the file.", // accessories.js:2075
+  "Check the file name, or use Browse to find the file.", // accessories.js:2075
+  "Document.doc", // accessories.js:2108
+  "Taperlettre Documents", // accessories.js:2108 accessories.js:2135
+  "Taperlettre has finished searching the document.", // accessories.js:2155
+  "Find", // accessories.js:2171 accessories.js:2572 apps.js:1748
+  "Find Next", // accessories.js:2174 apps.js:1755 wm.js:469
+  "Find what:", // accessories.js:2175 apps.js:1755
+  "Date and Time", // accessories.js:2187
+  "Available formats:", // accessories.js:2189
+  "This is not a valid number.", // accessories.js:2392
+  "The number must be between 1 and 1638.", // accessories.js:2392
+  "Font", // accessories.js:2407 accessories.js:2452 apps.js:1836
+  "Regular", // accessories.js:2409 apps.js:1806 apps.js:1806
+  "Cunaric", // accessories.js:2409 accessories.js:2599 cplfx.js:430
+  "Bold", // accessories.js:2409 accessories.js:2598 apps.js:1806
+  "Bold Cunaric", // accessories.js:2409
+  "Font:", // accessories.js:2439 apps.js:1843 cplfx.js:432
+  "Font style:", // accessories.js:2442 apps.js:1843
+  "Size:", // accessories.js:2443 apps.js:1843 cpanel2.js:1035
+  "Underline", // accessories.js:2448 accessories.js:2600
+  "Size must be a number.", // accessories.js:2452
+  "Size must be between 1 and 1638 points.", // accessories.js:2452
+  "Paragraph", // accessories.js:2470
+  "Left", // accessories.js:2471 cpanel.js:1033
+  "Right", // accessories.js:2471 cpanel.js:1032
+  "Centre", // accessories.js:2472 accessories.js:2603 savers.js:148
+  "Alignment:", // accessories.js:2474
+  "Document - Taperlettre", // accessories.js:2496
+  "Page Set&up...", // accessories.js:2506
+  "Cu&t", // accessories.js:2513 accessories.js:2658 apps.js:425
+  "Ctrl+X", // accessories.js:2513 apps.js:425 apps.js:1968
+  "Cle&ar", // accessories.js:2516
+  "Del", // accessories.js:2516 apps.js:1971
+  "Select A&ll", // accessories.js:2517
+  "Ctrl+A", // accessories.js:2517 apps.js:432 apps.js:1973
+  "&Find...", // accessories.js:2519 apps.js:1713
+  "Ctrl+F", // accessories.js:2519 apps.js:1713
+  "Find &Next", // accessories.js:2520 apps.js:1714
+  "&Toolbar", // accessories.js:2526
+  "&Format Bar", // accessories.js:2526
+  "&Ruler", // accessories.js:2526
+  "&Insert", // accessories.js:2528
+  "&Date and Time...", // accessories.js:2529
+  "&Object...", // accessories.js:2530
+  "F&ormat", // accessories.js:2532
+  "&Font...", // accessories.js:2533 accessories.js:2662
+  "&Bullet Style", // accessories.js:2534 accessories.js:2663
+  "&Paragraph...", // accessories.js:2536 accessories.js:2665
+  "&About Taperlettre", // accessories.js:2541
+  "About Taperlettre", // accessories.js:2542
+  "Citrouille Corporation", // accessories.js:2542 cpanel.js:22
+  "New", // accessories.js:2567
+  "Open", // accessories.js:2568 apps.js:2584 apps.js:2609
+  "Save", // accessories.js:2569 apps.js:2609 wm.js:469
+  "Print", // accessories.js:2571 cpanel2.js:988 cpanel2.js:1021
+  "Cut", // accessories.js:2574
+  "Copy", // accessories.js:2575 cpanel.js:1709 fs.js:434
+  "Paste", // accessories.js:2576
+  "Undo", // accessories.js:2577
+  "Date/Time", // accessories.js:2579 shell.js:2003
+  "Align Left", // accessories.js:2602
+  "Align Right", // accessories.js:2604
+  "Bullets", // accessories.js:2605
+  "For Help, press F1", // accessories.js:2669
+  "Accessories", // accessories.js:2817 accessories.js:2823 accessories.js:2829
+  "Performs basic arithmetic tasks with an on-screen calculator", // accessories.js:2818
+  "Performs text-based (command-line) functions", // accessories.js:2824
+  "Creates and edits drawings", // accessories.js:2830
+  "Creates and edits text documents with complex formatting", // accessories.js:2837
   "Before you can set up a page or print a document, you need to install a printer.", // apps.js:39
-  "Problem with Shortcut", // apps.js:63 apps.js:85 shell.js:789
-  "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:86 shell.js:789
-  "Citrouille", // apps.js:94 apps.js:115 apps.js:190
-  "No program is associated with \"{0}\".", // apps.js:94
-  "Description: {0}", // apps.js:109
-  "Company: Citrouille Corporation", // apps.js:109
-  "Size: {0} KB", // apps.js:109 apps.js:121 apps.js:683
-  "Location: {0}", // apps.js:115 apps.js:119 apps.js:683
-  "My Computer", // apps.js:119 apps.js:159 apps.js:235
-  "Type: {0}", // apps.js:121 shell.js:645
-  "3½-Inch Floppy Disk", // apps.js:126 cpanel2.js:494
-  "Compact Disc", // apps.js:127
-  "Local Disk", // apps.js:128 cpanel2.js:494
-  "&Tools", // apps.js:173
-  "&Map Network Drive...", // apps.js:174
-  "&Disconnect Network Drive...", // apps.js:175
-  "&Synchronise...", // apps.js:176
-  "Folder &Options...", // apps.js:178
-  "Back", // apps.js:190 help.js:364
-  "Folders", // apps.js:190
-  "Recycle Bin", // apps.js:236 apps.js:764 apps.js:917
-  "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:300
-  "&Explorer Bar", // apps.js:312
-  "&Search", // apps.js:313 apps.js:1467
-  "&Folders", // apps.js:314
-  "Lar&ge Icons", // apps.js:318
-  "S&mall Icons", // apps.js:320
-  "&List", // apps.js:322
-  "&Details", // apps.js:324
-  "Arrange &Icons", // apps.js:327 apps.js:1177 main.js:687
-  "Line &Up Icons", // apps.js:330 apps.js:1178 main.js:698
-  "&Refresh", // apps.js:332 cpanel2.js:396 cpanel2.js:816
-  "by &Name", // apps.js:340 main.js:688
-  "by &Type", // apps.js:341 main.js:689
-  "by Si&ze", // apps.js:342 main.js:690
-  "&Auto Arrange", // apps.js:344 main.js:692
-  "Ne&w", // apps.js:364 main.js:712
-  "&Folder", // apps.js:365 main.js:713
-  "&Shortcut", // apps.js:367 main.js:714
-  "Taperlettre Document", // apps.js:372 fs.js:776 main.js:718
-  "Text Document", // apps.js:374 fs.js:775 fs.js:781
-  "Wave Sound", // apps.js:376 fs.js:789 main.js:720
-  "R&estore", // apps.js:392 apps.js:724 shell.js:196
-  "Empty Recycle &Bin", // apps.js:394 apps.js:1186 shell.js:142
-  "&Delete", // apps.js:397 apps.js:406 apps.js:726
-  "&Open", // apps.js:400 cpanel2.js:675 main.js:1037
-  "Create &Shortcut", // apps.js:403 cpanel2.js:683 cpanel2.js:1069
-  "Rena&me", // apps.js:407 cpanel2.js:1071 shell.js:118
-  "P&roperties", // apps.js:411 apps.js:727 apps.js:1190
-  "&Close", // apps.js:413 shell.js:1046 wm.js:329
-  "Select &All", // apps.js:429 apps.js:1966 shell.js:845
-  "&Invert Selection", // apps.js:430
-  "&About Citrouille Explorer", // apps.js:438
-  "About Citrouille Explorer", // apps.js:439
-  "Citrouille Explorer", // apps.js:440 shell.js:1464
-  "This product is licensed to:", // apps.js:440
-  "Confirm File Delete", // apps.js:512 apps.js:571 cpanel.js:2137
-  "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:606
-  "Are you sure you want to delete these {0} items?", // apps.js:514 apps.js:573 main.js:607
-  "Shortcut", // apps.js:540 cpanel2.js:684 cpanel2.js:1441
-  "Citrouille cannot create a shortcut here.", // apps.js:540 cpanel2.js:684
-  "Do you want the shortcut to be placed on the desktop instead?", // apps.js:540 cpanel2.js:684
-  "Home", // apps.js:599 apps.js:658 apps.js:2704
-  "End", // apps.js:600 apps.js:658 apps.js:2704
-  "{0} items Properties", // apps.js:682
-  "Type: Multiple", // apps.js:683
-  "Origin: {0}", // apps.js:692
-  "{0} Properties", // apps.js:694 apps.js:703 apps.js:2201
-  "Type: {0}{1}{2}{3}", // apps.js:695
-  "Target: {0}", // apps.js:697 shell.js:648
-  "Type: File Folder", // apps.js:705
-  "Contains: {0} item(s)", // apps.js:705 main.js:355
-  "My Documents", // apps.js:762 cplfx.js:802 cplfx.js:816
-  "Control Panel", // apps.js:769 apps.js:911 fs.js:95
-  "Desktop", // apps.js:816 cpanel.js:1886 cpanel.js:1981
-  "System Folder", // apps.js:912 fs.js:837
-  "{0} object(s){1}", // apps.js:1047
-  "Name", // apps.js:1056 cpanel.js:909 cpanel.js:1517
-  "Size", // apps.js:1056 cpanel.js:1517 cpanel2.js:175
-  "Type", // apps.js:1056 cpanel.js:909 cpanel.js:1517
-  "R&efresh", // apps.js:1181 apps.js:1204 main.js:700
-  "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:705
-  "&Customise This Folder...", // apps.js:1214
-  "Rename", // apps.js:1256 cpanel.js:1711 cpanel2.js:1077
-  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:528 shell.js:810
-  "Untitled", // apps.js:1460 apps.js:1568 apps.js:1598
-  "{0} - Notepad", // apps.js:1460 apps.js:1571
-  "&About Notepad", // apps.js:1471
-  "About Notepad", // apps.js:1472
-  "Citrouille Notepad", // apps.js:1472
-  "Notepad", // apps.js:1548 apps.js:1642 apps.js:1679
-  "Untitled.txt", // apps.js:1598
-  "The text in the {0} file has changed.", // apps.js:1643
-  "Do you want to save the changes?", // apps.js:1643
-  "Page Se&tup...", // apps.js:1679
-  "&Print", // apps.js:1680 shell.js:184
-  "Cannot find \"{0}\"", // apps.js:1721
-  "Match case", // apps.js:1748
-  "Direction", // apps.js:1748
-  "Up", // apps.js:1748 apps.js:2584
-  "Down", // apps.js:1748
-  "Sample", // apps.js:1836
-  "AaBbYyZz", // apps.js:1836
-  "De&lete", // apps.js:1964
-  "Time/&Date", // apps.js:1967
-  "&Word Wrap", // apps.js:1969
-  "Set &Font...", // apps.js:1974
-  "{0} - Sound", // apps.js:2000 apps.js:2072 apps.js:2176
-  "&About Sound", // apps.js:2009
-  "Sound", // apps.js:2009 apps.js:2139 apps.js:2864
-  "Citrouille Sound", // apps.js:2009
-  "Position:", // apps.js:2018 savers.js:147
-  "Length:", // apps.js:2018
-  "Play", // apps.js:2018
-  "Stop", // apps.js:2018
-  "Position:  {0}", // apps.js:2099
-  "Length:  {0}", // apps.js:2100
-  "&Revert...", // apps.js:2113
-  "Sounds", // apps.js:2136 apps.js:2156 shell.js:1473
-  "Cannot open {0}.", // apps.js:2139 apps.js:2383
-  "It is not a sound file.", // apps.js:2139
-  "Untitled.{0}", // apps.js:2155
-  "IEEE Float", // apps.js:2186
-  "A-Law", // apps.js:2186
-  "u-Law", // apps.js:2186
-  "IMA ADPCM", // apps.js:2187
-  "MPEG Layer-3", // apps.js:2187
-  "{0} kBit/s", // apps.js:2189
-  "{0} Hz", // apps.js:2190
-  "{0} Bit", // apps.js:2191
-  "Mono", // apps.js:2192
-  "Stereo", // apps.js:2192
-  "{0} Channels", // apps.js:2192
-  "Unknown", // apps.js:2193
-  "Copyright: No copyright information", // apps.js:2202
-  "Length: {0}", // apps.js:2202
-  "Data size: {0} bytes{1}", // apps.js:2202
-  "Audio format: {0}", // apps.js:2205
-  "{0} - Image Viewer", // apps.js:2251 apps.js:2297 apps.js:2416
-  "&About Image Viewer", // apps.js:2260
-  "Image Viewer", // apps.js:2261 apps.js:2351 apps.js:2383
-  "Citrouille Image Viewer", // apps.js:2261
-  "Add", // apps.js:2278 cpanel.js:1413
-  "No preview available.", // apps.js:2300
-  "Drawing failed.", // apps.js:2307
-  "Zoom &In", // apps.js:2364
-  "Zoom &Out", // apps.js:2366
-  "&Best Fit", // apps.js:2369
-  "Ctrl+B", // apps.js:2369
-  "&Actual Size", // apps.js:2371
-  "It is not a picture.", // apps.js:2383
-  "Type: {0}{1}", // apps.js:2425
-  "Size: {0} KB{1}", // apps.js:2425
-  "Dimensions: {0} x {1} pixels", // apps.js:2428
-  "Text Documents", // apps.js:2562
-  "All Files", // apps.js:2563
-  "File name:", // apps.js:2584 cplfx.js:827
-  "Files of type:", // apps.js:2584
-  "Save in:", // apps.js:2599
-  "Look in:", // apps.js:2599 cpanel.js:1601 shell.js:1066
-  "Cannot find the file \"{0}\".", // apps.js:2735
-  "Check the file name and try again.", // apps.js:2735
-  "{0} already exists.", // apps.js:2745
-  "Do you want to replace it?", // apps.js:2745
-  "File Explorer", // apps.js:2830
-  "Local Disk (C:)", // apps.js:2835 fs.js:25
-  "Displays the files and folders on your computer", // apps.js:2841
-  "Contains the files and folders that you have deleted", // apps.js:2855
-  "Plays sound files", // apps.js:2867
-  "Displays pictures", // apps.js:2876
-  "Creates and edits text files using basic text formatting", // apps.js:2890
-  "Task Manager", // apps.js:2896 cplfx.js:1719 shell.js:1186
-  "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2912
+  "Problem with Shortcut", // apps.js:63 apps.js:88 shell.js:789
+  "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:89 shell.js:789
+  "Citrouille", // apps.js:97 apps.js:118 apps.js:193
+  "No program is associated with \"{0}\".", // apps.js:97
+  "Description: {0}", // apps.js:112
+  "Company: Citrouille Corporation", // apps.js:112
+  "Size: {0} KB", // apps.js:112 apps.js:124 apps.js:686
+  "Location: {0}", // apps.js:118 apps.js:122 apps.js:686
+  "My Computer", // apps.js:122 apps.js:162 apps.js:238
+  "Type: {0}", // apps.js:124 shell.js:645
+  "3½-Inch Floppy Disk", // apps.js:129 cpanel2.js:494
+  "Compact Disc", // apps.js:130
+  "Local Disk", // apps.js:131 cpanel2.js:494
+  "&Tools", // apps.js:176
+  "&Map Network Drive...", // apps.js:177
+  "&Disconnect Network Drive...", // apps.js:178
+  "&Synchronise...", // apps.js:179
+  "Folder &Options...", // apps.js:181
+  "Back", // apps.js:193 help.js:364
+  "Folders", // apps.js:193
+  "Recycle Bin", // apps.js:239 apps.js:767 apps.js:920
+  "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:303
+  "&Explorer Bar", // apps.js:315
+  "&Search", // apps.js:316 apps.js:1474
+  "&Folders", // apps.js:317
+  "Lar&ge Icons", // apps.js:321
+  "S&mall Icons", // apps.js:323
+  "&List", // apps.js:325
+  "&Details", // apps.js:327
+  "Arrange &Icons", // apps.js:330 apps.js:1180 main.js:687
+  "Line &Up Icons", // apps.js:333 apps.js:1181 main.js:698
+  "&Refresh", // apps.js:335 cpanel2.js:396 cpanel2.js:816
+  "by &Name", // apps.js:343 main.js:688
+  "by &Type", // apps.js:344 main.js:689
+  "by Si&ze", // apps.js:345 main.js:690
+  "&Auto Arrange", // apps.js:347 main.js:692
+  "Ne&w", // apps.js:367 main.js:712
+  "&Folder", // apps.js:368 main.js:713
+  "&Shortcut", // apps.js:370 main.js:714
+  "Taperlettre Document", // apps.js:375 fs.js:794 main.js:718
+  "Text Document", // apps.js:377 fs.js:793 fs.js:799
+  "Wave Sound", // apps.js:379 fs.js:814 main.js:720
+  "R&estore", // apps.js:395 apps.js:727 shell.js:196
+  "Empty Recycle &Bin", // apps.js:397 apps.js:1189 shell.js:142
+  "&Delete", // apps.js:400 apps.js:409 apps.js:729
+  "&Open", // apps.js:403 cpanel2.js:675 main.js:1037
+  "Create &Shortcut", // apps.js:406 cpanel2.js:683 cpanel2.js:1069
+  "Rena&me", // apps.js:410 cpanel2.js:1071 shell.js:118
+  "P&roperties", // apps.js:414 apps.js:730 apps.js:1193
+  "&Close", // apps.js:416 shell.js:1046 wm.js:329
+  "Select &All", // apps.js:432 apps.js:1973 shell.js:845
+  "&Invert Selection", // apps.js:433
+  "&About Citrouille Explorer", // apps.js:441
+  "About Citrouille Explorer", // apps.js:442
+  "Citrouille Explorer", // apps.js:443 shell.js:1464
+  "This product is licensed to:", // apps.js:443
+  "Confirm File Delete", // apps.js:515 apps.js:574 cpanel.js:2137
+  "Are you sure you want to delete '{0}'?", // apps.js:516 apps.js:575 main.js:606
+  "Are you sure you want to delete these {0} items?", // apps.js:517 apps.js:576 main.js:607
+  "Shortcut", // apps.js:543 cpanel2.js:684 cpanel2.js:1441
+  "Citrouille cannot create a shortcut here.", // apps.js:543 cpanel2.js:684
+  "Do you want the shortcut to be placed on the desktop instead?", // apps.js:543 cpanel2.js:684
+  "Home", // apps.js:602 apps.js:661 apps.js:2713
+  "End", // apps.js:603 apps.js:661 apps.js:2713
+  "{0} items Properties", // apps.js:685
+  "Type: Multiple", // apps.js:686
+  "Origin: {0}", // apps.js:695
+  "{0} Properties", // apps.js:697 apps.js:706 apps.js:2208
+  "Type: {0}{1}{2}{3}", // apps.js:698
+  "Target: {0}", // apps.js:700 shell.js:648
+  "Type: File Folder", // apps.js:708
+  "Contains: {0} item(s)", // apps.js:708 main.js:355
+  "My Documents", // apps.js:765 cplfx.js:802 cplfx.js:816
+  "Control Panel", // apps.js:772 apps.js:914 fs.js:109
+  "Desktop", // apps.js:819 cpanel.js:1886 cpanel.js:1981
+  "System Folder", // apps.js:915 fs.js:871
+  "{0} object(s){1}", // apps.js:1050
+  "Name", // apps.js:1059 cpanel.js:909 cpanel.js:1517
+  "Size", // apps.js:1059 cpanel.js:1517 cpanel2.js:175
+  "Type", // apps.js:1059 cpanel.js:909 cpanel.js:1517
+  "R&efresh", // apps.js:1184 apps.js:1207 main.js:700
+  "Paste &Shortcut", // apps.js:1200 apps.js:1223 main.js:705
+  "&Customise This Folder...", // apps.js:1217
+  "Rename", // apps.js:1259 cpanel.js:1711 cpanel2.js:1077
+  "Cannot rename {0}: Access is denied.", // apps.js:1259 main.js:528 shell.js:810
+  "Untitled", // apps.js:1467 apps.js:1575 apps.js:1605
+  "{0} - Notepad", // apps.js:1467 apps.js:1578
+  "&About Notepad", // apps.js:1478
+  "About Notepad", // apps.js:1479
+  "Citrouille Notepad", // apps.js:1479
+  "Notepad", // apps.js:1555 apps.js:1649 apps.js:1686
+  "Untitled.txt", // apps.js:1605
+  "The text in the {0} file has changed.", // apps.js:1650
+  "Do you want to save the changes?", // apps.js:1650
+  "Page Se&tup...", // apps.js:1686
+  "&Print", // apps.js:1687 shell.js:184
+  "Cannot find \"{0}\"", // apps.js:1728
+  "Match case", // apps.js:1755
+  "Direction", // apps.js:1755
+  "Up", // apps.js:1755 apps.js:2593
+  "Down", // apps.js:1755
+  "Sample", // apps.js:1843
+  "AaBbYyZz", // apps.js:1843
+  "De&lete", // apps.js:1971
+  "Time/&Date", // apps.js:1974
+  "&Word Wrap", // apps.js:1976
+  "Set &Font...", // apps.js:1981
+  "{0} - Sound", // apps.js:2007 apps.js:2079 apps.js:2183
+  "&About Sound", // apps.js:2016
+  "Sound", // apps.js:2016 apps.js:2146 apps.js:2873
+  "Citrouille Sound", // apps.js:2016
+  "Position:", // apps.js:2025 savers.js:147
+  "Length:", // apps.js:2025
+  "Play", // apps.js:2025
+  "Stop", // apps.js:2025
+  "Position:  {0}", // apps.js:2106
+  "Length:  {0}", // apps.js:2107
+  "&Revert...", // apps.js:2120
+  "Sounds", // apps.js:2143 apps.js:2163 shell.js:1473
+  "Cannot open {0}.", // apps.js:2146 apps.js:2392
+  "It is not a sound file.", // apps.js:2146
+  "Untitled.{0}", // apps.js:2162
+  "IEEE Float", // apps.js:2193
+  "A-Law", // apps.js:2193
+  "u-Law", // apps.js:2193
+  "IMA ADPCM", // apps.js:2194
+  "MPEG Layer-3", // apps.js:2194
+  "{0} kBit/s", // apps.js:2196
+  "{0} Hz", // apps.js:2197
+  "{0} Bit", // apps.js:2198
+  "Mono", // apps.js:2199
+  "Stereo", // apps.js:2199
+  "{0} Channels", // apps.js:2199
+  "Unknown", // apps.js:2200
+  "Copyright: No copyright information", // apps.js:2209
+  "Length: {0}", // apps.js:2209
+  "Data size: {0} bytes{1}", // apps.js:2209
+  "Audio format: {0}", // apps.js:2212
+  "{0} - Image Viewer", // apps.js:2258 apps.js:2304 apps.js:2425
+  "&About Image Viewer", // apps.js:2267
+  "Image Viewer", // apps.js:2268 apps.js:2360 apps.js:2392
+  "Citrouille Image Viewer", // apps.js:2268
+  "Add", // apps.js:2285 cpanel.js:1413
+  "No preview available.", // apps.js:2309
+  "Drawing failed.", // apps.js:2316
+  "Zoom &In", // apps.js:2373
+  "Zoom &Out", // apps.js:2375
+  "&Best Fit", // apps.js:2378
+  "Ctrl+B", // apps.js:2378
+  "&Actual Size", // apps.js:2380
+  "It is not a picture.", // apps.js:2392
+  "Type: {0}{1}", // apps.js:2434
+  "Size: {0} KB{1}", // apps.js:2434
+  "Dimensions: {0} x {1} pixels", // apps.js:2437
+  "Text Documents", // apps.js:2571
+  "All Files", // apps.js:2572
+  "File name:", // apps.js:2593 cplfx.js:827
+  "Files of type:", // apps.js:2593
+  "Save in:", // apps.js:2608
+  "Look in:", // apps.js:2608 cpanel.js:1601 shell.js:1066
+  "Cannot find the file \"{0}\".", // apps.js:2744
+  "Check the file name and try again.", // apps.js:2744
+  "{0} already exists.", // apps.js:2754
+  "Do you want to replace it?", // apps.js:2754
+  "File Explorer", // apps.js:2839
+  "Local Disk (C:)", // apps.js:2844 fs.js:25
+  "Displays the files and folders on your computer", // apps.js:2850
+  "Contains the files and folders that you have deleted", // apps.js:2864
+  "Plays sound files", // apps.js:2876
+  "Displays pictures", // apps.js:2885
+  "Creates and edits text files using basic text formatting", // apps.js:2899
+  "Task Manager", // apps.js:2905 cplfx.js:1719 shell.js:1186
+  "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2921
   "Tarlen Ashbrow", // cpanel.js:25
   "Apply", // cpanel.js:203 cpanel.js:1875 cpanel2.js:979
   "Save Scheme", // cpanel.js:229
@@ -546,7 +546,7 @@ var LANG_CATALOGUE = [
   "Change...", // cpanel.js:611 cpanel.js:1567 cpanel.js:1751
   "Port Driver", // cpanel.js:613
   "Port Driver:", // cpanel.js:614
-  "(none)", // cpanel.js:614 cpanel.js:1816 shell.js:1955
+  "(none)", // cpanel.js:614 cpanel.js:1816 shell.js:1964
   "Poll with interrupts enabled", // cpanel.js:615
   "Add Game Controller", // cpanel.js:621
   "Select a game controller from the list below, and then click OK. If your controller does not appear in the list, click Add Other.", // cpanel.js:622
@@ -637,7 +637,7 @@ var LANG_CATALOGUE = [
   "Colours...", // cpanel.js:702
   "Colours", // cpanel.js:702 cpanel.js:2057
   "Fonts...", // cpanel.js:702
-  "Fonts", // cpanel.js:702 shell.js:2001
+  "Fonts", // cpanel.js:702 shell.js:2010
   "Languages...", // cpanel.js:703
   "Language Preference", // cpanel.js:703
   "Accessibility...", // cpanel.js:703
@@ -689,7 +689,7 @@ var LANG_CATALOGUE = [
   "You can reset your home and search pages to their defaults.", // cpanel.js:781
   "Citrouille Search should check to see whether it is the default browser", // cpanel.js:783
   "Settings:", // cpanel.js:786
-  "Restore Defaults", // cpanel.js:809 shell.js:1904
+  "Restore Defaults", // cpanel.js:809 shell.js:1913
   "These settings take effect the next time the browser starts.", // cpanel.js:814
   "Check for newer versions of stored pages:", // cpanel.js:819
   "Every visit to the page", // cpanel.js:821
@@ -797,7 +797,7 @@ var LANG_CATALOGUE = [
   "Horizontal Resize", // cpanel.js:1014
   "Diagonal Resize 1", // cpanel.js:1014
   "Diagonal Resize 2", // cpanel.js:1015
-  "Move", // cpanel.js:1015 fs.js:350 fs.js:417
+  "Move", // cpanel.js:1015 fs.js:367 fs.js:434
   "Alternate Select", // cpanel.js:1015
   "Link Select", // cpanel.js:1015
   "Mouse Properties", // cpanel.js:1021
@@ -813,8 +813,8 @@ var LANG_CATALOGUE = [
   "- Special Drag", // cpanel.js:1031 cpanel.js:1032
   "Context Menu", // cpanel.js:1032
   "Files and Folders", // cpanel.js:1036
-  "Single-click to open an item (point to select)", // cpanel.js:1039 shell.js:1892
-  "Double-click to open an item (single-click to select)", // cpanel.js:1040 shell.js:1898
+  "Single-click to open an item (point to select)", // cpanel.js:1039 shell.js:1901
+  "Double-click to open an item (single-click to select)", // cpanel.js:1040 shell.js:1907
   "Double-click speed", // cpanel.js:1041
   "Test area:", // cpanel.js:1046 cplfx.js:1227 cplfx.js:1242
   "Pointers", // cpanel.js:1056
@@ -1040,7 +1040,7 @@ var LANG_CATALOGUE = [
   "Copy profile to", // cpanel.js:1562
   "Permitted to use", // cpanel.js:1565
   "The specified path is invalid.", // cpanel.js:1571
-  "Error Copying File or Folder", // cpanel.js:1572 fs.js:200
+  "Error Copying File or Folder", // cpanel.js:1572 fs.js:217
   "Cannot copy NTUSER: The process cannot access the file because it is being used by another process.", // cpanel.js:1572
   "Browse for Folder", // cpanel.js:1588
   "Choose a folder:", // cpanel.js:1589
@@ -1092,7 +1092,7 @@ var LANG_CATALOGUE = [
   "(Current)", // cpanel.js:1691
   "From:", // cpanel.js:1697
   "To:", // cpanel.js:1698
-  "Warning", // cpanel.js:1703 cpanel2.js:455
+  "Warning", // cpanel.js:1703 cpanel2.js:455 shell.js:1872
   "The profile name is already in use.", // cpanel.js:1703
   "Copy Profile", // cpanel.js:1709
   "Copy of {0}", // cpanel.js:1709
@@ -2022,7 +2022,7 @@ var LANG_CATALOGUE = [
   "Click Next to continue.", // cpanel2.js:1341
   "Click the program you want Citrouille to run.", // cpanel2.js:1343
   "To see more programs, click Browse.", // cpanel2.js:1344
-  "Application", // cpanel2.js:1345 fs.js:783
+  "Application", // cpanel2.js:1345 fs.js:801
   "Type a name for this task.", // cpanel2.js:1352
   "Perform this task:", // cpanel2.js:1354
   "You must type a name for the task.", // cpanel2.js:1357
@@ -2224,47 +2224,53 @@ var LANG_CATALOGUE = [
   "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1915
   "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:719
   "Compact Disc (D:)", // fs.js:25
-  "Local Disk ({0})", // fs.js:53
-  "Error Deleting File or Folder", // fs.js:199
-  "Error Renaming File or Folder", // fs.js:199
-  "Error Moving File or Folder", // fs.js:200
-  "Error Creating File or Folder", // fs.js:201
-  "Error Restoring File or Folder", // fs.js:201
-  "You must type a filename.", // fs.js:204
-  "A filename cannot contain any of the following characters:", // fs.js:205
-  "Cannot delete {0}: {1}", // fs.js:210
-  "Cannot rename {0}: {1}", // fs.js:210
-  "Cannot move {0}: {1}", // fs.js:210
-  "Cannot copy {0}: {1}", // fs.js:211
-  "Cannot create {0}: {1}", // fs.js:211
-  "Cannot restore {0}: {1}", // fs.js:211
-  "Make sure the disk is not full or write-protected and that the file is not currently in use.", // fs.js:215
-  "It is being used by another person or program.", // fs.js:216
-  "Close any programs that might be using the file and try again.", // fs.js:216
-  "There is not enough free disk space.", // fs.js:218
-  "Delete one or more files to free disk space, and then try again.", // fs.js:218
-  "The destination folder is a subfolder of the source folder.", // fs.js:219
-  "A file with the name you specified already exists. Specify a different file name.", // fs.js:220
-  "&Undo {0}", // fs.js:317
-  "New Folder", // fs.js:464
-  "New Text Document.txt", // fs.js:465
-  "New Taperlettre Document.doc", // fs.js:466
-  "Shortcut to {0}", // fs.js:722
-  "Compiled HTML Help file", // fs.js:777
-  "CT-DOS Batch File", // fs.js:779
-  "Configuration Settings", // fs.js:780
-  "Setup Information", // fs.js:782
-  "Application Extension", // fs.js:784
-  "Device Driver", // fs.js:785
-  "System File", // fs.js:786
-  "DAT File", // fs.js:787
-  "TrueType Font File", // fs.js:788
-  "MP3 Audio", // fs.js:790
-  "PNG Image", // fs.js:792
-  "GIF Image", // fs.js:793
-  "JPEG Image", // fs.js:794 fs.js:795
-  "File Folder", // fs.js:840
-  "{0} File", // fs.js:869
+  "Local Disk ({0})", // fs.js:67
+  "Error Deleting File or Folder", // fs.js:216
+  "Error Renaming File or Folder", // fs.js:216
+  "Error Moving File or Folder", // fs.js:217
+  "Error Creating File or Folder", // fs.js:218
+  "Error Restoring File or Folder", // fs.js:218
+  "You must type a filename.", // fs.js:221
+  "A filename cannot contain any of the following characters:", // fs.js:222
+  "Cannot delete {0}: {1}", // fs.js:227
+  "Cannot rename {0}: {1}", // fs.js:227
+  "Cannot move {0}: {1}", // fs.js:227
+  "Cannot copy {0}: {1}", // fs.js:228
+  "Cannot create {0}: {1}", // fs.js:228
+  "Cannot restore {0}: {1}", // fs.js:228
+  "Make sure the disk is not full or write-protected and that the file is not currently in use.", // fs.js:232
+  "It is being used by another person or program.", // fs.js:233
+  "Close any programs that might be using the file and try again.", // fs.js:233
+  "There is not enough free disk space.", // fs.js:235
+  "Delete one or more files to free disk space, and then try again.", // fs.js:235
+  "The destination folder is a subfolder of the source folder.", // fs.js:236
+  "A file with the name you specified already exists. Specify a different file name.", // fs.js:237
+  "&Undo {0}", // fs.js:334
+  "New Folder", // fs.js:481
+  "New Text Document.txt", // fs.js:482
+  "New Taperlettre Document.doc", // fs.js:483
+  "Shortcut to {0}", // fs.js:740
+  "Compiled HTML Help file", // fs.js:795
+  "CT-DOS Batch File", // fs.js:797
+  "Configuration Settings", // fs.js:798
+  "Setup Information", // fs.js:800
+  "Application Extension", // fs.js:802
+  "Device Driver", // fs.js:803
+  "System File", // fs.js:804
+  "DAT File", // fs.js:805
+  "Control Panel extension", // fs.js:806
+  "ActiveX Control", // fs.js:807
+  "NLS File", // fs.js:808
+  "EVT File", // fs.js:809
+  "CT-DOS Application", // fs.js:811
+  "Cursor", // fs.js:812
+  "TrueType Font File", // fs.js:813
+  "MP3 Audio", // fs.js:815
+  "PNG Image", // fs.js:817
+  "GIF Image", // fs.js:818
+  "JPEG Image", // fs.js:819 fs.js:820
+  "File Folder", // fs.js:874
+  "{0} File", // fs.js:903
   "Notes", // help.js:15
   "Introducing Citrouille Tarte 2000", // help.js:232
   "Files and folders", // help.js:233
@@ -2580,7 +2586,7 @@ var LANG_CATALOGUE = [
   "Reading source disk...", // shell.js:732
   "Writing to destination disk...", // shell.js:734
   "Copy completed successfully.", // shell.js:735
-  "Open With", // shell.js:750 shell.js:1975
+  "Open With", // shell.js:750 shell.js:1984
   "Click the program you want to use to open the file '{0}'.", // shell.js:751
   "Choose the program you want to use:", // shell.js:755
   "Always use this program to open these files", // shell.js:760
@@ -2686,45 +2692,47 @@ var LANG_CATALOGUE = [
   "Energy saving features of monitor", // shell.js:1786
   "Power...", // shell.js:1787
   "To adjust the power settings for your monitor, click Power.", // shell.js:1788
-  "Folder Options", // shell.js:1853 shell.js:1998
-  "Active Desktop", // shell.js:1876
-  "Enable Web content on my desktop", // shell.js:1878
-  "Use Tarte classic desktop", // shell.js:1878
-  "Web View", // shell.js:1882
-  "Enable Web content in folders", // shell.js:1883
-  "Use Tarte classic folders", // shell.js:1883
-  "Browse Folders", // shell.js:1886
-  "Open each folder in the same window", // shell.js:1887
-  "Open each folder in its own window", // shell.js:1887
-  "Click items as follows", // shell.js:1890
-  "Underline icon titles consistent with my browser", // shell.js:1894
-  "Underline icon titles only when I point at them", // shell.js:1895
-  "View", // shell.js:1911
-  "Folder views", // shell.js:1912
-  "You can set all of your folders to the same view.", // shell.js:1913
-  "Like Current Folder", // shell.js:1915
-  "Reset All Folders", // shell.js:1917
-  "Advanced settings:", // shell.js:1919
-  "Display the full path in the address bar", // shell.js:1923
-  "Display the full path in title bar", // shell.js:1924
-  "Hidden files and folders", // shell.js:1925
-  "Do not show hidden files and folders", // shell.js:1928
-  "Show hidden files and folders", // shell.js:1928
-  "Hide file extensions for known file types", // shell.js:1930
-  "Hide protected operating system files (Recommended)", // shell.js:1931
-  "Show pop-up description for folder and desktop items", // shell.js:1932
-  "File Types", // shell.js:1933 shell.js:1936
-  "Registered file types:", // shell.js:1934
-  "Extensions", // shell.js:1936
-  "Details for '{0}' extension", // shell.js:1942 shell.js:1954
-  "Opens with:  {0}", // shell.js:1955
-  "Choose the program you want to use to open this file type:", // shell.js:1976
-  "Sets the date and time on your computer.", // shell.js:1995
-  "Changes the desktop background and the screen saver.", // shell.js:1997
-  "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:1999
-  "Displays and manages the fonts on your computer.", // shell.js:2002
-  "Sounds and Multimedia", // shell.js:2004
-  "Assigns sounds to events and sets the sound volume.", // shell.js:2005
+  "Folder Options", // shell.js:1853 shell.js:2007
+  "These files are required for Citrouille to start and run properly.", // shell.js:1872
+  "Are you sure you want to display them?", // shell.js:1872
+  "Active Desktop", // shell.js:1885
+  "Enable Web content on my desktop", // shell.js:1887
+  "Use Tarte classic desktop", // shell.js:1887
+  "Web View", // shell.js:1891
+  "Enable Web content in folders", // shell.js:1892
+  "Use Tarte classic folders", // shell.js:1892
+  "Browse Folders", // shell.js:1895
+  "Open each folder in the same window", // shell.js:1896
+  "Open each folder in its own window", // shell.js:1896
+  "Click items as follows", // shell.js:1899
+  "Underline icon titles consistent with my browser", // shell.js:1903
+  "Underline icon titles only when I point at them", // shell.js:1904
+  "View", // shell.js:1920
+  "Folder views", // shell.js:1921
+  "You can set all of your folders to the same view.", // shell.js:1922
+  "Like Current Folder", // shell.js:1924
+  "Reset All Folders", // shell.js:1926
+  "Advanced settings:", // shell.js:1928
+  "Display the full path in the address bar", // shell.js:1932
+  "Display the full path in title bar", // shell.js:1933
+  "Hidden files and folders", // shell.js:1934
+  "Do not show hidden files and folders", // shell.js:1937
+  "Show hidden files and folders", // shell.js:1937
+  "Hide file extensions for known file types", // shell.js:1939
+  "Hide protected operating system files (Recommended)", // shell.js:1940
+  "Show pop-up description for folder and desktop items", // shell.js:1941
+  "File Types", // shell.js:1942 shell.js:1945
+  "Registered file types:", // shell.js:1943
+  "Extensions", // shell.js:1945
+  "Details for '{0}' extension", // shell.js:1951 shell.js:1963
+  "Opens with:  {0}", // shell.js:1964
+  "Choose the program you want to use to open this file type:", // shell.js:1985
+  "Sets the date and time on your computer.", // shell.js:2004
+  "Changes the desktop background and the screen saver.", // shell.js:2006
+  "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:2008
+  "Displays and manages the fonts on your computer.", // shell.js:2011
+  "Sounds and Multimedia", // shell.js:2013
+  "Assigns sounds to events and sets the sound volume.", // shell.js:2014
   "Register Now", // welcome.js:25
   "Register your copy of Citrouille Tarte 2000 with Citrouille Corporation for product support and news of updates.", // welcome.js:26
   "Discover Tarte", // welcome.js:28

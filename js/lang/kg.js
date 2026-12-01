@@ -5,6 +5,14 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('kg', {
+  "Control Panel extension": "Systemsteuerungserweiterung",
+  "ActiveX Control": "ActiveX-Steuerelement",
+  "NLS File": "NLS-Datei",
+  "EVT File": "EVT-Datei",
+  "CT-DOS Application": "CT-DOS-Anwendung",
+  "Cursor": "Cursor",
+  "These files are required for Citrouille to start and run properly.": "Diese Dateien werden zum Starten und für die ordnungsgemäße Ausführung von Citrouille benötigt.",
+  "Are you sure you want to display them?": "Möchten Sie sie wirklich anzeigen?",
   "Starfield": "Sternenhimmel",
   "Marquee": "Laufschrift",
   "Settings for Starfield": "Einstellungen für Sternenhimmel",

@@ -6,6 +6,14 @@
    Japanese Windows did, after the label: "ファイル(&F)". */
 
 LANG.add('ak', {
+  "Control Panel extension": "コントロール パネル拡張",
+  "ActiveX Control": "ActiveX コントロール",
+  "NLS File": "NLS ファイル",
+  "EVT File": "EVT ファイル",
+  "CT-DOS Application": "CT-DOS アプリケーション",
+  "Cursor": "カーソル",
+  "These files are required for Citrouille to start and run properly.": "これらのファイルは、シトルイユを起動して正しく動作させるために必要です。",
+  "Are you sure you want to display them?": "本当に表示しますか?",
   "Starfield": "スターフィールド",
   "Marquee": "マーキー",
   "Settings for Starfield": "スターフィールドの設定",
