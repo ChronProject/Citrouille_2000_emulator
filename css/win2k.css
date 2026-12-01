@@ -94,6 +94,11 @@ html,body{
 }
 #boot.done{display:none}
 
+/* the Blank screen saver: the whole screen black and the pointer hidden, over everything
+   but the monitor turned off, until a key or the mouse takes it off */
+#saver{position:absolute;inset:0;z-index:9650;background:#000;cursor:none !important}
+#screen:has(> #saver) .fx-pointer{visibility:hidden}
+
 /* the screen of a machine that is switched off, until the first click */
 #power{
   position:absolute;
