@@ -1246,10 +1246,10 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 
 #boot, #screen.busy, #screen.busy * { cursor: url(../assets/cursors/wait.png) 5 8, wait; }
 
-#screen .r-n, #screen .r-s { cursor: url(../assets/cursors/size-ns.png) 4 8, ns-resize; }
-#screen .r-e, #screen .r-w { cursor: url(../assets/cursors/size-ew.png) 8 4, ew-resize; }
-#screen .r-nw, #screen .r-se { cursor: url(../assets/cursors/size-nwse.png) 8 8, nwse-resize; }
-#screen .r-ne, #screen .r-sw { cursor: url(../assets/cursors/size-nesw.png) 8 8, nesw-resize; }
+#screen .r-n, #screen .r-s, #screen .tl-h-n, #screen .tl-h-s { cursor: url(../assets/cursors/size-ns.png) 4 8, ns-resize; }
+#screen .r-e, #screen .r-w, #screen .tl-h-e, #screen .tl-h-w { cursor: url(../assets/cursors/size-ew.png) 8 4, ew-resize; }
+#screen .r-nw, #screen .r-se, #screen .tl-h-nw, #screen .tl-h-se { cursor: url(../assets/cursors/size-nwse.png) 8 8, nwse-resize; }
+#screen .r-ne, #screen .r-sw, #screen .tl-h-ne, #screen .tl-h-sw { cursor: url(../assets/cursors/size-nesw.png) 8 8, nesw-resize; }
 
 .cur2 #screen,
 .cur2 #screen * { cursor: url(../assets/cursors/arrow@2x.png) 0 0, default; }
@@ -1259,10 +1259,10 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .cur2 #boot,
 .cur2 #screen.busy,
 .cur2 #screen.busy * { cursor: url(../assets/cursors/wait@2x.png) 10 16, wait; }
-.cur2 #screen .r-n, .cur2 #screen .r-s { cursor: url(../assets/cursors/size-ns@2x.png) 8 16, ns-resize; }
-.cur2 #screen .r-e, .cur2 #screen .r-w { cursor: url(../assets/cursors/size-ew@2x.png) 16 8, ew-resize; }
-.cur2 #screen .r-nw, .cur2 #screen .r-se { cursor: url(../assets/cursors/size-nwse@2x.png) 16 16, nwse-resize; }
-.cur2 #screen .r-ne, .cur2 #screen .r-sw { cursor: url(../assets/cursors/size-nesw@2x.png) 16 16, nesw-resize; }
+.cur2 #screen .r-n, .cur2 #screen .r-s, .cur2 #screen .tl-h-n, .cur2 #screen .tl-h-s { cursor: url(../assets/cursors/size-ns@2x.png) 8 16, ns-resize; }
+.cur2 #screen .r-e, .cur2 #screen .r-w, .cur2 #screen .tl-h-e, .cur2 #screen .tl-h-w { cursor: url(../assets/cursors/size-ew@2x.png) 16 8, ew-resize; }
+.cur2 #screen .r-nw, .cur2 #screen .r-se, .cur2 #screen .tl-h-nw, .cur2 #screen .tl-h-se { cursor: url(../assets/cursors/size-nwse@2x.png) 16 16, nwse-resize; }
+.cur2 #screen .r-ne, .cur2 #screen .r-sw, .cur2 #screen .tl-h-ne, .cur2 #screen .tl-h-sw { cursor: url(../assets/cursors/size-nesw@2x.png) 16 16, nesw-resize; }
 
 .cur3 #screen,
 .cur3 #screen * { cursor: url(../assets/cursors/arrow@3x.png) 0 0, default; }
@@ -1272,10 +1272,10 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .cur3 #boot,
 .cur3 #screen.busy,
 .cur3 #screen.busy * { cursor: url(../assets/cursors/wait@3x.png) 15 24, wait; }
-.cur3 #screen .r-n, .cur3 #screen .r-s { cursor: url(../assets/cursors/size-ns@3x.png) 12 24, ns-resize; }
-.cur3 #screen .r-e, .cur3 #screen .r-w { cursor: url(../assets/cursors/size-ew@3x.png) 24 12, ew-resize; }
-.cur3 #screen .r-nw, .cur3 #screen .r-se { cursor: url(../assets/cursors/size-nwse@3x.png) 24 24, nwse-resize; }
-.cur3 #screen .r-ne, .cur3 #screen .r-sw { cursor: url(../assets/cursors/size-nesw@3x.png) 24 24, nesw-resize; }
+.cur3 #screen .r-n, .cur3 #screen .r-s, .cur3 #screen .tl-h-n, .cur3 #screen .tl-h-s { cursor: url(../assets/cursors/size-ns@3x.png) 12 24, ns-resize; }
+.cur3 #screen .r-e, .cur3 #screen .r-w, .cur3 #screen .tl-h-e, .cur3 #screen .tl-h-w { cursor: url(../assets/cursors/size-ew@3x.png) 24 12, ew-resize; }
+.cur3 #screen .r-nw, .cur3 #screen .r-se, .cur3 #screen .tl-h-nw, .cur3 #screen .tl-h-se { cursor: url(../assets/cursors/size-nwse@3x.png) 24 24, nwse-resize; }
+.cur3 #screen .r-ne, .cur3 #screen .r-sw, .cur3 #screen .tl-h-ne, .cur3 #screen .tl-h-sw { cursor: url(../assets/cursors/size-nesw@3x.png) 24 24, nesw-resize; }
 
 /* Move and Size from a window menu: the whole screen shows the four-way arrow, or the
    corner arrows, until the window is put down */
