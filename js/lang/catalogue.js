@@ -25,11 +25,11 @@ var LANG_CATALOGUE = [
   "Citrouille Calculator", // accessories.js:173
   "Citrouille Tarte 2000", // accessories.js:173 accessories.js:289 accessories.js:580
   "Enter", // accessories.js:219 accessories.js:695 accessories.js:717
-  "Delete", // accessories.js:221 apps.js:620 cpanel.js:1073
+  "Delete", // accessories.js:221 apps.js:620 backupwin.js:170
   "Access is denied.", // accessories.js:247 accessories.js:388 accessories.js:390
   "The process cannot access the file because it is being used by another process.", // accessories.js:248 accessories.js:251
   "The device is not ready.", // accessories.js:249 accessories.js:347 fs.js:247
-  "There is not enough space on the disk.", // accessories.js:250
+  "There is not enough space on the disk.", // accessories.js:250 backup.js:191 backup.js:196
   "For more information on a specific command, type HELP command-name", // accessories.js:262
   "CD       Displays the name of or changes the current directory.", // accessories.js:263
   "CLS      Clears the screen.", // accessories.js:264
@@ -158,7 +158,7 @@ var LANG_CATALOGUE = [
   "Ctrl+T", // accessories.js:1689
   "&Colour Box", // accessories.js:1690
   "Ctrl+L", // accessories.js:1690
-  "&Status Bar", // accessories.js:1691 accessories.js:3234 cpanel2.js:816
+  "&Status Bar", // accessories.js:1691 accessories.js:3234 backupwin.js:189
   "&Zoom", // accessories.js:1693 mplayer.js:116
   "&Normal Size", // accessories.js:1694
   "Ctrl+PgUp", // accessories.js:1694
@@ -227,7 +227,7 @@ var LANG_CATALOGUE = [
   "Create from File", // accessories.js:2711
   "Object Type:", // accessories.js:2715
   "File:", // accessories.js:2721
-  "Browse...", // accessories.js:2725 cpanel.js:248 cpanel.js:1108
+  "Browse...", // accessories.js:2725 backupwin.js:249 backupwin.js:283
   "Link", // accessories.js:2733
   "Display As Icon", // accessories.js:2742
   "Result", // accessories.js:2746
@@ -290,10 +290,10 @@ var LANG_CATALOGUE = [
   "Save", // accessories.js:3278 apps.js:2341 wm.js:469
   "Print", // accessories.js:3280 cpanel2.js:988 cpanel2.js:1021
   "Cut", // accessories.js:3283
-  "Copy", // accessories.js:3284 cpanel.js:1709 fs.js:451
+  "Copy", // accessories.js:3284 backupwiz.js:16 cpanel.js:1709
   "Paste", // accessories.js:3285
   "Undo", // accessories.js:3286
-  "Date/Time", // accessories.js:3288 help.js:1045 shell.js:2072
+  "Date/Time", // accessories.js:3288 help.js:1145 shell.js:2072
   "Align Left", // accessories.js:3311
   "Align Right", // accessories.js:3313
   "Bullets", // accessories.js:3314
@@ -317,12 +317,12 @@ var LANG_CATALOGUE = [
   "3½-Inch Floppy Disk", // apps.js:129 cpanel2.js:494
   "Compact Disc", // apps.js:130
   "Local Disk", // apps.js:131 cpanel2.js:494
-  "&Tools", // apps.js:176
+  "&Tools", // apps.js:176 backupwin.js:190
   "&Map Network Drive...", // apps.js:177
   "&Disconnect Network Drive...", // apps.js:178
   "&Synchronise...", // apps.js:179
   "Folder &Options...", // apps.js:181
-  "Back", // apps.js:193 help.js:1194
+  "Back", // apps.js:193 help.js:1296
   "Folders", // apps.js:193
   "Recycle Bin", // apps.js:239 apps.js:748 apps.js:901
   "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:303
@@ -360,7 +360,7 @@ var LANG_CATALOGUE = [
   "About Citrouille Explorer", // apps.js:442
   "Citrouille Explorer", // apps.js:443 shell.js:1533
   "This product is licensed to:", // apps.js:443
-  "Shortcut", // apps.js:530 cpanel2.js:684 cpanel2.js:1441
+  "Shortcut", // apps.js:530 cpanel2.js:684 cpanel2.js:1445
   "Citrouille cannot create a shortcut here.", // apps.js:530 cpanel2.js:684
   "Do you want the shortcut to be placed on the desktop instead?", // apps.js:530 cpanel2.js:684
   "Home", // apps.js:581 apps.js:640 apps.js:2445
@@ -373,7 +373,7 @@ var LANG_CATALOGUE = [
   "Target: {0}", // apps.js:679 shell.js:650
   "Type: File Folder", // apps.js:689
   "Contains: {0} item(s)", // apps.js:689
-  "My Documents", // apps.js:746 cplfx.js:806 cplfx.js:820
+  "My Documents", // apps.js:746 backup.js:94 cplfx.js:806
   "Control Panel", // apps.js:753 apps.js:895 fs.js:122
   "Desktop", // apps.js:800 cpanel.js:1886 cpanel.js:1981
   "System Folder", // apps.js:896 fs.js:972
@@ -425,7 +425,7 @@ var LANG_CATALOGUE = [
   "Type: {0}{1}", // apps.js:2166
   "Size: {0} KB{1}", // apps.js:2166
   "Dimensions: {0} x {1} pixels", // apps.js:2169
-  "Text Documents", // apps.js:2303
+  "Text Documents", // apps.js:2303 systools.js:112
   "All Files", // apps.js:2304
   "File name:", // apps.js:2325 cplfx.js:831
   "Files of type:", // apps.js:2325
@@ -445,6 +445,205 @@ var LANG_CATALOGUE = [
   "Creates and edits text files using basic text formatting", // apps.js:2631
   "Task Manager", // apps.js:2637 cplfx.js:1723 shell.js:1255
   "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2653
+  "System State", // backup.js:83 backup.js:153 backupwiz.js:45
+  "The filename, directory name, or volume label syntax is incorrect.", // backup.js:183 backupwiz.js:155
+  "File", // backupui.js:105 backupwin.js:246 backupwiz.js:210
+  "Drive:", // backupui.js:180
+  "Label:", // backupui.js:180
+  "Status:", // backupui.js:183
+  "Time elapsed: {0}", // backupui.js:187 backupui.js:221 backupui.js:228
+  "Processing:", // backupui.js:189
+  "Estimated:", // backupui.js:193
+  "Processed:", // backupui.js:193
+  "Files:", // backupui.js:193
+  "Bytes:", // backupui.js:193
+  "Report...", // backupui.js:201
+  "Close", // backupui.js:211 backupui.js:226 defrag.js:343
+  "Processing: {0}", // backupui.js:217
+  "Advanced Backup Options", // backupwin.js:23
+  "Verify data after backup", // backupwin.js:26 backupwiz.js:230
+  "Use hardware compression, if available", // backupwin.js:27 backupwiz.js:231
+  "Backup type:", // backupwin.js:28
+  "Backup Job Information", // backupwin.js:41
+  "Backup description:", // backupwin.js:43
+  "If the media is overwritten, use this label to identify this media:", // backupwin.js:45
+  "Append this backup to the media", // backupwin.js:48 backupwiz.js:236
+  "Replace the data on the media with this backup", // backupwin.js:49 backupwiz.js:236
+  "Allow only the owner and the Administrator access to the backup data and to any backups appended to this media", // backupwin.js:50
+  "Start Backup", // backupwin.js:53 backupwin.js:254
+  "Schedule...", // backupwin.js:55
+  "Advanced...", // backupwin.js:59 backupwiz.js:187 backupwiz.js:290
+  "Options", // backupwin.js:65 cpanel.js:1360 cpanel2.js:1142
+  "General", // backupwin.js:68 cpanel.js:549 cpanel.js:578
+  "Compute selection information before backup and restore operations", // backupwin.js:69
+  "Use the catalogs on the media to speed up building restore catalogs on disk", // backupwin.js:70
+  "Verify data after the backup completes", // backupwin.js:71
+  "Back up the contents of mounted drives", // backupwin.js:72
+  "Restore", // backupwin.js:74 backupwin.js:270 backupwin.js:290
+  "When restoring files that already exist:", // backupwin.js:75 backupwiz.js:325
+  "Do not replace the file on my computer (recommended)", // backupwin.js:76 backupwiz.js:326
+  "Replace the file on disk only if the file on disk is older", // backupwin.js:77 backupwiz.js:327
+  "Always replace the file on my computer", // backupwin.js:77 backupwiz.js:327
+  "Backup Type", // backupwin.js:79
+  "Default Backup Type:", // backupwin.js:80
+  "Backup Log", // backupwin.js:85
+  "Detailed", // backupwin.js:86
+  "Summary", // backupwin.js:87
+  "Do not log", // backupwin.js:87
+  "Summary: logs only key operations, such as starting the backup and failing to open files.", // backupwin.js:88
+  "Emergency Repair Diskette", // backupwin.js:102 backupwin.js:108 backupwin.js:115
+  "Insert a blank formatted floppy disk into the floppy disk drive. The repair information is saved on it, and can help you repair your computer if its system files are damaged or erased.", // backupwin.js:103
+  "Also back up the registry to the repair directory", // backupwin.js:104
+  "Creating the Emergency Repair Diskette.", // backupwin.js:108
+  "Please label the disk you just created \"Emergency Repair Disk\" and keep it in a safe place.", // backupwin.js:116
+  "Today", // backupwin.js:136
+  "Add Job", // backupwin.js:137
+  "Scheduled Job Options", // backupwin.js:165
+  "Job name:", // backupwin.js:166 backupwiz.js:250
+  "Properties", // backupwin.js:169 cpanel.js:596 cpanel.js:751
+  "Backup - [Untitled]", // backupwin.js:186
+  "&Job", // backupwin.js:188
+  "&Backup Wizard", // backupwin.js:191
+  "&Restore Wizard", // backupwin.js:192
+  "&Create an Emergency Repair Disk", // backupwin.js:193
+  "Re&port...", // backupwin.js:194
+  "&Options...", // backupwin.js:195 mplayer.js:118 solitaire.js:93
+  "&Contents", // backupwin.js:197 minesweeper.js:122 solitaire.js:101
+  "&Search for Help on...", // backupwin.js:198 minesweeper.js:123 solitaire.js:102
+  "&Using Help", // backupwin.js:199 minesweeper.js:124 solitaire.js:103
+  "&About Backup", // backupwin.js:200
+  "About Backup", // backupwin.js:201
+  "Citrouille Backup", // backupwin.js:201
+  "&Load Selections...", // backupwin.js:216
+  "&Save Selections", // backupwin.js:217
+  "Save Selections &As...", // backupwin.js:218
+  "Welcome", // backupwin.js:229
+  "Welcome to the Citrouille Tarte 2000 Backup and Recovery Tools", // backupwin.js:230
+  "You can back up your programs and files, restore them from a backup, and make an Emergency Repair Disk.", // backupwin.js:231
+  "Backup Wizard", // backupwin.js:232 backupwiz.js:257
+  "The Backup Wizard helps you create a backup of your programs and files.", // backupwin.js:232
+  "Restore Wizard", // backupwin.js:233 backupwiz.js:337
+  "The Restore Wizard helps you restore your programs and files from a backup.", // backupwin.js:233
+  "Emergency Repair Disk", // backupwin.js:234
+  "Creates a disk that can help you repair your computer if its system files are damaged or erased.", // backupwin.js:234
+  "Backup", // backupwin.js:240 backupwin.js:258 backupwin.js:261
+  "Click to select the check box for any drive, folder, or file that you want to back up.", // backupwin.js:241
+  "Backup destination:", // backupwin.js:247
+  "Backup media or file name:", // backupwin.js:249
+  "Backup options:", // backupwin.js:252
+  "No log.", // backupwin.js:252
+  "Detailed log.", // backupwin.js:252
+  "Summary log.", // backupwin.js:252
+  "You have not selected anything to back up. Select at least one item.", // backupwin.js:258 backupwiz.js:205
+  "Set created {0}", // backupwin.js:265 backupwiz.js:28
+  "Media created {0}", // backupwin.js:265 backupwiz.js:28
+  "Click to select the check box for any drive, folder, or file that you want to restore.", // backupwin.js:271
+  "Original location", // backupwin.js:279 backupwiz.js:285 backupwiz.js:312
+  "Alternate location", // backupwin.js:279 backupwiz.js:286 backupwiz.js:312
+  "Single folder", // backupwin.js:280 backupwiz.js:286 backupwiz.js:313
+  "Restore files to:", // backupwin.js:282 backupwiz.js:311
+  "Alternate location:", // backupwin.js:283 backupwiz.js:315
+  "Import File...", // backupwin.js:286 backupwiz.js:302
+  "Start Restore", // backupwin.js:287
+  "You have not selected anything to restore. Select at least one item.", // backupwin.js:290 backupwiz.js:304
+  "Confirm Restore", // backupwin.js:294
+  "Click OK to start the restore operation.", // backupwin.js:294
+  "Schedule Jobs", // backupwin.js:300
+  "Backup Selection Files", // backupwin.js:310 backupwin.js:325
+  "Load Selections", // backupwin.js:311
+  "The file is not a backup selection file.", // backupwin.js:311
+  "Backup.bks", // backupwin.js:325
+  "Backs up and restores your programs and files", // backupwin.js:350
+  "Backup File", // backupwin.js:353
+  "Backup Selection File", // backupwin.js:354
+  "Normal", // backupwiz.js:16 cpanel.js:1993
+  "Incremental", // backupwiz.js:16
+  "Differential", // backupwiz.js:16
+  "Daily", // backupwiz.js:16 cpanel2.js:1218
+  "Backs up all selected files and marks each one as backed up.", // backupwiz.js:18
+  "Backs up all selected files without marking them as backed up.", // backupwiz.js:19
+  "Backs up only the selected files that have changed since the last backup, and marks them as backed up.", // backupwiz.js:20
+  "Backs up only the selected files that have changed since the last backup, without marking them as backed up.", // backupwiz.js:21
+  "Backs up the selected files that have changed since the last backup, without marking them as backed up.", // backupwiz.js:22
+  "Backup Progress", // backupwiz.js:60
+  "Backing up files from your computer...", // backupwiz.js:60
+  "Backup cancelled.", // backupwiz.js:61
+  "Backup failed.", // backupwiz.js:66
+  "Backup completed. Verify completed.", // backupwiz.js:70
+  "Backup completed.", // backupwiz.js:70
+  "Restore Progress", // backupwiz.js:113
+  "Restoring files to your computer...", // backupwiz.js:114
+  "Restore cancelled.", // backupwiz.js:114
+  "Restore failed.", // backupwiz.js:119
+  "Restore completed.", // backupwiz.js:119
+  "Backup.bkf", // backupwiz.js:142
+  "Backup Files", // backupwiz.js:142 backupwiz.js:146
+  "Import File", // backupwiz.js:148
+  "The file is not a backup file.", // backupwiz.js:148
+  "Everything on this computer", // backupwiz.js:165
+  "Backup file: {0}", // backupwiz.js:166
+  "Backup type: {0}", // backupwiz.js:166
+  "What to back up: {0}", // backupwiz.js:166
+  "Nothing selected", // backupwiz.js:166
+  "Completing the Backup Wizard", // backupwiz.js:181
+  "You have successfully completed the Backup Wizard. You specified the following settings:", // backupwiz.js:182
+  "To close this wizard and schedule the backup, click Finish.", // backupwiz.js:184
+  "To close this wizard and start the backup, click Finish.", // backupwiz.js:184
+  "To specify advanced backup settings, click Advanced.", // backupwiz.js:186
+  "Welcome to the Backup Wizard", // backupwiz.js:192
+  "This wizard helps you back up your programs and files. A backup protects your data if the hard disk fails or something is deleted by accident.", // backupwiz.js:193
+  "To continue, click Next.", // backupwiz.js:193 backupwiz.js:296 cpanel.js:982
+  "What to Back Up", // backupwiz.js:195
+  "You can specify the items you want to back up.", // backupwiz.js:195
+  "What do you want to back up?", // backupwiz.js:196
+  "Back up everything on my computer", // backupwiz.js:197
+  "Back up selected files, drives, or network data", // backupwiz.js:198
+  "Only back up the System State data", // backupwiz.js:198
+  "Items to Back Up", // backupwiz.js:200
+  "Select the check box next to any drive, folder, or file that you want to back up.", // backupwiz.js:200
+  "Where to Store the Backup", // backupwiz.js:208
+  "You can store your backup in a file.", // backupwiz.js:208
+  "Select the backup media type:", // backupwiz.js:209
+  "Choose a place to save your backup:", // backupwiz.js:211
+  "Type of Backup", // backupwiz.js:222
+  "You can choose the type of backup that is most suitable for your needs.", // backupwiz.js:222
+  "Select the type of backup:", // backupwiz.js:223
+  "How to Back Up", // backupwiz.js:228
+  "You can choose how to back up your data.", // backupwiz.js:228
+  "Media Options", // backupwiz.js:233
+  "You can add this backup to the file or replace what it holds.", // backupwiz.js:233
+  "The file you chose already holds a backup. How do you want to store this one?", // backupwiz.js:235
+  "The file you chose does not hold a backup yet.", // backupwiz.js:235
+  "Backup Label", // backupwiz.js:239
+  "You can give the backup and the media labels of your own.", // backupwiz.js:239
+  "Backup label:", // backupwiz.js:241
+  "Media label:", // backupwiz.js:242
+  "When to Back Up", // backupwiz.js:244
+  "You can run the backup now or schedule it for later.", // backupwiz.js:244
+  "Now", // backupwiz.js:246
+  "Later", // backupwiz.js:246
+  "You must type a name for the job.", // backupwiz.js:253
+  "Backup {0}", // backupwiz.js:270
+  "Completing the Restore Wizard", // backupwiz.js:282
+  "You have successfully completed the Restore Wizard. You specified the following settings:", // backupwiz.js:283
+  "Files to restore: {0}", // backupwiz.js:285
+  "Restore to: {0}", // backupwiz.js:285
+  "To close this wizard and start the restore, click Finish.", // backupwiz.js:287
+  "To specify advanced restore settings, click Advanced.", // backupwiz.js:289
+  "Welcome to the Restore Wizard", // backupwiz.js:295
+  "This wizard helps you restore your programs and files from a backup.", // backupwiz.js:296
+  "What to Restore", // backupwiz.js:298
+  "You can restore from a backup file you have catalogued or one you import.", // backupwiz.js:298
+  "Select the check box next to any drive, folder, or file that you want to restore.", // backupwiz.js:299
+  "Where to Restore", // backupwiz.js:308
+  "You can restore the files to where they were or to another place.", // backupwiz.js:308
+  "How to Restore", // backupwiz.js:324
+  "You can choose what happens to files that are already on your computer.", // backupwiz.js:324
+  "Advanced Restore Options", // backupwiz.js:329
+  "You can choose what else to restore.", // backupwiz.js:329
+  "Restore security", // backupwiz.js:331
+  "Restore removable storage database", // backupwiz.js:332
+  "Restore junction points, not the folders and file data they reference", // backupwiz.js:333
   "CD Player", // cdplayer.js:78 cdplayer.js:133 cdplayer.js:513
   "&Disc", // cdplayer.js:81
   "&Options", // cdplayer.js:83 shell.js:1486
@@ -470,7 +669,7 @@ var LANG_CATALOGUE = [
   "About CD Player", // cdplayer.js:141
   "Citrouille CD Player", // cdplayer.js:141
   "Play", // cdplayer.js:164 mplayer.js:182 sndrec.js:242
-  "Stop", // cdplayer.js:166 mplayer.js:184 sndrec.js:243
+  "Stop", // cdplayer.js:166 defrag.js:292 mplayer.js:184
   "Previous Track", // cdplayer.js:168
   "Skip Back", // cdplayer.js:169
   "Skip Forward", // cdplayer.js:170
@@ -515,8 +714,8 @@ var LANG_CATALOGUE = [
   "Finish", // cpanel.js:300 shell.js:970 shell.js:1054
   "High Contrast Black (large)", // cpanel.js:503 cplfx.js:165 cplfx.js:665
   "Settings", // cpanel.js:510 cpanel.js:559 cpanel.js:762
-  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:1042
-  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:1051
+  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:1142
+  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:1151
   "StickyKeys", // cpanel.js:519 cplfx.js:1126
   "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:519
   "Use StickyKeys", // cpanel.js:520
@@ -534,7 +733,7 @@ var LANG_CATALOGUE = [
   "ShowSounds", // cpanel.js:531
   "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:532
   "Use ShowSounds", // cpanel.js:533
-  "Display", // cpanel.js:535 help.js:1046 help.js:1273
+  "Display", // cpanel.js:535 help.js:1146 help.js:1375
   "High Contrast", // cpanel.js:536 cplfx.js:1126
   "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:536
   "Use High Contrast", // cpanel.js:537
@@ -545,11 +744,10 @@ var LANG_CATALOGUE = [
   "Fast", // cpanel.js:541 cpanel.js:876 cpanel.js:882
   "Narrow", // cpanel.js:543
   "Wide", // cpanel.js:543
-  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:1052
+  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:1152
   "MouseKeys", // cpanel.js:546 cplfx.js:1126
   "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:546
   "Use MouseKeys", // cpanel.js:547
-  "General", // cpanel.js:549 cpanel.js:578 cpanel.js:678
   "Automatic reset", // cpanel.js:550
   "Turn off accessibility features after idle for:", // cpanel.js:551
   "Notification", // cpanel.js:554 cplfx.js:1204 cplfx.js:1219
@@ -573,7 +771,6 @@ var LANG_CATALOGUE = [
   "Not connected", // cpanel.js:586
   "Add...", // cpanel.js:590 cpanel.js:760 cpanel.js:1191
   "Are you sure you want to delete {0}?", // cpanel.js:593
-  "Properties", // cpanel.js:596 cpanel.js:751 cpanel.js:924
   "The game controller is not connected. Make sure it is plugged in to the game port, and then try again.", // cpanel.js:597
   "Troubleshoot...", // cpanel.js:601 cpanel.js:924 cpanel.js:1417
   "Advanced", // cpanel.js:603 cpanel.js:785 cpanel.js:1195
@@ -674,7 +871,7 @@ var LANG_CATALOGUE = [
   "Colours...", // cpanel.js:702
   "Colours", // cpanel.js:702 cpanel.js:2057
   "Fonts...", // cpanel.js:702
-  "Fonts", // cpanel.js:702 help.js:1048 shell.js:2079
+  "Fonts", // cpanel.js:702 help.js:1148 shell.js:2079
   "Languages...", // cpanel.js:703
   "Language Preference", // cpanel.js:703
   "Accessibility...", // cpanel.js:703
@@ -749,7 +946,6 @@ var LANG_CATALOGUE = [
   "Address", // cpanel.js:854 cpanel2.js:1130 cpanel2.js:1137
   "Proxy server", // cpanel.js:855
   "Use a proxy server", // cpanel.js:856
-  "Advanced...", // cpanel.js:858 cpanel.js:2070 cpanel.js:2085
   "Keyboard Properties", // cpanel.js:868
   "Speed", // cpanel.js:869 cpanel.js:1113
   "Character repeat", // cpanel.js:870
@@ -802,7 +998,6 @@ var LANG_CATALOGUE = [
   "Upgrade Device Driver Wizard", // cpanel.js:979
   "Welcome to the Upgrade Device Driver Wizard", // cpanel.js:981
   "This wizard helps you upgrade a device driver for a hardware device.", // cpanel.js:982
-  "To continue, click Next.", // cpanel.js:982 cpanel.js:1430 cpanel.js:1657
   "Install Hardware Device Drivers", // cpanel.js:984
   "A device driver is a software program that enables a hardware device to work with an operating system.", // cpanel.js:984
   "This wizard upgrades drivers for the following hardware device:", // cpanel.js:985
@@ -975,7 +1170,6 @@ var LANG_CATALOGUE = [
   "Turn off hard disks:", // cpanel.js:1355
   "System standby:", // cpanel.js:1356
   "Select the power-saving settings you want to use.", // cpanel.js:1359
-  "Options", // cpanel.js:1360 cpanel2.js:1142 cplfx.js:1201
   "Always show icon on the taskbar", // cpanel.js:1361
   "Prompt for password when computer goes off standby", // cpanel.js:1362
   "Hibernate", // cpanel.js:1364 cpanel.js:1366
@@ -1005,7 +1199,7 @@ var LANG_CATALOGUE = [
   "Scanners and Cameras Properties", // cpanel.js:1398
   "Devices", // cpanel.js:1399 cpanel2.js:343
   "The following scanners or cameras are installed:", // cpanel.js:1400
-  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:1058
+  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:1158
   "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1419
   "Scanner and Camera Installation Wizard", // cpanel.js:1427 cpanel.js:1432 cpanel.js:1441
   "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1429
@@ -1297,7 +1491,6 @@ var LANG_CATALOGUE = [
   "Appearance", // cpanel.js:1991
   "Inactive Window", // cpanel.js:1993
   "Active Window", // cpanel.js:1993
-  "Normal", // cpanel.js:1993
   "Disabled", // cpanel.js:1993 cpanel2.js:539 cpanel2.js:539
   "Selected", // cpanel.js:1993
   "Window Text", // cpanel.js:1993
@@ -1377,10 +1570,10 @@ var LANG_CATALOGUE = [
   "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:2172
   "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:2174
   "Configures your telephone dialling rules and modems.", // cpanel.js:2175
-  "Power Options", // cpanel.js:2176 help.js:1055
+  "Power Options", // cpanel.js:2176 help.js:1155
   "Configures energy-saving settings for your computer.", // cpanel.js:2176
   "Configures installed scanners and cameras.", // cpanel.js:2177
-  "System", // cpanel.js:2178 cpanel2.js:576 help.js:1061
+  "System", // cpanel.js:2178 cpanel2.js:576 help.js:1161
   "Provides system information and changes environment settings.", // cpanel.js:2178
   "Manages users and passwords on this computer.", // cpanel.js:2179
   "The page cannot be displayed", // cpanel2.js:24
@@ -1422,7 +1615,7 @@ var LANG_CATALOGUE = [
   "System CMOS/real time clock", // cpanel2.js:67
   "System speaker", // cpanel2.js:68
   "System timer", // cpanel2.js:68
-  "Add/Remove Programs", // cpanel2.js:104 cpanel2.js:156 cpanel2.js:1450
+  "Add/Remove Programs", // cpanel2.js:104 cpanel2.js:156 cpanel2.js:1454
   "Citrouille cannot remove {0} while it is running. Close {1}, and then try again.", // cpanel2.js:104
   "Change or\nRemove\nPrograms", // cpanel2.js:162
   "Add New\nPrograms", // cpanel2.js:162
@@ -1522,9 +1715,9 @@ var LANG_CATALOGUE = [
   "Citrouille cannot uninstall {0} because the computer needs it to run.", // cpanel2.js:376
   "Unplug/Eject Devices", // cpanel2.js:379
   "There are no devices on this computer that can be unplugged or ejected.", // cpanel2.js:380
-  "&Action", // cpanel2.js:396
-  "&Choose Columns...", // cpanel2.js:398
-  "C&ustomise...", // cpanel2.js:399
+  "&Action", // cpanel2.js:396 defrag.js:219
+  "&Choose Columns...", // cpanel2.js:398 defrag.js:220
+  "C&ustomise...", // cpanel2.js:399 defrag.js:220
   "There are no items to show in this view.", // cpanel2.js:431 cpanel2.js:434
   "Date", // cpanel2.js:452 regional.js:345 rundean.js:131
   "Time", // cpanel2.js:452 regional.js:344 shell.js:1614
@@ -1580,7 +1773,7 @@ var LANG_CATALOGUE = [
   "CD-ROM Disc", // cpanel2.js:494
   "Computer Management", // cpanel2.js:495 cpanel2.js:641
   "Computer Management (Local)", // cpanel2.js:495
-  "System Tools", // cpanel2.js:496 extra.txt
+  "System Tools", // cpanel2.js:496 help.js:1139 extra.txt
   "System Information", // cpanel2.js:498
   "Item", // cpanel2.js:498 regional.js:240
   "OS Name", // cpanel2.js:499
@@ -1620,12 +1813,12 @@ var LANG_CATALOGUE = [
   "Storage", // cpanel2.js:517
   "Disk Management", // cpanel2.js:518
   "Layout", // cpanel2.js:518 cpanel2.js:854
-  "File System", // cpanel2.js:518 cpanel2.js:520
+  "File System", // cpanel2.js:518 cpanel2.js:520 defrag.js:271
   "Partition", // cpanel2.js:519
   "Basic", // cpanel2.js:519
   "Healthy (System)", // cpanel2.js:519
-  "Disk Defragmenter", // cpanel2.js:520
-  "Session Status", // cpanel2.js:520
+  "Disk Defragmenter", // cpanel2.js:520 defrag.js:216 defrag.js:341
+  "Session Status", // cpanel2.js:520 defrag.js:271
   "Logical Drives", // cpanel2.js:522
   "Removable Storage", // cpanel2.js:523
   "Services and Applications", // cpanel2.js:524
@@ -1687,10 +1880,9 @@ var LANG_CATALOGUE = [
   "User DSN", // cpanel2.js:575
   "System DSN", // cpanel2.js:576
   "File DSN", // cpanel2.js:577
-  "File", // cpanel2.js:577 cpanel2.js:580 cpanel2.js:595
   "Drivers", // cpanel2.js:578
   "ODBC Drivers that are installed on your system:", // cpanel2.js:579
-  "Version", // cpanel2.js:580 cpanel2.js:595 cpanel2.js:1345
+  "Version", // cpanel2.js:580 cpanel2.js:595 cpanel2.js:1347
   "Company", // cpanel2.js:580
   "CT Text Driver (*.txt; *.csv)", // cpanel2.js:580 cpanel2.js:591
   "ODBCJT32.DLL", // cpanel2.js:580
@@ -1761,7 +1953,7 @@ var LANG_CATALOGUE = [
   "Cancel All Documents", // cpanel2.js:679
   "S&haring...", // cpanel2.js:680
   "Use Printer Offline", // cpanel2.js:681
-  "Printers", // cpanel2.js:690 cpanel2.js:973 cpanel2.js:1456
+  "Printers", // cpanel2.js:690 cpanel2.js:973 cpanel2.js:1460
   "Are you sure you want to delete the printer {0}?", // cpanel2.js:690
   "Generic / Text Only", // cpanel2.js:702 cpanel2.js:740 cpanel2.js:843
   "Add Printer Wizard", // cpanel2.js:704 cpanel2.js:716 cpanel2.js:735
@@ -1829,8 +2021,8 @@ var LANG_CATALOGUE = [
   "Retry", // cpanel2.js:800 shell.js:722 shell.js:723
   "&Printer", // cpanel2.js:811
   "&Document", // cpanel2.js:812
-  "&Pause", // cpanel2.js:812 mplayer.js:128
-  "&Resume", // cpanel2.js:812
+  "&Pause", // cpanel2.js:812 defrag.js:242 mplayer.js:128
+  "&Resume", // cpanel2.js:812 defrag.js:242
   "Res&tart", // cpanel2.js:813
   "&Cancel", // cpanel2.js:813
   "Document Name", // cpanel2.js:820
@@ -2026,7 +2218,6 @@ var LANG_CATALOGUE = [
   "Communications cable between two computers (COM1)", // cpanel2.js:1204
   "Completing the Network Connection Wizard", // cpanel2.js:1206
   "The connection needs a cable between this computer and the other one before it can be used.", // cpanel2.js:1207
-  "Daily", // cpanel2.js:1218
   "Weekly", // cpanel2.js:1218
   "Monthly", // cpanel2.js:1218
   "One time only", // cpanel2.js:1218
@@ -2049,69 +2240,69 @@ var LANG_CATALOGUE = [
   "At system startup", // cpanel2.js:1295
   "At logon", // cpanel2.js:1296
   "Could not start", // cpanel2.js:1303
-  "Scheduled Task Wizard", // cpanel2.js:1339 cpanel2.js:1343 cpanel2.js:1352
-  "Welcome to the Scheduled Task Wizard", // cpanel2.js:1340
-  "This wizard helps you schedule a task for Citrouille to perform, such as running a program at a time that is convenient for you.", // cpanel2.js:1341
-  "Click Next to continue.", // cpanel2.js:1341
-  "Click the program you want Citrouille to run.", // cpanel2.js:1343
-  "To see more programs, click Browse.", // cpanel2.js:1344
-  "Application", // cpanel2.js:1345 fs.js:892
-  "Type a name for this task.", // cpanel2.js:1352
-  "Perform this task:", // cpanel2.js:1354
-  "You must type a name for the task.", // cpanel2.js:1357
-  "Select the time and day you want this task to start.", // cpanel2.js:1360
-  "Start time:", // cpanel2.js:1362 cpanel2.js:1423
-  "Start date:", // cpanel2.js:1363 cpanel2.js:1424
-  "Enter the name and password of a user. The task will run as if it were started by that user.", // cpanel2.js:1365
-  "Enter the user name:", // cpanel2.js:1367
-  "Enter the password:", // cpanel2.js:1370
-  "Confirm password:", // cpanel2.js:1371 cpanel2.js:1411
-  "If a password is not entered, scheduled tasks might not run.", // cpanel2.js:1372
-  "The passwords you typed do not match.", // cpanel2.js:1373 cpanel2.js:1413
-  "You have successfully scheduled the following task:", // cpanel2.js:1374
-  "Open advanced properties for this task when I click Finish.", // cpanel2.js:1377
-  "Click Finish to add this task to your Tarte schedule.", // cpanel2.js:1378
-  "Task", // cpanel2.js:1391 shell.js:1287
-  "Run:", // cpanel2.js:1394
-  "The file is not a program that can be scheduled.", // cpanel2.js:1399
-  "Start in:", // cpanel2.js:1403
-  "Comments:", // cpanel2.js:1404
-  "Run as:", // cpanel2.js:1406
-  "Set password...", // cpanel2.js:1406
-  "Set Password", // cpanel2.js:1408 cpanel2.js:1413
-  "Password:", // cpanel2.js:1411 cplfx.js:1810 cplfx.js:1896
-  "The account information could not be set.", // cpanel2.js:1415
-  "The specific error is:", // cpanel2.js:1415
-  "0x8007052e: Logon failure: unknown user name or bad password.", // cpanel2.js:1415
-  "Enabled (scheduled task runs at specified time)", // cpanel2.js:1420
-  "Schedule", // cpanel2.js:1421
-  "Schedule Task:", // cpanel2.js:1423
-  "Scheduled Task Completed", // cpanel2.js:1426
-  "Delete the task if it is not scheduled to run again.", // cpanel2.js:1427
-  "Stop the task if it runs for:", // cpanel2.js:1428
-  "hour(s)", // cpanel2.js:1428
-  "Power Management", // cpanel2.js:1429
-  "Don't start the task if the computer is running on batteries.", // cpanel2.js:1430
-  "Installs and removes programs and Tarte components.", // cpanel2.js:1450
-  "Add/Remove Hardware", // cpanel2.js:1451 help.js:1043
-  "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1451
-  "Administrative Tools", // cpanel2.js:1452
-  "Configures administrative settings for your computer.", // cpanel2.js:1452
-  "Network and Dial-up Connections", // cpanel2.js:1454 help.js:1053
-  "Connects to other computers, networks, and the Internet.", // cpanel2.js:1454
-  "Adds, removes, and changes settings for printers.", // cpanel2.js:1456
-  "Scheduled Tasks", // cpanel2.js:1458 help.js:1059
-  "Schedules computer tasks to run automatically.", // cpanel2.js:1458
-  "Global", // cpanel2.js:1479
-  "Configure drives independently", // cpanel2.js:1482
-  "Use one setting for all drives", // cpanel2.js:1482
-  "Do not move files to the Recycle Bin. Remove files immediately when deleted.", // cpanel2.js:1485 cpanel2.js:1506
-  "Maximum size of Recycle Bin (percent of each drive):", // cpanel2.js:1488
-  "Display delete confirmation dialog", // cpanel2.js:1491
-  "Maximum size of Recycle Bin (percent of drive):", // cpanel2.js:1509
-  "Hard disk size:", // cpanel2.js:1513
-  "Maximum size of Recycle Bin (MB):", // cpanel2.js:1513
-  "Recycle Bin Properties", // cpanel2.js:1522
+  "Scheduled Task Wizard", // cpanel2.js:1341 cpanel2.js:1345 cpanel2.js:1354
+  "Welcome to the Scheduled Task Wizard", // cpanel2.js:1342
+  "This wizard helps you schedule a task for Citrouille to perform, such as running a program at a time that is convenient for you.", // cpanel2.js:1343
+  "Click Next to continue.", // cpanel2.js:1343
+  "Click the program you want Citrouille to run.", // cpanel2.js:1345
+  "To see more programs, click Browse.", // cpanel2.js:1346
+  "Application", // cpanel2.js:1347 fs.js:892
+  "Type a name for this task.", // cpanel2.js:1354
+  "Perform this task:", // cpanel2.js:1356
+  "You must type a name for the task.", // cpanel2.js:1359
+  "Select the time and day you want this task to start.", // cpanel2.js:1362
+  "Start time:", // cpanel2.js:1364 cpanel2.js:1427
+  "Start date:", // cpanel2.js:1365 cpanel2.js:1428
+  "Enter the name and password of a user. The task will run as if it were started by that user.", // cpanel2.js:1367
+  "Enter the user name:", // cpanel2.js:1369
+  "Enter the password:", // cpanel2.js:1372
+  "Confirm password:", // cpanel2.js:1373 cpanel2.js:1415
+  "If a password is not entered, scheduled tasks might not run.", // cpanel2.js:1374
+  "The passwords you typed do not match.", // cpanel2.js:1375 cpanel2.js:1417
+  "You have successfully scheduled the following task:", // cpanel2.js:1376
+  "Open advanced properties for this task when I click Finish.", // cpanel2.js:1379
+  "Click Finish to add this task to your Tarte schedule.", // cpanel2.js:1380
+  "Task", // cpanel2.js:1395 shell.js:1287
+  "Run:", // cpanel2.js:1398
+  "The file is not a program that can be scheduled.", // cpanel2.js:1403
+  "Start in:", // cpanel2.js:1407
+  "Comments:", // cpanel2.js:1408
+  "Run as:", // cpanel2.js:1410
+  "Set password...", // cpanel2.js:1410
+  "Set Password", // cpanel2.js:1412 cpanel2.js:1417
+  "Password:", // cpanel2.js:1415 cplfx.js:1810 cplfx.js:1896
+  "The account information could not be set.", // cpanel2.js:1419
+  "The specific error is:", // cpanel2.js:1419
+  "0x8007052e: Logon failure: unknown user name or bad password.", // cpanel2.js:1419
+  "Enabled (scheduled task runs at specified time)", // cpanel2.js:1424
+  "Schedule", // cpanel2.js:1425
+  "Schedule Task:", // cpanel2.js:1427
+  "Scheduled Task Completed", // cpanel2.js:1430
+  "Delete the task if it is not scheduled to run again.", // cpanel2.js:1431
+  "Stop the task if it runs for:", // cpanel2.js:1432
+  "hour(s)", // cpanel2.js:1432
+  "Power Management", // cpanel2.js:1433
+  "Don't start the task if the computer is running on batteries.", // cpanel2.js:1434
+  "Installs and removes programs and Tarte components.", // cpanel2.js:1454
+  "Add/Remove Hardware", // cpanel2.js:1455 help.js:1143
+  "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1455
+  "Administrative Tools", // cpanel2.js:1456
+  "Configures administrative settings for your computer.", // cpanel2.js:1456
+  "Network and Dial-up Connections", // cpanel2.js:1458 help.js:1153
+  "Connects to other computers, networks, and the Internet.", // cpanel2.js:1458
+  "Adds, removes, and changes settings for printers.", // cpanel2.js:1460
+  "Scheduled Tasks", // cpanel2.js:1462 help.js:1159
+  "Schedules computer tasks to run automatically.", // cpanel2.js:1462
+  "Global", // cpanel2.js:1483
+  "Configure drives independently", // cpanel2.js:1486
+  "Use one setting for all drives", // cpanel2.js:1486
+  "Do not move files to the Recycle Bin. Remove files immediately when deleted.", // cpanel2.js:1489 cpanel2.js:1510
+  "Maximum size of Recycle Bin (percent of each drive):", // cpanel2.js:1492
+  "Display delete confirmation dialog", // cpanel2.js:1495
+  "Maximum size of Recycle Bin (percent of drive):", // cpanel2.js:1513
+  "Hard disk size:", // cpanel2.js:1517
+  "Maximum size of Recycle Bin (MB):", // cpanel2.js:1517
+  "Recycle Bin Properties", // cpanel2.js:1526
   "Brick", // cplfx.js:26 cplfx.js:155
   "Desert", // cplfx.js:27 cplfx.js:156
   "Eggplant", // cplfx.js:28 cplfx.js:157
@@ -2265,6 +2456,92 @@ var LANG_CATALOGUE = [
   "Shutdown...", // cplfx.js:1902
   "Logon Message", // cplfx.js:1915
   "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1919
+  "Volume ({0})", // defrag.js:161
+  "Volume size", // defrag.js:162
+  "Cluster size", // defrag.js:163
+  "Used space", // defrag.js:164
+  "Free space", // defrag.js:165 defrag.js:296
+  "Percent free space", // defrag.js:166
+  "Volume fragmentation", // defrag.js:168
+  "Total fragmentation", // defrag.js:169
+  "File fragmentation", // defrag.js:170 defrag.js:173
+  "Free space fragmentation", // defrag.js:171
+  "Total files", // defrag.js:174
+  "Average file size", // defrag.js:175
+  "Total fragmented files", // defrag.js:176
+  "Total excess fragments", // defrag.js:177
+  "Average fragments per file", // defrag.js:178
+  "Pagefile fragmentation", // defrag.js:180
+  "Pagefile size", // defrag.js:181
+  "Total fragments", // defrag.js:182
+  "Directory fragmentation", // defrag.js:184
+  "Total directories", // defrag.js:185
+  "Fragmented directories", // defrag.js:186
+  "Excess directory fragments", // defrag.js:187
+  "&About Disk Defragmenter", // defrag.js:223
+  "About Disk Defragmenter", // defrag.js:224
+  "Citrouille Disk Defragmenter", // defrag.js:224
+  "&Analyse", // defrag.js:240
+  "&Defragment", // defrag.js:241
+  "&Stop", // defrag.js:243 mplayer.js:129
+  "&View Report", // defrag.js:244
+  "Capacity", // defrag.js:271
+  "Free Space", // defrag.js:271
+  "% Free Space", // defrag.js:271
+  "Estimated disk usage before defragmentation:", // defrag.js:277
+  "Estimated disk usage after defragmentation:", // defrag.js:279
+  "Analyse", // defrag.js:289
+  "Defragment", // defrag.js:290 defrag.js:343 defrag.js:344
+  "View Report", // defrag.js:293 defrag.js:343 defrag.js:344
+  "Fragmented files", // defrag.js:296
+  "Contiguous files", // defrag.js:296
+  "System files", // defrag.js:296
+  "Resume", // defrag.js:307
+  "Analysing", // defrag.js:330 defrag.js:373
+  "Analysed", // defrag.js:338
+  "Analysis is complete for: ({0})", // defrag.js:342
+  "You should defragment this volume.", // defrag.js:342
+  "You do not need to defragment this volume.", // defrag.js:342
+  "Defragmenting", // defrag.js:355 defrag.js:373
+  "Defragmented", // defrag.js:368
+  "Defragmentation is complete for: ({0}).", // defrag.js:369
+  "Paused", // defrag.js:373 mplayer.js:452 mplayer.js:498
+  "Analysis Report", // defrag.js:387
+  "Defragmentation Report", // defrag.js:387
+  "Volume information:", // defrag.js:389
+  "Most fragmented files:", // defrag.js:392
+  "Fragments", // defrag.js:396
+  "File Size", // defrag.js:396
+  "File name", // defrag.js:396
+  "Report.txt", // defrag.js:402
+  "Rearranges the files on a disk so that programs start faster", // defrag.js:431
+  "Downloaded Program Files", // diskcleanup.js:29
+  "Downloaded Program Files are ActiveX controls and Java applets downloaded automatically from the Internet when you view certain pages. They are temporarily stored in the Downloaded Program Files folder on your hard disk.", // diskcleanup.js:30
+  "Temporary Internet Files", // diskcleanup.js:31
+  "The Temporary Internet Files folder contains Web pages stored on your hard disk for quick viewing. Your personalised settings for Web pages will be left intact.", // diskcleanup.js:32
+  "The Recycle Bin contains files you have deleted from your computer. These files are not permanently removed until you empty the Recycle Bin.", // diskcleanup.js:34
+  "Temporary files", // diskcleanup.js:35
+  "Programs sometimes store temporary information in a TEMP folder. Before a program exits, it usually deletes this information. You can safely delete temporary files that have not been modified in over a week.", // diskcleanup.js:36
+  "Disk Cleanup Drive Selection", // diskcleanup.js:77
+  "Select the drive you want to clean up.", // diskcleanup.js:78
+  "Drives:", // diskcleanup.js:79
+  "Disk Cleanup", // diskcleanup.js:98 diskcleanup.js:132 diskcleanup.js:187
+  "Disk Cleanup is calculating how much space you will be able to free on ({0}). This may take a few minutes to complete.", // diskcleanup.js:99
+  "Scanning: {0}", // diskcleanup.js:100 diskcleanup.js:107
+  "You can use Disk Cleanup to free up to {0} of disk space on ({1}).", // diskcleanup.js:127
+  "Disk Cleanup for ({0})", // diskcleanup.js:129
+  "Files to delete:", // diskcleanup.js:134
+  "Total amount of disk space you gain:", // diskcleanup.js:148
+  "View Files", // diskcleanup.js:153
+  "More Options", // diskcleanup.js:157
+  "Tarte components", // diskcleanup.js:158
+  "You can free more disk space by removing optional Tarte components that you do not use.", // diskcleanup.js:159
+  "Clean up...", // diskcleanup.js:160 diskcleanup.js:163
+  "Installed programs", // diskcleanup.js:161
+  "You can free more disk space by removing programs that you no longer use.", // diskcleanup.js:162
+  "Are you sure you want to perform these actions?", // diskcleanup.js:187
+  "Disk Cleanup is cleaning up unnecessary files on ({0}). This may take several minutes to complete.", // diskcleanup.js:201
+  "Frees space on your hard disk by removing files you do not need", // diskcleanup.js:233
   "Version 2.30", // fontview.js:21
   "© 1999 {0}. All Rights Reserved.", // fontview.js:21
   "Version 1.00", // fontview.js:22
@@ -2350,37 +2627,37 @@ var LANG_CATALOGUE = [
   "GIF Image", // fs.js:919
   "JPEG Image", // fs.js:920 fs.js:921
   "File Folder", // fs.js:975
-  "{0} File", // fs.js:1004
+  "{0} File", // fs.js:1007
   "Notes", // help.js:15
-  "Introducing Citrouille Tarte 2000", // help.js:1035
-  "Files and folders", // help.js:1036
-  "Games", // help.js:1038 extra.txt
-  "Minesweeper", // help.js:1038 minesweeper.js:81 minesweeper.js:552
-  "Solitaire", // help.js:1038 solitaire.js:66 solitaire.js:464
-  "Entertainment", // help.js:1039 extra.txt
-  "Personalising your computer", // help.js:1040
-  "Folder Options", // help.js:1047 shell.js:1922 shell.js:2076
-  "Regional Options", // help.js:1057 regional.js:309 regional.js:463
-  "Sounds and Multimedia", // help.js:1060 shell.js:2082
-  "Citrouille Help", // help.js:1095 help.js:1166 help.js:1306
-  "Cannot find the file {0}.", // help.js:1095
-  "Show &Tabs", // help.js:1161
-  "Hide &Tabs", // help.js:1161
-  "&Back", // help.js:1162
-  "&Forward", // help.js:1163
-  "&Home", // help.js:1164
-  "Hide", // help.js:1193 help.js:1430
-  "Forward", // help.js:1195
-  "Contents", // help.js:1210
-  "Index", // help.js:1218
-  "Type in the keyword to find:", // help.js:1219 help.js:1277
-  "Search", // help.js:1276
-  "List Topics", // help.js:1279
-  "Select topic to display:", // help.js:1282
-  "No topics found.", // help.js:1306
-  "Related Topics", // help.js:1411
-  "Show", // help.js:1430
-  "Help", // help.js:1477 main.js:1572
+  "Introducing Citrouille Tarte 2000", // help.js:1134
+  "Files and folders", // help.js:1135
+  "Games", // help.js:1137 extra.txt
+  "Minesweeper", // help.js:1137 minesweeper.js:81 minesweeper.js:552
+  "Solitaire", // help.js:1137 solitaire.js:66 solitaire.js:464
+  "Entertainment", // help.js:1138 extra.txt
+  "Personalising your computer", // help.js:1140
+  "Folder Options", // help.js:1147 shell.js:1922 shell.js:2076
+  "Regional Options", // help.js:1157 regional.js:309 regional.js:463
+  "Sounds and Multimedia", // help.js:1160 shell.js:2082
+  "Citrouille Help", // help.js:1197 help.js:1268 help.js:1408
+  "Cannot find the file {0}.", // help.js:1197
+  "Show &Tabs", // help.js:1263
+  "Hide &Tabs", // help.js:1263
+  "&Back", // help.js:1264
+  "&Forward", // help.js:1265
+  "&Home", // help.js:1266
+  "Hide", // help.js:1295 help.js:1532
+  "Forward", // help.js:1297
+  "Contents", // help.js:1312
+  "Index", // help.js:1320
+  "Type in the keyword to find:", // help.js:1321 help.js:1379
+  "Search", // help.js:1378
+  "List Topics", // help.js:1381
+  "Select topic to display:", // help.js:1384
+  "No topics found.", // help.js:1408
+  "Related Topics", // help.js:1513
+  "Show", // help.js:1532
+  "Help", // help.js:1579 main.js:1572
   "Active Des&ktop", // main.js:656
   "&Show Web Content", // main.js:657
   "Show Desktop &Icons", // main.js:658
@@ -2459,9 +2736,6 @@ var LANG_CATALOGUE = [
   "Co&lour", // minesweeper.js:111
   "&Sound", // minesweeper.js:112
   "Best &Times...", // minesweeper.js:114
-  "&Contents", // minesweeper.js:122 solitaire.js:101
-  "&Search for Help on...", // minesweeper.js:123 solitaire.js:102
-  "&Using Help", // minesweeper.js:124 solitaire.js:103
   "&About Minesweeper", // minesweeper.js:126
   "About Minesweeper", // minesweeper.js:127
   "Citrouille Minesweeper", // minesweeper.js:127
@@ -2492,10 +2766,8 @@ var LANG_CATALOGUE = [
   "&Captions", // mplayer.js:114
   "&Always on Top", // mplayer.js:115
   "&Fit to Window", // mplayer.js:116
-  "&Options...", // mplayer.js:118 solitaire.js:93
   "Pla&yback", // mplayer.js:119
   "&Auto Rewind", // mplayer.js:120
-  "&Stop", // mplayer.js:129
   "&Fast Forward", // mplayer.js:131
   "&Rewind", // mplayer.js:132
   "Pre&vious", // mplayer.js:134
@@ -2517,7 +2789,6 @@ var LANG_CATALOGUE = [
   "Open URL", // mplayer.js:343 mplayer.js:350
   "The file {0} cannot be found.", // mplayer.js:366 shell.js:953
   "Organize Favorites", // mplayer.js:370
-  "Close", // mplayer.js:380 mplayer.js:460 shell.js:780
   "Duration:", // mplayer.js:425 mplayer.js:443
   "Copyright:", // mplayer.js:426 sndrec.js:571
   "No copyright information", // mplayer.js:426 sndrec.js:571
@@ -2528,7 +2799,6 @@ var LANG_CATALOGUE = [
   "Volume:", // mplayer.js:443 shell.js:1504
   "Playback", // mplayer.js:446 mplayer.js:475
   "Playing", // mplayer.js:452 mplayer.js:498
-  "Paused", // mplayer.js:452 mplayer.js:498
   "Stopped", // mplayer.js:452 mplayer.js:498
   "No picture", // mplayer.js:455
   "Auto rewind", // mplayer.js:476
@@ -3045,7 +3315,6 @@ var LANG_CATALOGUE = [
   "Exit", // welcome.js:75
   "Registers your copy of Citrouille Tarte 2000, takes a tour of it and connects it to the Internet", // welcome.js:95
   "Minimise", // wm.js:86
-  "Restore", // wm.js:88
   "Maximise", // wm.js:88
   "&Move", // wm.js:327 wm.js:337
   "&Restore", // wm.js:333
@@ -3066,6 +3335,8 @@ var LANG_CATALOGUE = [
   "{0} seconds", // extra.txt
   "sol|&Undo", // extra.txt
   "sr|&Revert...", // extra.txt
+  "dfrg|&Action", // extra.txt
+  "bk|&View", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",
@@ -3128,5 +3399,12 @@ var LANG_CATALOGUE = [
   "help:offline",
   "help:taperruler",
   "help:tapobject",
+  "help:cleanmgr",
+  "help:defrag",
+  "help:defragwin",
+  "help:backup",
+  "help:restore",
+  "help:bkschedule",
+  "help:erd",
   null
 ];

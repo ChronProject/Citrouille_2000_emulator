@@ -17,7 +17,7 @@ Open `index.html` in any browser. No server needed.
 | `index.html#dev:jsbars` | skip boot and draw the scroll bars the way Firefox gets them, from `js/scrollbars.js`, even in Chrome or Edge; it combines with the rest, as in `#dev:jsbars,notepad`. Setting `localStorage` `c2k.jsbars` to `1` does the same for every load |
 
 App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `good-mail`,
-`recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `horns-3`, `finder`, `welcome`.
+`recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `cleanmgr`, `defrag`, `backup`, `horns-3`, `finder`, `welcome`.
 
 The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer` (Citrouille Media Player).
 
@@ -72,6 +72,61 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
   makes the next deals repeatable. The card art is described under **Assets**; it is this
   machine's own drawing and the suits are the usual four (what the Chron setting calls the suits
   and the cards is not decided).
+- **System Tools** (Start > Programs > Accessories > System Tools, their files in `C:\Citrouille\System`):
+  three programs modelled on Windows 2000's, sharing `js/systools.js` (sizes as the shell writes
+  them, the progress box, and the opener a drive's Properties sheet would call for each program:
+  `SYSTOOLS.openFor('defrag', 'C:')`, which gives nothing for the floppy or the disc, as the
+  real ones list hard disks only). Each has F1 Help and a book in Help under System Tools.
+  - **Disk Cleanup** (`js/diskcleanup.js`, `cleanmgr.exe`, or Run `cleanmgr`): a Drive Selection box
+    (hard disks only), "Disk Cleanup is calculating how much space you will be able to free",
+    then the "Disk Cleanup for (C:)" sheet. The Disk Cleanup tab lists Downloaded Program Files
+    (`C:\Citrouille\Downloaded Program Files`), Temporary Internet Files
+    (`C:\Citrouille\Web\Temporary Internet Files`), Recycle Bin and Temporary files
+    (`C:\Citrouille\Temp`) with check boxes and sizes, the total gained, the description of the picked
+    item and View Files (Explorer on the folder, or the bin). Compress old files (the C: drive is FAT),
+    Temporary Offline Files and the Content Indexer's catalogue are not listed. The More Options tab has
+    Tarte components (opens the Tarte Components Wizard) and Installed programs (Add/Remove Programs).
+    OK asks "Are you sure you want to perform these actions?", shows the cleaning progress and then
+    really empties the bin and the folders of every file not in use (the same rule Explorer's Delete
+    follows); opened again, the sizes read 0 bytes.
+  - **Disk Defragmenter** (`js/defrag.js`, `dfrg.exe`): Windows 2000's `dfrg.msc` as a console with no
+    tree: the menus Action, View and Help, the list of hard disks (Volume, Session Status, File
+    System, Capacity, Free Space, % Free Space), the bands "Estimated disk usage before / after
+    defragmentation" drawn as stripes (red fragmented, blue contiguous, green system files, white
+    free), the buttons Analyse, Defragment, Pause (Resume), Stop and View Report, and the legend. The
+    analysis ends with "Analysis is complete for: (C:)" (View Report, Defragment, Close), the report is
+    Windows' Analysis Report (volume size, cluster size, used and free space, total, file and free
+    space fragmentation, the file, pagefile and directory figures, and the most fragmented files;
+    Print says there is no printer and Save As writes a text file), and defragmenting animates the
+    lower band and ends with "Defragmentation is complete". The fragmentation is made from the
+    machine's files: a FAT volume of 4,095 MB has 64 KB clusters, each file and folder takes whole
+    clusters, and a fifth of the files (more than half of the big ones) are scattered in two to nine
+    pieces by a repeatable hash of their paths, so the same disk always shows the same picture.
+    Defragmenting packs the files and the drive keeps the files it packed (`frag` on the drive node,
+    saved with the kept disk); a file made later is scattered again until the next defragmentation.
+    Stop leaves the disk as it was.
+  - **Backup** (`js/backup.js` the engine, `js/backupui.js`, `js/backupwiz.js`, `js/backupwin.js`,
+    `backup.exe`): the window with the tabs Welcome, Backup, Restore and Schedule Jobs, the menus Job
+    (New, Load Selections, Save Selections as a `.bks` file), View, Tools (Backup Wizard, Restore Wizard,
+    Create an Emergency Repair Disk, Report, Options with General, Restore, Backup Type and Backup Log)
+    and Help. The tree of check boxes (My Documents, My Computer with its drives and System State) is
+    three-state like the real one. The Backup Wizard (What to Back Up, Items to Back Up, Where to Store
+    the Backup with only File as the media type, Completing, and Advanced: Type of Backup, How to Back Up,
+    Media Options, Backup Label, When to Back Up) and the Backup tab's Start Backup (Backup Job
+    Information, Advanced, Schedule) write a real `.bkf` into the disk: a file whose `bkf` field holds the
+    sets, each with the paths, sizes and a copy of what every file holds, and a log in
+    `C:\Citrouille\Backup Logs`. Normal, Copy, Incremental and Differential differ by remembering what
+    was backed up (a file's size and text), Daily is the same as Differential here. A backup to the floppy
+    that does not fit says "There is not enough space on the disk." and writes nothing; the disc is
+    read-only. Files in use are skipped and logged. The Restore Wizard and the Restore tab read a `.bkf`
+    (Import File, or double click it in a folder) and restore to the original location, an alternate
+    location (the folder structure is kept under the drive's letter) or a single folder, replacing nothing,
+    only older files or always, with the Restore Progress box. Create an Emergency Repair Disk asks for a
+    blank formatted floppy in A: and writes `setup.log`, `autoexec.nt` and `config.nt` there, and with
+    the registry box ticked copies the hives to `C:\Citrouille\Repair`. Add Job on Schedule Jobs goes
+    through the Backup Wizard and, with "Later", the Scheduled Task Wizard of Control Panel, preset with
+    Backup and skipping its program page; the task runs Backup with the job (`APPS.run('backup', null,
+    null, { job: id })`), and the calendar shows the Backup icon on the days a job's task falls.
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad. Dragging from an empty part of a folder draws the selection rectangle,
   which picks every icon or name it touches; with Ctrl it adds to what is picked.
@@ -372,7 +427,7 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
   programs and settings, modelled on Windows 2000 Professional's Help (its procedure
   topics: a "To ..." label, numbered steps, Notes, Related Topics); the topics are in
   `js/help.js`. Contents is a tree of books inside books: Introducing Citrouille Tarte 2000,
-  Files and folders, Accessories, Games (a book each for Minesweeper and Solitaire), Personalising
+  Files and folders, Accessories, Games (a book each for Minesweeper and Solitaire), System Tools (a book each for Disk Cleanup, Disk Defragmenter and Backup), Personalising
   your computer, and Control Panel with one book
   for each of its 22 applets (Display's holds five topics). Alt+C, Alt+N and Alt+S bring up
   the tabs, Alt+O the Options menu, Alt+Left and Alt+Right go Back and Forward, Alt+D and
@@ -757,6 +812,9 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/sndrec32.png`, `sndrec16.png` | Sound Recorder's icons: copied unchanged from the same pack (`microphone-0` and `-1`). No Citrouille artwork exists for it |
 | `assets/ui/media-glyphs.png` | the pictures on the transport buttons of the three programs (play, stop, pause, record, rewind, fast forward, previous, next, skip back and forward, eject, speaker, muted speaker), sixteen 16 by 16 cells across with the greyed copy of each in the row below, drawn pixel by pixel by `tools/build-media-art.py` |
 | `drive/D/Track01.wav` to `Track04.wav` | the audio disc in D:, four short tunes of sine tones, 8 Bit Mono at 11.025 kHz, made by `tools/build-cd-disc.py`: not recorded from anything |
+| `assets/icons/diskclean32.png`, `diskclean16.png` | Disk Cleanup's icons: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`clean_drive-0` and `-2`, the 32px and 16px pictures). No Citrouille artwork exists for it |
+| `assets/icons/defrag32.png`, `defrag16.png` | Disk Defragmenter's icons: copied unchanged from the Windows 98 icon pack (`defragment-0` and `-1`) |
+| `assets/icons/backup32.png`, `backup16.png` | Backup's icons, also the `.bkf` file type's: copied unchanged from the Windows 98 icon pack (`backup_devices_2-0` and `-1`) |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise
@@ -871,6 +929,19 @@ To add or finish a language:
   `cards.dll` pictures but this machine's, drawn by `tools/build-cards.py`, and the card backs are
   its own designs, not the twelve classic ones. Minesweeper's Sound is a plain tick and tunes,
   not Windows' recordings. The Solitaire icon is the Windows 98 one, not Citrouille art.
+- The System Tools are smaller than Windows 2000's. Disk Cleanup lacks the handlers for hardware or
+  services the machine has not got, its list has no icons of its own for each handler and the
+  description wording is from memory. Disk Defragmenter has no toolbar, no console tree, no Export List,
+  no View customisation, and it lists hard disks only; its figures are made from the machine's files, and
+  the formulas for the totals (the share of file data in pieces, the average of that and the free space
+  fragmentation) are this machine's. Backup has no tape, Removable Storage, Media Tools or Exclude Files
+  tab, no network places, no hardware compression, and its System State is the registry hives in
+  `C:\Citrouille\Config` and `boot.ini`; the sets are not compressed, security is not saved, and a restore
+  replaces older files by comparing the files' dates only when both have one. The Tools tab of a drive's
+  Properties sheet (Check Now, Backup Now, Defragment Now) does not exist yet: a drive's Properties is
+  still a plain box, and `SYSTOOLS.openFor` is what its buttons will call. The Backup Logs folder, the
+  temporary files and cached pages Disk Cleanup finds, and `Downloaded Program Files` being empty are this
+  machine's own.
 - The Start menu's "Citrouille 2000" banner is 14px bold, which has no pixel font yet, so
   it is smoothed.
 - In Taperlettre, a size above 36 points other than 48 and 72 is cut to whole pixels by an

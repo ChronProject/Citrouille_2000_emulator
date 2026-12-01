@@ -1021,7 +1021,106 @@ var HELP = (function () {
         'The size of an object is kept when you save the document, open it again, or copy and paste it.',
         'To put an object in a document, click ' + b('Object') + ' on the ' + b('Insert') + ' menu.',
         'To take back a resize or an insert, click ' + b('Undo') + ' on the ' + b('Edit') + ' menu. Up to sixty actions can be taken back.']),
-      ['taperlettre', 'taperruler']]
+      ['taperlettre', 'taperruler']],
+
+    cleanmgr: ['Using Disk Cleanup', ['Disk Cleanup', 'cleaning up a disk', 'temporary files', 'Recycle Bin', 'free disk space'],
+      '<p>Disk Cleanup helps free up space on your hard disk. Disk Cleanup searches your disk, and then shows you the temporary files, Internet cache files and downloaded program files that you can safely delete. You can direct Disk Cleanup to delete some or all of those files.</p>' +
+      h('To free up disk space') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('System Tools') + ', and then click ' + b('Disk Cleanup') + '.',
+             'In ' + b('Drives') + ', click the disk you want to clean up, and then click ' + b('OK') + '.',
+             'On the ' + b('Disk Cleanup') + ' tab, select the check box next to each kind of file you want to delete. The total at the bottom shows how much space you will gain.',
+             'To see what is in a folder before you delete it, click the kind of file, and then click ' + b('View Files') + '.',
+             'Click ' + b('OK') + ', and then click ' + b('Yes') + ' to confirm.']) +
+      notes(['Disk Cleanup lists ' + b('Downloaded Program Files') + ', ' + b('Temporary Internet Files') + ', ' + b('Recycle Bin') + ' and ' + b('Temporary files') + '. Only the first, second and fourth are selected to begin with.',
+             'Files that are in use are not counted and are not deleted.',
+             'To remove Tarte components or programs you no longer use, click the ' + b('More Options') + ' tab, and then click ' + b('Clean up') + ' under the one you want.',
+             'Only hard disks are listed. A floppy disk or a compact disc has nothing for Disk Cleanup to clear.',
+             'To start Disk Cleanup from the Run box, type ' + t('cleanmgr') + '.']),
+      ['recycle']],
+
+    defrag: ['Defragmenting a disk', ['Disk Defragmenter', 'defragmenting', 'fragmentation', 'analysing a disk', 'fragmented files'],
+      '<p>Disk Defragmenter finds fragmented files and folders on your hard disk. A fragmented file is split into pieces and scattered over the disk, so the computer takes longer to read it. Disk Defragmenter moves the pieces of each file to one place, so that each file takes a single run on the disk, and gathers the free space together.</p>' +
+      h('To analyse a disk') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('System Tools') + ', and then click ' + b('Disk Defragmenter') + '.',
+             'Click the disk you want to check, and then click ' + b('Analyse') + '.',
+             'When the analysis is complete, a box tells you whether you need to defragment the disk. To see the figures, click ' + b('View Report') + '.']) +
+      h('To defragment a disk') +
+      steps(['Open Disk Defragmenter.',
+             'Click the disk you want to defragment, and then click ' + b('Defragment') + '.',
+             'To stop for a while, click ' + b('Pause') + ', and then click ' + b('Resume') + '. To end the defragmentation, click ' + b('Stop') + '.']) +
+      notes(['Analyse the disk first. Without it you cannot tell whether defragmenting is worth the time.',
+             'Disks become fragmented as you create and delete files and folders, install programs and save new files in whatever free space there is.',
+             'Only one Disk Defragmenter can be open at a time. It works on hard disks only.']),
+      ['defragwin']],
+
+    defragwin: ['Reading the Disk Defragmenter window', ['Disk Defragmenter', 'analysis report', 'disk usage', 'fragmented files'],
+      '<p>The top of the Disk Defragmenter window lists the hard disks, with their file system, capacity and free space. Under it, two bands show the disk as a row of stripes, from the start of the disk on the left to the end on the right.</p>' +
+      bullets(['Red stripes hold files in several pieces.',
+               'Blue stripes hold files in one piece.',
+               'Green stripes hold system files that cannot be moved. They appear only on disks that have such files.',
+               'White stripes are free space.']) +
+      h('To see the report') +
+      steps(['Analyse or defragment the disk.', 'Click ' + b('View Report') + '.']) +
+      notes(['The upper band shows the disk as it is. The lower band shows how it is estimated to look after defragmentation, and is filled in as the defragmentation goes on.',
+             'The report lists the size of the disk, the share of it that is fragmented, and the files in the most pieces. Click ' + b('Save As') + ' to keep it as a text file.',
+             'A disk that has been defragmented stays tidy until new files are saved on it.']),
+      ['defrag']],
+
+    backup: ['Backing up files and folders', ['Backup', 'backup wizard', 'backup file', '.bkf', 'System State', 'backup types'],
+      '<p>Backup copies the files and folders you choose into a backup file, so that you can restore them if the originals are lost or damaged. This computer has no tape drive, so a backup is always saved in a file, on the hard disk or on a floppy disk.</p>' +
+      h('To back up files with the wizard') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('System Tools') + ', and then click ' + b('Backup') + '.',
+             'On the ' + b('Welcome') + ' tab, click ' + b('Backup Wizard') + ', and then click ' + b('Next') + '.',
+             'Click what you want to back up: everything on the computer, selected files and folders, or only the System State. If you chose selected files, select the check box next to each drive, folder or file, and then click ' + b('Next') + '.',
+             'In ' + b('Choose a place to save your backup') + ', type a path and file name for the backup file, or click ' + b('Browse') + ', and then click ' + b('Next') + '.',
+             'Click ' + b('Finish') + ' to start the backup. To choose the type of backup, labels, or whether to verify the data first, click ' + b('Advanced') + '.']) +
+      h('To back up files without the wizard') +
+      steps(['Click the ' + b('Backup') + ' tab.',
+             'Select the check boxes for the drives, folders and files you want to back up.',
+             'In ' + b('Backup media or file name') + ', type the name of the backup file.',
+             'Click ' + b('Start Backup') + ', change anything in the ' + b('Backup Job Information') + ' box, and then click ' + b('Start Backup') + ' again.']) +
+      notes(['Backup files usually end in .bkf. A backup file can be on a floppy disk, but a floppy disk holds only 1.44 MB.',
+             'A backup file that is already there can be added to (' + b('Append this backup to the media') + ') or overwritten (' + b('Replace the data on the media with this backup') + ').',
+             'A Normal backup copies every selected file and marks it as backed up. A Copy backup copies every selected file without marking it. An Incremental backup copies the selected files that have changed since the last backup and marks them. A Differential or Daily backup copies the changed files without marking them.',
+             'Files that are in use are skipped. The log of the backup is kept in the Backup Logs folder in C:\\Citrouille. To change the log, click ' + b('Options') + ' on the ' + b('Tools') + ' menu.']),
+      ['restore', 'bkschedule']],
+
+    restore: ['Restoring files and folders', ['Backup', 'restore wizard', 'restoring', 'alternate location'],
+      h('To restore files with the wizard') +
+      steps(['Open Backup, and on the ' + b('Welcome') + ' tab click ' + b('Restore Wizard') + '.',
+             'To add a backup file to the list, click ' + b('Import File') + ', and then click the backup file.',
+             'Select the check box next to each set, drive, folder or file you want to restore, and then click ' + b('Next') + '.',
+             'Click ' + b('Finish') + ' to restore the files to where they were. To restore them to another place, or to change what happens to files that are already there, click ' + b('Advanced') + '.']) +
+      h('To restore files without the wizard') +
+      steps(['Click the ' + b('Restore') + ' tab, and select what you want to restore.',
+             'In ' + b('Restore files to') + ', click ' + b('Original location') + ', ' + b('Alternate location') + ' or ' + b('Single folder') + '.',
+             'If you chose an alternate location or a single folder, type its path under ' + b('Alternate location') + ', or click ' + b('Browse') + '.',
+             'Click ' + b('Start Restore') + ', and then click ' + b('OK') + '.']) +
+      notes(['Original location puts each file back in the folder it was in. Alternate location keeps the folder structure inside the folder you choose. Single folder puts every file in the folder you choose, without its folders.',
+             'On the ' + b('Restore') + ' tab of ' + b('Options') + ', choose whether files that are already on the disk are left alone, replaced only if they are older, or always replaced.',
+             'Double-click a .bkf file in a folder to open it in Backup on the ' + b('Restore') + ' tab.']),
+      ['backup']],
+
+    bkschedule: ['Scheduling a backup', ['Backup', 'schedule jobs', 'scheduled backup', 'Scheduled Tasks'],
+      h('To schedule a backup') +
+      steps(['Open Backup, and click the ' + b('Schedule Jobs') + ' tab.',
+             'Click ' + b('Add Job') + ' to start the Backup Wizard.',
+             'Choose what to back up and where to save it. On the ' + b('When to Back Up') + ' page, click ' + b('Later') + ', and type a name for the job.',
+             'Click ' + b('Finish') + ', and then set the time in the Scheduled Task Wizard that follows.']) +
+      notes(['A scheduled backup is a task in ' + b('Scheduled Tasks') + ' in Control Panel that opens Backup with the job and runs it.',
+             'The calendar shows a Backup icon on each day a job is to run. Click the icon to see the job, to change its schedule, or to delete it.',
+             'To change the job later, open ' + b('Scheduled Tasks') + ' in Control Panel.']),
+      ['backup', 'tasks']],
+
+    erd: ['Creating an Emergency Repair Disk', ['Emergency Repair Disk', 'repair disk', 'setup.log', 'Backup'],
+      h('To create an Emergency Repair Disk') +
+      steps(['Put a blank, formatted floppy disk in drive A.',
+             'Open Backup. On the ' + b('Tools') + ' menu, click ' + b('Create an Emergency Repair Disk') + '.',
+             'To save a copy of the registry as well, select ' + b('Also back up the registry to the repair directory') + '.',
+             'Click ' + b('OK') + '. When it is done, label the disk and keep it in a safe place.']) +
+      notes(['The disk holds setup.log, autoexec.nt and config.nt. They help repair system files that are damaged or erased.',
+             'The registry copy is saved in the Repair folder in C:\\Citrouille. Do not change or delete that folder.']),
+      ['backup']]
   };
 
   /* A topic the dictionary of the language of menus and dialogs translates is shown in
@@ -1037,6 +1136,7 @@ var HELP = (function () {
     ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
     ['Games', [['Minesweeper', ['minesweeper', 'minefield']], ['Solitaire', ['solitaire', 'soloptions']]]],
     ['Entertainment', ['cdplayer', 'cdlist', 'mplayer', 'soundedit']],
+    ['System Tools', [['Disk Cleanup', ['cleanmgr']], ['Disk Defragmenter', ['defrag', 'defragwin']], ['Backup', ['backup', 'restore', 'bkschedule', 'erd']]]],
     ['Personalising your computer', ['taskbar', 'startmenu']],
     ['Control Panel', ['control',
       ['Accessibility Options', ['access']],
@@ -1086,7 +1186,9 @@ var HELP = (function () {
      wherever it is, can. */
   var FILE_OF = { calc: 'calc.chm', paint: 'citpaint.chm', cmd: 'cmd.chm', notepad: 'notepad.chm',
                   imageview: 'imgview.chm', sound: 'sndrec.chm', taskmgr: 'taskmgr.chm', taperlettre: 'taperlettre.chm',
-                  minesweeper: 'minesweeper.chm', solitaire: 'sol.chm' };
+                  minesweeper: 'minesweeper.chm', solitaire: 'sol.chm',
+                  cleanmgr: 'cleanmgr.chm', defrag: 'dfrg.chm', defragwin: 'dfrg.chm', backup: 'backup.chm', restore: 'backup.chm',
+                  bkschedule: 'backup.chm', erd: 'backup.chm' };
   FILE_OF.cdplayer = 'cdplayer.chm'; FILE_OF.mplayer = 'mplayer2.chm';
   function open(topic, fromFile) {
     if (topic && !T[topic]) topic = null;

@@ -16,7 +16,8 @@ WORDS = [
     (r'\b([Cc])ustomis', r'\1ustomiz'), (r'\b([Ss])ynchronis', r'\1ynchroniz'), (r'\b([Oo])ptimis', r'\1ptimiz'),
     (r'\b([Mm])inimis', r'\1inimiz'), (r'\b([Mm])aximis', r'\1aximiz'), (r'\b([Rr])ecognis', r'\1ecogniz'),
     (r'\b([Ss])pecialis', r'\1pecializ'), (r'\b([Oo])rganis', r'\1rganiz'), (r'\b([Rr])asteris', r'\1asteriz'),
-    (r'\b([Dd])ialling', r'\1ialing'), (r'\b([Ff])avourite', r'\1avorite'), (r'\b([Dd])efence', r'\1efense'),
+    (r'\b([Aa])nalys(?=e\b|ed\b|ing\b)', r'\1nalyz'), (r'\b([Cc])ancelled', r'\1anceled'), (r'\b([Cc])atalogued', r'\1ataloged'),
+    (r'\b([Pp])ersonalis', r'\1ersonaliz'), (r'\b([Dd])ialling', r'\1ialing'), (r'\b([Ff])avourite', r'\1avorite'), (r'\b([Dd])efence', r'\1efense'),
 ]
 # labels whose access key sat elsewhere in the American wording, as it did before the
 # British respelling

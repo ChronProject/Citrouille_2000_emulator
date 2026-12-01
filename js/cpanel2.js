@@ -1298,7 +1298,7 @@
   }
   function runTask(t, when) {
     var ok = !!(R[t.app] && APPS.installed(t.app) && !R[t.app].removed);
-    if (ok) { try { APPS.run(t.app); } catch (e) { ok = false; } }
+    if (ok) { try { APPS.run(t.app, null, null, t.job ? { job: t.job } : undefined); } catch (e) { ok = false; } }
     t.last = when;
     t.status = ok ? '' : 'Could not start';
     if (ok) t.result = '0x0';
@@ -1332,14 +1332,16 @@
       if (t.on !== false && (t.freq === 'boot' || t.freq === 'logon')) runTask(t, RUNDEAN.now().getTime());
     });
   };
-  function addTask() {
+  /* pre presets the program, the task's name and the job it runs (Backup's scheduled jobs);
+     pre.done(task) is called when the task has been added */
+  function addTask(pre) {
     var ids = Object.keys(R).filter(function (id) { return R[id].exe && APPS.installed(id) && !R[id].removed; })
                  .sort(function (a, b) { return label(a).toLowerCase() < label(b).toLowerCase() ? -1 : 1; });
-    var st = { app: ids[0], name: '', freq: 'daily', time: REGIONAL.time(RUNDEAN.now()).replace(/:\d\d(?=\D*$)/, ''), start: today(), pw: '', pw2: '', open: false };
+    var st = { app: (pre && pre.app) || ids[0], name: (pre && pre.name) || '', freq: 'daily', time: REGIONAL.time(RUNDEAN.now()).replace(/:\d\d(?=\D*$)/, ''), start: today(), pw: '', pw2: '', open: false };
     return C.wizard({ id: 'taskwiz', title: 'Scheduled Task Wizard', icon: ICON + 'addtask16.png', big: ICON + 'task32.png', art: ICON + 'task32.png', state: st, pages: [
       { outer: true, title: 'Welcome to the Scheduled Task Wizard', build: function (h) {
         h.appendChild(text('This wizard helps you schedule a task for Citrouille to perform, such as running a program at a time that is convenient for you.\n\nClick Next to continue.'));
-      } },
+      }, next: function () { if (pre && pre.app) return 'tname'; } },
       { title: 'Scheduled Task Wizard', sub: 'Click the program you want Citrouille to run.', build: function (h) {
         h.appendChild(text('To see more programs, click Browse.'));
         var t = C.table(['Application', 'Version'], [260, 90], ids.map(function (id) { return { icon: R[id].icon16, cols: [label(id), '5.0'] }; }),
@@ -1349,7 +1351,7 @@
           APPS.fileDialog({ mode: 'open', path: 'C:\\Program Files', exts: ['exe'], kind: 'Programs', onPick: function (n) { if (n && n.app) { st.app = n.app; WM.find('taskwiz') && 0; } } });
         }));
       }, next: function () { st.name = st.name || label(st.app); } },
-      { title: 'Scheduled Task Wizard', sub: 'Type a name for this task.', build: function (h) {
+      { id: 'tname', title: 'Scheduled Task Wizard', sub: 'Type a name for this task.', build: function (h) {
         var f = ui.field(st.name); f.addEventListener('input', function () { st.name = f.value; }); h.appendChild(f);
         h.appendChild(text('Perform this task:'));
         C.controls(st, function () { }).radios('freq', FREQ).forEach(function (r) { r.style.paddingLeft = '18px'; h.appendChild(r); });
@@ -1379,8 +1381,10 @@
       } }
     ], finish: function () {
       var t = { name: st.name.trim(), app: st.app, freq: st.freq, time: st.time, start: st.start, on: true };
+      if (pre && pre.job) t.job = pre.job;
       S.tasks.list = S.tasks.list.filter(function (x) { return x.name.toLowerCase() !== t.name.toLowerCase(); }).concat([t]);
       C.store('tasks'); C.refresh();
+      if (pre && pre.done) pre.done(t);
       if (st.open) setTimeout(function () { taskProps(t); }, 0);
     } });
   }
@@ -1534,4 +1538,9 @@
   /* for Getting Started, whose Register Now and Connect to the Internet open these */
   C.actualisation = actualisation;
   C.newConnection = newConnection;
+  /* for the System Tools: Disk Cleanup opens the components wizard, Backup schedules a job */
+  C.componentsWizard = componentsWizard;
+  C.addTask = addTask;
+  C.nextRun = nextRun;
+  C.taskProps = taskProps;
 })();

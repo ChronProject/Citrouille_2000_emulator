@@ -18,3 +18,5 @@ minutes
 Games
 sol|&Undo
 sr|&Revert...
+dfrg|&Action
+bk|&View

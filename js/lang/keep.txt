@@ -321,3 +321,6 @@ Goizédi
 Lunedi
 Soldi
 Lys
+Backup.bkf
+Backup.bks
+Report.txt
