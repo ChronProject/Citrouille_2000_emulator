@@ -21,6 +21,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 
 The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer` (Citrouille Media Player).
 `recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `charmap`, `dialer`, `hypertrm`, `wab`, `horns-3`, `finder`, `welcome`.
+`recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `horns-3`, `finder`, `welcome`,
+`magnify`, `osk`, `narrator`, `utilman`.
 
 ## What works
 
@@ -198,6 +200,59 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
   is no mail client; Dial opens Phone Dialer with the number. It starts with no contacts. The book
   is kept in `localStorage` `c2k.wab` and written as `C:\Citrouille\Application Data\Address
   Book\Main Identity.wab` (JSON under a heading line, not Windows' binary file).
+- **Accessibility** (Start > Programs > Accessories > Accessibility; `magnify.exe`, `osk.exe`,
+  `narrator.exe` and `utilman.exe` in `C:\Citrouille\System`; `js/utilman.js`, `js/magnify.js`,
+  `js/osk.js`, `js/narrator.js`): the four programs of Windows 2000's Accessibility folder, each
+  with its Help topic (F1, the Help menu, and the Accessibility book in Help), a notice with "Do
+  not show this message again" when it first starts, and an entry in Utility Manager.
+  - **Magnifier**: a view of the screen at 1 to 9 times, docked at the top until it is dragged to
+    the bottom or a side (or dropped elsewhere, where it floats), resized by its inner edge, and
+    moved by dragging inside it, where the pointer is a hand. A docked view takes its strip off the
+    work area (`--wa-t`, `--wa-b`, `--wa-l` and `--wa-r` on the screen): maximised windows and the
+    desktop fit in what is left. Magnifier Settings: Magnification level; Tracking (Follow mouse
+    cursor, Follow keyboard focus, Follow text editing); Presentation (Invert colours, Start
+    Minimised, Show Magnifier); Help and Exit. The picture is a copy of the screen's markup in an
+    iframe of the same page, with the same style sheets, magnified by CSS `zoom`, so the pixel fonts
+    and sprites stay exactly as sharp as they are on the screen (a zoom of a whole number repeats
+    each pixel). It is made again, at most about twelve times a second, whenever a mutation observer,
+    typing, scrolling or a form control says the screen changed, and only slid when the pointer
+    moves. It is the screen without itself. A copy cannot know `:hover` or `:active` (the browser's
+    own), the pointer or the caret, so the pointer is drawn into the view from `assets/cursors` and
+    the caret from `CPLFX.caretAt()`. Colours are inverted with a CSS filter. The cost is one
+    `cloneNode` of the screen (a few hundred elements), a walk over it to copy what was typed and
+    how far panes are scrolled, and one style and layout pass of the iframe. Settings are kept as
+    `c2k.magnify`.
+  - **On-Screen Keyboard**: the Enhanced (with the numeric keypad) or Standard keyboard, 101 or
+    102 keys, with lights for Num, Caps and Scroll lock. The File, Keyboard (Enhanced and Standard,
+    Regular Layout, 101, 102 and 106 keys), Settings (Always on Top, Use Click Sound, Typing Mode,
+    Font) and Help menus; Block Layout and 106 keys are listed and dimmed. A key goes to the window
+    that had the keyboard: pressing a key of the picture does not take the focus, and the machine's
+    active window is put back as it was, and the key is handed over by `CPLFX.deliver`, the path
+    StickyKeys and FilterKeys use, so a text box types it and the page's handlers see it. Shift,
+    Ctrl, Alt and the Citrouille logo key latch as StickyKeys does (once for the next key, twice
+    until pressed a third time); Caps Lock and Num Lock toggle, and follow the real keys. Typing
+    Mode: Click to select; Hover to select (a minimum time); Joystick or key to select (a scanning
+    interval, with a key of the keyboard, or a game port button, as the switch), which lights the
+    rows, then the groups of four keys, then the key. Kept as `c2k.osk`.
+  - **Narrator**: Announce events on screen, Read typed characters, Move mouse pointer to the
+    active item (only while the pointer is drawn by the machine, since a page cannot move the real
+    one), Start Narrator minimised, Voice... (Voice Settings, dials from 1 to 9 for speed, volume
+    and pitch) and Exit. It reads, with the browser's `speechSynthesis`, the title of a window that
+    comes forward and in a dialog its message and buttons, a menu as it opens and each item as it
+    is lit, the control that takes the keyboard (with the state of a check box or option button),
+    and the characters typed; CTRL silences it, CTRL+SHIFT+SPACEBAR reads the window,
+    CTRL+SHIFT+ENTER the item and CTRL+SHIFT+INSERT the item in detail. The voice is one whose
+    language is that of menus and dialogs, when there is one, and the words Narrator adds are in
+    the dictionaries. Where there is no speech or no voice it cannot open and says so (the wording
+    of Windows 2000's Help topic "Narrator could not open."). Everything it says goes through one
+    engine object (`NARRATOR.setEngine`), which the checks replace. Kept as `c2k.narrator`.
+  - **Utility Manager**: Narrator, Magnifier and On-Screen Keyboard with their status (Running or
+    Not running), Start and Stop, and for each "Start automatically when Citrouille starts" and
+    "Start automatically when Utility Manager starts" (Narrator's is on until cleared, so Narrator
+    speaks as soon as Utility Manager opens, as the real one's did). The Citrouille logo key and U
+    open it. Kept as `c2k.utilman`. The three programs call `UTILMAN.register` and
+    `UTILMAN.changed()`, so the window and the programs agree. The logon boxes are left alone:
+    Windows 2000's Log On to Windows box had no Utility Manager button.
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad. Dragging from an empty part of a folder draws the selection rectangle,
   which picks every icon or name it touches; with Ctrl it adds to what is picked.
@@ -877,6 +932,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/minesweeper32.png`, `minesweeper16.png` | Minesweeper's icons, by `tools/build-minesweeper-icons.py`: the 32px one is the source shrunk 34 to 32 with no smoothing and no averaging (nearest neighbour, which drops source rows and columns 8 and 25; those rows are copies of their neighbours, so nothing is lost); the 16px one is that shrunk with no smoothing and no averaging, keeping the pixel at the odd column and odd row of each 2 by 2 block, so it has only colours the artwork has (black, white and two greys) |
 | `assets/ui/minesweeper.png`, `ms-field.png`, `ms-outer.png` | Minesweeper's pictures, drawn pixel by pixel in the style of Windows 2000's by `tools/build-minesweeper-art.py` (the sheet's layout is in the script's header): sixteen 16px cells, the twelve 13 by 23 seven-segment digits and five 24px face buttons, and the 3px sunken edge round the field and the 3px raised edge round the game as `border-image`s. The classic colours; the digits' shapes, flag and mine are this machine's own |
 | `assets/icons/solitaire32.png`, `solitaire16.png` | Solitaire's icons: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`game_solitaire-0` and `-1`). No Citrouille artwork exists for it |
+| `assets/icons/magnify32.png`, `magnify16.png`, `osk32.png`, `osk16.png`, `narrator32.png`, `narrator16.png` | Magnifier's, On-Screen Keyboard's and Narrator's icons: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`magnifying_glass-0` and `-1`, `screen_keyboard-0` and `-1`, `loudspeaker_rays-0` and `-1`). Utility Manager uses `access32.png` and `access16.png`, already here. No Citrouille artwork exists for any of them |
 | `assets/ui/cards.png`, `cardbacks.png`, `cardslots.png` | Solitaire's cards, drawn pixel by pixel by `tools/build-cards.py`: the 52 faces (71 by 96, thirteen across and clubs, diamonds, hearts and spades down, the corners left clear, the rank with a small suit beside it so a stack shows both, pips laid out as on playing cards, a jack, queen and king drawn as plain pictures), twelve backs of the machine's own designs (crosshatch, weave, castle, island, hand of cards, robot, roses, fish, shell, pyramids, sun, night), and three pictures of an empty place (a pile, a deck that can be turned over, a deck that cannot). The size and the order of the suits are those of Windows' `cards.dll`; none of the pictures are. The suits are the usual four |
 | `assets/icons/cdplayer32.png`, `cdplayer16.png` | CD Player's icons, and the icon of D: while an audio disc is in: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`cd_audio_cd-0` and `-1`). No Citrouille artwork exists for it |
 | `assets/icons/mplayer32.png`, `mplayer16.png` | Citrouille Media Player's icons: copied unchanged from the same pack (`active_movie-1` and `-0`, the ActiveMovie of Windows Media Player 6.4's day). No Citrouille artwork exists for it |

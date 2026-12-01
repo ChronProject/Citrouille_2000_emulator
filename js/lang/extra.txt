@@ -26,3 +26,8 @@ ht|&Font...
 wab|&Delete
 abl|&Send Mail
 wab|&Tools
+101 keys
+102 keys
+106 keys
+seconds
+Escape

@@ -223,6 +223,8 @@
       else if (CPANEL.tasksBoot) CPANEL.tasksBoot();
       /* Getting Started greets the user, unless its box has been cleared */
       WELCOME.atBoot(opts);
+      /* the accessibility programs Utility Manager is set to start with the computer */
+      if (window.UTILMAN) UTILMAN.atBoot(opts);
       if (opts.open) {
         opts.open.split(',').forEach(function (id, i) {
           id = id.trim();

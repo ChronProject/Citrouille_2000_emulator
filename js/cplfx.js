@@ -1962,7 +1962,7 @@ var CPLFX = (function () {
     ['#screen.tracking-move,#screen.tracking-move *', 'move'], ['#screen.tracking-size,#screen.tracking-size *', 'size-nwse'],
     ['#screen' + NOT_HELD + ' .hp-link,#screen' + NOT_HELD + ' .wl-link,#screen' + NOT_HELD + '.fo-single .ex-item:hover,' +
      '#screen' + NOT_HELD + '.fo-single .ex-item:hover *,#screen' + NOT_HELD + '.fo-single .dicon:hover,' +
-     '#screen' + NOT_HELD + '.fo-single .dicon:hover *', 'hand'],
+     '#screen' + NOT_HELD + '.fo-single .dicon:hover *,#screen .mg-clip', 'hand'],
     ['#screen.nodrop,#screen.nodrop *', 'no', '!important']
   ];
   var POINTER_SCHEMES = { large: 2, xlarge: 3, inverted: 1, black: 1 };
@@ -2371,6 +2371,7 @@ var CPLFX = (function () {
     session: function () { return { on: session.on, at: session.at }; }, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorBase: baseScheme, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, moveBy: moveBy, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
+    caretAt: function () { var b = caretBox(document.activeElement); return b ? (b.isContentEditable ? richPlace(b) : caretPlace(b)) : null; },
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();

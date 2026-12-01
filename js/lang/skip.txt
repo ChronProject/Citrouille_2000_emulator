@@ -216,3 +216,19 @@ HyperTerminal data file
 text-decoration:underline;
 NO CARRIER
 Accessories\Communications\HyperTerminal
+Accessories\Accessibility
+Backquote
+Minus
+Equal
+Key{0}
+BracketLeft
+BracketRight
+Backslash
+Semicolon
+Quote
+IntlBackslash
+Comma
+Period
+Slash
+inset -1px -1px 0 #404040,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #D4D0C8
+inset 1px 1px 0 #404040,inset -1px -1px 0 #fff,inset 2px 2px 0 #808080,inset -2px -2px 0 #D4D0C8
