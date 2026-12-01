@@ -67,6 +67,19 @@ var FS = (function () {
     root[key] = folder(LABELS[key] || 'Local Disk (' + key + ')', fromDisk(disk[key], key));
   });
   if (!root['C:']) root['C:'] = folder(LABELS['C:']);
+  /* a disc of nothing but sounds is an audio CD, which is what Explorer names it; labelDisc
+     is run again whenever the tray opens or closes */
+  function isAudioDisc(key) {
+    var d = root[key];
+    return !!d && d.children.length > 0 && d.children.every(function (n) {
+      return n.type === 'file' && /\.(wav|mp3)$/i.test(n.name);
+    });
+  }
+  function labelDisc(key) {
+    var d = root[key];
+    if (d) d.name = isAudioDisc(key) ? 'Audio CD (' + key + ')' : LABELS[key];
+  }
+  if (root['D:']) labelDisc('D:');
 
   /* The shell keeps its desktop, Start menu and the rest as ordinary folders, so it needs
      them to exist. Any the drive folder leaves out are made empty, rather than the shell
@@ -613,6 +626,7 @@ var FS = (function () {
     if (!d) return;
     if (trays[key]) { d.children = trays[key]; delete trays[key]; }
     else { trays[key] = d.children; d.children = []; }
+    labelDisc(key);
   }
 
   /* the drive a path is on, when that drive has nothing in it to read */
@@ -892,7 +906,14 @@ var FS = (function () {
     otf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'OpenType Font File', open: 'fontview' },
     fon:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'Font file', open: 'fontview' },
     wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
-    mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'sound' },
+    mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'mplayer' },
+    /* what Citrouille Media Player plays: only what a browser can play */
+    avi:  { icon: I + 'mplayer16.png', big: I + 'mplayer32.png', type: 'Video Clip', open: 'mplayer' },
+    mpg:  { icon: I + 'mplayer16.png', big: I + 'mplayer32.png', type: 'Movie Clip', open: 'mplayer' },
+    mpeg: { icon: I + 'mplayer16.png', big: I + 'mplayer32.png', type: 'Movie Clip', open: 'mplayer' },
+    mp4:  { icon: I + 'mplayer16.png', big: I + 'mplayer32.png', type: 'MP4 Video', open: 'mplayer' },
+    webm: { icon: I + 'mplayer16.png', big: I + 'mplayer32.png', type: 'WebM Video', open: 'mplayer' },
+    ogg:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Ogg Vorbis Audio', open: 'mplayer' },
     bmp:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Bitmap Image', open: 'imageview' },
     png:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'PNG Image',    open: 'imageview' },
     gif:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'GIF Image',    open: 'imageview' },
@@ -1009,7 +1030,7 @@ var FS = (function () {
     var parts = path.split('\\').filter(function (p) { return p.length; });
     if (parts.length === 1) {
       if (parts[0] === 'A:') return I + 'drive-floppy' + z + '.png';
-      if (parts[0] === 'D:') return I + 'drive-cd' + z + '.png';
+      if (parts[0] === 'D:') return I + (isAudioDisc('D:') ? 'cdplayer' : 'drive-cd') + z + '.png';
       return I + 'drive-hdd' + z + '.png';
     }
     return I + 'folder' + z + '.png';
