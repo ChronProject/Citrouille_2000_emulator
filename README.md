@@ -91,7 +91,15 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     being no roaming profile; Delete is greyed, the profile being in use. Copy To... opens
     Copy To, with Browse... for a folder and Change... for the user or group permitted to
     use the copy, but the copy fails with the shell's copy error, the profile's NTUSER
-    being in use while the owner is logged on.
+    being in use while the owner is logged on. Environment Variables' New..., Edit... and
+    Delete keep the user's and the system's variables, and a Command Prompt opened after
+    that starts with them. Hardware Profiles' Properties, Copy, Rename and Delete keep
+    the profiles (the machine boots without asking which, there being one set of
+    hardware). Identification Changes' More... keeps a primary DNS suffix, which the full
+    computer name shows. A device's Driver tab lists its driver files, Update Driver...
+    runs the Upgrade Device Driver Wizard to its end, where it finds no better driver, and
+    Uninstall takes the device off the lists until the next startup, when Plug and Play
+    finds it again.
   - **Add/Remove Programs**: the programs under Program Files, with sizes. Remove deletes
     the program's folder and the shortcuts Setup made, so it no longer starts. Calculator,
     Citrouille Paint and Sound are Tarte components, removed and put back in the Tarte

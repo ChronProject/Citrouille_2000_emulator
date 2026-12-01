@@ -869,7 +869,8 @@ var SHELL = (function () {
           });
           d.appendChild(row(f, browse));
           var sp = document.createElement('div'); sp.className = 'sh-grow'; d.appendChild(sp);
-          d.appendChild(btnRow(button('< Back', null), button('Next >', function () {
+          var back = button('< Back', null); back.disabled = true;      /* the first page, as Windows greyed it */
+          d.appendChild(btnRow(back, button('Next >', function () {
             var t = resolveTarget(f.value);
             if (!t) {
               dialog.error('Create Shortcut', 'The file ' + f.value + ' cannot be found.' + '\n' +

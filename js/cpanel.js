@@ -856,7 +856,10 @@ var CPANEL = (function () {
   }
 
   /* the Hardware tab several sheets share: the devices of one kind and how each is */
+  /* devices uninstalled this session, which Plug and Play finds again at the next startup */
+  var gone = {};
   function hardwareTab(p, devs) {
+    devs = devs.filter(function (d) { return !gone[d[0]]; });
     p.appendChild(text('Devices:'));
     var t = table(['Name', 'Type'], [230, 120], devs.map(function (d) { return { cols: [d[0], d[1]] }; }),
                   { picked: 0, onPick: function (i) { info(i); } });
@@ -867,6 +870,7 @@ var CPANEL = (function () {
     g.appendChild(a); g.appendChild(b); g.appendChild(text('Device status: This device is working properly.')); g.appendChild(s);
     function info(i) {
       var d = devs[i];
+      if (!d) { a.textContent = b.textContent = ''; return; }
       a.textContent = 'Manufacturer: (Standard ' + d[1].toLowerCase().replace(/s$/, '') + ' types)';
       b.textContent = 'Location: ' + d[2];
     }
@@ -889,11 +893,72 @@ var CPANEL = (function () {
         lead(ICON + 'hardware32.png', d[0], p);
         p.appendChild(text('Driver Provider:\t' + OS.maker + '\nDriver Date:\tNot available\nDriver Version:\t5.0\nDigital Signer:\t' + OS.maker));
         spacer(p);
-        right(p, button('Driver Details...', null), button('Uninstall', null), button('Update Driver...', null));
+        right(p, button('Driver Details...', function () { driverDetails(d); }), button('Uninstall', function () {
+          small('devremove', 'Confirm Device Removal', ICON + 'hardware16.png', 340, 150, function (dd) {
+            lead(ICON + 'hardware32.png', d[0], dd);
+            dd.appendChild(text('Warning: You are about to uninstall this device from your system.'));
+          }, function () { gone[d[0]] = true; WM.close(win); refreshDevices(); });
+        }), button('Update Driver...', function () { updateDriver(d); }));
       } }]);
       var ok = button('OK', function () { WM.close(win); });
       w.appendChild(btnRow(ok, button('Cancel', function () { WM.close(win); })));
     });
+  }
+
+  /* the device lists open now, drawn again after an uninstall */
+  function refreshDevices() {
+    WM.list.slice().forEach(function (w) {
+      if (w.pages && w.el.querySelector('.cp-table') && w.cp) { var i = w.pages.current ? w.pages.current() : -1; if (w.pages.show && i >= 0) w.pages.show(i); }
+    });
+  }
+  /* Driver File Details: the driver files each kind of device uses */
+  var DRIVER_FILES = { 'Keyboards': ['kbdclass.sys', 'i8042prt.sys'], 'Mice and other pointing devices': ['mouclass.sys', 'i8042prt.sys'],
+                       'Display adapters': ['citvid.drv'], 'Sound, video and game controllers': ['citsnd.drv'] };
+  function driverDetails(d) {
+    var files = (DRIVER_FILES[d[1]] || []).map(function (f) { return 'C:\\Citrouille\\System\\' + f; }), at = 0;
+    box('drvdetails', 'Driver File Details', ICON + 'hardware16.png', 360, 330, function (w, win) {
+      lead(ICON + 'hardware32.png', d[0], w);
+      w.appendChild(text('Driver files:'));
+      if (!files.length) { var n = el('div', 'sh-list cp-status', w); n.textContent = 'No driver files are required or have been loaded for this device.'; }
+      else { var l = ui.listBox(files.map(function (f) { return { label: f }; }), { picked: 0 }); l.style.flex = '1 1 auto'; w.appendChild(l); }
+      w.appendChild(text('Provider:\t' + (files.length ? OS.maker : 'Not available') + '\nFile version:\t' + (files.length ? '5.00.2195.1' : 'Not available') +
+                         '\nCopyright:\t' + (files.length ? OS.copyright : 'Not available') + '\nDigital Signer:\t' + (files.length ? OS.maker : 'Not digitally signed')));
+      var ok = button('OK', function () { WM.close(win); });
+      w.appendChild(btnRow(ok));
+      win.defButton = ok;
+    });
+  }
+  /* the Upgrade Device Driver Wizard, which searches where it is asked and finds no driver
+     better than the one the device has */
+  function updateDriver(d) {
+    wizard({ id: 'upddrv', title: 'Upgrade Device Driver Wizard', icon: ICON + 'hardware16.png', big: ICON + 'hardware32.png',
+      state: { how: 'search', floppy: true, cd: true, where: false, update: false }, pages: [
+      { outer: true, title: 'Welcome to the Upgrade Device Driver Wizard', build: function (h) {
+        h.appendChild(text('This wizard helps you upgrade a device driver for a hardware device.\n\nTo continue, click Next.'));
+      } },
+      { title: 'Install Hardware Device Drivers', sub: 'A device driver is a software program that enables a hardware device to work with an operating system.', build: function (h, st) {
+        h.appendChild(text('This wizard upgrades drivers for the following hardware device:'));
+        h.appendChild(text(d[0]));
+        h.appendChild(text('Upgrading to a newer version of a device driver may add functionality to or improve the performance of this device.'));
+        h.appendChild(text('What do you want the wizard to do?'));
+        controls(st, function () { }).radios('how', [['search', 'Search for a suitable driver for my device (recommended)'],
+          ['list', 'Display a list of the known drivers for this device so that I can choose a specific driver']]).forEach(function (r) { h.appendChild(r); });
+      } },
+      { title: 'Locate Driver Files', sub: 'Where do you want Citrouille to search for driver files?', build: function (h, st) {
+        h.appendChild(text('Search for driver files for the following hardware device:'));
+        h.appendChild(text(d[0]));
+        h.appendChild(text('The wizard searches for suitable drivers in its driver database on your computer and in any of the following optional search locations that you specify.'));
+        h.appendChild(text('Optional search locations:'));
+        var c = controls(st, function () { });
+        [['floppy', 'Floppy disk drives'], ['cd', 'CD-ROM drives'], ['where', 'Specify a location'], ['update', 'Tarte Actualisation']].forEach(function (x) {
+          h.appendChild(c.check(x[1], x[0]));
+        });
+      } },
+      { outer: true, last: true, title: 'Completing the Upgrade Device Driver Wizard', build: function (h) {
+        h.appendChild(text(d[0]));
+        h.appendChild(text('The wizard could not find a better match for your hardware than the driver you currently have installed.\n\nTo close this wizard, click Finish.'));
+      } }
+    ] });
   }
 
   /* ---------- Mouse ---------- */
@@ -1247,7 +1312,25 @@ var CPANEL = (function () {
   /* ---------- System ---------- */
 
   var SYS = settings('system', { name: 'ASHBROW-7Q4K2M', workgroup: 'WORKGROUP', perf: 'apps', listOs: true, osWait: 30,
-                                logEvent: true, alert: true, reboot: true, dump: 'small', sign: 'warn' });
+                                logEvent: true, alert: true, reboot: true, dump: 'small', sign: 'warn',
+                                /* Environment Variables' user and system variables, the hardware profiles
+                                   and the primary DNS suffix (More...) */
+                                env: { user: [['TEMP', 'C:\\Citrouille\\Temp']],
+                                       sys: [['COMSPEC', 'C:\\Citrouille\\System\\cmd.exe'], ['PATH', 'C:\\Citrouille;C:\\Citrouille\\System'],
+                                             ['PROMPT', '$P$G'], ['TARTE', 'C:\\Citrouille']] },
+                                hwp: { list: [{ name: 'Profile 1', portable: false, dock: 'unknown', include: true }], wait: 'wait', secs: 30 },
+                                dnsSuffix: '', dnsChange: true });
+  /* the variables a new Command Prompt starts with: the system's, then the user's over them,
+     a user PATH added to the system one, as Windows put them together */
+  function envVarsNow() {
+    var e = {}, env = S.system.env;
+    env.sys.forEach(function (x) { e[x[0].toUpperCase()] = x[1]; });
+    env.user.forEach(function (x) {
+      var k = x[0].toUpperCase();
+      e[k] = k === 'PATH' && e.PATH ? e.PATH + ';' + x[1] : x[1];
+    });
+    return e;
+  }
   function systemProperties(start) {
     return sheet({ id: 'sysdm', title: 'System Properties', icon: ICON + 'system16.png', w: 410, h: 461, key: 'system',
       start: start, app: 'cpl-system', pages: [
@@ -1382,11 +1465,13 @@ var CPANEL = (function () {
       var c = controls(o, function () { });
       d.appendChild(text('You can change the name and the membership of this computer. Changes may affect access to network resources.'));
       d.appendChild(text('Computer name:'));
-      var nf = c.field('name', 0, function (x) { full.textContent = x.toLowerCase() + '.'; });
+      o.dnsSuffix = S.system.dnsSuffix; o.dnsChange = S.system.dnsChange;
+      function fullName() { return o.name.toLowerCase() + '.' + (o.dnsSuffix ? o.dnsSuffix.toLowerCase() : ''); }
+      var nf = c.field('name', 0, function () { full.textContent = fullName(); });
       d.appendChild(nf);
       d.appendChild(text('Full computer name:'));
-      var full = text(o.name.toLowerCase() + '.'); d.appendChild(full);
-      d.appendChild(right(d, button('More...', null)));
+      var full = text(fullName()); d.appendChild(full);
+      d.appendChild(right(d, button('More...', function () { dnsSuffix(o, function () { full.textContent = fullName(); }); })));
       var g = group('Member of', d);
       var rs = c.radios('member', [['dom', 'Domain:'], ['wg', 'Workgroup:']]);
       g.appendChild(rs[0]); var df = c.field('domain'); g.appendChild(df);
@@ -1396,6 +1481,7 @@ var CPANEL = (function () {
         dialog.error('Identification Changes', 'The new computer name "' + o.name + '" contains characters that are not allowed, or is longer than 15 characters.');
         return false;
       }
+      S.system.dnsSuffix = o.dnsSuffix; S.system.dnsChange = o.dnsChange; store('system');
       var was = v.name !== o.name.toUpperCase() || v.workgroup !== o.workgroup.toUpperCase();
       v.name = o.name.toUpperCase(); v.workgroup = o.workgroup.toUpperCase();
       show();
@@ -1404,6 +1490,19 @@ var CPANEL = (function () {
         dialog('Network Identification', 'You must restart this computer for the changes to take effect.');
       } });
     });
+  }
+  /* More...: DNS Suffix and NetBIOS Computer Name */
+  function dnsSuffix(o, done) {
+    var p = { dnsSuffix: o.dnsSuffix, dnsChange: o.dnsChange };
+    small('dnssuffix', 'DNS Suffix and NetBIOS Computer Name', ICON + 'system16.png', 360, 220, function (d) {
+      var c = controls(p, function () { });
+      d.appendChild(text('Primary DNS suffix of this computer:'));
+      var f = c.field('dnsSuffix'); d.appendChild(f);
+      d.appendChild(c.check('Change primary DNS suffix when domain membership changes', 'dnsChange'));
+      d.appendChild(text('NetBIOS computer name:'));
+      d.appendChild(text(o.name.toUpperCase().slice(0, 15)));
+      d.appendChild(text('This name is used for interoperability with older computers and services.'));
+    }, function () { o.dnsSuffix = String(p.dnsSuffix).replace(/^\s+|\s+$/g, ''); o.dnsChange = p.dnsChange; done(); });
   }
   function netIdWizard() {
     wizard({ id: 'netidwiz', title: 'Network Identification Wizard', icon: ICON + 'system16.png', big: ICON + 'system32.png',
@@ -1435,19 +1534,65 @@ var CPANEL = (function () {
       g2.appendChild(c.check('Apply setting as system default', 'admin'));
     }, function () { S.system.sign = o.sign; store('system'); });
   }
+  /* Hardware Profiles: the first is the one in use; Properties, Copy and Rename work on the
+     chosen one, Delete on any but the one in use, and OK keeps them */
   function hwProfiles() {
-    small('hwprof', 'Hardware Profiles', ICON + 'hardware16.png', 360, 380, function (d) {
+    var h = copy(S.system.hwp), at = 0;
+    small('hwprof', 'Hardware Profiles', ICON + 'hardware16.png', 360, 400, function (d) {
       lead(ICON + 'hardware32.png', 'You can set up hardware profiles for different hardware configurations. At startup, you can choose the profile you want to use.', d);
       d.appendChild(text('Available hardware profiles:'));
-      var l = ui.listBox([{ label: 'Profile 1 (Current)' }], { picked: 0 }); l.style.flex = '1 1 auto'; d.appendChild(l);
-      var dl = button('Delete', null); dl.disabled = true;
-      d.appendChild(right(d, button('Properties', null), button('Copy', null), button('Rename', null), dl));
+      var l = ui.listBox([], { picked: 0, onPick: pickAt }); l.style.flex = '1 1 auto'; d.appendChild(l);
+      function draw() { l.redraw(h.list.map(function (x, i) { return { label: x.name + (i === 0 ? ' (Current)' : '') }; })); l.pick && l.pick(at); pickAt(at); }
+      function pickAt(i) { at = i; dl.disabled = i === 0; }
+      function name(title, from, to, done) {
+        var o = { to: to };
+        small('hwpname', title, ICON + 'hardware16.png', 330, 130, function (dd) {
+          var c = controls(o, function () { });
+          var r = row(text('From:'), text(from)); r.firstChild.style.width = '40px'; dd.appendChild(r);
+          var f = c.field('to'); f.classList.add('sh-grow'); var r2 = row(text('To:'), f); r2.firstChild.style.width = '40px'; dd.appendChild(r2);
+        }, function () {
+          var n = String(o.to).replace(/^\s+|\s+$/g, '');
+          if (!n) return false;
+          if (h.list.some(function (x) { return x.name.toLowerCase() === n.toLowerCase() && x.name !== from; })) {
+            dialog.warning('Warning', 'The profile name is already in use.'); return false;
+          }
+          done(n);
+        });
+      }
+      var props = button('Properties', function () { profileProps(h.list[at]); });
+      var cp = button('Copy', function () { var x = h.list[at]; name('Copy Profile', x.name, 'Copy of ' + x.name, function (n) {
+        var y = copy(x); y.name = n; h.list.push(y); at = h.list.length - 1; draw(); }); });
+      var rn = button('Rename', function () { var x = h.list[at]; name('Rename Profile', x.name, x.name, function (n) { x.name = n; draw(); }); });
+      var dl = button('Delete', function () {
+        var x = h.list[at]; if (!x || at === 0) return;
+        dialog('Confirm Profile Delete', 'Are you sure you want to delete the hardware profile "' + x.name + '"?', { kind: 'question', buttons: ['Yes', 'No'],
+          onPick: function (a) { if (a === 'Yes') { h.list.splice(at, 1); at = 0; draw(); } } });
+      });
+      d.appendChild(right(d, props, cp, rn, dl));
       var g = group('Hardware profiles selection', d);
       g.appendChild(text('When Citrouille starts:'));
-      var c = controls({ wait: 'wait' }, function () { });
-      c.radios('wait', [['wait', 'Wait until I select a hardware profile'], ['first', 'Select the first profile listed if I don\'t select a profile in']])
-        .forEach(function (r) { g.appendChild(r); });
-    });
+      var c = controls(h, function () { });
+      var rs = c.radios('wait', [['wait', 'Wait until I select a hardware profile'], ['first', 'Select the first profile listed if I don\'t select a profile in']]);
+      g.appendChild(rs[0]); g.appendChild(row(rs[1], c.spin('secs', 0, 999, 36), text('seconds')));
+      draw();
+    }, function () { S.system.hwp = h; store('system'); });
+  }
+  /* a hardware profile's General tab, as Windows 2000's */
+  function profileProps(x) {
+    var o = { portable: x.portable, dock: x.dock, include: x.include };
+    small('hwpprops', x.name, ICON + 'hardware16.png', 340, 330, function (d) {
+      var c = controls(o, function () { });
+      lead(ICON + 'hardware32.png', x.name, d);
+      d.appendChild(row(text('Dock ID:'), text('Unavailable')));
+      d.appendChild(row(text('Serial Number:'), text('Unavailable')));
+      var rs;
+      d.appendChild(c.check('This is a portable computer', 'portable', { on: function (v) { rs.forEach(function (r) { r.box.disabled = !v; }); } }));
+      rs = c.radios('dock', [['unknown', 'The docking state is unknown'], ['docked', 'The computer is docked'], ['undocked', 'The computer is undocked']],
+                    { disabled: !o.portable });
+      rs.forEach(function (r) { r.style.paddingLeft = '18px'; d.appendChild(r); });
+      var g = group('Hardware profiles selection', d);
+      g.appendChild(c.check('Always include this profile as an option when Citrouille starts', 'include'));
+    }, function () { x.portable = o.portable; x.dock = o.dock; x.include = o.include; });
   }
   function perfOptions() {
     var o = { perf: S.system.perf };
@@ -1462,17 +1607,51 @@ var CPANEL = (function () {
       })));
     }, function () { S.system.perf = o.perf; store('system'); });
   }
+  /* Environment Variables: New..., Edit... and Delete work on each list, OK keeps them, and
+     each Command Prompt opened after that starts with them */
   function envVars() {
+    var env = copy(S.system.env);
     small('envvars', 'Environment Variables', ICON + 'system16.png', 384, 423, function (d) {
-      var g = group('User variables for ' + OWNER, d); g.style.flex = '1 1 0';
-      var t1 = table(['Variable', 'Value'], [100, 220], [{ cols: ['TEMP', 'C:\\Citrouille\\Temp'] }]);
-      t1.style.flex = '1 1 auto'; g.appendChild(t1);
-      g.appendChild(right(g, button('New...', null), button('Edit...', null), button('Delete', null)));
-      var g2 = group('System variables', d); g2.style.flex = '1 1 0';
-      var t2 = table(['Variable', 'Value'], [100, 220], [{ cols: ['COMSPEC', 'C:\\Citrouille\\System\\cmd.exe'] },
-        { cols: ['PATH', 'C:\\Citrouille;C:\\Citrouille\\System'] }, { cols: ['PROMPT', '$P$G'] }, { cols: ['TARTE', 'C:\\Citrouille'] }]);
-      t2.style.flex = '1 1 auto'; g2.appendChild(t2);
-      g2.appendChild(right(g2, button('New...', null), button('Edit...', null), button('Delete', null)));
+      [['user', 'User variables for ' + OWNER, 'New User Variable', 'Edit User Variable'],
+       ['sys', 'System variables', 'New System Variable', 'Edit System Variable']].forEach(function (k) {
+        var g = group(k[1], d); g.style.flex = '1 1 0';
+        var t = table(['Variable', 'Value'], [100, 220], [], { onPick: function () { ed.disabled = dl.disabled = false; } });
+        t.style.flex = '1 1 auto'; g.appendChild(t);
+        function draw() {
+          env[k[0]].sort(function (a, b) { return a[0].toUpperCase() < b[0].toUpperCase() ? -1 : 1; });
+          t.list.redraw(env[k[0]].map(function (x) { return { cols: [x[0], x[1]] }; }));
+          ed.disabled = dl.disabled = true;
+        }
+        function put(was, name, value) {
+          var list = env[k[0]], i;
+          if (was) list.splice(list.indexOf(was), 1);
+          for (i = 0; i < list.length; i++) if (list[i][0].toUpperCase() === name.toUpperCase()) { list.splice(i, 1); break; }
+          list.push([name, value]);
+          draw();
+        }
+        var nw = button('New...', function () { variable(k[2], '', '', function (n, v) { put(null, n, v); }); });
+        var ed = button('Edit...', function () {
+          var x = env[k[0]][t.list.picked()]; if (!x) return;
+          variable(k[3], x[0], x[1], function (n, v) { put(x, n, v); });
+        });
+        var dl = button('Delete', function () { var i = t.list.picked(); if (i < 0) return; env[k[0]].splice(i, 1); draw(); });
+        g.appendChild(right(g, nw, ed, dl));
+        draw();
+      });
+    }, function () { S.system.env = env; store('system'); });
+  }
+  function variable(title, name, value, done) {
+    var o = { n: name, v: value };
+    small('envvar', title, ICON + 'system16.png', 372, 138, function (d) {
+      var c = controls(o, function () { });
+      var f1 = c.field('n'), f2 = c.field('v'); f1.classList.add('sh-grow'); f2.classList.add('sh-grow');
+      var r1 = row(text('Variable Name:'), f1), r2 = row(text('Variable Value:'), f2);
+      r1.firstChild.style.width = r2.firstChild.style.width = '90px';
+      d.appendChild(r1); d.appendChild(r2);
+    }, function () {
+      var n = String(o.n).replace(/^\s+|\s+$/g, '');
+      if (!n) return false;
+      done(n, o.v);
     });
   }
   function startup() {
@@ -1820,7 +1999,7 @@ var CPANEL = (function () {
     OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
     el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
     sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
-    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: SCHEMES, ITEMS_D: ITEMS_D,
+    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: SCHEMES, ITEMS_D: ITEMS_D, envVarsNow: envVarsNow,
     systemProperties: systemProperties, mouse: M,
     computerName: function () { return S.system.name; },
     /* set by js/cpanel2.js */

@@ -291,6 +291,8 @@ var ACCESSORIES = (function () {
     var input = '', hist = [], hpos = -1, echo = true;
     var env = { COMSPEC: 'C:\\Citrouille\\System\\cmd.exe', PATH: 'C:\\Citrouille;C:\\Citrouille\\System',
                 PROMPT: '$P$G', TEMP: 'C:\\Citrouille\\Temp', TARTE: 'C:\\Citrouille' };
+    /* System Properties' Environment Variables, as they are when this window opens */
+    if (window.CPANEL && CPANEL.envVarsNow) env = CPANEL.envVarsNow();
     var screenEl, win;
 
     function cwd() { return dirs[drive]; }
