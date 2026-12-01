@@ -183,7 +183,7 @@ var LANG_CATALOGUE = [
   "About Citrouille Paint", // accessories.js:1696
   "For Help, click Help Topics on the Help Menu.", // accessories.js:1755
   "Tahoma", // accessories.js:1782 accessories.js:2532 apps.js:1791
-  "Citrouille UI", // accessories.js:1782 cplfx.js:230
+  "Citrouille UI", // accessories.js:1782 cplfx.js:230 savers.js:76
   "Citrouille Mono", // accessories.js:1783 accessories.js:1783 apps.js:1793
   "Document", // accessories.js:1827 apps.js:1420
   "{0} - Taperlettre", // accessories.js:1828
@@ -231,7 +231,7 @@ var LANG_CATALOGUE = [
   "Paragraph", // accessories.js:2413
   "Left", // accessories.js:2414 cpanel.js:1033
   "Right", // accessories.js:2414 cpanel.js:1032
-  "Centre", // accessories.js:2415 accessories.js:2546 shell.js:1741
+  "Centre", // accessories.js:2415 accessories.js:2546 savers.js:148
   "Alignment:", // accessories.js:2417
   "Document - Taperlettre", // accessories.js:2439
   "Page Set&up...", // accessories.js:2449
@@ -265,7 +265,7 @@ var LANG_CATALOGUE = [
   "Copy", // accessories.js:2518 cpanel.js:1709 fs.js:417
   "Paste", // accessories.js:2519
   "Undo", // accessories.js:2520
-  "Date/Time", // accessories.js:2522 shell.js:1977
+  "Date/Time", // accessories.js:2522 shell.js:1994
   "Align Left", // accessories.js:2545
   "Align Right", // accessories.js:2547
   "Bullets", // accessories.js:2548
@@ -276,8 +276,8 @@ var LANG_CATALOGUE = [
   "Creates and edits drawings", // accessories.js:2773
   "Creates and edits text documents with complex formatting", // accessories.js:2780
   "Before you can set up a page or print a document, you need to install a printer.", // apps.js:39
-  "Problem with Shortcut", // apps.js:63 apps.js:85 shell.js:781
-  "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:86 shell.js:781
+  "Problem with Shortcut", // apps.js:63 apps.js:85 shell.js:789
+  "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:86 shell.js:789
   "Citrouille", // apps.js:94 apps.js:115 apps.js:190
   "No program is associated with \"{0}\".", // apps.js:94
   "Description: {0}", // apps.js:109
@@ -285,7 +285,7 @@ var LANG_CATALOGUE = [
   "Size: {0} KB", // apps.js:109 apps.js:121 apps.js:683
   "Location: {0}", // apps.js:115 apps.js:119 apps.js:683
   "My Computer", // apps.js:119 apps.js:159 apps.js:235
-  "Type: {0}", // apps.js:121 shell.js:637
+  "Type: {0}", // apps.js:121 shell.js:645
   "3½-Inch Floppy Disk", // apps.js:126 cpanel2.js:494
   "Compact Disc", // apps.js:127
   "Local Disk", // apps.js:128 cpanel2.js:494
@@ -325,12 +325,12 @@ var LANG_CATALOGUE = [
   "Create &Shortcut", // apps.js:403 cpanel2.js:683 cpanel2.js:1069
   "Rena&me", // apps.js:407 cpanel2.js:1071 shell.js:118
   "P&roperties", // apps.js:411 apps.js:727 apps.js:1190
-  "&Close", // apps.js:413 shell.js:1038 wm.js:329
-  "Select &All", // apps.js:429 apps.js:1957 shell.js:837
+  "&Close", // apps.js:413 shell.js:1046 wm.js:329
+  "Select &All", // apps.js:429 apps.js:1957 shell.js:845
   "&Invert Selection", // apps.js:430
   "&About Citrouille Explorer", // apps.js:438
   "About Citrouille Explorer", // apps.js:439
-  "Citrouille Explorer", // apps.js:440 shell.js:1456
+  "Citrouille Explorer", // apps.js:440 shell.js:1464
   "This product is licensed to:", // apps.js:440
   "Confirm File Delete", // apps.js:512 apps.js:571 cpanel.js:2137
   "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:606
@@ -345,7 +345,7 @@ var LANG_CATALOGUE = [
   "Origin: {0}", // apps.js:692
   "{0} Properties", // apps.js:694 apps.js:703 apps.js:2192
   "Type: {0}{1}{2}{3}", // apps.js:695
-  "Target: {0}", // apps.js:697 shell.js:640
+  "Target: {0}", // apps.js:697 shell.js:648
   "Type: File Folder", // apps.js:705
   "Contains: {0} item(s)", // apps.js:705 main.js:355
   "My Documents", // apps.js:762 cplfx.js:773 cplfx.js:787
@@ -360,7 +360,7 @@ var LANG_CATALOGUE = [
   "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:705
   "&Customise This Folder...", // apps.js:1214
   "Rename", // apps.js:1256 cpanel.js:1711 cpanel2.js:1077
-  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:528 shell.js:802
+  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:528 shell.js:810
   "Untitled", // apps.js:1460 apps.js:1568 apps.js:1598
   "{0} - Notepad", // apps.js:1460 apps.js:1571
   "&About Notepad", // apps.js:1471
@@ -387,14 +387,14 @@ var LANG_CATALOGUE = [
   "&About Sound", // apps.js:2000
   "Sound", // apps.js:2000 apps.js:2130 apps.js:2855
   "Citrouille Sound", // apps.js:2000
-  "Position:", // apps.js:2009
+  "Position:", // apps.js:2009 savers.js:147
   "Length:", // apps.js:2009
   "Play", // apps.js:2009
   "Stop", // apps.js:2009
   "Position:  {0}", // apps.js:2090
   "Length:  {0}", // apps.js:2091
   "&Revert...", // apps.js:2104
-  "Sounds", // apps.js:2127 apps.js:2147 shell.js:1465
+  "Sounds", // apps.js:2127 apps.js:2147 shell.js:1473
   "Cannot open {0}.", // apps.js:2130 apps.js:2374
   "It is not a sound file.", // apps.js:2130
   "Untitled.{0}", // apps.js:2146
@@ -435,7 +435,7 @@ var LANG_CATALOGUE = [
   "File name:", // apps.js:2575 cplfx.js:798
   "Files of type:", // apps.js:2575
   "Save in:", // apps.js:2590
-  "Look in:", // apps.js:2590 cpanel.js:1601 shell.js:1058
+  "Look in:", // apps.js:2590 cpanel.js:1601 shell.js:1066
   "Cannot find the file \"{0}\".", // apps.js:2726
   "Check the file name and try again.", // apps.js:2726
   "{0} already exists.", // apps.js:2736
@@ -447,7 +447,7 @@ var LANG_CATALOGUE = [
   "Plays sound files", // apps.js:2858
   "Displays pictures", // apps.js:2867
   "Creates and edits text files using basic text formatting", // apps.js:2881
-  "Task Manager", // apps.js:2887 cplfx.js:1690 shell.js:1178
+  "Task Manager", // apps.js:2887 cplfx.js:1690 shell.js:1186
   "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2903
   "Tarlen Ashbrow", // cpanel.js:25
   "Apply", // cpanel.js:203 cpanel.js:1875 cpanel2.js:979
@@ -457,9 +457,9 @@ var LANG_CATALOGUE = [
   "Copy manufacturer's files from:", // cpanel.js:246
   "The specified location does not contain information about your printer.", // cpanel.js:250
   "The specified location does not contain information about your hardware.", // cpanel.js:251
-  "< Back", // cpanel.js:271 shell.js:872 shell.js:892
-  "Next >", // cpanel.js:272 cpanel.js:300 shell.js:873
-  "Finish", // cpanel.js:300 shell.js:893 shell.js:977
+  "< Back", // cpanel.js:271 shell.js:880 shell.js:900
+  "Next >", // cpanel.js:272 cpanel.js:300 shell.js:881
+  "Finish", // cpanel.js:300 shell.js:901 shell.js:985
   "High Contrast Black (large)", // cpanel.js:503 cplfx.js:164 cplfx.js:632
   "Settings", // cpanel.js:510 cpanel.js:559 cpanel.js:762
   "Accessibility Options", // cpanel.js:517 cpanel.js:2169
@@ -530,7 +530,7 @@ var LANG_CATALOGUE = [
   "Change...", // cpanel.js:611 cpanel.js:1567 cpanel.js:1751
   "Port Driver", // cpanel.js:613
   "Port Driver:", // cpanel.js:614
-  "(none)", // cpanel.js:614 cpanel.js:1816 shell.js:1938
+  "(none)", // cpanel.js:614 cpanel.js:1816 shell.js:1955
   "Poll with interrupts enabled", // cpanel.js:615
   "Add Game Controller", // cpanel.js:621
   "Select a game controller from the list below, and then click OK. If your controller does not appear in the list, click Add Other.", // cpanel.js:622
@@ -621,7 +621,7 @@ var LANG_CATALOGUE = [
   "Colours...", // cpanel.js:702
   "Colours", // cpanel.js:702 cpanel.js:2057
   "Fonts...", // cpanel.js:702
-  "Fonts", // cpanel.js:702 shell.js:1984
+  "Fonts", // cpanel.js:702 shell.js:2001
   "Languages...", // cpanel.js:703
   "Language Preference", // cpanel.js:703
   "Accessibility...", // cpanel.js:703
@@ -673,7 +673,7 @@ var LANG_CATALOGUE = [
   "You can reset your home and search pages to their defaults.", // cpanel.js:781
   "Citrouille Search should check to see whether it is the default browser", // cpanel.js:783
   "Settings:", // cpanel.js:786
-  "Restore Defaults", // cpanel.js:809 shell.js:1887
+  "Restore Defaults", // cpanel.js:809 shell.js:1904
   "These settings take effect the next time the browser starts.", // cpanel.js:814
   "Check for newer versions of stored pages:", // cpanel.js:819
   "Every visit to the page", // cpanel.js:821
@@ -797,13 +797,13 @@ var LANG_CATALOGUE = [
   "- Special Drag", // cpanel.js:1031 cpanel.js:1032
   "Context Menu", // cpanel.js:1032
   "Files and Folders", // cpanel.js:1036
-  "Single-click to open an item (point to select)", // cpanel.js:1039 shell.js:1875
-  "Double-click to open an item (single-click to select)", // cpanel.js:1040 shell.js:1881
+  "Single-click to open an item (point to select)", // cpanel.js:1039 shell.js:1892
+  "Double-click to open an item (single-click to select)", // cpanel.js:1040 shell.js:1898
   "Double-click speed", // cpanel.js:1041
   "Test area:", // cpanel.js:1046 cplfx.js:1198 cplfx.js:1213
   "Pointers", // cpanel.js:1056
   "Scheme", // cpanel.js:1057
-  "(None)", // cpanel.js:1059 shell.js:955 shell.js:1662
+  "(None)", // cpanel.js:1059 shell.js:963 shell.js:1674
   "Tarte Black (system scheme)", // cpanel.js:1059
   "Tarte Inverted (system scheme)", // cpanel.js:1059
   "Tarte Standard (extra large) (system scheme)", // cpanel.js:1060
@@ -971,7 +971,7 @@ var LANG_CATALOGUE = [
   "Communications Port (COM2)", // cpanel.js:1444 cpanel2.js:63
   "Printer Port (LPT1)", // cpanel.js:1444 cpanel2.js:63
   "Type a name for this device.", // cpanel.js:1447
-  "Name:", // cpanel.js:1450 shell.js:1484
+  "Name:", // cpanel.js:1450 shell.js:1492
   "Completing the Scanner and Camera Installation Wizard", // cpanel.js:1452
   "You have successfully completed the Scanner and Camera Installation Wizard.", // cpanel.js:1453
   "ASHBROW-7Q4K2M", // cpanel.js:1460
@@ -1035,7 +1035,7 @@ var LANG_CATALOGUE = [
   "Replicator", // cpanel.js:1599 cpanel2.js:490
   "Users", // cpanel.js:1599 cpanel.js:1831 cpanel2.js:483
   "Select User or Group", // cpanel.js:1600
-  "In Folder", // cpanel.js:1602 shell.js:1066
+  "In Folder", // cpanel.js:1602 shell.js:1074
   "Identification Changes", // cpanel.js:1610 cpanel.js:1627
   "You can change the name and the membership of this computer. Changes may affect access to network resources.", // cpanel.js:1612
   "Computer name:", // cpanel.js:1613
@@ -1097,7 +1097,7 @@ var LANG_CATALOGUE = [
   "Performance Options", // cpanel.js:1745
   "Application response", // cpanel.js:1746
   "Optimise performance for:", // cpanel.js:1747
-  "Applications", // cpanel.js:1748 shell.js:1209
+  "Applications", // cpanel.js:1748 shell.js:1217
   "Background services", // cpanel.js:1748
   "Virtual memory", // cpanel.js:1750
   "Total paging file size for all drive volumes:", // cpanel.js:1751
@@ -1327,7 +1327,7 @@ var LANG_CATALOGUE = [
   "Power Options", // cpanel.js:2176
   "Configures energy-saving settings for your computer.", // cpanel.js:2176
   "Configures installed scanners and cameras.", // cpanel.js:2177
-  "System", // cpanel.js:2178 cpanel2.js:576 shell.js:1156
+  "System", // cpanel.js:2178 cpanel2.js:576 shell.js:1164
   "Provides system information and changes environment settings.", // cpanel.js:2178
   "Manages users and passwords on this computer.", // cpanel.js:2179
   "The page cannot be displayed", // cpanel2.js:24
@@ -1474,7 +1474,7 @@ var LANG_CATALOGUE = [
   "C&ustomise...", // cpanel2.js:399
   "There are no items to show in this view.", // cpanel2.js:431 cpanel2.js:434
   "Date", // cpanel2.js:452 regional.js:322 rundean.js:128
-  "Time", // cpanel2.js:452 regional.js:321 shell.js:1537
+  "Time", // cpanel2.js:452 regional.js:321 shell.js:1545
   "Source", // cpanel2.js:452
   "Category", // cpanel2.js:452
   "Event", // cpanel2.js:452
@@ -1774,7 +1774,7 @@ var LANG_CATALOGUE = [
   "Printers Folder", // cpanel2.js:799
   "There was an error writing to {0} for the document {1}: The device is not connected.", // cpanel2.js:799
   "Do you want to retry or cancel the job?", // cpanel2.js:799
-  "Retry", // cpanel2.js:800 shell.js:650 shell.js:651
+  "Retry", // cpanel2.js:800 shell.js:658 shell.js:659
   "&Printer", // cpanel2.js:811
   "&Document", // cpanel2.js:812
   "&Pause", // cpanel2.js:812
@@ -2022,7 +2022,7 @@ var LANG_CATALOGUE = [
   "You have successfully scheduled the following task:", // cpanel2.js:1374
   "Open advanced properties for this task when I click Finish.", // cpanel2.js:1377
   "Click Finish to add this task to your Tarte schedule.", // cpanel2.js:1378
-  "Task", // cpanel2.js:1391 shell.js:1210
+  "Task", // cpanel2.js:1391 shell.js:1218
   "Run:", // cpanel2.js:1394
   "The file is not a program that can be scheduled.", // cpanel2.js:1399
   "Start in:", // cpanel2.js:1403
@@ -2093,9 +2093,9 @@ var LANG_CATALOGUE = [
   "Item:", // cplfx.js:374
   "Colour 1:", // cplfx.js:375
   "Colour 2:", // cplfx.js:375
-  "Colour:", // cplfx.js:403
+  "Colour:", // cplfx.js:403 savers.js:184
   "Other...", // cplfx.js:714
-  "Colour", // cplfx.js:727
+  "Colour", // cplfx.js:727 savers.js:158 savers.js:187
   "Recycle Bin (full)", // cplfx.js:774
   "Recycle Bin (empty)", // cplfx.js:774
   "Change Icon", // cplfx.js:797
@@ -2206,7 +2206,7 @@ var LANG_CATALOGUE = [
   "Shutdown...", // cplfx.js:1869
   "Logon Message", // cplfx.js:1882
   "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1886
-  "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:711
+  "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:719
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:53
   "Error Deleting File or Folder", // fs.js:199
@@ -2515,6 +2515,18 @@ var LANG_CATALOGUE = [
   "Ek", // rundean.js:39
   "Iliosdag", // rundean.js:40
   "Il", // rundean.js:40
+  "Starfield", // savers.js:26
+  "Marquee", // savers.js:26
+  "Settings for Starfield", // savers.js:133
+  "Starfield density:", // savers.js:136
+  "Warp speed:", // savers.js:138
+  "Settings for Marquee", // savers.js:145
+  "Random", // savers.js:148
+  "Speed:", // savers.js:149
+  "Background colour:", // savers.js:155
+  "Choose...", // savers.js:157 savers.js:186
+  "Text:", // savers.js:162
+  "Format Text...", // savers.js:164
   "Auto&Play", // shell.js:93
   "Cop&y Disk...", // shell.js:99
   "E&ject", // shell.js:100
@@ -2528,175 +2540,175 @@ var LANG_CATALOGUE = [
   "Se&nd To", // shell.js:198
   "Sort &by Name", // shell.js:209
   "Desktop (create shortcut)", // shell.js:238
-  "Location: {0}{1}{2}", // shell.js:637
-  "{0}\\ is not accessible.", // shell.js:649
-  "Format {0}", // shell.js:671 shell.js:676 shell.js:694
-  "Citrouille cannot format this drive. Quit any disk utilities or other programs that are using this drive, and make sure that no window is displaying the contents of the drive. Then try formatting again.", // shell.js:671
-  "3.5\", 1.44MB, 512 bytes/sector", // shell.js:677
-  "Default allocation size", // shell.js:679
-  "Capacity:", // shell.js:682
-  "File system", // shell.js:683
-  "Allocation unit size", // shell.js:684
-  "Volume label", // shell.js:685
-  "Format options", // shell.js:687
-  "Quick Format", // shell.js:689
-  "Start", // shell.js:693 shell.js:723 wm.js:469
-  "WARNING: Formatting will erase ALL data on this disk.", // shell.js:694
-  "To format the disk, click OK. To quit, click CANCEL.", // shell.js:694
-  "Formatting {0}", // shell.js:700
-  "Format Complete.", // shell.js:700
-  "Close", // shell.js:703 shell.js:729 wm.js:100
-  "Copy Disk", // shell.js:710
-  "Copy from:", // shell.js:717
-  "Copy to:", // shell.js:718
-  "Reading source disk...", // shell.js:724
-  "Writing to destination disk...", // shell.js:726
-  "Copy completed successfully.", // shell.js:727
-  "Open With", // shell.js:742 shell.js:1958
-  "Click the program you want to use to open the file '{0}'.", // shell.js:743
-  "Choose the program you want to use:", // shell.js:747
-  "Always use this program to open these files", // shell.js:752
-  "Find Target", // shell.js:774
-  "This shortcut does not point to a file.", // shell.js:774
-  "New name:", // shell.js:796
-  "Create Shortcut", // shell.js:847 shell.js:876
-  "This wizard helps you to create shortcuts to local or network programs, files, folders, computers, or Internet addresses.", // shell.js:862
-  "Type the location of the item:", // shell.js:864
-  "The file {0} cannot be found.", // shell.js:876
-  "Check the spelling and try again.", // shell.js:876
-  "Type a name for this shortcut:", // shell.js:888
-  "Customise This Folder", // shell.js:925
-  "Welcome to the Customise This Folder Wizard", // shell.js:935
-  "This wizard helps you change how the folder \"{0}\" looks when you open it.", // shell.js:936
-  "Choose what you want to change:", // shell.js:941
-  "Modify background picture", // shell.js:945
-  "Add folder comment", // shell.js:947
-  "Select a background picture for this folder:", // shell.js:954
-  "Type the comment you want to appear when the pointer rests on this folder:", // shell.js:965
-  "You have successfully completed the Customise This Folder Wizard.", // shell.js:975
-  "Local Hard Drives (C:)", // shell.js:1025
-  "Search Results", // shell.js:1035
-  "Search for Files and Folders", // shell.js:1050
-  "Search for files or folders named:", // shell.js:1054
-  "Containing text:", // shell.js:1056
-  "Search Now", // shell.js:1060 wm.js:470
-  "Open Containing &Folder", // shell.js:1078
-  "Enter your search criteria to begin.", // shell.js:1100
-  "Search Results{0}", // shell.js:1113
-  "{0} file(s) found", // shell.js:1122
-  "System Idle Process", // shell.js:1155
-  "&New Task (Run...)", // shell.js:1182
-  "E&xit Task Manager", // shell.js:1184
-  "&Refresh Now", // shell.js:1186
-  "Task Manager &Help Topics", // shell.js:1189
-  "&About Task Manager", // shell.js:1191
-  "About Task Manager", // shell.js:1192
-  "Citrouille Task Manager", // shell.js:1192
-  "End Task", // shell.js:1214
-  "Switch To", // shell.js:1214
-  "New Task...", // shell.js:1215
-  "Processes", // shell.js:1218 shell.js:1342
-  "Image Name", // shell.js:1219
-  "Mem Usage", // shell.js:1219
-  "End Process", // shell.js:1223
-  "CPU Usage", // shell.js:1250
-  "CPU Usage History", // shell.js:1250
-  "MEM Usage", // shell.js:1251
-  "Memory Usage History", // shell.js:1251
-  "Totals", // shell.js:1255
-  "Physical Memory (K)", // shell.js:1255
-  "Commit Charge (K)", // shell.js:1255
-  "Running", // shell.js:1269
-  "Handles", // shell.js:1341
-  "Threads", // shell.js:1341
-  "Total", // shell.js:1343 shell.js:1345
-  "Available", // shell.js:1343
-  "System Cache", // shell.js:1344
-  "Limit", // shell.js:1345
-  "Peak", // shell.js:1345
-  "Processes: {0}", // shell.js:1355
-  "CPU Usage: {0}%", // shell.js:1356
-  "Mem Usage: {0}K / {1}K", // shell.js:1357
-  "Unable to Terminate Process", // shell.js:1380
-  "This is a critical system process. Task Manager cannot end this process.", // shell.js:1380
-  "Task Manager Warning", // shell.js:1384
-  "WARNING: Terminating a process can cause undesired results including loss of data and system instability. The process will not be given the chance to save its state or data before it is terminated. Are you sure you want to terminate the process?", // shell.js:1384
-  "Volume Control", // shell.js:1406 shell.js:1426
-  "&Options", // shell.js:1409
-  "&Advanced Controls", // shell.js:1410
-  "&About Volume Control", // shell.js:1417
-  "About Volume Control", // shell.js:1418
-  "Citrouille Volume Control", // shell.js:1418
-  "Volume:", // shell.js:1427
-  "Mute all", // shell.js:1436
-  "Asterisk", // shell.js:1449
-  "Critical Stop", // shell.js:1450
-  "Default sound", // shell.js:1451
-  "Exclamation", // shell.js:1452
-  "Exit Citrouille", // shell.js:1453
-  "New Mail Notification", // shell.js:1454
-  "Start Citrouille", // shell.js:1455
-  "Empty Recycle Bin", // shell.js:1457
-  "Start Navigation", // shell.js:1458
-  "Sounds and Multimedia Properties", // shell.js:1463
-  "Sound Events", // shell.js:1469
-  "Sound Volume", // shell.js:1485
-  "Show volume control on the taskbar", // shell.js:1491
-  "Date/Time Properties", // shell.js:1514
-  "Date & Time", // shell.js:1517
-  "Blank", // shell.js:1662
-  "Display Properties", // shell.js:1695 shell.js:1735
-  "Background", // shell.js:1697
-  "Select a background picture as Wallpaper:", // shell.js:1699
-  "This picture cannot be used as wallpaper.", // shell.js:1735
-  "Tile", // shell.js:1741
-  "Stretch", // shell.js:1741
-  "Picture Display:", // shell.js:1745
-  "Screen Saver", // shell.js:1750 shell.js:1753
-  "Preview", // shell.js:1756
-  "Wait:", // shell.js:1767
-  "Energy saving features of monitor", // shell.js:1769
-  "Power...", // shell.js:1770
-  "To adjust the power settings for your monitor, click Power.", // shell.js:1771
-  "Folder Options", // shell.js:1836 shell.js:1981
-  "Active Desktop", // shell.js:1859
-  "Enable Web content on my desktop", // shell.js:1861
-  "Use Tarte classic desktop", // shell.js:1861
-  "Web View", // shell.js:1865
-  "Enable Web content in folders", // shell.js:1866
-  "Use Tarte classic folders", // shell.js:1866
-  "Browse Folders", // shell.js:1869
-  "Open each folder in the same window", // shell.js:1870
-  "Open each folder in its own window", // shell.js:1870
-  "Click items as follows", // shell.js:1873
-  "Underline icon titles consistent with my browser", // shell.js:1877
-  "Underline icon titles only when I point at them", // shell.js:1878
-  "View", // shell.js:1894
-  "Folder views", // shell.js:1895
-  "You can set all of your folders to the same view.", // shell.js:1896
-  "Like Current Folder", // shell.js:1898
-  "Reset All Folders", // shell.js:1900
-  "Advanced settings:", // shell.js:1902
-  "Display the full path in the address bar", // shell.js:1906
-  "Display the full path in title bar", // shell.js:1907
-  "Hidden files and folders", // shell.js:1908
-  "Do not show hidden files and folders", // shell.js:1911
-  "Show hidden files and folders", // shell.js:1911
-  "Hide file extensions for known file types", // shell.js:1913
-  "Hide protected operating system files (Recommended)", // shell.js:1914
-  "Show pop-up description for folder and desktop items", // shell.js:1915
-  "File Types", // shell.js:1916 shell.js:1919
-  "Registered file types:", // shell.js:1917
-  "Extensions", // shell.js:1919
-  "Details for '{0}' extension", // shell.js:1925 shell.js:1937
-  "Opens with:  {0}", // shell.js:1938
-  "Choose the program you want to use to open this file type:", // shell.js:1959
-  "Sets the date and time on your computer.", // shell.js:1978
-  "Changes the desktop background and the screen saver.", // shell.js:1980
-  "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:1982
-  "Displays and manages the fonts on your computer.", // shell.js:1985
-  "Sounds and Multimedia", // shell.js:1987
-  "Assigns sounds to events and sets the sound volume.", // shell.js:1988
+  "Location: {0}{1}{2}", // shell.js:645
+  "{0}\\ is not accessible.", // shell.js:657
+  "Format {0}", // shell.js:679 shell.js:684 shell.js:702
+  "Citrouille cannot format this drive. Quit any disk utilities or other programs that are using this drive, and make sure that no window is displaying the contents of the drive. Then try formatting again.", // shell.js:679
+  "3.5\", 1.44MB, 512 bytes/sector", // shell.js:685
+  "Default allocation size", // shell.js:687
+  "Capacity:", // shell.js:690
+  "File system", // shell.js:691
+  "Allocation unit size", // shell.js:692
+  "Volume label", // shell.js:693
+  "Format options", // shell.js:695
+  "Quick Format", // shell.js:697
+  "Start", // shell.js:701 shell.js:731 wm.js:469
+  "WARNING: Formatting will erase ALL data on this disk.", // shell.js:702
+  "To format the disk, click OK. To quit, click CANCEL.", // shell.js:702
+  "Formatting {0}", // shell.js:708
+  "Format Complete.", // shell.js:708
+  "Close", // shell.js:711 shell.js:737 wm.js:100
+  "Copy Disk", // shell.js:718
+  "Copy from:", // shell.js:725
+  "Copy to:", // shell.js:726
+  "Reading source disk...", // shell.js:732
+  "Writing to destination disk...", // shell.js:734
+  "Copy completed successfully.", // shell.js:735
+  "Open With", // shell.js:750 shell.js:1975
+  "Click the program you want to use to open the file '{0}'.", // shell.js:751
+  "Choose the program you want to use:", // shell.js:755
+  "Always use this program to open these files", // shell.js:760
+  "Find Target", // shell.js:782
+  "This shortcut does not point to a file.", // shell.js:782
+  "New name:", // shell.js:804
+  "Create Shortcut", // shell.js:855 shell.js:884
+  "This wizard helps you to create shortcuts to local or network programs, files, folders, computers, or Internet addresses.", // shell.js:870
+  "Type the location of the item:", // shell.js:872
+  "The file {0} cannot be found.", // shell.js:884
+  "Check the spelling and try again.", // shell.js:884
+  "Type a name for this shortcut:", // shell.js:896
+  "Customise This Folder", // shell.js:933
+  "Welcome to the Customise This Folder Wizard", // shell.js:943
+  "This wizard helps you change how the folder \"{0}\" looks when you open it.", // shell.js:944
+  "Choose what you want to change:", // shell.js:949
+  "Modify background picture", // shell.js:953
+  "Add folder comment", // shell.js:955
+  "Select a background picture for this folder:", // shell.js:962
+  "Type the comment you want to appear when the pointer rests on this folder:", // shell.js:973
+  "You have successfully completed the Customise This Folder Wizard.", // shell.js:983
+  "Local Hard Drives (C:)", // shell.js:1033
+  "Search Results", // shell.js:1043
+  "Search for Files and Folders", // shell.js:1058
+  "Search for files or folders named:", // shell.js:1062
+  "Containing text:", // shell.js:1064
+  "Search Now", // shell.js:1068 wm.js:470
+  "Open Containing &Folder", // shell.js:1086
+  "Enter your search criteria to begin.", // shell.js:1108
+  "Search Results{0}", // shell.js:1121
+  "{0} file(s) found", // shell.js:1130
+  "System Idle Process", // shell.js:1163
+  "&New Task (Run...)", // shell.js:1190
+  "E&xit Task Manager", // shell.js:1192
+  "&Refresh Now", // shell.js:1194
+  "Task Manager &Help Topics", // shell.js:1197
+  "&About Task Manager", // shell.js:1199
+  "About Task Manager", // shell.js:1200
+  "Citrouille Task Manager", // shell.js:1200
+  "End Task", // shell.js:1222
+  "Switch To", // shell.js:1222
+  "New Task...", // shell.js:1223
+  "Processes", // shell.js:1226 shell.js:1350
+  "Image Name", // shell.js:1227
+  "Mem Usage", // shell.js:1227
+  "End Process", // shell.js:1231
+  "CPU Usage", // shell.js:1258
+  "CPU Usage History", // shell.js:1258
+  "MEM Usage", // shell.js:1259
+  "Memory Usage History", // shell.js:1259
+  "Totals", // shell.js:1263
+  "Physical Memory (K)", // shell.js:1263
+  "Commit Charge (K)", // shell.js:1263
+  "Running", // shell.js:1277
+  "Handles", // shell.js:1349
+  "Threads", // shell.js:1349
+  "Total", // shell.js:1351 shell.js:1353
+  "Available", // shell.js:1351
+  "System Cache", // shell.js:1352
+  "Limit", // shell.js:1353
+  "Peak", // shell.js:1353
+  "Processes: {0}", // shell.js:1363
+  "CPU Usage: {0}%", // shell.js:1364
+  "Mem Usage: {0}K / {1}K", // shell.js:1365
+  "Unable to Terminate Process", // shell.js:1388
+  "This is a critical system process. Task Manager cannot end this process.", // shell.js:1388
+  "Task Manager Warning", // shell.js:1392
+  "WARNING: Terminating a process can cause undesired results including loss of data and system instability. The process will not be given the chance to save its state or data before it is terminated. Are you sure you want to terminate the process?", // shell.js:1392
+  "Volume Control", // shell.js:1414 shell.js:1434
+  "&Options", // shell.js:1417
+  "&Advanced Controls", // shell.js:1418
+  "&About Volume Control", // shell.js:1425
+  "About Volume Control", // shell.js:1426
+  "Citrouille Volume Control", // shell.js:1426
+  "Volume:", // shell.js:1435
+  "Mute all", // shell.js:1444
+  "Asterisk", // shell.js:1457
+  "Critical Stop", // shell.js:1458
+  "Default sound", // shell.js:1459
+  "Exclamation", // shell.js:1460
+  "Exit Citrouille", // shell.js:1461
+  "New Mail Notification", // shell.js:1462
+  "Start Citrouille", // shell.js:1463
+  "Empty Recycle Bin", // shell.js:1465
+  "Start Navigation", // shell.js:1466
+  "Sounds and Multimedia Properties", // shell.js:1471
+  "Sound Events", // shell.js:1477
+  "Sound Volume", // shell.js:1493
+  "Show volume control on the taskbar", // shell.js:1499
+  "Date/Time Properties", // shell.js:1522
+  "Date & Time", // shell.js:1525
+  "Blank", // shell.js:1674
+  "Display Properties", // shell.js:1708 shell.js:1748
+  "Background", // shell.js:1710
+  "Select a background picture as Wallpaper:", // shell.js:1712
+  "This picture cannot be used as wallpaper.", // shell.js:1748
+  "Tile", // shell.js:1754
+  "Stretch", // shell.js:1754
+  "Picture Display:", // shell.js:1758
+  "Screen Saver", // shell.js:1763 shell.js:1766
+  "Preview", // shell.js:1772
+  "Wait:", // shell.js:1784
+  "Energy saving features of monitor", // shell.js:1786
+  "Power...", // shell.js:1787
+  "To adjust the power settings for your monitor, click Power.", // shell.js:1788
+  "Folder Options", // shell.js:1853 shell.js:1998
+  "Active Desktop", // shell.js:1876
+  "Enable Web content on my desktop", // shell.js:1878
+  "Use Tarte classic desktop", // shell.js:1878
+  "Web View", // shell.js:1882
+  "Enable Web content in folders", // shell.js:1883
+  "Use Tarte classic folders", // shell.js:1883
+  "Browse Folders", // shell.js:1886
+  "Open each folder in the same window", // shell.js:1887
+  "Open each folder in its own window", // shell.js:1887
+  "Click items as follows", // shell.js:1890
+  "Underline icon titles consistent with my browser", // shell.js:1894
+  "Underline icon titles only when I point at them", // shell.js:1895
+  "View", // shell.js:1911
+  "Folder views", // shell.js:1912
+  "You can set all of your folders to the same view.", // shell.js:1913
+  "Like Current Folder", // shell.js:1915
+  "Reset All Folders", // shell.js:1917
+  "Advanced settings:", // shell.js:1919
+  "Display the full path in the address bar", // shell.js:1923
+  "Display the full path in title bar", // shell.js:1924
+  "Hidden files and folders", // shell.js:1925
+  "Do not show hidden files and folders", // shell.js:1928
+  "Show hidden files and folders", // shell.js:1928
+  "Hide file extensions for known file types", // shell.js:1930
+  "Hide protected operating system files (Recommended)", // shell.js:1931
+  "Show pop-up description for folder and desktop items", // shell.js:1932
+  "File Types", // shell.js:1933 shell.js:1936
+  "Registered file types:", // shell.js:1934
+  "Extensions", // shell.js:1936
+  "Details for '{0}' extension", // shell.js:1942 shell.js:1954
+  "Opens with:  {0}", // shell.js:1955
+  "Choose the program you want to use to open this file type:", // shell.js:1976
+  "Sets the date and time on your computer.", // shell.js:1995
+  "Changes the desktop background and the screen saver.", // shell.js:1997
+  "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:1999
+  "Displays and manages the fonts on your computer.", // shell.js:2002
+  "Sounds and Multimedia", // shell.js:2004
+  "Assigns sounds to events and sets the sound volume.", // shell.js:2005
   "Register Now", // welcome.js:25
   "Register your copy of Citrouille Tarte 2000 with Citrouille Corporation for product support and news of updates.", // welcome.js:26
   "Discover Tarte", // welcome.js:28

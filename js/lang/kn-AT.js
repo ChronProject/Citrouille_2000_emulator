@@ -61,6 +61,7 @@ LANG.add('kn-AT', {
   "&Minimise All Windows": "&Minimize All Windows",
   "F&avourites": "F&avorites",
   "Customises settings for the display of languages, numbers, times, and dates.": "Customizes settings for the display of languages, numbers, times, and dates.",
+  "Background colour:": "Background color:",
   "Customise This Folder": "Customize This Folder",
   "Welcome to the Customise This Folder Wizard": "Welcome to the Customize This Folder Wizard",
   "You have successfully completed the Customise This Folder Wizard.": "You have successfully completed the Customize This Folder Wizard.",

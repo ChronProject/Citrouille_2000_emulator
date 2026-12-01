@@ -5,6 +5,18 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('vn', {
+  "Starfield": "Champ d'étoiles",
+  "Marquee": "Texte défilant",
+  "Settings for Starfield": "Paramètres de Champ d'étoiles",
+  "Starfield density:": "Densité des étoiles :",
+  "Warp speed:": "Vitesse de warp :",
+  "Settings for Marquee": "Paramètres de Texte défilant",
+  "Random": "Aléatoire",
+  "Speed:": "Vitesse :",
+  "Background colour:": "Couleur d'arrière-plan :",
+  "Choose...": "Choisir...",
+  "Text:": "Texte :",
+  "Format Text...": "Format du texte...",
   "minutes": "minutes",
   "{0} minutes": "{0} minutes",
   "Cannot divide by zero.": "Division par zéro impossible.",

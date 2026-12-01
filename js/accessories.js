@@ -2782,5 +2782,6 @@ var ACCESSORIES = (function () {
   };
 
   /* colourDialog is the system's, which Display Properties' Other... opens too */
-  return { calculator: calculator, cmdPrompt: cmdPrompt, paint: paint, taperlettre: taperlettre, colourDialog: colourDialog };
+  return { calculator: calculator, cmdPrompt: cmdPrompt, paint: paint, taperlettre: taperlettre, colourDialog: colourDialog,
+           fonts: FONTS, sizes: SIZES, familiesAt: familiesAt, ptToPx: ptToPx };
 })();

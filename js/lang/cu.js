@@ -5,6 +5,18 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('cu', {
+  "Starfield": "Campo di stelle",
+  "Marquee": "Testo scorrevole",
+  "Settings for Starfield": "Impostazioni di Campo di stelle",
+  "Starfield density:": "Densità delle stelle:",
+  "Warp speed:": "Velocità warp:",
+  "Settings for Marquee": "Impostazioni di Testo scorrevole",
+  "Random": "Casuale",
+  "Speed:": "Velocità:",
+  "Background colour:": "Colore di sfondo:",
+  "Choose...": "Scegli...",
+  "Text:": "Testo:",
+  "Format Text...": "Formatta testo...",
   "minutes": "minuti",
   "{0} minutes": "{0} minuti",
   "Cannot divide by zero.": "Impossibile dividere per zero.",

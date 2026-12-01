@@ -7,6 +7,18 @@
    runes as it takes it in, and puts each access key after its label, as "(&F)". */
 
 LANG.add('gw', {
+  "Starfield": "Maes Sêr",
+  "Marquee": "Testun Sgrolio",
+  "Settings for Starfield": "Gosodiadau ar gyfer Maes Sêr",
+  "Starfield density:": "Dwysedd sêr:",
+  "Warp speed:": "Cyflymder warp:",
+  "Settings for Marquee": "Gosodiadau ar gyfer Testun Sgrolio",
+  "Random": "Ar Hap",
+  "Speed:": "Cyflymder:",
+  "Background colour:": "Lliw cefndir:",
+  "Choose...": "Dewis...",
+  "Text:": "Testun:",
+  "Format Text...": "Fformatio Testun...",
   "minutes": "munud",
   "{0} minutes": "{0} munud",
   "Cannot divide by zero.": "Ni ellir rhannu â sero.",

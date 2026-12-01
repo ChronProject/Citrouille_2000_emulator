@@ -6,6 +6,18 @@
    Japanese Windows did, after the label: "ファイル(&F)". */
 
 LANG.add('ak', {
+  "Starfield": "スターフィールド",
+  "Marquee": "マーキー",
+  "Settings for Starfield": "スターフィールドの設定",
+  "Starfield density:": "星の密度:",
+  "Warp speed:": "ワープ速度:",
+  "Settings for Marquee": "マーキーの設定",
+  "Random": "ランダム",
+  "Speed:": "速度:",
+  "Background colour:": "背景色:",
+  "Choose...": "選択...",
+  "Text:": "テキスト:",
+  "Format Text...": "テキストの書式...",
   "minutes": "分",
   "{0} minutes": "{0} 分",
   /* Akasoran's own names for itself, after the wiki: 赤空国 (Akasora-koku) */

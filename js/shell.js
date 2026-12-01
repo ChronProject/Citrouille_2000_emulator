@@ -1639,22 +1639,26 @@ var SHELL = (function () {
   }
 
   /* The screen saver comes on after the wait with no key pressed or mouse moved, and any
-     key or movement takes it off again. Blank is the only one installed. */
+     key or movement takes it off again. Blank, Starfield and Marquee are installed (the
+     last two are in js/savers.js); the kind to show is the one the screen is set to, or
+     the one picked in Display Properties for a preview. */
   var saver = { kind: 'none', wait: 15 }, idleTimer = null, saverEl = null;
   var keptSaver = kept('saver');
   if (keptSaver && typeof keptSaver.kind === 'string') saver.kind = keptSaver.kind;
   if (keptSaver && keptSaver.wait > 0) saver.wait = keptSaver.wait;
-  function saverOn() {
+  function saverOn(kind) {
     if (saverEl) return;
     saverEl = document.createElement('div');
     saverEl.id = 'saver';
     document.getElementById('screen').appendChild(saverEl);
+    var stop = window.SAVERFX ? SAVERFX.run(typeof kind === 'string' ? kind : saver.kind, saverEl) : null;
     var born = Date.now();
     function off(e) {
       /* the movement of the click that started a preview does not count */
       if (Date.now() - born < 600) return;
       if (e) { e.preventDefault(); e.stopPropagation(); }
       ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { document.removeEventListener(t, off, true); });
+      if (stop) stop();
       if (saverEl) { saverEl.remove(); saverEl = null; }
       idle();
     }
@@ -1663,11 +1667,12 @@ var SHELL = (function () {
   function idle() {
     clearTimeout(idleTimer);
     if (saver.kind === 'none' || saverEl) return;
-    idleTimer = setTimeout(saverOn, saver.wait * 60000);
+    idleTimer = setTimeout(function () { saverOn(saver.kind); }, saver.wait * 60000);
   }
   ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { document.addEventListener(t, idle, true); });
 
-  var SAVERS = [{ value: 'none', label: '(None)' }, { value: 'blank', label: 'Blank' }];
+  var SAVERS = [{ value: 'none', label: '(None)' }, { value: 'blank', label: 'Blank' }]
+    .concat(window.SAVERFX ? SAVERFX.KINDS : []);
   var PICS = ['bmp', 'jpg', 'jpeg', 'gif', 'png'];
 
   /* a small monitor to preview the desktop in, the way the real tabs show one */
@@ -1757,13 +1762,17 @@ var SHELL = (function () {
         previewWall(scr, pick);
       } }, { label: 'Screen Saver', build: function (p) {
         var scr = monitor(p);
-        function look() { if (sv.kind === 'blank') scr.style.background = '#000'; else previewWall(scr, pick); }
+        function look() { if (sv.kind !== 'none') scr.style.background = '#000'; else previewWall(scr, pick); }
         var g = group('Screen Saver');
-        var c = combo(SAVERS, sv.kind, function (v) { sv.kind = v; look(); prev.disabled = v === 'none'; wait.disabled = v === 'none'; });
+        var c = combo(SAVERS, sv.kind, function (v) {
+          sv.kind = v; look(); prev.disabled = v === 'none'; wait.disabled = v === 'none';
+          settings.disabled = !(window.SAVERFX && SAVERFX.has(v));
+        });
         c.style.width = '150px';
-        var prev = button('Preview', function () { if (sv.kind !== 'none') saverOn(); });
+        var prev = button('Preview', function () { if (sv.kind !== 'none') saverOn(sv.kind); });
         prev.disabled = sv.kind === 'none';
-        var settings = button('Settings', null); settings.disabled = true;
+        var settings = button('Settings', function () { SAVERFX.settings(sv.kind); });
+        settings.disabled = !(window.SAVERFX && SAVERFX.has(sv.kind));
         g.appendChild(row(c, settings, prev));
         var wait = field(String(sv.wait));
         wait.style.width = '36px';

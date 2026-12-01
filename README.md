@@ -283,6 +283,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 | `drive\` | everything on the machine's disks. See **The disk** below. |
 | `js/apps.js` | the chat transcript (`CHAT`), the roster (`ROSTER`), the mailbox (`MAIL`), and every app. |
 | `js/main.js` | desktop icon layout, Start menu contents. |
+| `js/savers.js` | the screen savers other than Blank (Starfield, Marquee) and their Settings dialogs. Add a kind to `run` and `KINDS`, and to `has` and `settings` if it has settings. |
 
 Everything currently in `js/web.js` and `drive\` is placeholder text built only from
 names already visible in the Citrouille artwork. None of it is canon.

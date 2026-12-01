@@ -7,6 +7,18 @@
    runes as it takes it in, and puts each access key after its label, as "(&F)". */
 
 LANG.add('kr', {
+  "Starfield": "Stjärnfält",
+  "Marquee": "Rullande text",
+  "Settings for Starfield": "Inställningar för Stjärnfält",
+  "Starfield density:": "Stjärntäthet:",
+  "Warp speed:": "Warphastighet:",
+  "Settings for Marquee": "Inställningar för Rullande text",
+  "Random": "Slumpmässig",
+  "Speed:": "Hastighet:",
+  "Background colour:": "Bakgrundsfärg:",
+  "Choose...": "Välj...",
+  "Text:": "Text:",
+  "Format Text...": "Formatera text...",
   "minutes": "minuter",
   "{0} minutes": "{0} minuter",
   "Cannot divide by zero.": "Det går inte att dividera med noll.",

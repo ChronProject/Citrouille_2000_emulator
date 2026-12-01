@@ -5,6 +5,18 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('fl', {
+  "Starfield": "Stjernehimmel",
+  "Marquee": "Rulletekst",
+  "Settings for Starfield": "Innstillinger for Stjernehimmel",
+  "Starfield density:": "Stjernetetthet:",
+  "Warp speed:": "Warp-hastighet:",
+  "Settings for Marquee": "Innstillinger for Rulletekst",
+  "Random": "Tilfeldig",
+  "Speed:": "Hastighet:",
+  "Background colour:": "Bakgrunnsfarge:",
+  "Choose...": "Velg...",
+  "Text:": "Tekst:",
+  "Format Text...": "Formater tekst...",
   "minutes": "minutter",
   "{0} minutes": "{0} minutter",
   "Cannot divide by zero.": "Kan ikke dele på null.",

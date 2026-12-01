@@ -5,6 +5,18 @@
    title, index words and body. See README.md, "Languages". */
 
 LANG.add('kg', {
+  "Starfield": "Sternenhimmel",
+  "Marquee": "Laufschrift",
+  "Settings for Starfield": "Einstellungen für Sternenhimmel",
+  "Starfield density:": "Sterndichte:",
+  "Warp speed:": "Warp-Geschwindigkeit:",
+  "Settings for Marquee": "Einstellungen für Laufschrift",
+  "Random": "Zufällig",
+  "Speed:": "Geschwindigkeit:",
+  "Background colour:": "Hintergrundfarbe:",
+  "Choose...": "Auswählen...",
+  "Text:": "Text:",
+  "Format Text...": "Text formatieren...",
   "minutes": "Minuten",
   "{0} minutes": "{0} Minuten",
   "Cannot divide by zero.": "Division durch Null nicht möglich.",
