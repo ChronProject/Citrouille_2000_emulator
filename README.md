@@ -67,6 +67,27 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time. Ctrl+B, Ctrl+I and Ctrl+U
   set the style, Ctrl+L, Ctrl+E and Ctrl+R align the paragraph, and Tab types a tab.
+  The ruler (View > Ruler) is WordPad's: it counts 72 pixels to the inch, numbers every whole inch that fits in the text's width
+  (rebuilt when the window resizes) and shows the
+  indents and tab stops of the paragraph the caret is in, or of the selected paragraphs, with
+  a marker left off where they differ. Dragging the upper triangle sets the first line, the
+  lower triangle the left indent (the first line stays where it is), the box under them both
+  together and the triangle at the right end the right indent; a dotted guide line follows the
+  drag and the markers snap to sixteenths of an inch. A click on the lower half of the ruler
+  sets a tab stop (an L), dragging one moves it and dragging it off the ruler clears it. Tab
+  runs to the paragraph's next stop, or to the next half inch past the last. Format >
+  Paragraph... has Left, Right and First line boxes (inches, or a number followed by cm, mm,
+  pt or pi) beside Alignment, and Format > Tabs... sets and clears stops by position. A
+  paragraph keeps its indents as inline margins and text-indent and its stops as `data-tabs`,
+  so they are saved in the `.doc`; a bulleted paragraph's text sits at its left indent with
+  the bullet 24 pixels before it. Copy and Cut keep the markup beside the machine's text
+  clipboard, so a paste in Taperlettre brings back paragraph formats, fonts and objects while
+  a paste elsewhere gets plain text. A click on an object (a picture or an icon) selects it
+  with a hatched frame and eight handles that size it, the corners freely and with Shift
+  keeping the shape, from 8 pixels (24 by 36 for an icon) to 1600; Escape or a click
+  elsewhere deselects, and the size is saved in the `.doc`. Taperlettre keeps its own undo
+  list (Ctrl+Z, Ctrl+Y) of the page's markup, so indents, tab stops, font changes, pastes and
+  object sizes undo as well as typing.
   Its fonts are Windows 2000's stock set,
   each traced from the real font: Arial, Arial Black, Citdings (Wingdings), Citrouille Mono,
   Citrouille Sans Serif (Microsoft Sans Serif), Comic Sans CT (Comic Sans MS), Courier New,

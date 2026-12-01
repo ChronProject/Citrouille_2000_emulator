@@ -1871,6 +1871,8 @@ var ACCESSORIES = (function () {
   /* WordPad takes 20 to 32760 twips, which is 1 to 1638 points */
   function twipsOk(tw) { return tw >= 20 && tw <= 32760; }
 
+  /* what Taperlettre last copied, text and markup, so a paste brings the formats back */
+  var tlClip = null;
   function taperlettre(node, path) {
     taperCount++;
     var id = 'taper:' + taperCount;
@@ -1886,13 +1888,720 @@ var ACCESSORIES = (function () {
       var s = window.getSelection();
       if (s.rangeCount && ed.contains(s.anchorNode)) saved = s.getRangeAt(0).cloneRange();
     }
-    function cmd(c, v) { focusEd(); document.execCommand(c, false, v == null ? null : v); st.dirty = true; keepSel(); }
+    function cmd(c, v) {
+      focusEd();
+      if (c !== 'selectAll') pushUndo();
+      inCmd = true;
+      document.execCommand(c, false, v == null ? null : v);
+      inCmd = false;
+      st.dirty = true;
+      keepSel();
+      layoutTabs();
+    }
     function selectedText() { var s = window.getSelection(); return s.rangeCount && ed.contains(s.anchorNode) ? s.toString() : ''; }
     function esc(s) { return String(s).replace(/[&<>]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;' }[c]; }); }
     function clean(html) { return String(html).replace(/<\s*\/?\s*(script|iframe|object|embed|style)[^>]*>/gi, '').replace(/\son\w+="[^"]*"/gi, ''); }
 
+    /* ---- undo ---- */
+    /* The page keeps its own undo stack of whole-page snapshots, since the browser's list
+       knows nothing of the indents, tab stops and object sizes set by changing the page's
+       markup directly, nor of font changes made the same way. A snapshot is the page's
+       markup and where the selection was, taken before each change; typing and deleting
+       share one snapshot for a run of the same kind. */
+    var undoStack = [], redoStack = [], typingRun = null, noPush = 0, inCmd = false;
+    function pathOf(n) {
+      var p = [];
+      while (n && n !== ed) { p.unshift(Array.prototype.indexOf.call(n.parentNode.childNodes, n)); n = n.parentNode; }
+      return p;
+    }
+    function nodeAt(p) { var n = ed; for (var i = 0; i < p.length && n; i++) n = n.childNodes[p[i]]; return n; }
+    function nodeLen(n) { return n.nodeType === 3 ? n.length : n.childNodes.length; }
+    /* the selection in the page, or the one kept while a dialog or the ruler has the keyboard */
+    function curRange() {
+      var s = window.getSelection();
+      if (s.rangeCount && ed.contains(s.anchorNode)) return s.getRangeAt(0);
+      return saved;
+    }
+    function snapshot() {
+      var r = curRange();
+      return { html: ed.innerHTML, sel: r ? { a: pathOf(r.startContainer), ao: r.startOffset, f: pathOf(r.endContainer), fo: r.endOffset } : null };
+    }
+    function pushSnap(sn) {
+      undoStack.push(sn);
+      if (undoStack.length > 60) undoStack.shift();
+      redoStack.length = 0;
+      typingRun = null;
+    }
+    function pushUndo() { if (!noPush) pushSnap(snapshot()); }
+    /* one undo step for everything done inside fn */
+    function asOneStep(fn) { pushUndo(); noPush++; try { fn(); } finally { noPush--; } }
+    function restore(sn) {
+      ed.innerHTML = sn.html;
+      pending = null; saved = null; setObj(null);
+      ed.focus();
+      if (sn.sel) {
+        try {
+          var a = nodeAt(sn.sel.a), f = nodeAt(sn.sel.f), r = document.createRange(), s = window.getSelection();
+          r.setStart(a, Math.min(sn.sel.ao, nodeLen(a)));
+          r.setEnd(f, Math.min(sn.sel.fo, nodeLen(f)));
+          s.removeAllRanges();
+          s.addRange(r);
+        } catch (x) { /* a selection that no longer exists is left to the browser */ }
+      }
+      keepSel();
+      st.dirty = true;
+      typingRun = null;
+      syncBar();
+      syncObj();
+    }
+    function undo() { if (!undoStack.length) return; redoStack.push(snapshot()); restore(undoStack.pop()); }
+    function redo() { if (!redoStack.length) return; undoStack.push(snapshot()); restore(redoStack.pop()); }
+
+    /* ---- paragraphs: indents and tab stops ---- */
+    /* The ruler and the page count in the ruler's own pixels, 72 to the inch. A paragraph
+       holds its indents as inline margins and text-indent, and its tab stops as
+       data-tabs, a list of pixel positions from the left of the text. In a bulleted
+       paragraph the text sits at its left indent and the bullet hangs 24px before it. */
+    var IN = 72, SNAP = IN / 16, TAB_DEF = IN / 2, LI_L = 24;
+    var BSEL = 'p,li,div,h1,h2,h3,h4,h5,h6,blockquote,pre';
+    function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+    function snapPx(x) { return Math.round(Math.round(x / SNAP) * SNAP); }
+    function scaleK() {
+      var sr = document.getElementById('screen').getBoundingClientRect();
+      return sr.width / SCREEN.w || 1;
+    }
+    /* the width of the text on the page, which the right indent and the ruler's end count from */
+    function textW() { var w = ed.clientWidth - 12; return w > 60 ? w : 504; }
+    /* a measurement shown in inches, and one typed in inches, centimetres, millimetres,
+       points or picas; blank is null and anything else that is not a number is NaN */
+    function showInches(px) { return String(Math.round(px / IN * 100) / 100) + '"'; }
+    function parseMeasure(t) {
+      t = String(t).replace(/^\s+|\s+$/g, '');
+      if (!t) return null;
+      var m = /^(-?\d*[.,]?\d+|-?\d+[.,]?)\s*("|in|inch|inches|cm|mm|pt|pi|pica)?$/i.exec(t);
+      if (!m) return NaN;
+      var v = parseFloat(m[1].replace(',', '.')), u = (m[2] || '"').toLowerCase();
+      if (u === 'cm') v /= 2.54; else if (u === 'mm') v /= 25.4; else if (u === 'pt') v /= 72;
+      else if (u === 'pi' || u === 'pica') v /= 6;
+      return Math.round(v * IN);
+    }
+    function blocksIn(r) {
+      var out = [], all = ed.querySelectorAll(BSEL), i;
+      if (!r) return out;
+      for (i = 0; i < all.length; i++) {
+        var b = all[i];
+        if (b.querySelector(BSEL) || b.closest('.tl-obj')) continue;
+        if (r.intersectsNode(b)) out.push(b);
+      }
+      if (!out.length) {
+        var n = r.startContainer === ed ? ed.childNodes[Math.min(r.startOffset, ed.childNodes.length - 1)] : null;
+        if (n && n.nodeType === 1) { var q = n.matches(BSEL) ? n : n.querySelector(BSEL); if (q && !q.querySelector(BSEL)) out.push(q); }
+      }
+      /* a selection that stops at the very start of a paragraph does not take that paragraph in */
+      if (out.length > 1 && !r.collapsed) {
+        var pre = document.createRange();
+        pre.selectNodeContents(out[out.length - 1]);
+        pre.setEnd(r.endContainer, r.endOffset);
+        if (pre.toString() === '' && !pre.cloneContents().querySelector('.tl-obj')) out.pop();
+      }
+      return out;
+    }
+    /* the paragraphs the caret or selection is in; an empty page counts as its first paragraph */
+    function blocksNow() {
+      var bl = blocksIn(curRange());
+      if (!bl.length) { var f = ed.querySelector(BSEL); if (f && !f.querySelector(BSEL)) bl = [f]; }
+      return bl;
+    }
+    function fmtOf(b) {
+      var cs = getComputedStyle(b), li = b.nodeName === 'LI';
+      var tabs = (b.getAttribute('data-tabs') || '').split(',').map(Number).filter(function (n) { return n > 0; });
+      tabs.sort(function (a, c) { return a - c; });
+      return { li: li, L: Math.round(parseFloat(cs.marginLeft)) || 0, R: Math.round(parseFloat(cs.marginRight)) || 0,
+               F: li ? 0 : Math.round(parseFloat(cs.textIndent)) || 0, tabs: tabs };
+    }
+    /* the first line's own position, from the left of the text */
+    function firstOf(f) { return f.li ? f.L - LI_L : f.L + f.F; }
+    /* a value is held to the text's width only when it was changed, so what was set at a
+       wide size stays in the paragraph while the window is narrow */
+    function clampFmt(f, o) {
+      var W = textW(), minL = f.li ? LI_L : 0;
+      if (f.L !== o.L) f.L = Math.round(clamp(f.L, minL, Math.max(minL, W - 9)));
+      if (f.R !== o.R) f.R = Math.round(clamp(f.R, 0, Math.max(0, W - 9 - f.L)));
+      if (f.li) f.F = 0; else if (f.F !== o.F) f.F = Math.round(clamp(f.F, -f.L, Math.max(-f.L, W - 9 - f.R - f.L)));
+      var seen = {};
+      f.tabs = f.tabs.filter(function (t) { t = Math.round(t); if (t <= 0 || seen[t]) return false; seen[t] = 1; return true; })
+                     .map(Math.round).sort(function (a, c) { return a - c; });
+      return f;
+    }
+    function writeFmt(b, f) {
+      var s = b.style;
+      if (f.L !== (f.li ? LI_L : 0)) s.marginLeft = f.L + 'px'; else s.removeProperty('margin-left');
+      if (f.R) s.marginRight = f.R + 'px'; else s.removeProperty('margin-right');
+      if (f.F) s.textIndent = f.F + 'px'; else s.removeProperty('text-indent');
+      if (f.tabs.length) b.setAttribute('data-tabs', f.tabs.join(',')); else b.removeAttribute('data-tabs');
+      if (!b.getAttribute('style')) b.removeAttribute('style');
+    }
+    /* changes the paragraphs one way or another: fn gets each one's format and changes it */
+    function applyFmt(bl, fn) {
+      if (!bl.length) return;
+      pushUndo();
+      bl.forEach(function (b) { var f = fmtOf(b), o = fmtOf(b); fn(f, b); writeFmt(b, clampFmt(f, o)); });
+      layoutTabs();
+      st.dirty = true;
+      keepSel();
+      syncRuler();
+    }
+    /* what the paragraphs have in common; a value is null where they differ */
+    function commonFmt(bl) {
+      var c = { L: null, R: null, F: null, P1: null, li: false, tabs: null }, fs = bl.map(fmtOf), i;
+      if (!fs.length) return c;
+      function same(fn) { var v = fn(fs[0]); for (i = 1; i < fs.length; i++) if (fn(fs[i]) !== v) return null; return v; }
+      c.L = same(function (f) { return f.L; });
+      c.R = same(function (f) { return f.R; });
+      c.F = same(function (f) { return f.li ? -LI_L : f.F; });
+      c.P1 = same(firstOf);
+      c.li = fs.every(function (f) { return f.li; });
+      var t = same(function (f) { return f.tabs.join(','); });
+      c.tabs = t === null ? null : t ? t.split(',').map(Number) : [];
+      return c;
+    }
+    /* the next stop after x: the paragraph's own stops, then every half inch past the last */
+    function nextStop(x, tabs) {
+      for (var i = 0; i < tabs.length; i++) if (tabs[i] > x) return tabs[i];
+      var from = Math.max(x, tabs.length ? tabs[tabs.length - 1] : 0);
+      return (Math.floor(from / TAB_DEF) + 1) * TAB_DEF;
+    }
+    /* A tab is a span of its own that is as wide as it takes to reach the next stop. This
+       measures where each one starts, in the ruler's pixels, and sets its width. */
+    function layoutTabs() {
+      var tabs = ed.querySelectorAll('.tl-tab'), k = scaleK(), er = ed.getBoundingClientRect(), i, W = textW();
+      for (i = 0; i < tabs.length; i++) {
+        var t = tabs[i], b = t.closest(BSEL);
+        if (!t.textContent) { t.parentNode.removeChild(t); continue; }
+        if (t.textContent !== '\t') {
+          var extra = t.textContent.replace('\t', '');
+          t.textContent = '\t';
+          t.parentNode.insertBefore(document.createTextNode(extra), t.nextSibling);
+        }
+        t.style.width = '0px';
+        var x = Math.round((t.getBoundingClientRect().left - er.left) / k - 6);
+        var stop = nextStop(x, b ? fmtOf(b).tabs : []);
+        t.style.width = Math.max(1, Math.min(stop, Math.max(W, x + 1)) - x) + 'px';
+      }
+    }
+    function insertTab() {
+      focusEd();
+      var s = window.getSelection();
+      if (!s.rangeCount || !ed.contains(s.anchorNode)) return;
+      pushUndo();
+      var r = s.getRangeAt(0), sp = document.createElement('span');
+      r.deleteContents();
+      sp.className = 'tl-tab';
+      sp.textContent = '\t';
+      r.insertNode(sp);
+      r.setStartAfter(sp);
+      r.collapse(true);
+      s.removeAllRanges();
+      s.addRange(r);
+      layoutTabs();
+      st.dirty = true;
+      keepSel();
+    }
+
+    /* ---- the ruler ---- */
+    var marks, rulerEl, rmHost, tabHost, mFirst, mLeft, mBox, mRight, guide, page, drag = null;
+    function artUrl(rows) {
+      var c = document.createElement('canvas'), g;
+      c.width = rows[0].length; c.height = rows.length;
+      g = c.getContext('2d');
+      rows.forEach(function (row, y) {
+        for (var x = 0; x < row.length; x++) {
+          var ch = row.charAt(x);
+          if (ch === ' ') continue;
+          g.fillStyle = ch === '#' ? '#000000' : '#D4D0C8';
+          g.fillRect(x, y, 1, 1);
+        }
+      });
+      return c.toDataURL('image/png');
+    }
+    var ART = {
+      down: ['#########', ' #.....# ', '  #...#  ', '   #.#   ', '    #    '],
+      up: ['    #    ', '   #.#   ', '  #...#  ', ' #.....# ', '#########'],
+      box: ['#.......#', '#.......#', '#########'],
+      tab: ['#    ', '#    ', '#    ', '#    ', '#    ', '#####']
+    };
+    var RULER_H = 20, RULER_X = 8;
+    function marker(kind, art, top, w, h) {
+      var m = el('div', 'tl-mk tl-mk-' + kind, rmHost);
+      m.setAttribute('data-m', kind);
+      m.style.cssText = 'top:' + top + 'px;width:' + w + 'px;height:' + h + 'px;background-image:url(' + artUrl(art) + ')';
+      return m;
+    }
+    function putMarker(m, x) {
+      if (x == null) { m.style.display = 'none'; return; }
+      m.style.display = 'block';
+      m.style.left = (x - 4) + 'px';
+    }
+    function drawTabs(list) {
+      tabHost.innerHTML = '';
+      (list || []).forEach(function (x) {
+        var m = el('div', 'tl-mk tl-mk-tab', tabHost);
+        m.setAttribute('data-m', 'tab');
+        m.setAttribute('data-x', String(x));
+        m.style.cssText = 'left:' + x + 'px;top:11px;width:5px;height:6px;background-image:url(' + artUrl(ART.tab) + ')';
+      });
+    }
+    /* shows the indents and tab stops of the paragraphs the caret or selection is in; a
+       marker is left off where the selected paragraphs differ */
+    function syncRuler() {
+      if (!rmHost || drag) return;
+      var c = commonFmt(blocksNow()), W = textW();
+      /* a number at every whole inch that fits in the text's width */
+      var count = Math.floor(W / IN);
+      if (marks.childNodes.length !== count) {
+        marks.innerHTML = '';
+        for (var n = 1; n <= count; n++) { var m = el('span', null, marks, String(n)); m.style.left = (n * IN - 3) + 'px'; }
+      }
+      putMarker(mFirst, c.P1);
+      putMarker(mLeft, c.L);
+      putMarker(mBox, c.L);
+      putMarker(mRight, c.R == null ? null : W - c.R);
+      drawTabs(c.tabs);
+    }
+    function rulerPos(e) {
+      var rr = rulerEl.getBoundingClientRect(), k = scaleK();
+      return { x: (e.clientX - rr.left) / k - RULER_X, y: (e.clientY - rr.top) / k, w: rr.width / k };
+    }
+    function showGuide(x) {
+      if (x == null) { guide.style.display = 'none'; return; }
+      guide.style.display = 'block';
+      guide.style.left = (6 + x) + 'px';
+      guide.style.height = Math.max(ed.offsetHeight, page.clientHeight) + 'px';
+    }
+    function rulerDown(e) {
+      if (e.button) return;
+      e.preventDefault();
+      var bl = blocksNow();
+      if (!bl.length) return;
+      var kind = e.target.getAttribute && e.target.getAttribute('data-m'), pos = rulerPos(e), W = textW();
+      var f0 = fmtOf(bl[0]), c = commonFmt(bl), d;
+      if (kind === 'first' && c.li) kind = 'box';
+      if (kind === 'first') d = { kind: kind, from: firstOf(f0), el: mFirst };
+      else if (kind === 'left') d = { kind: kind, from: f0.L, el: mLeft };
+      else if (kind === 'box') d = { kind: kind, from: f0.L, el: mBox };
+      else if (kind === 'right') d = { kind: kind, from: f0.R, el: mRight };
+      else if (kind === 'tab') d = { kind: kind, from: Number(e.target.getAttribute('data-x')), el: e.target };
+      else if (pos.y >= RULER_H / 2 && pos.x > 0 && pos.x < W) {
+        /* a click on the lower half of the bare ruler sets a stop there */
+        var nx = snapPx(pos.x);
+        if (nx <= 0) return;
+        var m = el('div', 'tl-mk tl-mk-tab', tabHost);
+        m.setAttribute('data-m', 'tab');
+        m.style.cssText = 'top:11px;width:5px;height:6px;background-image:url(' + artUrl(ART.tab) + ')';
+        d = { kind: 'tab', from: nx, el: m, fresh: true, to: nx };
+        m.style.left = nx + 'px';
+      } else return;
+      d.bl = bl; d.pos0 = pos; d.to = d.fresh ? d.to : d.from; d.off = false;
+      drag = d;
+      if (d.kind !== 'tab') showGuide(d.kind === 'right' ? W - d.from : d.from);
+      document.addEventListener('mousemove', rulerMove, true);
+      document.addEventListener('mouseup', rulerUp, true);
+    }
+    function dragTarget(e) {
+      var d = drag, pos = rulerPos(e), W = textW(), v, delta = pos.x - d.pos0.x;
+      if (d.kind === 'tab') {
+        d.off = pos.y < 0 || pos.y > RULER_H || pos.x < -RULER_X || pos.x > pos.w;
+        return clamp(d.fresh ? snapPx(pos.x) : snapPx(d.from + delta), 1, W);
+      }
+      if (d.kind === 'right') {
+        var f0 = fmtOf(d.bl[0]);
+        v = clamp(snapPx(d.from - delta), 0, Math.max(0, W - 9 - Math.max(f0.L, firstOf(f0))));
+        return v;
+      }
+      v = snapPx(d.from + delta);
+      var r0 = fmtOf(d.bl[0]).R;
+      if (d.kind === 'first') return clamp(v, 0, Math.max(0, W - 9 - r0));
+      return clamp(v, d.bl[0].nodeName === 'LI' ? LI_L : 0, Math.max(0, W - 9 - r0));
+    }
+    function rulerMove(e) {
+      if (!drag) return;
+      var d = drag, v = dragTarget(e), W = textW();
+      d.to = v;
+      if (d.kind === 'tab') { d.el.style.display = d.off ? 'none' : 'block'; d.el.style.left = v + 'px'; return; }
+      if (d.kind === 'right') { putMarker(d.el, W - v); showGuide(W - v); return; }
+      putMarker(d.el, v);
+      if (d.kind === 'box') { putMarker(mLeft, v); putMarker(mBox, v); }
+      showGuide(v);
+    }
+    function rulerUp(e) {
+      document.removeEventListener('mousemove', rulerMove, true);
+      document.removeEventListener('mouseup', rulerUp, true);
+      var d = drag;
+      if (!d) return;
+      var v = dragTarget(e);
+      drag = null;
+      showGuide(null);
+      if (d.kind === 'tab') {
+        var bl = d.bl, old = d.fresh ? null : d.from;
+        if (!(d.fresh && d.off) && (d.fresh || d.off || v !== old)) {
+          applyFmt(bl, function (f) {
+            if (old != null) f.tabs = f.tabs.filter(function (t) { return t !== old; });
+            if (!d.off) f.tabs.push(v);
+          });
+        } else if (d.fresh) syncRuler();
+        syncRuler();
+      } else {
+        var delta = v - d.from;
+        if (d.kind === 'right') {
+          if (v !== d.from) applyFmt(d.bl, function (f) { f.R = v; });
+        } else if (delta) {
+          applyFmt(d.bl, function (f) {
+            if (d.kind === 'first') f.F = v - f.L;
+            else if (d.kind === 'left') { var p1 = firstOf(f); f.L = v; f.F = p1 - v; }
+            else f.L += delta;
+          });
+        }
+        syncRuler();
+      }
+      focusEd();
+    }
+
+    /* ---- Format > Paragraph and Tabs ---- */
+    function measureError(msg, field) {
+      dialog.error('Taperlettre', msg, { onPick: function () { if (field) { field.focus(); field.select(); } } });
+    }
+    function paragraphDialog() {
+      keepSel();
+      var u = ui(), bl = blocksNow(), c = commonFmt(bl), fields = {}, W = textW();
+      u.box('tlpara:' + id, 'Paragraph', I + 'taper16.png', 262, 196, function (d, w) {
+        var g = el('fieldset', 'sh-group', d);
+        el('legend', null, g, 'Indentation');
+        function line(label, key, val) {
+          var f = u.field(val == null ? '' : showInches(val));
+          f.style.width = '84px';
+          var t = u.text(label);
+          t.style.width = '64px';
+          fields[key] = f;
+          g.appendChild(u.row(t, f));
+          return f;
+        }
+        line('Left:', 'L', c.L);
+        line('Right:', 'R', c.R);
+        line('First line:', 'F', c.F);
+        /* a bulleted paragraph's bullet hangs at a fixed distance, so its first line is not set apart */
+        if (c.li) fields.F.disabled = true;
+        var al = u.combo([{ value: 'justifyLeft', label: 'Left' }, { value: 'justifyRight', label: 'Right' },
+                          { value: 'justifyCenter', label: 'Centre' }],
+                         document.queryCommandState('justifyCenter') ? 'justifyCenter' :
+                         document.queryCommandState('justifyRight') ? 'justifyRight' : 'justifyLeft');
+        al.style.width = '120px';
+        d.appendChild(u.row(u.text('Alignment:'), al));
+        function ok() {
+          var v = {}, base = bl.length ? fmtOf(bl[0]) : { L: 0, R: 0, F: 0, li: false, tabs: [] };
+          var keys = ['L', 'R', 'F'];
+          for (var i = 0; i < keys.length; i++) {
+            var p = fields[keys[i]].disabled ? null : parseMeasure(fields[keys[i]].value);
+            if (p !== p) { measureError('Invalid number format', fields[keys[i]]); return; }
+            v[keys[i]] = p;
+          }
+          var L = v.L == null ? base.L : v.L, R = v.R == null ? base.R : v.R, F = v.F == null ? base.F : v.F;
+          var minL = base.li ? LI_L : 0;
+          if (L < minL || R < 0 || L + R > W - 9 || (!base.li && (L + F < 0 || L + F > W - 9))) {
+            var bad = L < minL || L + R > W - 9 ? fields.L : R < 0 ? fields.R : fields.F;
+            measureError('The measurement is out of range.', bad);
+            return;
+          }
+          WM.close(w);
+          asOneStep(function () {
+            applyFmt(bl, function (f) {
+              if (v.L != null) f.L = v.L;
+              if (v.R != null) f.R = v.R;
+              if (v.F != null && !f.li) f.F = v.F;
+            });
+            var a = al.value();
+            if (a !== (document.queryCommandState('justifyCenter') ? 'justifyCenter' :
+                       document.queryCommandState('justifyRight') ? 'justifyRight' : 'justifyLeft')) cmd(a);
+          });
+          syncBar();
+        }
+        d.appendChild(u.btnRow(u.button('OK', ok), u.button('Cancel', function () { WM.close(w); })));
+        Object.keys(fields).forEach(function (k) {
+          fields[k].addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') { e.preventDefault(); ok(); }
+            if (e.key === 'Escape') { e.preventDefault(); WM.close(w); }
+          });
+        });
+        setTimeout(function () { fields.L.focus(); fields.L.select(); }, 20);
+      });
+    }
+    function tabsDialog() {
+      keepSel();
+      var u = ui(), bl = blocksNow(), c = commonFmt(bl), stops = (c.tabs || []).slice(), W = textW();
+      u.box('tltabs:' + id, 'Tabs', I + 'taper16.png', 262, 270, function (d, w) {
+        var f = u.field('');
+        f.classList.add('tl-dlgfield');
+        d.appendChild(u.text('Tab stop position:'));
+        d.appendChild(f);
+        var list = u.listBox([], { onPick: function (i) { f.value = showInches(stops[i]); } });
+        list.style.height = '100px';
+        list.style.flex = '0 0 auto';
+        d.appendChild(list);
+        function redraw(keep) { list.redraw(stops.map(function (s) { return { label: showInches(s) }; }), keep); }
+        redraw();
+        function typed() {
+          var v = parseMeasure(f.value);
+          if (v === null) return null;
+          if (v !== v) { measureError('Invalid number format', f); return NaN; }
+          if (v <= 0 || v > W) { measureError('The measurement is out of range.', f); return NaN; }
+          return v;
+        }
+        var set = u.button('Set', function () {
+          var v = typed();
+          if (v == null || v !== v) return;
+          if (stops.indexOf(v) < 0) stops.push(v);
+          stops.sort(function (a, b) { return a - b; });
+          redraw();
+          f.value = '';
+          f.focus();
+        });
+        var clear = u.button('Clear', function () {
+          var v = typed();
+          if (v !== v) return;
+          var i = v == null ? list.picked() : stops.indexOf(v);
+          if (i < 0 || i >= stops.length) return;
+          stops.splice(i, 1);
+          redraw();
+          f.value = '';
+        });
+        var clearAll = u.button('Clear All', function () { stops = []; redraw(); f.value = ''; });
+        d.appendChild(u.row(set, clear, clearAll));
+        d.appendChild(u.btnRow(u.button('OK', function () {
+          WM.close(w);
+          applyFmt(bl, function (g) { g.tabs = stops.slice(); });
+        }), u.button('Cancel', function () { WM.close(w); })));
+        f.addEventListener('keydown', function (e) {
+          if (e.key === 'Enter') { e.preventDefault(); set.click(); }
+          if (e.key === 'Escape') { e.preventDefault(); WM.close(w); }
+        });
+        setTimeout(function () { f.focus(); }, 20);
+      });
+    }
+
+    /* ---- the page's own clipboard ---- */
+    /* The machine's clipboard holds text, so a copy also keeps the page's markup beside
+       it. A paste whose text is still what the machine's clipboard holds brings the
+       markup back with its paragraph formats, fonts and objects; anything else pastes as
+       plain text. */
+    function hasSelection() { var r = curRange(); return !!r && !r.collapsed; }
+    function selectionHtml() {
+      var r = curRange();
+      if (!r || r.collapsed) return '';
+      var frag = r.cloneContents(), n = r.commonAncestorContainer;
+      if (n.nodeType === 3) n = n.parentNode;
+      while (n && n !== ed) {
+        var w = n.cloneNode(false);
+        w.appendChild(frag);
+        frag = document.createDocumentFragment();
+        frag.appendChild(w);
+        n = n.parentNode;
+      }
+      var h = document.createElement('div');
+      h.appendChild(frag);
+      return h.innerHTML;
+    }
+    function copySel() {
+      var h = selectionHtml();
+      if (!h) return;
+      tlClip = { text: selectedText(), html: h };
+      APPS.setClip(tlClip.text);
+    }
+    function isEmptyBlock(b) { return !/\S/.test(b.textContent) && !b.querySelector('.tl-obj,img'); }
+    function copyFormat(from, to) {
+      if (from.hasAttribute('style')) to.setAttribute('style', from.getAttribute('style'));
+      if (from.hasAttribute('data-tabs')) to.setAttribute('data-tabs', from.getAttribute('data-tabs'));
+    }
+    function dropBr(b) { var l = b.lastChild; if (l && l.nodeName === 'BR') b.removeChild(l); }
+    function pasteRich(html) {
+      focusEd();
+      var s = window.getSelection(), r;
+      if (s.rangeCount && ed.contains(s.anchorNode)) r = s.getRangeAt(0);
+      else { r = document.createRange(); r.selectNodeContents(ed.lastElementChild || ed); r.collapse(false); }
+      pushUndo();
+      r.deleteContents();
+      var t = document.createElement('template');
+      t.innerHTML = clean(html);
+      var blocks = [], run = null;
+      Array.prototype.slice.call(t.content.childNodes).forEach(function (n) {
+        if (n.nodeType === 1 && /^(UL|OL)$/.test(n.nodeName)) {
+          run = null;
+          Array.prototype.forEach.call(n.children, function (li) { blocks.push({ el: li, li: true }); });
+        } else if (n.nodeType === 1 && n.matches(BSEL)) { run = null; blocks.push({ el: n, li: n.nodeName === 'LI' }); }
+        else {
+          if (!run) { run = { el: document.createElement('p'), li: false, loose: true }; blocks.push(run); }
+          run.el.appendChild(n);
+        }
+      });
+      var dest = r.startContainer === ed ? null : r.startContainer.nodeType === 1 && r.startContainer.matches(BSEL) ? r.startContainer : r.startContainer.parentNode.closest(BSEL);
+      if (!blocks.length) return;
+      if (blocks.length === 1 || !dest || !ed.contains(dest)) {
+        var one = blocks.length === 1 ? blocks[0].el : null, nodes = document.createDocumentFragment(), last;
+        if (one) while (one.firstChild) nodes.appendChild(one.firstChild);
+        else blocks.forEach(function (b) { while (b.el.firstChild) nodes.appendChild(b.el.firstChild); });
+        last = nodes.lastChild;
+        if (dest && one && isEmptyBlock(dest) && !blocks[0].loose) { dropBr(dest); copyFormat(one, dest); }
+        if (!last) return;
+        r.insertNode(nodes);
+        var d2 = last.parentNode;
+        if (d2 && d2.lastChild && d2.lastChild.nodeName === 'BR' && d2.lastChild !== last && d2.childNodes.length > 1) d2.removeChild(d2.lastChild);
+        r.setStartAfter(last);
+        r.collapse(true);
+        s.removeAllRanges(); s.addRange(r);
+      } else {
+        /* the paragraph is cut in two at the caret; the first pasted paragraph joins the
+           first half, the last joins the second, and the ones between come in whole */
+        var tailR = document.createRange();
+        tailR.setStart(r.startContainer, r.startOffset);
+        tailR.setEnd(dest, dest.childNodes.length);
+        var tail = dest.cloneNode(false);
+        tail.appendChild(tailR.extractContents());
+        dest.parentNode.insertBefore(tail, dest.nextSibling);
+        var first = blocks.shift(), lastB = blocks.pop(), head = dest;
+        if (isEmptyBlock(head)) { dropBr(head); copyFormat(first.el, head); }
+        while (first.el.firstChild) head.appendChild(first.el.firstChild);
+        var at = head, destLi = head.nodeName === 'LI';
+        blocks.forEach(function (b) {
+          var nb = document.createElement(destLi || b.li ? 'li' : (b.el.nodeName === 'LI' ? 'p' : b.el.nodeName));
+          copyFormat(b.el, nb);
+          while (b.el.firstChild) nb.appendChild(b.el.firstChild);
+          if (b.li && !destLi) {
+            var ul = document.createElement('ul');
+            ul.appendChild(nb);
+            dest.parentNode.insertBefore(ul, tail);
+          } else tail.parentNode.insertBefore(nb, tail);
+          at = nb;
+        });
+        var carry = 0;
+        if (!isEmptyBlock(lastB.el) || lastB.el.firstChild) {
+          if (isEmptyBlock(tail)) { dropBr(tail); copyFormat(lastB.el, tail); }
+          var kids = Array.prototype.slice.call(lastB.el.childNodes);
+          if (kids.length === 1 && kids[0].nodeName === 'BR') kids = [];
+          kids.forEach(function (kid, i) { tail.insertBefore(kid, tail.childNodes[i]); });
+          carry = kids.length;
+        }
+        if (!tail.firstChild) tail.appendChild(document.createElement('br'));
+        if (!head.firstChild) head.appendChild(document.createElement('br'));
+        r = document.createRange();
+        r.setStart(tail, carry);
+        r.collapse(true);
+        s.removeAllRanges(); s.addRange(r);
+      }
+      layoutTabs();
+      st.dirty = true;
+      keepSel();
+      syncBar();
+    }
+
+    /* ---- selecting and sizing an object ---- */
+    /* A click on an object selects it: a hatched frame with eight handles, which are
+       dragged to size it. The frame is drawn over the page, outside its markup. Corners
+       size freely; Shift keeps the shape. */
+    var selObj = null, selBox = null, sizing = null, OBJ_MAX = 1600;
+    var HANDLES = ['nw', 'n', 'ne', 'e', 'se', 's', 'sw', 'w'];
+    function objMin(o) { return o.tagName === 'IMG' ? { w: 8, h: 8 } : { w: 24, h: 36 }; }
+    function objPos(o) {
+      var x = 0, y = 0, n = o;
+      while (n && n !== page) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; }
+      return { x: x, y: y };
+    }
+    function placeBox() {
+      if (!selObj || !selBox) return;
+      var p = objPos(selObj), w = selObj.offsetWidth, h = selObj.offsetHeight;
+      selBox.style.cssText = 'left:' + p.x + 'px;top:' + p.y + 'px;width:' + w + 'px;height:' + h + 'px';
+      HANDLES.forEach(function (n) {
+        /* a handle is five pixels, so it sits two outside the edge and three inside on every side */
+        var hd = selBox.querySelector('.tl-h-' + n), x = n.indexOf('w') >= 0 ? -2 : n.indexOf('e') >= 0 ? w - 3 : Math.floor(w / 2) - 2,
+            y = n.indexOf('n') >= 0 ? -2 : n.indexOf('s') >= 0 ? h - 3 : Math.floor(h / 2) - 2;
+        hd.style.left = x + 'px';
+        hd.style.top = y + 'px';
+      });
+    }
+    function setObj(o) {
+      if (o === selObj) { placeBox(); return; }
+      if (selBox && selBox.parentNode) selBox.parentNode.removeChild(selBox);
+      selBox = null; selObj = o || null;
+      if (!selObj || !page) return;
+      selBox = el('div', 'tl-sel', page);
+      ['t', 'b', 'l', 'r'].forEach(function (n) { el('div', 'tl-hatch tl-hatch-' + n, selBox); });
+      HANDLES.forEach(function (n) {
+        var hd = el('div', 'tl-h tl-h-' + n, selBox);
+        hd.setAttribute('data-h', n);
+        hd.addEventListener('mousedown', handleDown);
+      });
+      placeBox();
+    }
+    /* the page's selection is exactly one object */
+    function syncObj() {
+      var s = window.getSelection(), o = null;
+      if (s.rangeCount && ed.contains(s.anchorNode)) {
+        var r = s.getRangeAt(0);
+        if (!r.collapsed && r.startContainer === r.endContainer && r.endOffset - r.startOffset === 1) {
+          var c = r.startContainer.childNodes[r.startOffset];
+          if (c && c.nodeType === 1 && c.classList.contains('tl-obj')) o = c;
+        }
+      }
+      setObj(o);
+    }
+    function selectObject(o) {
+      focusEd();
+      var r = document.createRange(), s = window.getSelection();
+      r.selectNode(o);
+      s.removeAllRanges();
+      s.addRange(r);
+      keepSel();
+      setObj(o);
+    }
+    function sizeObject(o, w, h) {
+      var m = objMin(o);
+      o.style.width = Math.round(clamp(w, m.w, OBJ_MAX)) + 'px';
+      o.style.height = Math.round(clamp(h, m.h, OBJ_MAX)) + 'px';
+    }
+    function handleDown(e) {
+      if (e.button || !selObj) return;
+      e.preventDefault();
+      e.stopPropagation();
+      sizing = { dir: e.target.getAttribute('data-h'), x: e.clientX, y: e.clientY, w: selObj.offsetWidth, h: selObj.offsetHeight,
+                 before: snapshot(), o: selObj, html: ed.innerHTML };
+      document.addEventListener('mousemove', handleMove, true);
+      document.addEventListener('mouseup', handleUp, true);
+    }
+    function handleMove(e) {
+      if (!sizing) return;
+      var z = sizing, k = scaleK(), dx = (e.clientX - z.x) / k, dy = (e.clientY - z.y) / k, w = z.w, h = z.h;
+      if (z.dir.indexOf('e') >= 0) w = z.w + dx;
+      if (z.dir.indexOf('w') >= 0) w = z.w - dx;
+      if (z.dir.indexOf('s') >= 0) h = z.h + dy;
+      if (z.dir.indexOf('n') >= 0) h = z.h - dy;
+      if (e.shiftKey && z.dir.length === 2) {
+        var f = Math.max(w / z.w, h / z.h);
+        w = z.w * f; h = z.h * f;
+      }
+      sizeObject(z.o, w, h);
+      placeBox();
+    }
+    function handleUp() {
+      document.removeEventListener('mousemove', handleMove, true);
+      document.removeEventListener('mouseup', handleUp, true);
+      var z = sizing;
+      sizing = null;
+      if (!z) return;
+      if (ed.innerHTML !== z.html) { pushSnap(z.before); st.dirty = true; layoutTabs(); }
+      placeBox();
+      focusEd();
+    }
+
     function load(n, p) {
       st.file = n; st.path = p; st.dirty = false;
+      undoStack = []; redoStack = []; typingRun = null; pending = null; saved = null; setObj(null);
       var body = n && typeof n.body === 'string' ? n.body : '';
       function lines(t) { return t.split(/\r?\n/).map(function (l) { return '<p>' + (esc(l) || '<br>') + '</p>'; }).join(''); }
       /* a document of its own keeps its formatting; anything else opens as the text a
@@ -1908,6 +2617,8 @@ var ACCESSORIES = (function () {
       });
       title();
       ed.focus();
+      layoutTabs();
+      syncRuler();
     }
 
     /* ---- objects ---- */
@@ -1934,6 +2645,7 @@ var ACCESSORIES = (function () {
        so this places it by hand. */
     function insertObject(html) {
       focusEd();
+      pushUndo();
       var s = window.getSelection(), r;
       if (s.rangeCount && ed.contains(s.anchorNode)) r = s.getRangeAt(0);
       else { r = document.createRange(); r.selectNodeContents(ed.lastElementChild || ed); r.collapse(false); }
@@ -1967,6 +2679,7 @@ var ACCESSORIES = (function () {
       APPS.run('paint', { type: 'file', name: 'Bitmap Image', src: src }, null, { embed: { doc: name(), onUpdate: function (url) {
         var t = ed.querySelector('[data-obj="' + key + '"]');
         if (!t) return;
+        pushUndo();
         if (t.tagName === 'IMG') t.setAttribute('src', url); else t.setAttribute('data-src', url);
         st.dirty = true;
       } } });
@@ -2137,8 +2850,12 @@ var ACCESSORIES = (function () {
     }
     /* the machine's clipboard holds text, so what is cut or copied here pastes into
        Notepad and back, and pasting brings in no formatting from elsewhere */
-    function cut() { var t = selectedText(); if (!t) return; APPS.setClip(t); cmd('delete'); }
-    function paste() { if (APPS.getClip()) cmd('insertText', APPS.getClip()); }
+    function cut() { if (!hasSelection()) return; copySel(); cmd('delete'); }
+    function paste() {
+      var c = APPS.getClip();
+      if (tlClip && c === tlClip.text && (c || tlClip.html)) pasteRich(tlClip.html);
+      else if (c) cmd('insertText', c);
+    }
 
     /* Find looks through the page's text from the caret on, and picks what it finds */
     function findNext() {
@@ -2319,6 +3036,7 @@ var ACCESSORIES = (function () {
         syncBar();
         return;
       }
+      pushUndo();
       /* every piece's format is read before any piece is changed */
       var parts = textIn(r);
       parts.forEach(function (x) { x.f = formatOf(x.t); });
@@ -2465,17 +3183,6 @@ var ACCESSORIES = (function () {
         d.appendChild(u.btnRow(u.button('OK', ok), u.button('Cancel', function () { WM.close(w); })));
       });
     }
-    function paragraphDialog() {
-      var u = ui();
-      u.box('tlpara:' + id, 'Paragraph', I + 'taper16.png', 260, 120, function (d, w) {
-        var al = u.combo([{ value: 'justifyLeft', label: 'Left' }, { value: 'justifyRight', label: 'Right' },
-                          { value: 'justifyCenter', label: 'Centre' }], 'justifyLeft');
-        al.style.width = '120px';
-        d.appendChild(u.row(u.text('Alignment:'), al));
-        d.appendChild(u.btnRow(u.button('OK', function () { WM.close(w); cmd(al.value()); }),
-                               u.button('Cancel', function () { WM.close(w); })));
-      });
-    }
     /* The format bar shows the font, size and styles where the caret is, or of what is
        selected; a box is blank when the selection holds more than one. A choice waiting
        at the caret is dropped once the caret moves away from where it was made. */
@@ -2490,6 +3197,7 @@ var ACCESSORIES = (function () {
         var b = win.el.querySelector('[data-cmd="' + c + '"]');
         if (b) b.classList.toggle('on', document.queryCommandState(c));
       });
+      syncRuler();
     }
 
     win = WM.open({
@@ -2507,12 +3215,12 @@ var ACCESSORIES = (function () {
           '-',
           { label: 'E&xit', action: function () { WM.close(win); } }
         ] },
-        { label: '&Edit', items: function () { var some = !!selectedText(); return [
-          { label: '&Undo', key: 'Ctrl+Z', action: function () { cmd('undo'); } },
+        { label: '&Edit', items: function () { var some = hasSelection(); return [
+          { label: '&Undo', key: 'Ctrl+Z', action: undo },
           '-',
           { label: 'Cu&t', key: 'Ctrl+X', disabled: !some, action: cut },
-          { label: '&Copy', key: 'Ctrl+C', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
-          { label: '&Paste', key: 'Ctrl+V', disabled: !APPS.getClip(), action: paste },
+          { label: '&Copy', key: 'Ctrl+C', disabled: !some, action: copySel },
+          { label: '&Paste', key: 'Ctrl+V', disabled: !APPS.getClip() && !(tlClip && tlClip.html), action: paste },
           { label: 'Cle&ar', key: 'Del', disabled: !some, action: function () { cmd('delete'); } },
           { label: 'Select A&ll', key: 'Ctrl+A', action: function () { cmd('selectAll'); } },
           '-',
@@ -2533,7 +3241,8 @@ var ACCESSORIES = (function () {
           { label: '&Font...', action: fontDialog },
           { label: '&Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
             action: function () { cmd('insertUnorderedList'); syncBar(); } },
-          { label: '&Paragraph...', action: paragraphDialog }
+          { label: '&Paragraph...', action: paragraphDialog },
+          { label: '&Tabs...', action: tabsDialog }
         ]; } },
         { label: '&Help', items: [
           { label: '&Help Topics', action: function () { APPS.helpTopics('taperlettre'); } },
@@ -2572,9 +3281,9 @@ var ACCESSORIES = (function () {
         btn(tb, I + 'search16.png', 'Find', findDialog);
         sep(tb);
         btn(tb, GL + 'tp-cut.png', 'Cut', cut);
-        btn(tb, GL + 'tp-copy.png', 'Copy', function () { APPS.setClip(selectedText()); });
+        btn(tb, GL + 'tp-copy.png', 'Copy', copySel);
         btn(tb, GL + 'tp-paste.png', 'Paste', paste);
-        btn(tb, GL + 'tp-undo.png', 'Undo', function () { cmd('undo'); });
+        btn(tb, GL + 'tp-undo.png', 'Undo', undo);
         sep(tb);
         btn(tb, I + 'clock16.png', 'Date/Time', dateDialog);
 
@@ -2605,11 +3314,20 @@ var ACCESSORIES = (function () {
         btn(fb, GL + 'tp-bullets.png', 'Bullets', function () { cmd('insertUnorderedList'); syncBar(); }, 'insertUnorderedList');
 
         var ruler = el('div', 'tl-ruler', wrap);
-        var marks = el('div', 'tl-marks', ruler);
-        for (var n = 1; n <= 7; n++) { var m = el('span', null, marks, String(n)); m.style.left = (n * 72 - 3) + 'px'; }
+        marks = el('div', 'tl-marks', ruler);
+        /* the indent markers and tab stops are drawn over the numbers, from the text's left edge */
+        rulerEl = ruler;
+        rmHost = el('div', 'tl-rm', ruler);
+        tabHost = el('div', 'tl-tabs', rmHost);
+        mFirst = marker('first', ART.down, 2, 9, 5);
+        mLeft = marker('left', ART.up, 7, 9, 5);
+        mBox = marker('box', ART.box, 12, 9, 3);
+        mRight = marker('right', ART.up, 9, 9, 5);
+        ruler.addEventListener('mousedown', rulerDown);
 
-        var page = el('div', 'tl-page', wrap);
+        page = el('div', 'tl-page', wrap);
         ed = el('div', 'tl-edit', page);
+        guide = el('div', 'tl-guide', page);
         ed.contentEditable = 'true';
         ed.spellcheck = false;
         ed.innerHTML = '<p><br></p>';
@@ -2617,7 +3335,30 @@ var ACCESSORIES = (function () {
         ed.addEventListener('input', function (e) {
           st.dirty = true;
           if (pending && e.inputType === 'insertText' && e.data) typedWithPending(e.data);
+          if (ed.querySelector('.tl-tab')) layoutTabs();
+          syncObj();
         });
+        /* the browser's own undo list is not used: every change goes through the page's */
+        ed.addEventListener('beforeinput', function (e) {
+          var t = e.inputType;
+          if (t === 'historyUndo') { e.preventDefault(); undo(); return; }
+          if (t === 'historyRedo') { e.preventDefault(); redo(); return; }
+          if (inCmd || noPush) return;
+          var run = t === 'insertText' ? 'text' : t === 'deleteContentBackward' ? 'back' : t === 'deleteContentForward' ? 'fwd' : null;
+          if (run && run === typingRun) return;
+          pushUndo();
+          typingRun = run;
+        });
+        ed.addEventListener('mousedown', function (e) {
+          typingRun = null;
+          var o = e.target.closest && e.target.closest('.tl-obj');
+          if (o && ed.contains(o) && !e.button) selectObject(o);
+        });
+        document.addEventListener('selectionchange', function onSel() {
+          if (!win || !win.el.isConnected) { document.removeEventListener('selectionchange', onSel); return; }
+          syncRuler();
+        });
+        if (window.ResizeObserver) new ResizeObserver(function () { syncRuler(); placeBox(); layoutTabs(); }).observe(page);
         ed.addEventListener('dblclick', function (e) {
           var o = e.target.closest && e.target.closest('.tl-obj');
           if (!o || !ed.contains(o)) return;
@@ -2634,30 +3375,39 @@ var ACCESSORIES = (function () {
           if (k === 'F3') { e.preventDefault(); findNext(); return; }
           if (k === 'Tab' && !e.ctrlKey && !e.altKey) {
             e.preventDefault();
-            if (!e.shiftKey) cmd('insertHTML', '<span class="tl-tab">\t</span>');
+            if (!e.shiftKey) insertTab();
+            return;
+          }
+          if (/^(Arrow|Home$|End$|Page)/.test(k)) typingRun = null;
+          if (k === 'Escape' && selObj) {
+            e.preventDefault();
+            var er = document.createRange(), es = window.getSelection();
+            er.setStartAfter(selObj); er.collapse(true);
+            es.removeAllRanges(); es.addRange(er);
+            keepSel(); setObj(null);
             return;
           }
           if (!e.ctrlKey || e.altKey || e.shiftKey) return;
           function align(c) { return function () { cmd(c); syncBar(); }; }
           var fn = { n: newDoc, o: openDoc, s: function () { save(); }, p: function () { APPS.noPrinter('Taperlettre'); },
-                     f: findDialog, x: cut, c: function () { APPS.setClip(selectedText()); }, v: paste,
+                     f: findDialog, x: cut, c: copySel, v: paste, z: undo, y: redo,
                      l: align('justifyLeft'), e: align('justifyCenter'), r: align('justifyRight') }[k.toLowerCase()];
           if (!fn) return;
           e.preventDefault();
           keepSel();
           fn();
         });
-        ['keyup', 'mouseup'].forEach(function (ev) { ed.addEventListener(ev, function () { keepSel(); syncBar(); }); });
+        ['keyup', 'mouseup'].forEach(function (ev) { ed.addEventListener(ev, function () { keepSel(); syncBar(); syncObj(); }); });
         /* right-clicking the page gives the page's own menu */
         ed.addEventListener('contextmenu', function (e) {
           e.preventDefault(); e.stopPropagation();
           keepSel();
-          var some = !!selectedText();
+          var some = hasSelection();
           var sr = document.getElementById('screen').getBoundingClientRect(), k = sr.width / SCREEN.w;
           Menu.show(Math.round((e.clientX - sr.left) / k), Math.round((e.clientY - sr.top) / k), [
             { label: 'Cu&t', disabled: !some, action: cut },
-            { label: '&Copy', disabled: !some, action: function () { APPS.setClip(selectedText()); } },
-            { label: '&Paste', disabled: !APPS.getClip(), action: paste },
+            { label: '&Copy', disabled: !some, action: copySel },
+            { label: '&Paste', disabled: !APPS.getClip() && !(tlClip && tlClip.html), action: paste },
             '-',
             { label: '&Font...', action: fontDialog },
             { label: '&Bullet Style', checked: document.queryCommandState('insertUnorderedList'),
@@ -2670,6 +3420,8 @@ var ACCESSORIES = (function () {
         setTimeout(function () { ed.focus(); }, 20);
       }
     });
+    /* the ruler's numbers, an object's frame and the tabs follow the text's new width */
+    win.onResize = function () { syncRuler(); placeBox(); layoutTabs(); };
     if (node) load(node, path);
     return win;
   }
@@ -2689,6 +3441,11 @@ var ACCESSORIES = (function () {
     svg.innerHTML = '<filter id="tl-alias" x="-10%" y="-20%" width="120%" height="140%" color-interpolation-filters="sRGB">' +
       '<feComponentTransfer><feFuncA type="discrete" tableValues="0 1"/></feComponentTransfer></filter>';
     document.body.appendChild(svg);
+    /* the hatching of a selected object's frame: every fourth diagonal, a pixel wide */
+    var hc = document.createElement('canvas'), hg = hc.getContext('2d'), hx, hy;
+    hc.width = 4; hc.height = 4;
+    for (hx = 0; hx < 4; hx++) for (hy = 0; hy < 4; hy++) if ((hx + hy) % 4 === 0 || (hx + hy) % 4 === 1) hg.fillRect(hx, hy, 1, 1);
+    var hatch = hc.toDataURL('image/png');
     var s = document.createElement('style');
     s.id = 'acc-css';
     var sunken = 'box-shadow:inset 1px 1px 0 #808080,inset 2px 2px 0 #404040,inset -1px -1px 0 #fff,inset -2px -2px 0 #D4D0C8;';
@@ -2776,14 +3533,16 @@ var ACCESSORIES = (function () {
       '.tl-sep{flex:0 0 2px;height:20px;margin:0 4px 1px;box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
       '.tl-fmt .sh-combo{margin-right:4px}' +
       '.tl-font{width:140px}.tl-size{width:44px}.tl-sizecol{flex:0 0 52px}.tl-stylecol{flex:0 0 104px}' +
-      '.tl-ruler{flex:0 0 20px;position:relative;margin:2px 2px 0;background:#fff;' + sunken + '}' +
+      '.tl-ruler{flex:0 0 20px;position:relative;overflow:hidden;margin:2px 2px 0;background:#fff;' + sunken + '}' +
       '.tl-marks{position:absolute;left:8px;right:4px;top:3px;bottom:3px;' +
         'background:repeating-linear-gradient(to right,#000 0 1px,transparent 1px 9px) 0 100%/100% 3px no-repeat}' +
       '.tl-marks span{position:absolute;top:-1px;line-height:12px}' +
-      '.tl-page{flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge)}' +
+      '.tl-page{position:relative;flex:1 1 auto;min-height:0;overflow:auto;margin:2px;background:#fff;border:2px solid transparent;border-image:var(--sunken-edge)}' +
       '.tl-edit{min-height:100%;padding:2px 6px;outline:none;line-height:14px;font-family:"Citrouille UI";cursor:text}' +
-      '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding-left:24px}' +
-      '.tl-tab{white-space:pre;tab-size:36px}' +
+      '.tl-edit p{margin:0}.tl-edit ul{margin:0;padding:0}.tl-edit li{margin-left:24px}' +
+      /* a tab is as wide as it takes to reach the next stop, which the script sets */
+      '.tl-tab{display:inline-block;white-space:pre;tab-size:1}' +
+      '.tl-edit span.tl-tab[style]{line-height:inherit}' +
       /* text in another size makes its line as tall as that font, as WordPad's lines are;
          the font's height is a whole, even number of pixels, so the type stays on the grid */
       '.tl-edit span[style]{line-height:normal}' +
@@ -2792,7 +3551,20 @@ var ACCESSORIES = (function () {
       '.tl-edit span[style*="Scalable"],.tl-edit font[size],.tl-edit big,.tl-edit small,' +
         '.tl-edit h1,.tl-edit h2,.tl-edit h3,.tl-edit h4,.tl-edit h5,.tl-edit h6{filter:url(#tl-alias)}' +
       '.tl-dlgfield{display:block;width:100%;margin-bottom:2px}' +
-      '.tl-edit img.tl-obj{vertical-align:bottom;cursor:default}' +
+      '.tl-edit img.tl-obj{vertical-align:bottom;cursor:default;image-rendering:pixelated}' +
+      '.tl-edit span.tl-icon[style]{line-height:14px;box-sizing:border-box;justify-content:center}' +
+      '.tl-icon[style] img{flex:1 1 0;min-height:0;width:100%;object-fit:contain;image-rendering:pixelated}' +
+      /* the ruler's markers, the guide line that follows a drag, and a selected object's
+         hatched frame and sizing handles */
+      '.tl-rm{position:absolute;left:8px;top:0;width:0;height:0}' +
+      '.tl-tabs{position:absolute;left:0;top:0}' +
+      '.tl-mk{position:absolute;background-repeat:no-repeat;image-rendering:pixelated}' +
+      '.tl-guide{position:absolute;top:0;width:1px;display:none;pointer-events:none;background:repeating-linear-gradient(to bottom,#000 0 1px,transparent 1px 2px)}' +
+      '.tl-sel{position:absolute;pointer-events:none;z-index:2}' +
+      '.tl-hatch{position:absolute;background:url(' + hatch + ')}' +
+      '.tl-hatch-t{left:0;right:0;top:0;height:3px}.tl-hatch-b{left:0;right:0;bottom:0;height:3px}' +
+      '.tl-hatch-l{left:0;top:0;bottom:0;width:3px}.tl-hatch-r{right:0;top:0;bottom:0;width:3px}' +
+      '.tl-h{position:absolute;width:5px;height:5px;background:#000;pointer-events:auto}' +
       '.tl-icon{display:inline-flex;flex-direction:column;align-items:center;vertical-align:bottom;padding:2px 4px;cursor:default}' +
       '.tl-icon img{margin-bottom:2px}' +
       '.tl-objtop{flex:1 1 auto;min-height:0;display:flex;gap:10px}' +
