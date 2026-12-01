@@ -528,6 +528,11 @@ Things worth knowing if you touch this:
   only where the face draws it as a yen sign, and Symbol, Wingdings (Citdings), Webdings and
   Marlett are asked for with `SYMBOL_CHARSET`, so each character 0x20 to 0xFF draws the
   picture at that byte, as WordPad shows a letter typed in them.
+  Marlett differs from the real font in two places: the Windows flag (the glyph of "W") is a
+  Microsoft logo, so the Tarte logo's pumpkin as a one-colour picture stands in its place, in the
+  flag's ink box and on its baseline (`tools/marlett-pumpkin.txt`, from `tools/cut-marlett-pumpkin.py`,
+  with hand-drawn pictures for 5 to 12 px; `PixelFont.SetGlyphOverride`), and a key the font has
+  no picture for draws nothing, as in the real font, and not GDI's empty box.
 - Anything centred in an odd amount of room (`text-align:center`, `margin:auto`, flex or
   grid centring) lands on a half pixel and blurs. Windows centres with whole numbers and
   puts the odd pixel on the right or below; `win2k.css` does the same with `.pxc` (for an
