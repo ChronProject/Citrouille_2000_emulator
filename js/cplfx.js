@@ -837,9 +837,34 @@ var CPLFX = (function () {
     if (window.CPLFX && CPLFX.applyCaret) CPLFX.applyCaret();
   }
 
-  /* the machine's own key repeat */
-  function keyRepeat() { return false; }
-  function keyRepeatUp() { }
+  /* ---------- Keyboard: repeat delay and repeat rate ---------- */
+
+  /* A browser repeats a held key at the rate the computer running it is set to. When
+     Keyboard Properties sets another, the machine lets the first press through and makes
+     the repeats itself: the delay is a quarter of a second for each step of the slider
+     from Short (250 ms to 1 s), the rate from about 2.5 to 30 characters a second, as
+     Windows' were. Keyboard Properties' test box follows the sliders before they are
+     applied. */
+  function repeatOf(t) {
+    var k = (t && t.c2kRepeat) || S('keyboard');
+    if (k.delay === 2 && k.rate === 31 && !(t && t.c2kRepeat)) return null;
+    return { delay: (4 - k.delay) * 250, every: Math.round(1000 / (2.5 + k.rate * 27.5 / 31)) };
+  }
+  var repeating = {};
+  function keyRepeat(e, o, t) {
+    var r = repeatOf(t);
+    if (!r) return false;
+    if (e.repeat) return true;
+    keyRepeatUp(e);
+    var code = e.code, rep = { key: o.key, code: o.code, location: o.location, shift: o.shift, ctrl: o.ctrl, alt: o.alt, meta: o.meta, repeat: true };
+    repeating[code] = setTimeout(function again() {
+      deliver(t, rep);
+      repeating[code] = setTimeout(again, r.every);
+    }, r.delay);
+    return false;
+  }
+  function keyRepeatUp(e) { if (repeating[e.code]) { clearTimeout(repeating[e.code]); delete repeating[e.code]; } }
+  window.addEventListener('blur', function () { Object.keys(repeating).forEach(function (c) { clearTimeout(repeating[c]); }); repeating = {}; });
 
   return {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,

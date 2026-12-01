@@ -115,6 +115,11 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     so the clock is the wiki's CUT clock. Daylight saving can be ticked only for a zone the
     wiki gives a summer time; the wiki gives no dates for it, so the machine's rule is its
     own: an hour ahead from the last Protadag of Ungertre to the last Protadag of Mithalgull.
+  - **Keyboard**: a repeat delay or rate other than the default makes the machine repeat a
+    held key itself, from a quarter of a second to one second and from about 2.5 to 30
+    characters a second, as Windows' sliders did; at the defaults the computer running the
+    page repeats the key as it always has. The test box follows the sliders before they are
+    applied.
   - **Keyboard** and **Regional Options**' Input Locales: the installed input locales,
     Kanish (Kanland) the default. The tray's indicator shows the current one's code; a
     click on it lists them to switch, and Left Alt+Shift steps through them. Set as
@@ -521,6 +526,10 @@ To add or finish a language:
   Settings button opens Accessibility Options. High Contrast is High Contrast Black, there
   being no large fonts. ShowSounds, Show extra keyboard help and SerialKey devices stay
   settings that programs could read.
+- Keyboard: the machine's repeats are keys made in script, typed by the machine the way
+  Accessibility Options' are, and a browser cannot tell how long its own delay before the
+  first repeat is, so the setting replaces the browser's repeats rather than adjusting
+  them.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
 - A new language of menus and dialogs takes effect only at the next startup, since Log

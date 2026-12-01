@@ -823,7 +823,8 @@ var CPANEL = (function () {
         var rc = el('div', 'cp-col', r); rc.appendChild(text('Repeat rate:'));
         rc.appendChild(row(text('Slow'), c.slider('rate', 200, 0, 31), text('Fast')));
         g.appendChild(text('Click here and hold down a key to test repeat rate:'));
-        var t = ui.field(''); g.appendChild(t);
+        /* the test box repeats at the sliders' delay and rate before they are applied */
+        var t = ui.field(''); t.c2kRepeat = v; g.appendChild(t);
         var b = group('Cursor blink rate', p);
         var caret = el('div', 'cp-caret');
         var cr = row(caret, text('None'), c.slider('blink', 200, 0, 10, blink), text('Fast'));
