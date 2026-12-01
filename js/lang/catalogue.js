@@ -9,17 +9,17 @@ var LANG_CATALOGUE = [
   "Cannot divide by zero.", // accessories.js:38 accessories.js:90 accessories.js:105
   "Invalid input for function.", // accessories.js:111
   "Backspace", // accessories.js:142 accessories.js:185 accessories.js:185
-  "Calculator", // accessories.js:157 accessories.js:3579
-  "&Edit", // accessories.js:160 accessories.js:1684 accessories.js:3210
-  "&Copy", // accessories.js:161 accessories.js:3214 accessories.js:3402
-  "Ctrl+C", // accessories.js:161 accessories.js:3214 apps.js:427
-  "&Paste", // accessories.js:162 accessories.js:3215 accessories.js:3403
-  "Ctrl+V", // accessories.js:162 accessories.js:3215 apps.js:429
-  "&View", // accessories.js:164 accessories.js:1688 accessories.js:3222
+  "Calculator", // accessories.js:157 accessories.js:3588
+  "&Edit", // accessories.js:160 accessories.js:1684 accessories.js:3218
+  "&Copy", // accessories.js:161 accessories.js:3222 accessories.js:3409
+  "Ctrl+C", // accessories.js:161 accessories.js:3222 apps.js:427
+  "&Paste", // accessories.js:162 accessories.js:3223 accessories.js:3410
+  "Ctrl+V", // accessories.js:162 accessories.js:3223 apps.js:429
+  "&View", // accessories.js:164 accessories.js:1688 accessories.js:3230
   "S&tandard", // accessories.js:165
   "&Digit grouping", // accessories.js:167
-  "&Help", // accessories.js:169 accessories.js:1709 accessories.js:3239
-  "&Help Topics", // accessories.js:170 accessories.js:1710 accessories.js:3240
+  "&Help", // accessories.js:169 accessories.js:1709 accessories.js:3247
+  "&Help Topics", // accessories.js:170 accessories.js:1710 accessories.js:3248
   "&About Calculator", // accessories.js:172
   "About Calculator", // accessories.js:173
   "Citrouille Calculator", // accessories.js:173
@@ -73,11 +73,11 @@ var LANG_CATALOGUE = [
   "A duplicate file name exists, or the file cannot be found.", // accessories.js:553
   "Environment variable {0} not defined", // accessories.js:559
   "The current time is: {0}", // accessories.js:567
-  "Command Prompt", // accessories.js:568 accessories.js:688 accessories.js:3585
+  "Command Prompt", // accessories.js:568 accessories.js:688 accessories.js:3594
   "The system cannot find the drive specified.", // accessories.js:643
   "'{0}' is not recognised as an internal or external command,", // accessories.js:656
   "operable program or batch file.", // accessories.js:657
-  "Tab", // accessories.js:695 accessories.js:722 accessories.js:3369
+  "Tab", // accessories.js:695 accessories.js:722 accessories.js:3376
   "Eraser/Colour Eraser", // accessories.js:764
   "Fill With Colour", // accessories.js:764
   "Pick Colour", // accessories.js:765
@@ -111,11 +111,11 @@ var LANG_CATALOGUE = [
   "This is not a valid bitmap file, or its format is not currently supported.", // accessories.js:1464
   "Citrouille Paint cannot save this picture.", // accessories.js:1484 accessories.js:1625
   "24-bit Bitmap", // accessories.js:1498 accessories.js:1622
-  "Save As", // accessories.js:1503 accessories.js:2818 apps.js:1614
-  "Cannot write to {0}.", // accessories.js:1503 accessories.js:1629 accessories.js:2818
-  "Save changes to {0}?", // accessories.js:1513 accessories.js:2828
-  "Yes", // accessories.js:1514 accessories.js:2829 apps.js:518
-  "No", // accessories.js:1514 accessories.js:1516 accessories.js:2829
+  "Save As", // accessories.js:1503 accessories.js:2826 apps.js:1614
+  "Cannot write to {0}.", // accessories.js:1503 accessories.js:1629 accessories.js:2826
+  "Save changes to {0}?", // accessories.js:1513 accessories.js:2836
+  "Yes", // accessories.js:1514 accessories.js:2837 apps.js:518
+  "No", // accessories.js:1514 accessories.js:1516 accessories.js:2837
   "Citrouille Paint cannot set this picture as the wallpaper.", // accessories.js:1522
   "Flip and Rotate", // accessories.js:1552
   "Flip or rotate", // accessories.js:1553
@@ -134,31 +134,31 @@ var LANG_CATALOGUE = [
   "Save Copy As", // accessories.js:1629
   "Edit Colours", // accessories.js:1649
   "untitled - Citrouille Paint", // accessories.js:1658
-  "&File", // accessories.js:1661 accessories.js:3199 apps.js:173
+  "&File", // accessories.js:1661 accessories.js:3207 apps.js:173
   "&Update Document", // accessories.js:1662
-  "Ctrl+S", // accessories.js:1662 accessories.js:1674 accessories.js:3202
+  "Ctrl+S", // accessories.js:1662 accessories.js:1674 accessories.js:3210
   "Save Copy &As...", // accessories.js:1663
-  "&Print...", // accessories.js:1665 accessories.js:1677 accessories.js:3205
-  "Ctrl+P", // accessories.js:1665 accessories.js:1677 accessories.js:3205
+  "&Print...", // accessories.js:1665 accessories.js:1677 accessories.js:3213
+  "Ctrl+P", // accessories.js:1665 accessories.js:1677 accessories.js:3213
   "Set As &Wallpaper (Tiled)", // accessories.js:1667 accessories.js:1679
   "Set As Wa&llpaper (Centred)", // accessories.js:1668 accessories.js:1680
   "E&xit && Return to {0}", // accessories.js:1670
-  "&New", // accessories.js:1672 accessories.js:3200 apps.js:1681
-  "Ctrl+N", // accessories.js:1672 accessories.js:3200 apps.js:1681
-  "&Open...", // accessories.js:1673 accessories.js:3201 apps.js:1682
-  "Ctrl+O", // accessories.js:1673 accessories.js:3201 apps.js:1682
-  "&Save", // accessories.js:1674 accessories.js:3202 apps.js:1683
-  "Save &As...", // accessories.js:1675 accessories.js:3203 apps.js:1684
-  "E&xit", // accessories.js:1682 accessories.js:3208 apps.js:1689
+  "&New", // accessories.js:1672 accessories.js:3208 apps.js:1681
+  "Ctrl+N", // accessories.js:1672 accessories.js:3208 apps.js:1681
+  "&Open...", // accessories.js:1673 accessories.js:3209 apps.js:1682
+  "Ctrl+O", // accessories.js:1673 accessories.js:3209 apps.js:1682
+  "&Save", // accessories.js:1674 accessories.js:3210 apps.js:1683
+  "Save &As...", // accessories.js:1675 accessories.js:3211 apps.js:1684
+  "E&xit", // accessories.js:1682 accessories.js:3216 apps.js:1689
   "Alt+F4", // accessories.js:1682 wm.js:329 wm.js:347
-  "&Undo", // accessories.js:1685 accessories.js:3211 apps.js:1966
-  "Ctrl+Z", // accessories.js:1685 accessories.js:3211 apps.js:385
+  "&Undo", // accessories.js:1685 accessories.js:3219 apps.js:1966
+  "Ctrl+Z", // accessories.js:1685 accessories.js:3219 apps.js:385
   "&Repeat", // accessories.js:1686
   "&Tool Box", // accessories.js:1689
   "Ctrl+T", // accessories.js:1689
   "&Colour Box", // accessories.js:1690
   "Ctrl+L", // accessories.js:1690
-  "&Status Bar", // accessories.js:1691 accessories.js:3226 cpanel2.js:816
+  "&Status Bar", // accessories.js:1691 accessories.js:3234 cpanel2.js:816
   "&Zoom", // accessories.js:1693
   "&Normal Size", // accessories.js:1694
   "Ctrl+PgUp", // accessories.js:1694
@@ -182,7 +182,7 @@ var LANG_CATALOGUE = [
   "&About Citrouille Paint", // accessories.js:1712
   "About Citrouille Paint", // accessories.js:1713
   "For Help, click Help Topics on the Help Menu.", // accessories.js:1772
-  "Loxbury", // accessories.js:1804 accessories.js:3290 apps.js:1800
+  "Loxbury", // accessories.js:1804 accessories.js:3298 apps.js:1800
   "Citrouille UI", // accessories.js:1804 accessories.js:1853 cplfx.js:259
   "Citrouille Mono", // accessories.js:1805 accessories.js:1805 apps.js:1799
   "Arial", // accessories.js:1806 cplfx.js:229
@@ -203,106 +203,106 @@ var LANG_CATALOGUE = [
   "Marlett", // accessories.js:1822 cplfx.js:234
   "Document", // accessories.js:1884 apps.js:1425
   "{0} - Taperlettre", // accessories.js:1885
-  "Taperlettre", // accessories.js:2263 accessories.js:2686 accessories.js:2828
-  "Paragraph", // accessories.js:2268
-  "Indentation", // accessories.js:2270
-  "Left:", // accessories.js:2280 cpanel2.js:1040
-  "Right:", // accessories.js:2281 cpanel2.js:1040
-  "First line:", // accessories.js:2282
-  "Left", // accessories.js:2285 cpanel.js:1033
-  "Right", // accessories.js:2285 cpanel.js:1032
-  "Centre", // accessories.js:2286 accessories.js:3304 savers.js:148
-  "Alignment:", // accessories.js:2290
-  "Invalid number format", // accessories.js:2296 accessories.js:2346
-  "The measurement is out of range.", // accessories.js:2303 accessories.js:2347
-  "Tabs", // accessories.js:2332
-  "Tab stop position:", // accessories.js:2335
-  "Set", // accessories.js:2350
-  "Clear", // accessories.js:2359
-  "Clear All", // accessories.js:2368
-  "Bitmap Image", // accessories.js:2620 accessories.js:2671 apps.js:373
-  "Cannot find {0}.", // accessories.js:2686 accessories.js:2780
-  "Insert Object", // accessories.js:2692 accessories.js:2780
-  "Create New", // accessories.js:2702
-  "Create from File", // accessories.js:2703
-  "Object Type:", // accessories.js:2707
-  "File:", // accessories.js:2713
-  "Browse...", // accessories.js:2717 cpanel.js:248 cpanel.js:1108
-  "Link", // accessories.js:2725
-  "Display As Icon", // accessories.js:2734
-  "Result", // accessories.js:2738
-  "It will be displayed as an icon.", // accessories.js:2748
-  "Inserts a new {0} object into your document.{1}", // accessories.js:2749
-  "Inserts the contents of the file as an object into your document so that you may activate it using the program which created it.{0}", // accessories.js:2750
-  "Inserts a picture of the file contents into your document. The picture will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2752
-  "Inserts an icon into your document which represents the file. The icon will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2754
-  "Package", // accessories.js:2762
-  "Cannot find the file.", // accessories.js:2780
-  "Check the file name, or use Browse to find the file.", // accessories.js:2780
-  "Document.doc", // accessories.js:2813
-  "Taperlettre Documents", // accessories.js:2813 accessories.js:2840
-  "Taperlettre has finished searching the document.", // accessories.js:2864
-  "Find", // accessories.js:2880 accessories.js:3273 apps.js:1748
-  "Find Next", // accessories.js:2883 apps.js:1755 wm.js:469
-  "Find what:", // accessories.js:2884 apps.js:1755
-  "Date and Time", // accessories.js:2896
-  "Available formats:", // accessories.js:2898
-  "This is not a valid number.", // accessories.js:3102
-  "The number must be between 1 and 1638.", // accessories.js:3102
-  "Font", // accessories.js:3117 accessories.js:3162 apps.js:1836
-  "Regular", // accessories.js:3119 apps.js:1806 apps.js:1806
-  "Cunaric", // accessories.js:3119 accessories.js:3300 cplfx.js:430
-  "Bold", // accessories.js:3119 accessories.js:3299 apps.js:1806
-  "Bold Cunaric", // accessories.js:3119
-  "Font:", // accessories.js:3149 apps.js:1843 cplfx.js:432
-  "Font style:", // accessories.js:3152 apps.js:1843
-  "Size:", // accessories.js:3153 apps.js:1843 cpanel2.js:1035
-  "Underline", // accessories.js:3158 accessories.js:3301
-  "Size must be a number.", // accessories.js:3162
-  "Size must be between 1 and 1638 points.", // accessories.js:3162
-  "Document - Taperlettre", // accessories.js:3196
-  "Page Set&up...", // accessories.js:3206
-  "Cu&t", // accessories.js:3213 accessories.js:3401 apps.js:425
-  "Ctrl+X", // accessories.js:3213 apps.js:425 apps.js:1968
-  "Cle&ar", // accessories.js:3216
-  "Del", // accessories.js:3216 apps.js:1971
-  "Select A&ll", // accessories.js:3217
-  "Ctrl+A", // accessories.js:3217 apps.js:432 apps.js:1973
-  "&Find...", // accessories.js:3219 apps.js:1713
-  "Ctrl+F", // accessories.js:3219 apps.js:1713
-  "Find &Next", // accessories.js:3220 apps.js:1714
-  "&Toolbar", // accessories.js:3226
-  "&Format Bar", // accessories.js:3226
-  "&Ruler", // accessories.js:3226
-  "&Insert", // accessories.js:3228
-  "&Date and Time...", // accessories.js:3229
-  "&Object...", // accessories.js:3230
-  "F&ormat", // accessories.js:3232
-  "&Font...", // accessories.js:3233 accessories.js:3405
-  "&Bullet Style", // accessories.js:3234 accessories.js:3406
-  "&Paragraph...", // accessories.js:3236 accessories.js:3408
-  "&Tabs...", // accessories.js:3237
-  "&About Taperlettre", // accessories.js:3242
-  "About Taperlettre", // accessories.js:3243
-  "Citrouille Corporation", // accessories.js:3243 cpanel.js:22
-  "New", // accessories.js:3268
-  "Open", // accessories.js:3269 apps.js:2584 apps.js:2609
-  "Save", // accessories.js:3270 apps.js:2609 wm.js:469
-  "Print", // accessories.js:3272 cpanel2.js:988 cpanel2.js:1021
-  "Cut", // accessories.js:3275
-  "Copy", // accessories.js:3276 cpanel.js:1709 fs.js:434
-  "Paste", // accessories.js:3277
-  "Undo", // accessories.js:3278
-  "Date/Time", // accessories.js:3280 shell.js:2003
-  "Align Left", // accessories.js:3303
-  "Align Right", // accessories.js:3305
-  "Bullets", // accessories.js:3306
-  "For Help, press F1", // accessories.js:3412
-  "Accessories", // accessories.js:3580 accessories.js:3586 accessories.js:3592
-  "Performs basic arithmetic tasks with an on-screen calculator", // accessories.js:3581
-  "Performs text-based (command-line) functions", // accessories.js:3587
-  "Creates and edits drawings", // accessories.js:3593
-  "Creates and edits text documents with complex formatting", // accessories.js:3600
+  "Taperlettre", // accessories.js:2271 accessories.js:2694 accessories.js:2836
+  "Paragraph", // accessories.js:2276
+  "Indentation", // accessories.js:2278
+  "Left:", // accessories.js:2288 cpanel2.js:1040
+  "Right:", // accessories.js:2289 cpanel2.js:1040
+  "First line:", // accessories.js:2290
+  "Left", // accessories.js:2293 cpanel.js:1033
+  "Right", // accessories.js:2293 cpanel.js:1032
+  "Centre", // accessories.js:2294 accessories.js:3312 savers.js:148
+  "Alignment:", // accessories.js:2298
+  "Invalid number format", // accessories.js:2304 accessories.js:2354
+  "The measurement is out of range.", // accessories.js:2311 accessories.js:2355
+  "Tabs", // accessories.js:2340
+  "Tab stop position:", // accessories.js:2343
+  "Set", // accessories.js:2358
+  "Clear", // accessories.js:2367
+  "Clear All", // accessories.js:2376
+  "Bitmap Image", // accessories.js:2628 accessories.js:2679 apps.js:373
+  "Cannot find {0}.", // accessories.js:2694 accessories.js:2788
+  "Insert Object", // accessories.js:2700 accessories.js:2788
+  "Create New", // accessories.js:2710
+  "Create from File", // accessories.js:2711
+  "Object Type:", // accessories.js:2715
+  "File:", // accessories.js:2721
+  "Browse...", // accessories.js:2725 cpanel.js:248 cpanel.js:1108
+  "Link", // accessories.js:2733
+  "Display As Icon", // accessories.js:2742
+  "Result", // accessories.js:2746
+  "It will be displayed as an icon.", // accessories.js:2756
+  "Inserts a new {0} object into your document.{1}", // accessories.js:2757
+  "Inserts the contents of the file as an object into your document so that you may activate it using the program which created it.{0}", // accessories.js:2758
+  "Inserts a picture of the file contents into your document. The picture will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2760
+  "Inserts an icon into your document which represents the file. The icon will be linked to the file so that changes to the file will be reflected in your document.", // accessories.js:2762
+  "Package", // accessories.js:2770
+  "Cannot find the file.", // accessories.js:2788
+  "Check the file name, or use Browse to find the file.", // accessories.js:2788
+  "Document.doc", // accessories.js:2821
+  "Taperlettre Documents", // accessories.js:2821 accessories.js:2848
+  "Taperlettre has finished searching the document.", // accessories.js:2872
+  "Find", // accessories.js:2888 accessories.js:3281 apps.js:1748
+  "Find Next", // accessories.js:2891 apps.js:1755 wm.js:469
+  "Find what:", // accessories.js:2892 apps.js:1755
+  "Date and Time", // accessories.js:2904
+  "Available formats:", // accessories.js:2906
+  "This is not a valid number.", // accessories.js:3110
+  "The number must be between 1 and 1638.", // accessories.js:3110
+  "Font", // accessories.js:3125 accessories.js:3170 apps.js:1836
+  "Regular", // accessories.js:3127 apps.js:1806 apps.js:1806
+  "Cunaric", // accessories.js:3127 accessories.js:3308 cplfx.js:430
+  "Bold", // accessories.js:3127 accessories.js:3307 apps.js:1806
+  "Bold Cunaric", // accessories.js:3127
+  "Font:", // accessories.js:3157 apps.js:1843 cplfx.js:432
+  "Font style:", // accessories.js:3160 apps.js:1843
+  "Size:", // accessories.js:3161 apps.js:1843 cpanel2.js:1035
+  "Underline", // accessories.js:3166 accessories.js:3309
+  "Size must be a number.", // accessories.js:3170
+  "Size must be between 1 and 1638 points.", // accessories.js:3170
+  "Document - Taperlettre", // accessories.js:3204
+  "Page Set&up...", // accessories.js:3214
+  "Cu&t", // accessories.js:3221 accessories.js:3408 apps.js:425
+  "Ctrl+X", // accessories.js:3221 apps.js:425 apps.js:1968
+  "Cle&ar", // accessories.js:3224
+  "Del", // accessories.js:3224 apps.js:1971
+  "Select A&ll", // accessories.js:3225
+  "Ctrl+A", // accessories.js:3225 apps.js:432 apps.js:1973
+  "&Find...", // accessories.js:3227 apps.js:1713
+  "Ctrl+F", // accessories.js:3227 apps.js:1713
+  "Find &Next", // accessories.js:3228 apps.js:1714
+  "&Toolbar", // accessories.js:3234
+  "&Format Bar", // accessories.js:3234
+  "&Ruler", // accessories.js:3234
+  "&Insert", // accessories.js:3236
+  "&Date and Time...", // accessories.js:3237
+  "&Object...", // accessories.js:3238
+  "F&ormat", // accessories.js:3240
+  "&Font...", // accessories.js:3241 accessories.js:3412
+  "&Bullet Style", // accessories.js:3242 accessories.js:3413
+  "&Paragraph...", // accessories.js:3244 accessories.js:3415
+  "&Tabs...", // accessories.js:3245
+  "&About Taperlettre", // accessories.js:3250
+  "About Taperlettre", // accessories.js:3251
+  "Citrouille Corporation", // accessories.js:3251 cpanel.js:22
+  "New", // accessories.js:3276
+  "Open", // accessories.js:3277 apps.js:2584 apps.js:2609
+  "Save", // accessories.js:3278 apps.js:2609 wm.js:469
+  "Print", // accessories.js:3280 cpanel2.js:988 cpanel2.js:1021
+  "Cut", // accessories.js:3283
+  "Copy", // accessories.js:3284 cpanel.js:1709 fs.js:434
+  "Paste", // accessories.js:3285
+  "Undo", // accessories.js:3286
+  "Date/Time", // accessories.js:3288 shell.js:2003
+  "Align Left", // accessories.js:3311
+  "Align Right", // accessories.js:3313
+  "Bullets", // accessories.js:3314
+  "For Help, press F1", // accessories.js:3419
+  "Accessories", // accessories.js:3589 accessories.js:3595 accessories.js:3601
+  "Performs basic arithmetic tasks with an on-screen calculator", // accessories.js:3590
+  "Performs text-based (command-line) functions", // accessories.js:3596
+  "Creates and edits drawings", // accessories.js:3602
+  "Creates and edits text documents with complex formatting", // accessories.js:3609
   "Before you can set up a page or print a document, you need to install a printer.", // apps.js:39
   "Problem with Shortcut", // apps.js:63 apps.js:88 shell.js:789
   "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:89 shell.js:789

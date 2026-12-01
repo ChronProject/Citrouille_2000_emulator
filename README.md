@@ -67,7 +67,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - **Taperlettre**: the word processor that opens `.doc` files, with fonts, bold, cunaric,
   underline, alignment, bullets, Find and Insert Date and Time. Ctrl+B, Ctrl+I and Ctrl+U
   set the style, Ctrl+L, Ctrl+E and Ctrl+R align the paragraph, and Tab types a tab.
-  The ruler (View > Ruler) is WordPad's: it counts 72 pixels to the inch and shows the
+  The ruler (View > Ruler) is WordPad's: it counts 72 pixels to the inch, numbers every whole inch that fits in the text's width
+  (rebuilt when the window resizes) and shows the
   indents and tab stops of the paragraph the caret is in, or of the selected paragraphs, with
   a marker left off where they differ. Dragging the upper triangle sets the first line, the
   lower triangle the left indent (the first line stays where it is), the box under them both

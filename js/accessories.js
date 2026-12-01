@@ -2021,13 +2021,15 @@ var ACCESSORIES = (function () {
     }
     /* the first line's own position, from the left of the text */
     function firstOf(f) { return f.li ? f.L - LI_L : f.L + f.F; }
-    function clampFmt(f) {
+    /* a value is held to the text's width only when it was changed, so what was set at a
+       wide size stays in the paragraph while the window is narrow */
+    function clampFmt(f, o) {
       var W = textW(), minL = f.li ? LI_L : 0;
-      f.L = Math.round(clamp(f.L, minL, Math.max(minL, W - 9)));
-      f.R = Math.round(clamp(f.R, 0, Math.max(0, W - 9 - f.L)));
-      f.F = f.li ? 0 : Math.round(clamp(f.F, -f.L, Math.max(-f.L, W - 9 - f.R - f.L)));
-      var seen = {}, top = Math.max(W, 504);
-      f.tabs = f.tabs.filter(function (t) { t = Math.round(t); if (t <= 0 || t > top || seen[t]) return false; seen[t] = 1; return true; })
+      if (f.L !== o.L) f.L = Math.round(clamp(f.L, minL, Math.max(minL, W - 9)));
+      if (f.R !== o.R) f.R = Math.round(clamp(f.R, 0, Math.max(0, W - 9 - f.L)));
+      if (f.li) f.F = 0; else if (f.F !== o.F) f.F = Math.round(clamp(f.F, -f.L, Math.max(-f.L, W - 9 - f.R - f.L)));
+      var seen = {};
+      f.tabs = f.tabs.filter(function (t) { t = Math.round(t); if (t <= 0 || seen[t]) return false; seen[t] = 1; return true; })
                      .map(Math.round).sort(function (a, c) { return a - c; });
       return f;
     }
@@ -2043,7 +2045,7 @@ var ACCESSORIES = (function () {
     function applyFmt(bl, fn) {
       if (!bl.length) return;
       pushUndo();
-      bl.forEach(function (b) { var f = fmtOf(b); fn(f, b); writeFmt(b, clampFmt(f)); });
+      bl.forEach(function (b) { var f = fmtOf(b), o = fmtOf(b); fn(f, b); writeFmt(b, clampFmt(f, o)); });
       layoutTabs();
       st.dirty = true;
       keepSel();
@@ -2107,7 +2109,7 @@ var ACCESSORIES = (function () {
     }
 
     /* ---- the ruler ---- */
-    var rulerEl, rmHost, tabHost, mFirst, mLeft, mBox, mRight, guide, page, drag = null;
+    var marks, rulerEl, rmHost, tabHost, mFirst, mLeft, mBox, mRight, guide, page, drag = null;
     function artUrl(rows) {
       var c = document.createElement('canvas'), g;
       c.width = rows[0].length; c.height = rows.length;
@@ -2154,6 +2156,12 @@ var ACCESSORIES = (function () {
     function syncRuler() {
       if (!rmHost || drag) return;
       var c = commonFmt(blocksNow()), W = textW();
+      /* a number at every whole inch that fits in the text's width */
+      var count = Math.floor(W / IN);
+      if (marks.childNodes.length !== count) {
+        marks.innerHTML = '';
+        for (var n = 1; n <= count; n++) { var m = el('span', null, marks, String(n)); m.style.left = (n * IN - 3) + 'px'; }
+      }
       putMarker(mFirst, c.P1);
       putMarker(mLeft, c.L);
       putMarker(mBox, c.L);
@@ -2328,7 +2336,7 @@ var ACCESSORIES = (function () {
     }
     function tabsDialog() {
       keepSel();
-      var u = ui(), bl = blocksNow(), c = commonFmt(bl), stops = (c.tabs || []).slice(), W = Math.max(textW(), 504);
+      var u = ui(), bl = blocksNow(), c = commonFmt(bl), stops = (c.tabs || []).slice(), W = textW();
       u.box('tltabs:' + id, 'Tabs', I + 'taper16.png', 262, 270, function (d, w) {
         var f = u.field('');
         f.classList.add('tl-dlgfield');
@@ -3306,8 +3314,7 @@ var ACCESSORIES = (function () {
         btn(fb, GL + 'tp-bullets.png', 'Bullets', function () { cmd('insertUnorderedList'); syncBar(); }, 'insertUnorderedList');
 
         var ruler = el('div', 'tl-ruler', wrap);
-        var marks = el('div', 'tl-marks', ruler);
-        for (var n = 1; n <= 7; n++) { var m = el('span', null, marks, String(n)); m.style.left = (n * 72 - 3) + 'px'; }
+        marks = el('div', 'tl-marks', ruler);
         /* the indent markers and tab stops are drawn over the numbers, from the text's left edge */
         rulerEl = ruler;
         rmHost = el('div', 'tl-rm', ruler);
@@ -3413,6 +3420,8 @@ var ACCESSORIES = (function () {
         setTimeout(function () { ed.focus(); }, 20);
       }
     });
+    /* the ruler's numbers, an object's frame and the tabs follow the text's new width */
+    win.onResize = function () { syncRuler(); placeBox(); layoutTabs(); };
     if (node) load(node, path);
     return win;
   }
@@ -3524,7 +3533,7 @@ var ACCESSORIES = (function () {
       '.tl-sep{flex:0 0 2px;height:20px;margin:0 4px 1px;box-shadow:inset 1px 0 0 #808080,inset -1px 0 0 #fff}' +
       '.tl-fmt .sh-combo{margin-right:4px}' +
       '.tl-font{width:140px}.tl-size{width:44px}.tl-sizecol{flex:0 0 52px}.tl-stylecol{flex:0 0 104px}' +
-      '.tl-ruler{flex:0 0 20px;position:relative;margin:2px 2px 0;background:#fff;' + sunken + '}' +
+      '.tl-ruler{flex:0 0 20px;position:relative;overflow:hidden;margin:2px 2px 0;background:#fff;' + sunken + '}' +
       '.tl-marks{position:absolute;left:8px;right:4px;top:3px;bottom:3px;' +
         'background:repeating-linear-gradient(to right,#000 0 1px,transparent 1px 9px) 0 100%/100% 3px no-repeat}' +
       '.tl-marks span{position:absolute;top:-1px;line-height:12px}' +
