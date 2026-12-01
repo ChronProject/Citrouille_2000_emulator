@@ -536,6 +536,8 @@ var CPLFX = (function () {
     applyEffects(d);
     applyDepth(d.bits);
     if (d.area && d.area !== '800') applyArea(d.area);
+    applyAccess();
+    applyPower();
   }
 
 
@@ -866,12 +868,89 @@ var CPLFX = (function () {
   function keyRepeatUp(e) { if (repeating[e.code]) { clearTimeout(repeating[e.code]); delete repeating[e.code]; } }
   window.addEventListener('blur', function () { Object.keys(repeating).forEach(function (c) { clearTimeout(repeating[c]); }); repeating = {}; });
 
+  /* ---------- Power Options ---------- */
+
+  /* Turn off monitor: after the minutes set with no key pressed or mouse moved, the
+     screen goes black, over the screen saver if one is on, until the next key or
+     movement, which does nothing else. The default scheme's 20 minutes leave the screen as
+     it always was, so only another time turns the monitor off. */
+  var monitorTimer = null, monitorEl = null;
+  function P() { return S('power'); }
+  function monitorMinutes() { var m = P().monitor; return m && m !== 20 ? m : 0; }
+  function monitorOff() {
+    if (monitorEl) return;
+    monitorEl = el('div', null, screenEl());
+    monitorEl.id = 'monitoroff';
+    var born = Date.now();
+    function on(e) {
+      if (Date.now() - born < 300) return;
+      e.preventDefault(); e.stopImmediatePropagation();
+      ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { window.removeEventListener(t, on, true); });
+      if (monitorEl) { monitorEl.remove(); monitorEl = null; }
+      monitorIdle();
+    }
+    ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) { window.addEventListener(t, on, true); });
+  }
+  function monitorIdle() {
+    clearTimeout(monitorTimer);
+    var m = monitorMinutes();
+    if (!m || monitorEl) return;
+    monitorTimer = setTimeout(monitorOff, m * 60000);
+  }
+  ['mousemove', 'mousedown', 'keydown', 'wheel'].forEach(function (t) {
+    document.addEventListener(t, function () { if (monitorMinutes()) monitorIdle(); }, true);
+  });
+
+  /* Always show icon on the taskbar: the plug in the tray. A click on it lists the power
+     schemes to switch to, a double click opens Power Options, and its shortcut menu has
+     Adjust Power Properties. */
+  var POWER_SCHEMES = [['home', 'Home/Office Desk', 20], ['portable', 'Portable/Laptop', 15], ['present', 'Presentation', 0],
+                       ['always', 'Always On', 20], ['minimal', 'Minimal Power Management', 15], ['max', 'Max Battery', 15]];
+  function trayPower() {
+    var b = document.getElementById('traypower');
+    if (!P().icon) { if (b) b.remove(); return; }
+    if (b) return;
+    b = document.createElement('button');
+    b.id = 'traypower';
+    b.setAttribute('data-tip', 'AC power');
+    var vol = document.getElementById('trayvol');
+    vol.parentNode.insertBefore(b, vol);
+    function at(e) { var r = screenEl().getBoundingClientRect(), k = WM.screenScale(); return { x: Math.round((e.clientX - r.left) / k), y: Math.round((e.clientY - r.top) / k) }; }
+    var clickTimer = null;
+    b.onclick = function (e) {
+      var p = at(e);
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(function () {
+        Menu.show(p.x, p.y - 4 - POWER_SCHEMES.length * 18, POWER_SCHEMES.map(function (s) {
+          return { label: s[1], checked: P().scheme === s[0], action: function () {
+            P().scheme = s[0]; P().monitor = s[2]; CPANEL.store('power'); applyPower();
+          } };
+        }));
+      }, 250);
+    };
+    b.ondblclick = function () { clearTimeout(clickTimer); Menu.hide(); APPS.run('cpl-power'); };
+    b.oncontextmenu = function (e) {
+      e.preventDefault(); e.stopPropagation();
+      var p = at(e);
+      Menu.show(p.x, p.y - 26, [{ label: '&Adjust Power Properties', bold: true, action: function () { APPS.run('cpl-power'); } }]);
+    };
+  }
+  /* Prompt for password when computer goes off standby: the machine has no Stand By and its
+     one user no password, so, as on Windows with no password, there is nothing to ask */
+  function applyPower() {
+    monitorIdle();
+    trayPower();
+  }
+
+  /* Users and Passwords: logging on */
+  function logon(done) { done(); }
+
   return {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
-    latch: function () { return latch; },
+    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, logon: logon,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();

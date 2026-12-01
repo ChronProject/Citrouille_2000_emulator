@@ -2238,7 +2238,17 @@ LANG.add('vn', {
   "Choose the visual warning:": "Choisissez l'avertissement visuel :",
   "Flash active caption bar": "Faire clignoter la barre de titre active",
   "Flash active window": "Faire clignoter la fenêtre active",
-  "Flash desktop": "Faire clignoter le Bureau"
+  "Flash desktop": "Faire clignoter le Bureau",
+  "AC power": "Secteur",
+  "&Adjust Power Properties": "&Ajuster les propriétés d'alimentation",
+  "Welcome to Citrouille": "Bienvenue dans Citrouille",
+  "Press Ctrl-Alt-Delete to begin.": "Appuyez sur Ctrl-Alt-Suppr pour commencer.",
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.": "Exiger des utilisateurs qu'ils appuient sur Ctrl-Alt-Suppr avant d'ouvrir une session contribue à protéger votre mot de passe.",
+  "Log On to Citrouille": "Ouvrir une session Citrouille",
+  "Password:": "Mot de passe :",
+  "Shutdown...": "Arrêter...",
+  "Logon Message": "Message d'ouverture de session",
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.": "Le système ne peut pas ouvrir votre session. Vérifiez que votre nom d'utilisateur et votre domaine sont corrects, puis tapez à nouveau votre mot de passe. Les lettres des mots de passe doivent être tapées en respectant la casse."
 }, {
   usinghelp: ["Utilisation de l'aide", ["aide", "recherche de rubriques", "Index", "Rechercher"], "<p>L'aide explique comment utiliser Citrouille Tarte 2000 et les programmes fournis avec lui. Il y a trois façons de trouver une rubrique :</p><ul><li><b>Sommaire</b> répertorie les rubriques par thème. Cliquez sur un livre pour l'ouvrir, puis cliquez sur une rubrique.</li><li><b>Index</b> répertorie les mots par ordre alphabétique. Tapez les premières lettres d'un mot, puis cliquez sur <b>Affichage</b>.</li><li><b>Rechercher</b> trouve toutes les rubriques qui contiennent un mot. Tapez le mot, cliquez sur <b>Afficher</b>, puis double-cliquez sur une rubrique.</li></ul><p class=\"hp-head\">Remarques</p><ul><li>La commande <b>Rubriques d'aide</b> du menu ? d'un programme ouvre l'aide à la rubrique de ce programme.</li><li>Pour revenir à une rubrique que vous avez déjà lue, cliquez sur <b>Précédent</b>. Pour donner plus de place à la rubrique, cliquez sur <b>Masquer</b>.</li></ul>"],
   desktop: ["Le Bureau", ["Bureau", "icônes", "Poste de travail", "Corbeille"], "<p>Le Bureau est l'écran que vous voyez lorsque l'ordinateur a démarré. Ses icônes ouvrent les emplacements que vous utilisez le plus souvent :</p><ul><li><b>Poste de travail</b> affiche les lecteurs de disque et le Panneau de configuration.</li><li><b>Explorateur de fichiers</b> affiche les dossiers du lecteur C.</li><li><b>Corbeille</b> contient les fichiers et les dossiers que vous avez supprimés.</li></ul><p>Pour ouvrir une icône, double-cliquez dessus. Pour voir ce que vous pouvez faire d'autre avec elle, cliquez dessus avec le bouton droit.</p>"],

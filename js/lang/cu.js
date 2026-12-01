@@ -2238,7 +2238,17 @@ LANG.add('cu', {
   "Choose the visual warning:": "Scegliere l'avviso visivo:",
   "Flash active caption bar": "Lampeggia barra del titolo attiva",
   "Flash active window": "Lampeggia finestra attiva",
-  "Flash desktop": "Lampeggia desktop"
+  "Flash desktop": "Lampeggia desktop",
+  "AC power": "Alimentazione CA",
+  "&Adjust Power Properties": "&Regola proprietà di risparmio energia",
+  "Welcome to Citrouille": "Benvenuti in Citrouille",
+  "Press Ctrl-Alt-Delete to begin.": "Premere CTRL+ALT+CANC per iniziare.",
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.": "Richiedere di premere CTRL+ALT+CANC prima dell'accesso contribuisce a proteggere la password.",
+  "Log On to Citrouille": "Accesso a Citrouille",
+  "Password:": "Password:",
+  "Shutdown...": "Arresta il sistema...",
+  "Logon Message": "Messaggio di accesso",
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.": "Impossibile accedere al sistema. Verificare che il nome utente e il dominio siano corretti, quindi digitare nuovamente la password. Le lettere delle password devono essere digitate rispettando le maiuscole e le minuscole."
 }, {
   usinghelp: ["Uso della Guida", ["Guida", "ricerca di argomenti", "Indice", "Cerca"], "<p>La Guida spiega come utilizzare Citrouille Tarte 2000 e i programmi inclusi. Esistono tre modi per trovare un argomento:</p><ul><li><b>Sommario</b> elenca gli argomenti per categoria. Fare clic su un libro per aprirlo, quindi fare clic su un argomento.</li><li><b>Indice</b> elenca le parole in ordine alfabetico. Digitare le prime lettere di una parola, quindi fare clic su <b>Mostra</b>.</li><li><b>Cerca</b> trova tutti gli argomenti che contengono una parola. Digitare la parola, fare clic su <b>Elenco argomenti</b>, quindi fare doppio clic su un argomento.</li></ul><p class=\"hp-head\">Note</p><ul><li>Il comando <b>Argomenti della Guida</b> del menu ? di un programma apre la Guida all'argomento relativo al programma.</li><li>Per tornare a un argomento già letto, fare clic su <b>Indietro</b>. Per dare più spazio all'argomento, fare clic su <b>Nascondi</b>.</li></ul>"],
   desktop: ["Il desktop", ["desktop", "icone", "Risorse del computer", "Cestino"], "<p>Il desktop è la schermata visualizzata dopo l'avvio del computer. Le relative icone aprono i luoghi utilizzati più spesso:</p><ul><li><b>Risorse del computer</b> mostra le unità disco e il Pannello di controllo.</li><li><b>Esplora file</b> mostra le cartelle dell'unità C.</li><li><b>Cestino</b> contiene i file e le cartelle eliminati.</li></ul><p>Per aprire un'icona, fare doppio clic su di essa. Per vedere che altro è possibile fare con l'icona, fare clic su di essa con il pulsante destro del mouse.</p>"],

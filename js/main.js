@@ -206,11 +206,16 @@
     function finish() {
       clearInterval(iv);
       document.getElementById('boot').classList.add('done');
+      /* the colour scheme, effects, screen area and colours Display Properties set, and
+         the other Control Panel settings that act on the machine */
+      CPLFX.atBoot();
+      /* Users and Passwords may want the user to log on first */
+      CPLFX.logon(function () { loggedOn(opts); });
+    }
+    function loggedOn(opts) {
       SND.playOrArm('startup');
       /* Task Scheduler starts the tasks set to run when the computer starts */
       if (CPANEL.tasksBoot) CPANEL.tasksBoot();
-      /* the colour scheme, effects, screen area and colours Display Properties set */
-      CPLFX.atBoot();
       /* Getting Started greets the user, unless its box has been cleared */
       WELCOME.atBoot(opts);
       if (opts.open) {
@@ -1691,6 +1696,7 @@
     SHELL.deskCells = deskCells;
     SHELL.deskFit = deskFit;
     SHELL.deskBuild = buildIcons;
+    SHELL.shutdown = shutdown;
     SHELL.tickClock = tickClock;
     SHELL.trayVolumeShown = function () { return document.getElementById('trayvol').style.display !== 'none'; };
     SHELL.setTrayVolume = function (on) { document.getElementById('trayvol').style.display = on ? '' : 'none'; };

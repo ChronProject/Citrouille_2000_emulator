@@ -2240,7 +2240,17 @@ LANG.add('kr', {
   "Choose the visual warning:": "Välj den visuella varningen:",
   "Flash active caption bar": "Blinka med aktiv namnlist",
   "Flash active window": "Blinka med aktivt fönster",
-  "Flash desktop": "Blinka med skrivbordet"
+  "Flash desktop": "Blinka med skrivbordet",
+  "AC power": "Nätström",
+  "&Adjust Power Properties": "&Justera energiegenskaper",
+  "Welcome to Citrouille": "Välkommen till Citrouille",
+  "Press Ctrl-Alt-Delete to begin.": "Tryck på Ctrl-Alt-Delete för att börja.",
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.": "Om användarna måste trycka på Ctrl-Alt-Delete innan de loggar in skyddas ditt lösenord bättre.",
+  "Log On to Citrouille": "Logga in på Citrouille",
+  "Password:": "Lösenord:",
+  "Shutdown...": "Stäng av...",
+  "Logon Message": "Inloggningsmeddelande",
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.": "Det gick inte att logga in dig. Kontrollera att användarnamnet och domänen är korrekta och skriv sedan lösenordet igen. Bokstäver i lösenord måste skrivas med rätt skiftläge."
 }, {
   usinghelp: ["Använda Hjälp", ["Hjälp", "söka efter ämnen", "Index", "Sök"], "<p>Hjälp förklarar hur du använder Citrouille Tarte 2000 och de program som medföljer. Det finns tre sätt att hitta ett ämne:</p><ul><li><b>Innehåll</b> visar ämnena efter område. Klicka på en bok för att öppna den och klicka sedan på ett ämne.</li><li><b>Index</b> visar ord i alfabetisk ordning. Skriv de första bokstäverna i ett ord och klicka sedan på <b>Visa</b>.</li><li><b>Sök</b> hittar alla ämnen som innehåller ett visst ord. Skriv ordet, klicka på <b>Visa ämnen</b> och dubbelklicka sedan på ett ämne.</li></ul><p class=\"hp-head\">Anmärkningar</p><ul><li>Kommandot <b>Hjälpämnen</b> på ett programs Hjälp-meny öppnar Hjälp vid det ämne som gäller programmet.</li><li>Om du vill gå tillbaka till ett ämne som du redan har läst klickar du på <b>Bakåt</b>. Om du vill ge ämnet mer utrymme klickar du på <b>Dölj</b>.</li></ul>"],
   desktop: ["Skrivbordet", ["skrivbord", "ikoner", "Den här datorn", "Papperskorgen"], "<p>Skrivbordet är den skärmbild som visas när datorn har startat. Ikonerna öppnar de platser som du använder mest:</p><ul><li><b>Den här datorn</b> visar diskenheterna och Kontrollpanelen.</li><li><b>Utforskaren</b> visar mapparna på enhet C.</li><li><b>Papperskorgen</b> innehåller de filer och mappar som du har tagit bort.</li></ul><p>Dubbelklicka på en ikon om du vill öppna den. Högerklicka på den om du vill se vad mer du kan göra med den.</p>"],

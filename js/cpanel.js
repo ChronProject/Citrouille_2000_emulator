@@ -1164,7 +1164,7 @@ var CPANEL = (function () {
         var g3 = group('Service status', p);
         g3.appendChild(text('The UPS service is not running.'));
       }]
-    ] });
+    ], apply: function () { CPLFX.applyPower(); } });
   }
 
   /* ---------- Scanners and Cameras ---------- */

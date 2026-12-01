@@ -132,6 +132,12 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   - **Printers**: Add Printer installs one, after which Print and Page Setup in the programs
     give their dialogs instead of asking for a printer. Nothing is attached to the port, so
     every job fails to print, as on a real machine, and waits in the printer's queue.
+  - **Power Options**: Turn off monitor blacks the screen after its time with no key pressed
+    and the mouse still, over the screen saver if that is on, until the next key or
+    movement, which does nothing else; the default scheme's 20 minutes leave the screen on,
+    so that a machine at its defaults is unchanged. Always show icon on the taskbar puts the
+    plug in the tray: a click lists the power schemes to switch to, a double click opens
+    Power Options, and its shortcut menu has Adjust Power Properties.
   - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.
   - **Users and Passwords**: the one user Log Off mentions.
   - **Phone and Modem Options**: locations, with every country and its telephone code from
@@ -515,7 +521,7 @@ To add or finish a language:
   Windows' dithering, and Show icons using all possible colours and the Web tab change
   nothing.
 - The
-  sound devices, power schemes, game controllers, scanners, modems and Internet Options
+  sound devices, hard disk and hibernation settings, game controllers, scanners, modems and Internet Options
   change nothing, the machine having nothing they could change.
 - Accessibility Options: a key StickyKeys or FilterKeys holds back is handed to the page
   again in script, and a browser does nothing itself with such a key, so the machine types
@@ -530,6 +536,9 @@ To add or finish a language:
   Accessibility Options' are, and a browser cannot tell how long its own delay before the
   first repeat is, so the setting replaces the browser's repeats rather than adjusting
   them.
+- Power Options: the machine has no Stand By and its one user no password, so Prompt for
+  password when computer goes off standby has nothing to ask, as on Windows without a
+  password.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
 - A new language of menus and dialogs takes effect only at the next startup, since Log

@@ -2238,7 +2238,17 @@ LANG.add('av', {
   "Choose the visual warning:": "Vælg den visuelle advarsel:",
   "Flash active caption bar": "Blink med aktiv titellinje",
   "Flash active window": "Blink med aktivt vindue",
-  "Flash desktop": "Blink med skrivebordet"
+  "Flash desktop": "Blink med skrivebordet",
+  "AC power": "Lysnet",
+  "&Adjust Power Properties": "&Juster egenskaber for strømstyring",
+  "Welcome to Citrouille": "Velkommen til Citrouille",
+  "Press Ctrl-Alt-Delete to begin.": "Tryk på Ctrl-Alt-Delete for at begynde.",
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.": "Når brugerne skal trykke på Ctrl-Alt-Delete, før de logger på, er din adgangskode bedre beskyttet.",
+  "Log On to Citrouille": "Log på Citrouille",
+  "Password:": "Adgangskode:",
+  "Shutdown...": "Luk computeren...",
+  "Logon Message": "Logonmeddelelse",
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.": "Systemet kunne ikke logge dig på. Kontroller, at brugernavnet og domænet er korrekte, og skriv adgangskoden igen. Der skelnes mellem store og små bogstaver i adgangskoder."
 }, {
   usinghelp: ["Brug af Hjælp", ["Hjælp", "finde emner", "Indeks", "Søg"], "<p>Hjælp forklarer, hvordan du bruger Citrouille Tarte 2000 og de programmer, der følger med. Der er tre måder at finde et emne på:</p><ul><li><b>Indhold</b> viser emnerne efter område. Klik på en bog for at åbne den, og klik derefter på et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rækkefølge. Skriv de første bogstaver i et ord, og klik derefter på <b>Vis</b>.</li><li><b>Søg</b> finder alle emner, der indeholder et ord. Skriv ordet, klik på <b>Vis emner</b>, og dobbeltklik derefter på et emne.</li></ul><p class=\"hp-head\">Bemærkninger</p><ul><li>Kommandoen <b>Hjælpemner</b> i et programs menu Hjælp åbner Hjælp ved det emne, der hører til programmet.</li><li>Klik på <b>Tilbage</b> for at gå tilbage til et emne, du allerede har læst. Klik på <b>Skjul</b> for at give emnet mere plads.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Denne computer", "Papirkurv"], "<p>Skrivebordet er den skærm, du ser, når computeren er startet. Dets ikoner åbner de steder, du bruger mest:</p><ul><li><b>Denne computer</b> viser diskdrevene og Kontrolpanel.</li><li><b>Stifinder</b> viser mapperne på drev C.</li><li><b>Papirkurv</b> indeholder de filer og mapper, du har slettet.</li></ul><p>Dobbeltklik på et ikon for at åbne det. Højreklik på det for at se, hvad du ellers kan gøre med det.</p>"],
