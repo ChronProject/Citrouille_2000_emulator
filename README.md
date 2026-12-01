@@ -127,7 +127,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     characters a second, as Windows' sliders did; at the defaults the computer running the
     page repeats the key as it always has. The test box follows the sliders before they are
     applied. A Cursor blink rate other than the default, or Accessibility Options' blink
-    rate or width, has the machine draw the caret of its text boxes and text areas itself,
+    rate or width, has the machine draw the caret of its text boxes, text areas and
+    Taperlettre's page itself,
     the browser's own hidden: a bar of the width set, inverting what is under it, blinking
     at the rate set or, at None, not at all.
   - **Keyboard** and **Regional Options**' Input Locales: the installed input locales,
@@ -569,8 +570,6 @@ To add or finish a language:
   anything that only CSS lights. Inverted cannot invert the screen under it as Windows'
   did, so it is drawn like Black. The pointer's own Speed and Acceleration are Windows'
   steps, with its acceleration thresholds approximated.
-- The drawn caret is for text boxes and text areas only; Taperlettre's page, which is
-  edited as formatted text, keeps the browser's caret and its blink.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
 - A new language of menus and dialogs takes effect only at the next startup, since Log

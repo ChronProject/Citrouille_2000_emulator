@@ -1303,7 +1303,10 @@ var CPLFX = (function () {
      under it as Windows' caret does, at the place a copy of the box with the same type
      and padding puts the character after the caret. The slider's None leaves it on;
      otherwise it is on and off for 1.2 seconds less a tenth for each step, as Keyboard
-     Properties' sample is. While text is selected there is no caret, as in Windows. */
+     Properties' sample is. While text is selected there is no caret, as in Windows.
+     Taperlettre's page, edited as formatted text, has its caret placed from the
+     selection's own rectangle instead: the collapsed range's, or, on an empty line, the
+     line's. */
   function caretWanted() {
     var k = S('keyboard'), a = S('access');
     return (k && k.blink !== 6) || (a && (a.blink !== 5 || a.width !== 1));
@@ -1315,8 +1318,26 @@ var CPLFX = (function () {
   }
   var caret = { el: null, timer: null, box: null };
   function caretBox(t) {
+    if (t && t.isContentEditable && t.closest && t.closest('#screen')) return t;
     return t && (t.tagName === 'TEXTAREA' || (t.tagName === 'INPUT' && /^(text|password|search|url|email|tel|number|)$/i.test(t.type))) &&
            t.closest && t.closest('#screen') ? t : null;
+  }
+  /* the caret of formatted text: where the selection's collapsed range is */
+  function richPlace(box) {
+    var sel = window.getSelection();
+    if (!sel.rangeCount || !sel.isCollapsed || !box.contains(sel.anchorNode)) return null;
+    var r = sel.getRangeAt(0), rect = r.getClientRects()[0];
+    if (!rect || !rect.height) {
+      var n = sel.anchorNode.nodeType === 1 ? sel.anchorNode : sel.anchorNode.parentNode;
+      if (n.childNodes[sel.anchorOffset] && n.childNodes[sel.anchorOffset].nodeType === 1) n = n.childNodes[sel.anchorOffset];
+      var nr = n.getBoundingClientRect(), lh = parseFloat(getComputedStyle(n).lineHeight);
+      rect = { left: nr.left + parseFloat(getComputedStyle(n).paddingLeft || 0), top: nr.top, height: lh || nr.height };
+    }
+    var k = WM.screenScale(), sr = screenEl().getBoundingClientRect(), br = box.getBoundingClientRect();
+    var x = (rect.left - sr.left) / k, y = (rect.top - sr.top) / k, h = rect.height / k;
+    var page = box.closest('.tl-page') || box, pr = page.getBoundingClientRect();
+    var inside = rect.top >= pr.top - 1 && rect.top + rect.height <= pr.bottom + 1 && rect.left >= br.left - 1 && rect.left <= pr.right;
+    return { x: Math.round(x), y: Math.round(y), h: Math.round(h), shown: inside };
   }
   /* where the caret of an input or a text area is, in the screen's pixels */
   function caretPlace(box) {
@@ -1349,8 +1370,10 @@ var CPLFX = (function () {
   }
   function caretDraw() {
     var box = caretBox(document.activeElement);
-    if (!caretWanted() || !box || box.selectionStart !== box.selectionEnd || box.disabled) { caretHide(); return; }
-    var p = caretPlace(box), a = S('access');
+    var rich = box && box.isContentEditable;
+    if (!caretWanted() || !box || (!rich && (box.selectionStart !== box.selectionEnd || box.disabled))) { caretHide(); return; }
+    var p = rich ? richPlace(box) : caretPlace(box), a = S('access');
+    if (!p) { caretHide(); return; }
     if (!caret.el) caret.el = el('div', 'fx-caretbar', screenEl());
     caret.box = box;
     caret.el.style.left = p.x + 'px'; caret.el.style.top = p.y + 'px';
