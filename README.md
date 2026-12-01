@@ -11,13 +11,13 @@ Open `index.html` in any browser. No server needed.
 | --- | --- |
 | `index.html` | normal boot, once the page is clicked |
 | `index.html#dev` | skip the click and the boot screen |
-| `index.html#dev:finder,minesweeper` | skip boot and open those apps |
+| `index.html#dev:finder,minesweeper,solitaire` | skip boot and open those apps |
 | `index.html#dev:citrouille-search,twotabs` | as above, plus a second browser tab so the inactive tab styling is visible |
 | `index.html#dev:path=C:\My Documents` | skip boot and open a folder in Explorer, or a file in the program its type opens with |
 | `index.html#dev:jsbars` | skip boot and draw the scroll bars the way Firefox gets them, from `js/scrollbars.js`, even in Chrome or Edge; it combines with the rest, as in `#dev:jsbars,notepad`. Setting `localStorage` `c2k.jsbars` to `1` does the same for every load |
 
 App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `good-mail`,
-`recycle-bin`, `citrouille-search`, `minesweeper`, `horns-3`, `finder`, `welcome`.
+`recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `horns-3`, `finder`, `welcome`.
 
 ## What works
 
@@ -28,13 +28,48 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 - Windows: drag, resize from the corner, minimise, maximise, close, correct z-order,
   double click the title bar to maximise.
 - Taskbar with buttons for open windows, quick launch, tray, and a live clock.
-- Start menu, including Run and the Shut Down dialog (Log off, Shut down, Restart, Stand by).
+- Start menu, including Run, which starts a program by the name it has or by the name of its file (`calc`, `sol`, `minesweeper.exe`), and the Shut Down dialog (Log off, Shut down, Restart, Stand by).
 - **Citrouille Search**: tabbed browser with back, forward, reload, an address bar and a
   working site index. Typing something without a dot searches instead of navigating.
 - **Finder**: the Current Events 3 chat room, replaying the transcript from the artwork.
   You can type into it.
-- **Minesweeper**: fully playable. Left click clears, right click flags, left click a
-  satisfied number to chord. Three difficulties.
+- **Minesweeper** (`js/minesweeper.js`, Start > Programs > Accessories > Games, `minesweeper.exe` in
+  `C:\Citrouille\System`): a Windows 2000 style game with pictures of its own. The cells, flags,
+  question marks, mines, numbers, the three-digit seven-segment mine counter and timer, and the
+  smiley button (smiling, surprised while a square is held, dead, wearing sunglasses) are drawn
+  pixel by pixel by `tools/build-minesweeper-art.py` into `assets/ui/minesweeper.png`, and the
+  edges round the field are `border-image`s from the same script. The window is exactly the game
+  (16px a square, 24 across and 67 down round it). Left click opens a square, right click cycles
+  flag, question mark and nothing, both buttons (or the middle one) on a number opens the squares
+  round it once as many flags as the number are placed, and the first square opened is never a
+  mine. The timer starts at 1 on the first click. The Game menu has New (F2), Beginner (9 by 9,
+  10 mines), Intermediate (16 by 16, 40), Expert (30 by 16, 99), Custom... (Height 9 to 24, Width 8
+  to 30, Mines 10 up to (height - 1) x (width - 1)), Marks (?), Colour (off greys the board), Sound
+  (a tick a second and a tune on a win or a loss, off by default), Best Times... (the Fastest Mine
+  Sweepers box, with Reset Scores) and Exit; the Help menu has Contents (F1), Search for Help on...,
+  Using Help and About Minesweeper. A win in a new best time asks for a name. The choices and the
+  best times are kept in `localStorage` as `c2k.minesweeper`. `Minesweeper.seed(n)` makes the next
+  fields repeatable, which the checks use.
+- **Solitaire** (`js/solitaire.js`, the same Games folder, `sol.exe`): Klondike, with seven row
+  stacks, the deck and its waste and four suit stacks. Click the deck to turn one card or three
+  (Draw One and Draw Three), click the empty deck to turn the waste over again, drag a card or a run
+  to another row stack or a suit stack (it goes where it overlaps most among the places it may go,
+  and snaps back otherwise), double-click a card to send it to a suit stack, right-click the table
+  or press Ctrl+A to send every card that can go. Game menu: Deal (F2), Undo (Ctrl+Z, one move),
+  Deck... (twelve card backs), Options... and Exit. Options: Draw One or Three; Scoring Standard
+  (waste to row stack 5, to suit stack 10, row stack to suit stack 10, turning a row stack card 5,
+  suit stack back to row stack -15, turning the waste over again -100 in Draw One and -20 from the
+  third time in Draw Three, -2 every 10 seconds in a timed game, and 700000 divided by the seconds
+  as a bonus on a win after 30 seconds), Vegas (a stake of $52, $5 a card on a suit stack, one pass
+  in Draw One and three in Draw Three, and Keep running score carries the total from deal to deal)
+  or None; Timed game, Status bar (Score and Time), Outline dragging (a dotted outline follows the
+  pointer and the cards move only when dropped). A win runs the cards-bouncing cascade over the
+  table (a click ends it) and asks "Deal again?". The options and the card back are kept in
+  `localStorage` as `c2k.solitaire`; a game in play is not. A pointer position is read against the
+  table's own rectangle and `WM.screenScale()`, so it is right at every scale. `Solitaire.seed(n)`
+  makes the next deals repeatable. The card art is described under **Assets**; it is this
+  machine's own drawing and the suits are the usual four (what the Chron setting calls the suits
+  and the cards is not decided).
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad. Dragging from an empty part of a folder draws the selection rectangle,
   which picks every icon or name it touches; with Ctrl it adds to what is picked.
@@ -331,11 +366,12 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   double click; the full path in the title or address bar; hidden extensions; pop-up
   descriptions; and File Types, where Change... picks the program for a type.
 - **Help**: Start > Help, F1, any program's Help Topics, or a `.chm` file in
-  `C:\Citrouille\Help`. Contents, Index and Search over 52 topics about the machine's own
+  `C:\Citrouille\Help`. Contents, Index and Search over 58 topics about the machine's own
   programs and settings, modelled on Windows 2000 Professional's Help (its procedure
   topics: a "To ..." label, numbered steps, Notes, Related Topics); the topics are in
   `js/help.js`. Contents is a tree of books inside books: Introducing Citrouille Tarte 2000,
-  Files and folders, Accessories, Personalising your computer, and Control Panel with one book
+  Files and folders, Accessories, Games (a book each for Minesweeper and Solitaire), Personalising
+  your computer, and Control Panel with one book
   for each of its 22 applets (Display's holds five topics). Alt+C, Alt+N and Alt+S bring up
   the tabs, Alt+O the Options menu, Alt+Left and Alt+Right go Back and Forward, Alt+D and
   Alt+L are Display and List Topics, F6 moves between the tabs and the topic, and the arrows
@@ -656,6 +692,11 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/` `access16.png`, `access32.png`, `joystick16.png`, `joystick32.png`, `inetopt16.png`, `inetopt32.png`, `keyboard32.png`, `mouse16.png`, `mouse32.png`, `telephony16.png`, `telephony32.png`, `power16.png`, `power32.png`, `scanner16.png`, `scanner32.png`, `system16.png`, `system32.png`, `users16.png`, `users32.png`, `hardware16.png`, `hardware32.png`, `appwiz16.png`, `appwiz32.png`, `admintools16.png`, `admintools32.png`, `netconn16.png`, `netconn32.png`, `printers16.png`, `printers32.png`, `schedtasks16.png`, `schedtasks32.png`, `regional16.png`, `regional32.png`, `printer32.png`, `addprinter16.png`, `addprinter32.png`, `netwiz16.png`, `netwiz32.png`, `inetconn32.png`, `lan16.png`, `lan32.png`, `lan-unplugged16.png`, `netproto16.png`, `addtask16.png`, `addtask32.png`, `task16.png`, `task32.png`, `components16.png`, `components32.png`, `cdinstall32.png`, `folder-open32.png`, `kbdelay32.png`, `kbrate32.png`, `mousespeed32.png`, `mousesnap32.png`, `settings16.png`, `key16.png`, `compmgmt16.png`, `compmgmt32.png`, `tools16.png`, `eventlog16.png`, `eventlog32.png`, `services16.png`, `services32.png`, `perf16.png`, `perf32.png`, `secpol16.png`, `secpol32.png`, `odbc16.png`, `odbc32.png`, `comsvc16.png`, `comsvc32.png` | the Control Panel applets, their folders' items, wizards and consoles: copied unchanged from the Windows 98 icon pack in `assets/win98_icons`, in the same order (`accessibility-5`, `accessibility-3`, `joystick-1`, `joystick-3`, `internet_options-3`, `internet_options-4`, `keyboard-4`, `mouse-3`, `mouse-1`, `telephony-5`, `telephony-3`, `ac_plug-1`, `ac_plug-0`, `scanner_camera-5`, `scanner_camera-3`, `computer-1`, `computer-3`, `users_key-5`, `users_key-3`, `hardware-1`, `hardware-3`, `appwizard-1`, `appwizard-3`, `directory_admin_tools-1`, `directory_admin_tools-3`, `directory_network_conn-1`, `directory_network_conn-3`, `template_printer-3`, `template_printer-4`, `template_sched_task-2`, `template_sched_task-3`, `globe_map-4`, `globe_map-5`, `printer-5`, `printer_feeding_slot-1`, `printer_feeding_slot-0`, `internet_connection_wiz-5`, `internet_connection_wiz-3`, `internet_connection_wiz-3`, `network_normal_two_pcs-1`, `network_normal_two_pcs-2`, `conn_pcs_no_network`, `network-1`, `template_sched_task-0`, `template_sched_task-1`, `template_sched_task-0`, `sched_tasks`, `package-0`, `package-1`, `installer-2`, `directory_open_cool-5`, `keyboard_delay`, `keyboard_repeat_rate`, `mouse_speed`, `mouse_snap`, `settings_gear-5`, `key_padlock-1`, `computer-1`, `computer_gear`, `tools_gear-1`, `catalog-0`, `event_log`, `gears-1`, `gears-0`, `bar_graph-0`, `bar_graph-1`, `certificate_seal_lock-0`, `certificate_seal_lock-1`, `odbc-1`, `odbc-3`, `gears_3-1`, `gears_3-0`) |
 | `assets/icons/tarte16.png`, `tarte32.png` | the Tarte logo, which System Properties shows: the Start button's 15x14 pumpkin from `assets/ui/start.png` (x 4 to 18, y 3 to 16), every pixel that is not the button face, on a clear 16x16 one row down; the 32px one is it at an exact 2x |
 | `css/script-fonts.css` | written by `tools/build-script-fonts.ps1`, which traces glyphs like `tools/build-fonts.ps1` does (GDI, `NONANTIALIASED_QUALITY`, through `tools/PixelFont.cs`) and adds them to the Citrouille UI family by `unicode-range`, embedded at 11px and as `CitrouilleScript-*.woff` files loaded by `url()` for each of the other sizes (`"Citrouille UI 21"` and so on), so a rune or a kana typed in Taperlettre at any size is drawn in pixels of that size: the Krenish-Gwerinish runes from the installed Segoe UI Historic (`seguihis.ttf`), every rune the user's script converter's `krenogwero` table writes, U+102D0 included; the Japanese of the Akasoran dates from MS UI Gothic (`msgothic.ttc`), the Japanese Windows 2000 UI font, at 11px, where GDI draws its embedded bitmaps; and the Kanish krone, pysau and scilling signs (U+20AD, U+03A8, U+A7A8) from Tahoma, which the Tahoma set in `css/fonts.css` lacks |
+| `assets/icons/minesweeper-source34.png` | the user's `mindsweeper icon 32.png` (`Organisations/Citrouille`), copied unchanged. It is 34 by 34, not 32: the outer ring of pixels holds only the tips of the four spikes |
+| `assets/icons/minesweeper32.png`, `minesweeper16.png` | Minesweeper's icons, by `tools/build-minesweeper-icons.py`: the 32px one is the source with its outer ring (rows and columns 0 and 33) cut off, every pixel left as drawn; the 16px one is that shrunk with no smoothing and no averaging, keeping the pixel at the odd column and odd row of each 2 by 2 block, so it has only colours the artwork has (black, white and two greys) |
+| `assets/ui/minesweeper.png`, `ms-field.png`, `ms-outer.png` | Minesweeper's pictures, drawn pixel by pixel in the style of Windows 2000's by `tools/build-minesweeper-art.py` (the sheet's layout is in the script's header): sixteen 16px cells, the twelve 13 by 23 seven-segment digits and five 24px face buttons, and the 3px sunken edge round the field and the 3px raised edge round the game as `border-image`s. The classic colours; the digits' shapes, flag and mine are this machine's own |
+| `assets/icons/solitaire32.png`, `solitaire16.png` | Solitaire's icons: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`game_solitaire-0` and `-1`). No Citrouille artwork exists for it |
+| `assets/ui/cards.png`, `cardbacks.png`, `cardslots.png` | Solitaire's cards, drawn pixel by pixel by `tools/build-cards.py`: the 52 faces (71 by 96, thirteen across and clubs, diamonds, hearts and spades down, the corners left clear, the rank with a small suit beside it so a stack shows both, pips laid out as on playing cards, a jack, queen and king drawn as plain pictures), twelve backs of the machine's own designs (crosshatch, weave, castle, island, hand of cards, robot, roses, fish, shell, pyramids, sun, night), and three pictures of an empty place (a pile, a deck that can be turned over, a deck that cannot). The size and the order of the suits are those of Windows' `cards.dll`; none of the pictures are. The suits are the usual four |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise
@@ -765,7 +806,11 @@ To add or finish a language:
 - Which file each event used in Windows 2000 is from Windows 98's and NT 4.0's schemes and
   memory, not a Windows 2000 source. New Mail Notification has a sound but nothing
   plays it, there being no mail program.
-- Minesweeper uses text for the face and mines rather than sprites.
+- Minesweeper and Solitaire are two of Windows 2000's four games: FreeCell and Pinball are not
+  made (Pinball is a licensed game). Solitaire has one level of Undo and no sound; the cards are not Windows' own
+  `cards.dll` pictures but this machine's, drawn by `tools/build-cards.py`, and the card backs are
+  its own designs, not the twelve classic ones. Minesweeper's Sound is a plain tick and tunes,
+  not Windows' recordings. The Solitaire icon is the Windows 98 one, not Citrouille art.
 - The Start menu's "Citrouille 2000" banner is 14px bold, which has no pixel font yet, so
   it is smoothed.
 - In Taperlettre, a size above 36 points other than 48 and 72 is cut to whole pixels by an
