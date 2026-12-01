@@ -1458,6 +1458,73 @@
   cpl('cpl-tasks', 'Scheduled Tasks', 'schedtasks', 'Schedules computer tasks to run automatically.',
       function () { return C.openFolder('cpl-tasks'); }, taskItems);
 
+  /* ---------- Recycle Bin Properties ---------- */
+
+  /* The Global tab and one tab for each hard disk (the floppy drive and the compact disc
+     drive have no bin). The settings are the bin's own (js/fs.js, FS.binConfig), kept as
+     c2k.cpl.recycle. With "Use one setting for all drives" the drive tabs are greyed, and
+     with "Configure drives independently" the Global tab's size and
+     "Do not move files" are, the way the controls that do not apply are in the real sheet. */
+  C.settings('recycle', FS.binDefaults());
+  function grey(ctl, off) {
+    if (ctl.box) ctl.box.disabled = !!off;
+    else { ctl.style.pointerEvents = off ? 'none' : ''; ctl.style.opacity = off ? '0.5' : ''; }
+  }
+  function recycleProperties() {
+    var drives = FS.fixedDrives();
+    function allNuke(v) {
+      return drives.every(function (k) { return v.same ? v.nuke : v['nuke_' + k.charAt(0)]; });
+    }
+    function syncAll(win) { (win.cp.sync || []).forEach(function (f) { f(); }); }
+    var pages = [['Global', function (p, c, v, win) {
+      win.cp.sync = win.cp.sync || [];
+      var pct = text(v.pct + '%');
+      c.radios('same', [[false, 'Configure drives independently'], [true, 'Use one setting for all drives']],
+               { on: function () { syncAll(win); } }).forEach(function (r) { p.appendChild(r); });
+      var g = p;
+      var nuke = c.check('Do not move files to the Recycle Bin. Remove files immediately when deleted.', 'nuke',
+                         { on: function () { syncAll(win); } });
+      g.appendChild(nuke);
+      g.appendChild(text('Maximum size of Recycle Bin (percent of each drive):'));
+      var sl = c.slider('pct', 220, 0, 100, function (n) { pct.textContent = n + '%'; });
+      g.appendChild(row(sl, pct));
+      var conf = c.check('Display delete confirmation dialog', 'confirm');
+      p.appendChild(conf);
+      win.cp.sync.push(function () {
+        grey(nuke, !win.cp.v.same);
+        grey(sl, !win.cp.v.same || win.cp.v.nuke);
+        grey(conf, allNuke(win.cp.v));
+      });
+      syncAll(win);
+    }]];
+    drives.forEach(function (k) {
+      var L = k.charAt(0);
+      pages.push([FS.resolve(k).name, function (p, c, v, win) {
+        win.cp.sync = win.cp.sync || [];
+        var mb = text(''), pct = text(v['pct_' + L] + '%');
+        function size() { mb.textContent = FS.capacityMB(k).toLocaleString('en-US') + ' MB\n' + Math.floor(FS.capacityMB(k) * v['pct_' + L] / 100).toLocaleString('en-US') + ' MB'; }
+        var nuke = c.check('Do not move files to the Recycle Bin. Remove files immediately when deleted.', 'nuke_' + L,
+                           { on: function () { syncAll(win); } });
+        p.appendChild(nuke);
+        p.appendChild(text('Maximum size of Recycle Bin (percent of drive):'));
+        var sl = c.slider('pct_' + L, 220, 0, 100, function (n) { pct.textContent = n + '%'; size(); });
+        p.appendChild(row(sl, pct));
+        spacer(p);
+        p.appendChild(row(text('Hard disk size:\nMaximum size of Recycle Bin (MB):'), spacer(), mb));
+        size();
+        win.cp.sync.push(function () {
+          grey(nuke, !!win.cp.v.same);
+          grey(sl, !!win.cp.v.same || !!win.cp.v['nuke_' + L]);
+        });
+        syncAll(win);
+      }]);
+    });
+    return C.sheet({ id: 'recycle', title: 'Recycle Bin Properties', icon: ICON + 'recycle-empty16.png',
+                     w: 367, h: 402, key: 'recycle', pages: pages,
+                     apply: function (v) { FS.setBin(v); } });
+  }
+  C.recycleProperties = recycleProperties;
+
   C.freeMB = function () { return 1893; };
   C.uninstall = uninstall;
   C.reinstall = reinstall;

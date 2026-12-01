@@ -350,6 +350,8 @@ var FS = (function () {
     if (!fromPath || !destPath) return false;
     if (locked(fromPath) || locked(destPath)) return false;
     if (same(fromPath, destPath) || same(parentPath(fromPath), destPath)) return false;
+    /* the system's own icons stay on the desktop */
+    if (isSystemIcon(resolve(fromPath), fromPath) && !same(destPath, DESKTOP)) return false;
     /* putting something in the bin by dragging or pasting is deleting it */
     var deleting = label === 'Delete';
     if (!deleting && same(destPath, RECYCLED)) return recycleAt(fromPath);
@@ -365,6 +367,8 @@ var FS = (function () {
     node.name = uniqueName(dest, node.name);
     dest.children.push(node);
     record({ label: label || 'Move', node: node, deleting: deleting, revert: function () {
+      /* an item the bin has since made room of, or one under the name now, is not this one */
+      if (resolve(destPath + '\\' + node.name) !== node) return;
       if (!move(destPath + '\\' + node.name, origin)) return;
       delete node.from;
       delete node.fromName;
@@ -509,6 +513,7 @@ var FS = (function () {
     if (notReady(fromPath)) return refuse('notready', leaf, 'copy');
     var made = cloneNode(src);
     delete made.from;
+    delete made.auto;                /* a copy is one somebody made, not one the system installed */
     if (!add(destPath, made, 'copy')) return false;
     record({ label: 'Copy', revert: function () {
       var d = resolve(destPath);
@@ -520,9 +525,12 @@ var FS = (function () {
 
   /* A drag within a drive moves and a drag across drives copies, as the real shell does.
      Gives back the item as it now sits in the folder, or null. */
+  var onBinDrop = null;
   function drop(fromPath, destPath) {
     var src = resolve(fromPath);
     if (!src) return null;
+    /* dragging onto the bin is deleting, which the shell may need to ask about first */
+    if (same(destPath, RECYCLED) && onBinDrop && !quiet && !locked(fromPath)) { onBinDrop(fromPath); return null; }
     if (same(driveOf(fromPath), driveOf(destPath)) || same(destPath, RECYCLED)) {
       return move(fromPath, destPath) ? src : null;
     }
@@ -631,16 +639,76 @@ var FS = (function () {
      anything about sound. The second, permanent delete of a single file is silent. */
   var onRecycle = null;
 
+  /* The bin's settings, which Recycle Bin Properties changes and Control Panel keeps with
+     its others (c2k.cpl.recycle). same is "Use one setting for all drives"; nuke is "Do not
+     move files to the Recycle Bin"; pct is the largest share of the drive the bin may take;
+     confirm is "Display delete confirmation dialog". Each hard disk has nuke_C and pct_C
+     of its own, used when the drives are configured independently. */
+  var CAPACITY = { 'A:': 1457664, 'C:': 4293918720 };      /* bytes */
+  var BIN_NOW = { same: true, confirm: true, nuke: false, pct: 10 };
+  function fixedDrives() {
+    return Object.keys(root).filter(function (k) { return driveKind(k) === 'fixed'; });
+  }
+  function binDefaults() {
+    var d = { same: true, confirm: true, nuke: false, pct: 10 };
+    fixedDrives().forEach(function (k) { d['nuke_' + k.charAt(0)] = false; d['pct_' + k.charAt(0)] = 10; });
+    return d;
+  }
+  (function () {
+    var d = binDefaults(), s = null;
+    try { s = JSON.parse(localStorage.getItem('c2k.cpl.recycle') || 'null'); } catch (e) { }
+    Object.keys(d).forEach(function (k) { BIN_NOW[k] = s && k in s ? s[k] : d[k]; });
+  })();
+  function setBin(v) { Object.keys(v).forEach(function (k) { BIN_NOW[k] = v[k]; }); }
+  /* the disk's size in whole megabytes, and the largest the bin may be on it */
+  function capacityMB(key) { return Math.floor((CAPACITY[String(key).toUpperCase()] || 0) / 1048576); }
+  function binRule(key) {
+    var l = String(key).charAt(0).toUpperCase();
+    if (BIN_NOW.same || !('pct_' + l in BIN_NOW)) return { nuke: !!BIN_NOW.nuke, pct: BIN_NOW.pct };
+    return { nuke: !!BIN_NOW['nuke_' + l], pct: BIN_NOW['pct_' + l] };
+  }
+  function binMaxMB(key) { return Math.floor(capacityMB(key) * binRule(key).pct / 100); }
+  /* what the bin holds that came off a drive, in KB */
+  function binUsedKB(key) {
+    var bin = resolve(RECYCLED), kb = 0;
+    if (!bin) return 0;
+    bin.children.forEach(function (c) { if (same(driveOf(c.from || 'C:'), key)) kb += sizeKB(c); });
+    return kb;
+  }
+  /* What deleting an item does: 'bin' puts it in the bin, 'perm' deletes it for good (the
+     bin, a floppy, or the drive is set not to keep deleted files), 'big' deletes it for
+     good because it is larger than the whole bin may be. */
+  function binHow(path) {
+    if (within(path, RECYCLED) && !same(path, RECYCLED)) return 'perm';
+    var d = driveOf(path);
+    if (driveKind(d) !== 'fixed') return 'perm';
+    if (binRule(d).nuke) return 'perm';
+    return sizeKB(resolve(path)) > binMaxMB(d) * 1024 ? 'big' : 'bin';
+  }
+  /* Windows 2000 empties the bin from the oldest item on to make room for what is coming */
+  function makeRoom(key, kb) {
+    var bin = resolve(RECYCLED), limit = binMaxMB(key) * 1024, used = binUsedKB(key), gone = false, i = 0;
+    while (bin && used + kb > limit && i < bin.children.length) {
+      var c = bin.children[i];
+      if (!same(driveOf(c.from || 'C:'), key)) { i++; continue; }
+      used -= sizeKB(c);
+      bin.children.splice(i, 1);
+      gone = true;
+    }
+    if (gone) dropGone();
+  }
+
   /* A deleted item remembers the folder it came from, which is what Restore puts it back
      into and what its Properties give as the origin. */
   function recycleAt(path) {
     if (!path || locked(path)) return false;
-    /* deleting from the bin, or from a floppy, which has no bin, is for good */
-    if (within(path, RECYCLED) && !same(path, RECYCLED)) return !!removeAt(path);
-    if (driveKind(driveOf(path)) !== 'fixed') return !!removeAt(path);
+    /* deleting from the bin, from a floppy, which has no bin, from a drive that keeps
+       nothing, or something too big for the bin, is for good */
+    if (binHow(path) !== 'bin') return !!removeAt(path);
     var node = resolve(path);
     if (!node) return false;
     if (!resolve(RECYCLED)) ensureFolder(RECYCLED);
+    if (!takeBlock(path)) makeRoom(driveOf(path), sizeKB(node));
     var name = node.name;
     var moved = move(path, RECYCLED, 'Delete');
     if (moved) { node.from = parentPath(path); node.fromName = name; }
@@ -710,6 +778,15 @@ var FS = (function () {
         }
       });
     });
+  }
+
+  /* The two icons the system itself puts on the desktop, My Computer and the Recycle Bin,
+     are the only ones that cannot be deleted, renamed or moved off it. They are the ones
+     syncApps made (auto) and that sit on the desktop; a shortcut to either, such as the
+     pin Start takes when one is dragged to it, is an ordinary shortcut. */
+  function isSystemIcon(node, path) {
+    return !!node && node.auto === true && (node.app === 'my-computer' || node.app === 'recycle-bin') &&
+           same(parentPath(String(path || '')), DESKTOP);
   }
 
   /* A shortcut: a file that points at an application. It keeps both icon sizes, so the
@@ -810,7 +887,10 @@ var FS = (function () {
     /* a cursor opens in Image Viewer, which draws the one js/sysfile.js makes of it */
     com:  { icon: I + 'file-exe16.png',   big: I + 'file-exe32.png',   type: 'CT-DOS Application' },
     cur:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Cursor', open: 'imageview' },
-    ttf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'TrueType Font File' },
+    /* a font opens in the font viewer */
+    ttf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'TrueType Font File', open: 'fontview' },
+    otf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'OpenType Font File', open: 'fontview' },
+    fon:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'Font file', open: 'fontview' },
     wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
     mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'sound' },
     bmp:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Bitmap Image', open: 'imageview' },
@@ -1213,6 +1293,7 @@ var FS = (function () {
     typeOf: typeOf, openerFor: openerFor, isBinary: isBinary, iconForPath: iconForPath,
     menuIconFor: menuIconFor,
     folder: folder, file: file, sound: sound, shortcut: shortcut,
+    isSystemIcon: isSystemIcon,
     createShortcut: createShortcut, extOf: extOf, copyTo: copyTo, search: search,
     setOpener: setOpener, ensureFolder: ensureFolder,
     driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,
@@ -1222,6 +1303,10 @@ var FS = (function () {
     setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,
     batch: batch, undo: undo, canUndo: canUndo, undoLabel: undoLabel,
     recycleAt: recycleAt, restore: restore, emptyRecycle: emptyRecycle, recycleCount: recycleCount,
+    binHow: binHow, binConfig: function () { return BIN_NOW; }, setBin: setBin, binDefaults: binDefaults,
+    binMaxMB: binMaxMB, binUsedKB: binUsedKB, capacityMB: capacityMB, fixedDrives: fixedDrives,
+    capacity: function (k) { return CAPACITY[String(k).toUpperCase()] || 0; },
+    set onBinDrop(fn) { onBinDrop = fn; },
     set onRecycle(fn) { onRecycle = fn; },
     updateRecycleIcons: updateRecycleIcons, RECYCLED: RECYCLED, CONTROL: CONTROL, locked: locked,
     fileTypes: fileTypes, knownType: knownType,

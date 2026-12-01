@@ -28,8 +28,7 @@ var SHELL = (function () {
   function kindOf(node, path) {
     if (!node) return 'none';
     if (/^[A-Za-z]:$/.test(path)) return 'drive';
-    if (node.app === 'my-computer') return 'mycomputer';
-    if (node.app === 'recycle-bin') return 'bin';
+    if (FS.isSystemIcon(node, path)) return node.app === 'my-computer' ? 'mycomputer' : 'bin';
     if (node.virtual) return 'control';
     if (node.applet) return 'applet';
     if (node.type === 'folder') return 'folder';
@@ -639,7 +638,10 @@ var SHELL = (function () {
   /* ---------- Properties, for places that have no Properties of their own ---------- */
 
   function properties(node, path) {
-    if (node && node.app === 'my-computer' && window.CPANEL) { CPANEL.systemProperties(); return; }
+    if (window.CPANEL && FS.isSystemIcon(node, path)) {
+      if (node.app === 'my-computer') { CPANEL.systemProperties(); return; }
+      CPANEL.recycleProperties(); return;
+    }
     var where = FS.parentPath(path);
     dialog.quiet(node.name + ' Properties',
            'Type: ' + FS.typeOf(node) +
@@ -647,6 +649,68 @@ var SHELL = (function () {
            (node.type === 'file' ? '\nSize: ' + (node.size || 0) + ' KB' : '') +
            (node.target ? '\nTarget: ' + node.target : ''),
            { icon: FS.iconFor(node) });
+  }
+
+  /* ---------- deleting ---------- */
+
+  /* What Delete does, the way Windows 2000 does it. Items the bin takes are sent there,
+     after asking when Recycle Bin Properties says to display the confirmation. Items that
+     cannot go to the bin (those in the bin, on a floppy, on a drive set to keep nothing,
+     or when Shift is held: opts.permanent) are deleted for good, which is always asked
+     first. An item larger than the whole bin may be is offered for permanent deletion on
+     its own. opts.done runs once the items are gone, and every window is refreshed. */
+  function confirmDelete(list, forGood) {
+    var one = list.length === 1, folder = one && list[0].node.type === 'folder', n = one ? list[0].node.name : '';
+    if (!one) {
+      return { title: 'Confirm Multiple File Delete', text: forGood
+        ? 'Are you sure you want to delete these ' + list.length + ' items?'
+        : 'Are you sure you want to send these ' + list.length + ' items to the Recycle Bin?' };
+    }
+    if (folder) {
+      return { title: 'Confirm Folder Delete', text: forGood
+        ? 'Are you sure you want to delete the folder \'' + n + '\' and all its contents?'
+        : 'Are you sure you want to remove the folder \'' + n + '\' and move all its contents to the Recycle Bin?' };
+    }
+    return { title: 'Confirm File Delete', text: forGood
+      ? 'Are you sure you want to delete \'' + n + '\'?'
+      : 'Are you sure you want to send \'' + n + '\' to the Recycle Bin?' };
+  }
+  function deleteItems(paths, opts) {
+    opts = opts || {};
+    var items = [];
+    paths.forEach(function (p) {
+      var node = FS.resolve(p);
+      if (node && !FS.locked(p) && !FS.isSystemIcon(node, p)) items.push({ path: p, node: node, how: opts.permanent ? 'perm' : FS.binHow(p) });
+    });
+    function finish(chosen) {
+      if (chosen.length) {
+        FS.batch('Delete', function () {
+          chosen.forEach(function (it) { if (it.how === 'bin') FS.recycleAt(it.path); else FS.removeAt(it.path); });
+        });
+      }
+      if (opts.done) opts.done(chosen);
+      refresh();
+    }
+    if (!items.length) { finish([]); return; }
+    var steps = [], chosen = [];
+    var good = items.filter(function (it) { return it.how === 'perm'; });
+    var bin = items.filter(function (it) { return it.how === 'bin'; });
+    if (good.length) steps.push({ list: good, ask: confirmDelete(good, true), all: true });
+    if (bin.length) steps.push({ list: bin, ask: FS.binConfig().confirm ? confirmDelete(bin, false) : null, all: true });
+    items.filter(function (it) { return it.how === 'big'; }).forEach(function (it) {
+      steps.push({ list: [it], ask: { title: 'Confirm File Delete',
+        text: '\'' + it.node.name + '\' is too large for the Recycle Bin. Do you want to permanently delete it?' } });
+    });
+    (function next(i) {
+      if (i >= steps.length) { finish(chosen); return; }
+      var st = steps[i];
+      if (!st.ask) { chosen = chosen.concat(st.list); next(i + 1); return; }
+      dialog.quiet(st.ask.title, st.ask.text, { buttons: ['Yes', 'No'], onPick: function (a) {
+        if (a === 'Yes') { chosen = chosen.concat(st.list); next(i + 1); }
+        else if (st.all) finish([]);          /* No to the confirmation stops the whole command */
+        else next(i + 1);
+      } });
+    })(0);
   }
 
   /* ---------- the drive commands ---------- */
@@ -1093,7 +1157,7 @@ var SHELL = (function () {
               cut: function () { FS.setClip([f.path], 'cut'); },
               copy: function () { FS.setClip([f.path], 'copy'); },
               shortcut: function () { FS.createShortcut(f.path, FS.DESKTOP); refresh(); },
-              del: function () { FS.recycleAt(f.path); run(); refresh(); },
+              del: function () { deleteItems([f.path], { done: run }); },
               props: function () { properties(f.node, f.path); }
             })));
           }
@@ -2018,7 +2082,7 @@ var SHELL = (function () {
     folderOptions: folderOptions, folderOpts: fopts, shownName: shownName, applyFolderLook: applyFolderLook,
     deskWeb: null, setDeskWeb: null, keptDeskWeb: !!(keptFolder && keptFolder.deskWeb), keepFolder: keepFolder,
     setWallpaper: setWallpaper, wallpaper: function () { return wall; }, saver: saver, saverOn: saverOn,
-    itemMenu: itemMenu, sendToItems: sendToItems, properties: properties,
+    itemMenu: itemMenu, sendToItems: sendToItems, properties: properties, deleteItems: deleteItems,
     notReady: notReady, explore: explore, search: function (p) { return search(p); },
     format: format, copyDisk: copyDisk, chooseProgram: chooseProgram, findTarget: findTarget,
     renameDialog: renameDialog, editMenu: editMenu, newShortcut: newShortcut,
