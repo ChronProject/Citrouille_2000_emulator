@@ -274,11 +274,22 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   double click; the full path in the title or address bar; hidden extensions; pop-up
   descriptions; and File Types, where Change... picks the program for a type.
 - **Help**: Start > Help, F1, any program's Help Topics, or a `.chm` file in
-  `C:\Citrouille\Help`. Contents, Index and Search over topics about the machine's own
-  programs; the topics are in `js/help.js`. Alt+C, Alt+N and Alt+S bring up the tabs,
-  Alt+O the Options menu, Alt+Left and Alt+Right go Back and Forward, Alt+D and Alt+L
-  are Display and List Topics, F6 moves between the tabs and the topic, and the arrows
-  and Enter work the Contents tree.
+  `C:\Citrouille\Help`. Contents, Index and Search over 52 topics about the machine's own
+  programs and settings, modelled on Windows 2000 Professional's Help (its procedure
+  topics: a "To ..." label, numbered steps, Notes, Related Topics); the topics are in
+  `js/help.js`. Contents is a tree of books inside books: Introducing Citrouille Tarte 2000,
+  Files and folders, Accessories, Personalising your computer, and Control Panel with one book
+  for each of its 22 applets (Display's holds five topics). Alt+C, Alt+N and Alt+S bring up
+  the tabs, Alt+O the Options menu, Alt+Left and Alt+Right go Back and Forward, Alt+D and
+  Alt+L are Display and List Topics, F6 moves between the tabs and the topic, and the arrows
+  and Enter work the Contents tree (Right opens a book, Left closes it or goes up to the book
+  that holds it). A topic describes only what the machine does: where a real procedure needs
+  a thing the machine has not got (a network, a modem, a game controller) the topic says so.
+  Every control a step names in bold (`b()` in `js/help.js`) is a string of the machine, as
+  `js/lang/catalogue.js` lists it; typed text and key names are set with `t()`, and the label
+  over a task in a topic with several is `h()`. A topic's translation is one entry
+  `help:<id>` in each language's dictionary, with the same `<b>`, `<ol>` and `<ul>` as the
+  English; the names of controls in it are the dictionary's own translations of them.
 - **Getting Started**: greets the user after every startup, once the desktop is up and
   the startup sound has begun, until "Show this screen at startup" is cleared (kept in
   `localStorage` as `c2k.welcome.show`). Register Now opens the Citrouille Search error
