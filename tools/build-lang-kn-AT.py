@@ -56,7 +56,8 @@ def main():
     a = h.index('  function steps(')
     b = h.index('\n  };', h.index('  var T = {')) + 5
     js = h[a:b] + '\nprocess.stdout.write(JSON.stringify(T));'
-    topics = json.loads(subprocess.run(['node', '-e', js], capture_output=True, check=True,
+    # the script goes in on standard input: help.js is too long for a command line
+    topics = json.loads(subprocess.run(['node', '-'], input=js, capture_output=True, check=True,
                                        encoding='utf-8').stdout)
     help_ = {}
     for tid, t in topics.items():
