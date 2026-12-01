@@ -87,6 +87,83 @@ public class PixelFont
     // is the smiling face and the characters 0x20 to 0xFF are all there is; that is how
     // WordPad shows a letter typed in one.
     static bool Faithful = false;
+
+    // A glyph of a face replaced by a picture of our own, for Marlett's Windows flag
+    // (tools/marlett-pumpkin.txt holds the picture). The picture fills the ink box the
+    // original glyph has at that size, so it keeps the size and baseline; the original's
+    // bitmap is never used. The file has a "master" picture, which is cut down to the box by
+    // area coverage, and may have a "size N" picture for a pixel size, drawn by hand where the
+    // cut-down one is unreadable, which is used as it is. Rows are # for ink and . for none.
+    static int OvCode = 0;
+    static string OvPath = null;
+    public static void SetGlyphOverride(int code, string path) { OvCode = code; OvPath = path; }
+
+    static List<string> OvRows(string section)
+    {
+        var rows = new List<string>();
+        bool on = false;
+        foreach (string raw in File.ReadAllLines(OvPath))
+        {
+            string l = raw.Trim();
+            if (l.Length == 0 || l[0] == '/' || l.StartsWith("//")) continue;
+            if (l[0] == '#' && l.Length > 1 && l[1] == ' ') continue;   // a comment
+            if (l == "master" || l.StartsWith("size "))
+            {
+                on = (l == section);
+                continue;
+            }
+            if (on) rows.Add(l);
+        }
+        return rows;
+    }
+
+    static bool[,] Overridden(bool[,] orig, int w, int h, int pixelSize)
+    {
+        int x0 = w, y0 = h, x1 = -1, y1 = -1;
+        for (int y = 0; y < h; y++)
+            for (int x = 0; x < w; x++)
+                if (orig[x, y]) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+        if (x1 < 0) return orig;
+        int bw = x1 - x0 + 1, bh = y1 - y0 + 1;
+        var res = new bool[w, h];
+        Console.WriteLine("glyph override at " + pixelSize + " px: the ink box is " + bw + " by " + bh);
+        var hand = OvRows("size " + pixelSize);
+        if (hand.Count > 0)
+        {
+            int hw = 0;
+            foreach (string r in hand) if (r.Length > hw) hw = r.Length;
+            int ox = x0 + (bw - hw) / 2, oy = y1 + 1 - hand.Count;
+            for (int j = 0; j < hand.Count; j++)
+                for (int i = 0; i < hand[j].Length; i++)
+                    if (hand[j][i] == '#' && ox + i >= 0 && oy + j >= 0) res[ox + i, oy + j] = true;
+            return res;
+        }
+        var m = OvRows("master");
+        int mw = 0, mh = m.Count;
+        foreach (string r in m) if (r.Length > mw) mw = r.Length;
+        double sc = Math.Min((double)bw / mw, (double)bh / mh);
+        int tw = Math.Max(1, (int)Math.Round(mw * sc)), th = Math.Max(1, (int)Math.Round(mh * sc));
+        int tx = x0 + (bw - tw) / 2, ty = y1 + 1 - th;   // centred, standing on the box's bottom
+        for (int j = 0; j < th; j++)
+            for (int i = 0; i < tw; i++)
+            {
+                // the share of the master picture under this pixel that is ink
+                double ax = (double)i * mw / tw, bx = (double)(i + 1) * mw / tw;
+                double ay = (double)j * mh / th, by = (double)(j + 1) * mh / th;
+                double ink = 0, area = 0;
+                for (int yy = (int)Math.Floor(ay); yy < by && yy < mh; yy++)
+                    for (int xx = (int)Math.Floor(ax); xx < bx && xx < mw; xx++)
+                    {
+                        double cw = Math.Min(bx, xx + 1) - Math.Max(ax, xx);
+                        double chh = Math.Min(by, yy + 1) - Math.Max(ay, yy);
+                        if (cw <= 0 || chh <= 0) continue;
+                        area += cw * chh;
+                        if (xx < m[yy].Length && m[yy][xx] == '#') ink += cw * chh;
+                    }
+                if (area > 0 && ink / area >= 0.5) res[tx + i, ty + j] = true;
+            }
+        return res;
+    }
     public static void BuildFace(string fontName, int pixelSize, bool bold, bool symbol,
                                  string outPath, string familyName)
     {
@@ -143,6 +220,8 @@ public class PixelFont
         var glyphs = new List<Glyph>();
         int ascent = 0, descent = 0, maxAdv = 0;
 
+        // GDI's empty box, which is what a key with no picture draws in Marlett
+        bool[,] notdef = (OvCode != 0 && Faithful) ? Render(font, "!", canvasW, canvasH, originY) : null;
         foreach (int code in chars)
         {
             string s = char.ConvertFromUtf32(code);
@@ -152,6 +231,15 @@ public class PixelFont
 
             bool[,] mask = Render(font, s, canvasW, canvasH, originY);
             if (code == 0x5C && yen) mask = MirrorSlash(font, canvasW, canvasH, originY, g);
+            if (OvCode != 0 && Faithful)
+            {
+                // a glyph the face is built without: none at all where it has no picture
+                // (GDI draws its empty box there, where the real font shows nothing), and
+                // the override's picture in the ink box of the glyph it replaces
+                if (SameMask(mask, notdef, canvasW, canvasH)) mask = new bool[canvasW, canvasH];
+                else if (code == OvCode)
+                    mask = Overridden(mask, canvasW, canvasH, pixelSize);
+            }
             RectsFromMask(mask, canvasW, canvasH, baseline, g);
 
 

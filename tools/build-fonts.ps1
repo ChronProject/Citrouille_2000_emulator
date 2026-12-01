@@ -14,7 +14,7 @@
 #   -CssOnly                  writes css/font-sizes.css from the files that are there
 #   -Sizes 80                 builds only those pixel sizes, of the faces -Only names or of
 #                             all, and leaves every other file alone
-param([string[]]$Only, [switch]$CssOnly, [int[]]$Sizes)
+param([string[]]$Only, [switch]$CssOnly, [string[]]$Sizes)
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
@@ -195,6 +195,12 @@ foreach ($f in $more) {
       $family = "$($f.Family) $px"
       $file = "$($f.Prefix)-$px-$w.woff"
       if ($build -and (-not $Sizes -or $Sizes -contains $px)) {
+        # Marlett's Windows flag (the glyph of "W") is a Microsoft logo, so the pumpkin of the
+        # Tarte logo takes its place, in the same ink box and on the same baseline
+        # (tools/marlett-pumpkin.txt, from tools/cut-marlett-pumpkin.py). Marlett also draws
+        # nothing on a key it has no picture for, as the real font does, and not GDI's box.
+        if ($f.Name -eq 'Marlett') { [PixelFont]::SetGlyphOverride(0x57, "$root\tools\marlett-pumpkin.txt") }
+        else { [PixelFont]::SetGlyphOverride(0, $null) }
         [PixelFont]::BuildFace($f.Real, $px, ($w -eq 'Bold'), $f.Symbol, $tmp, $family)
         [PixelFont]::ToWoff($tmp, "$sizeDir\$file")
       }

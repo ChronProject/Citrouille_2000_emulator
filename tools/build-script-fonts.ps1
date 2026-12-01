@@ -16,7 +16,7 @@
 # Writes css/script-fonts.css: the 11px fonts embedded as data URIs like css/fonts.css, and
 # the other sizes as files in assets/fonts/sizes that css/script-fonts.css loads by url().
 #   powershell -File "tools\build-script-fonts.ps1"
-param([int[]]$Sizes)   # -Sizes 80 builds only those sizes and leaves the other files alone
+param([string[]]$Sizes)   # -Sizes 80 builds only those sizes and leaves the other files alone
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
 
