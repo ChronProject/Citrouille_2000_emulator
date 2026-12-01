@@ -1023,7 +1023,7 @@ var LANG_CATALOGUE = [
   "Secure Boot Settings", // cpanel.js:1446
   "Secure boot ensures that the Citrouille logon prompt appears only when you press Ctrl-Alt-Delete.", // cpanel.js:1447
   "Require users to press Ctrl-Alt-Delete before logging on", // cpanel.js:1448
-  "User name:", // cpanel.js:1455
+  "User name:", // cpanel.js:1455 cplfx.js:998
   "Full name:", // cpanel.js:1455
   "Description:", // cpanel.js:1455 cpanel2.js:277
   "Group Membership", // cpanel.js:1459
@@ -1920,6 +1920,14 @@ var LANG_CATALOGUE = [
   "Flash desktop", // cplfx.js:806
   "AC power", // cplfx.js:915
   "&Adjust Power Properties", // cplfx.js:935
+  "Welcome to Citrouille", // cplfx.js:983
+  "Press Ctrl-Alt-Delete to begin.", // cplfx.js:986
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.", // cplfx.js:988
+  "Log On to Citrouille", // cplfx.js:995
+  "Password:", // cplfx.js:998
+  "Shutdown...", // cplfx.js:1004
+  "Logon Message", // cplfx.js:1017
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1021
   "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:711
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:53

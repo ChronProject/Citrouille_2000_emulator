@@ -1424,3 +1424,10 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 #traypower{flex:0 0 16px;margin-left:3px;width:16px;height:16px;border:0;padding:0;cursor:default;
   background:transparent url(../assets/icons/power16.png) no-repeat 0 0}
 #monitoroff{position:absolute;inset:0;z-index:9700;background:#000}
+/* Users and Passwords' logon desktop: the desktop colour, and the Welcome and Log On boxes
+   with Getting Started's banner (css/welcome.css) along their top */
+#logon{position:absolute;inset:0;z-index:9600;background:var(--desktop)}
+.lg-box{position:absolute}
+.lg-banner{flex:0 0 64px;position:relative;margin:1px 0 0;background:linear-gradient(to right,#000 40%,#F07000)}
+.lg-body{display:flex;flex-direction:column;gap:8px;padding:12px 10px 8px}
+.lg-press{cursor:default}

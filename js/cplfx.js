@@ -942,8 +942,102 @@ var CPLFX = (function () {
     trayPower();
   }
 
-  /* Users and Passwords: logging on */
-  function logon(done) { done(); }
+  /* ---------- Users and Passwords: logging on ---------- */
+
+  /* With "Users must enter a user name and password" ticked, the machine starts on the
+     logon desktop: the desktop colour with the Log On to Citrouille box, the owner's
+     name filled in. His account has no password, so an empty one lets him in, and
+     anything else gets Windows' Logon Message. With Ctrl-Alt-Delete required too, the
+     Welcome box comes first. A browser keeps Ctrl+Alt+Delete for the computer running it,
+     so Ctrl+Alt+End and a click on the box's prompt are taken for it as well. Nothing of
+     the desktop shows, and nothing starts, until he is logged on. */
+  var logonEl = null;
+  function logonBox(title, w) {
+    var b = el('div', 'window lg-box', logonEl);
+    b.style.width = w + 'px';
+    var t = el('div', 'titlebar', b);
+    el('span', 'ttext', t).textContent = title;
+    var banner = el('div', 'lg-banner', b);
+    var logo = el('img', 'wl-logo', banner); logo.src = 'assets/ui/welcome-banner.png'; logo.alt = '';
+    var body = el('div', 'lg-body', b);
+    return { box: b, body: body };
+  }
+  function centre(b) {
+    b.style.left = Math.floor((SCREEN.w - b.offsetWidth) / 2) + 'px';
+    b.style.top = Math.floor((SCREEN.h - b.offsetHeight) / 2) + 'px';
+  }
+  function logon(done) {
+    var u = S('users');
+    if (!u || !u.must) { done(); return; }
+    logonEl = el('div', null, screenEl());
+    logonEl.id = 'logon';
+    var keys = null;
+    function clear() { logonEl.innerHTML = ''; }
+    function finish() {
+      window.removeEventListener('keydown', keys, true);
+      logonEl.remove(); logonEl = null;
+      done();
+    }
+    function welcome() {
+      clear();
+      var d = logonBox('Welcome to Citrouille', 400);
+      var r = el('div', 'cp-lead lg-press', d.body);
+      r.appendChild(CPANEL.img(ICON + 'keyboard32.png'));
+      var p = ui.text('Press Ctrl-Alt-Delete to begin.');
+      r.appendChild(p);
+      d.body.appendChild(ui.text('Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.'));
+      r.onclick = logOn;
+      centre(d.box);
+      step = 'welcome';
+    }
+    function logOn() {
+      clear();
+      var d = logonBox('Log On to Citrouille', 400);
+      var name = ui.field(CPANEL.OWNER), pass = ui.field('');
+      pass.type = 'password';
+      [['User name:', name], ['Password:', pass]].forEach(function (x) {
+        var row = ui.row(ui.text(x[0]), x[1]); row.firstChild.style.width = '80px'; x[1].classList.add('sh-grow');
+        d.body.appendChild(row);
+      });
+      var ok = ui.button('OK', go);
+      var cancel = ui.button('Cancel', function () { if (u.ctrlAltDel) welcome(); else { pass.value = ''; pass.focus(); } });
+      var off = ui.button('Shutdown...', function () { window.removeEventListener('keydown', keys, true); if (SHELL.shutdown) SHELL.shutdown(); });
+      d.body.appendChild(ui.btnRow(ok, cancel, off));
+      centre(d.box);
+      step = 'logon';
+      setTimeout(function () { pass.focus(); }, 0);
+      function go() {
+        if (name.value.toLowerCase() === CPANEL.OWNER.toLowerCase() && pass.value === '') { finish(); return; }
+        message();
+      }
+      d.go = go; d.cancel = cancel;
+      current = d;
+      function message() {
+        step = 'message';
+        var m = logonBox('Logon Message', 380);
+        m.box.removeChild(m.box.querySelector('.lg-banner'));
+        var r = el('div', 'cp-lead', m.body);
+        r.appendChild(CPANEL.img(ICON + 'msg-error32.png'));
+        r.appendChild(ui.text('The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.'));
+        var b = ui.button('OK', function () { m.box.remove(); step = 'logon'; current = d; pass.value = ''; pass.focus(); });
+        m.body.appendChild(ui.btnRow(b));
+        centre(m.box);
+        current = { go: function () { b.click(); }, cancel: b };
+        setTimeout(function () { b.focus(); }, 0);
+      }
+    }
+    var step = null, current = null;
+    keys = function (e) {
+      if (!logonEl) return;
+      e.stopPropagation();
+      var cad = e.ctrlKey && e.altKey && (e.key === 'Delete' || e.key === 'End');
+      if (step === 'welcome') { e.preventDefault(); if (cad) logOn(); return; }
+      if (e.key === 'Enter') { e.preventDefault(); current.go(); }
+      else if (e.key === 'Escape') { e.preventDefault(); current.cancel.click(); }
+    };
+    window.addEventListener('keydown', keys, true);
+    if (u.ctrlAltDel) welcome(); else logOn();
+  }
 
   return {
     schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,

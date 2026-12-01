@@ -139,7 +139,13 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     plug in the tray: a click lists the power schemes to switch to, a double click opens
     Power Options, and its shortcut menu has Adjust Power Properties.
   - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.
-  - **Users and Passwords**: the one user Log Off mentions.
+  - **Users and Passwords**: the one user Log Off mentions. Users must enter a user name and
+    password starts the machine on the logon desktop, the desktop colour with Log On to
+    Citrouille and the owner's name filled in, before anything of the desktop shows or the
+    startup sound plays; his account has no password, so an empty one logs him on, and
+    anything else gets Windows' Logon Message. Require users to press Ctrl-Alt-Delete puts
+    the Welcome box first. A browser keeps Ctrl+Alt+Delete for the computer it runs on, so
+    Ctrl+Alt+End or a click on the box's prompt is taken for it too.
   - **Phone and Modem Options**: locations, with every country and its telephone code from
     the Weltenzyklopädie (`js/countries.js`).
   - **Scheduled Tasks**: a task runs at its time on the machine's clock while the page is
@@ -539,6 +545,8 @@ To add or finish a language:
 - Power Options: the machine has no Stand By and its one user no password, so Prompt for
   password when computer goes off standby has nothing to ask, as on Windows without a
   password.
+- The logon boxes have no Options button, there being no domain or dial-up connection to log
+  on through, and no Help, Help not having started yet.
 - Users and Passwords will not add a second user, so that Log Off's "only one user" stays
   true.
 - A new language of menus and dialogs takes effect only at the next startup, since Log
