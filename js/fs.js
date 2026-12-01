@@ -975,6 +975,9 @@ var FS = (function () {
 
   /* The choices are remembered with the Control Panel settings (c2k.cpl.filetypes), and
      put back when the machine starts. */
+  /* a type of file a program of its own brings, as Backup does with .bkf */
+  function addType(ext, t) { ASSOC[String(ext).toLowerCase()] = t; }
+
   var openers = {};
   function setOpener(ext, appId, starting) {
     ext = String(ext || '').toLowerCase();
@@ -1295,7 +1298,7 @@ var FS = (function () {
     folder: folder, file: file, sound: sound, shortcut: shortcut,
     isSystemIcon: isSystemIcon,
     createShortcut: createShortcut, extOf: extOf, copyTo: copyTo, search: search,
-    setOpener: setOpener, ensureFolder: ensureFolder,
+    setOpener: setOpener, addType: addType, ensureFolder: ensureFolder,
     driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,
     formatDrive: formatDrive,
     sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize, isHidden: isHidden, isSystem: isSystem, listable: listable,
