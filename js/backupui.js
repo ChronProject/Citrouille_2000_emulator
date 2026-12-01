@@ -184,7 +184,7 @@ var BACKUPUI = (function () {
       d.appendChild(sr);
       var bar = el('div', 'cp-progress', d); var fill = el('div', null, bar);
       f.bar = function (x) { fill.style.width = (Math.floor(Math.max(0, Math.min(1, x)) * (bar.clientWidth - 6) / 10) * 10) + 'px'; };
-      f.time = u.text('Time elapsed: 00:00');
+      f.time = u.text('Time elapsed: ' + clock(0));
       d.appendChild(f.time);
       f.proc = u.text('Processing: '); f.proc.style.minHeight = '28px'; d.appendChild(f.proc);
       var counts = el('div', 'bk-grid', d);

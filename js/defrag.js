@@ -154,33 +154,34 @@ var DEFRAG = (function () {
 
   function pad(s, n) { s = String(s); while (s.length < n) s += ' '; return s; }
   function reportText(key, F) {
-    function line(label, v) { return '    ' + pad(label, 29) + '= ' + v; }
+    function line(label, v) { return '    ' + pad(LANG.t(label), 29) + '= ' + v; }
+    function head(s) { return LANG.t(s); }
     var G = S.group, MB = 1048576;
     return [
-      'Volume (' + key + ')',
+      LANG.t('Volume (' + key + ')'),
       line('Volume size', G(Math.round(F.cap / MB)) + ' MB'),
       line('Cluster size', F.clusterKB + ' KB'),
       line('Used space', G(Math.round(F.used / MB)) + ' MB'),
       line('Free space', G(Math.round(F.free / MB)) + ' MB'),
       line('Percent free space', Math.round(100 * F.free / F.cap) + ' %'),
       '',
-      'Volume fragmentation',
+      head('Volume fragmentation'),
       line('Total fragmentation', F.total + ' %'),
       line('File fragmentation', F.file + ' %'),
       line('Free space fragmentation', F.freeSpace + ' %'),
       '',
-      'File fragmentation',
+      head('File fragmentation'),
       line('Total files', G(F.files)),
       line('Average file size', G(F.avgKB) + ' KB'),
       line('Total fragmented files', G(F.fragFiles)),
       line('Total excess fragments', G(F.excess)),
       line('Average fragments per file', F.avgPieces.toFixed(2)),
       '',
-      'Pagefile fragmentation',
+      head('Pagefile fragmentation'),
       line('Pagefile size', G(Math.round(F.pageKB / 1024)) + ' MB'),
       line('Total fragments', G(F.pagePieces)),
       '',
-      'Directory fragmentation',
+      head('Directory fragmentation'),
       line('Total directories', G(F.dirs)),
       line('Fragmented directories', '0'),
       line('Excess directory fragments', '0')
