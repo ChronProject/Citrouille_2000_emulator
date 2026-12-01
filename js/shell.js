@@ -49,7 +49,7 @@ var SHELL = (function () {
     function offer(id) { if (APPS.registry[id] && out.indexOf(id) < 0) out.push(id); }
     if (TEXT.indexOf(ext) >= 0) { offer('notepad'); offer('taperlettre'); }
     if (PICTURES.indexOf(ext) >= 0) { offer('imageview'); offer('paint'); }
-    if (SOUNDS.indexOf(ext) >= 0) offer('sound');
+    if (SOUNDS.indexOf(ext) >= 0) { offer('sound'); offer('mplayer'); }
     return out;
   }
 
@@ -163,7 +163,7 @@ var SHELL = (function () {
       if (SOUNDS.indexOf(ext) >= 0) {
         add({ label: '&Play', bold: true, disabled: !one, action: ctx.open });
         add({ label: '&Open', disabled: !one, action: function () {
-          APPS.run('sound', node, path, { noPlay: true }); } });
+          APPS.run(FS.openerFor(node) || 'sound', node, path, { noPlay: true }); } });
       } else if (FS.openerFor(node)) {
         add({ label: '&Open', bold: true, disabled: !one, action: ctx.open });
         /* Edit opens a picture in Paint and a batch file in Notepad, where Open shows the
@@ -727,6 +727,11 @@ var SHELL = (function () {
   /* AutoPlay on a disc opens it; with nothing in the drive there is nothing to play */
   function autoPlay(key, ctx) {
     if (!FS.hasDisc(key)) { notReady(key, function () { autoPlay(key, ctx); }); return; }
+    /* an audio CD plays in CD Player, as it does in Windows 2000 */
+    if (FS.driveKind(key) === 'cd' && FS.resolve(key).name.indexOf('Audio CD') === 0 && APPS.registry.cdplayer) {
+      APPS.run('cdplayer', null, null, { autoplay: true });
+      return;
+    }
     if (ctx && ctx.open) ctx.open(); else APPS.explorer(key);
   }
 
@@ -807,7 +812,7 @@ var SHELL = (function () {
   /* The Open With box: every program that opens documents, the ones that suit the type
      first, and whether to make the choice stick. */
   function chooseProgram(node, path) {
-    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound'].filter(function (id) {
+    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound', 'mplayer'].filter(function (id) {
       return APPS.registry[id]; });
     var ext = FS.extOf(node.name);
     var pick = Math.max(0, ids.indexOf(programsFor(node)[0]));
@@ -2043,7 +2048,7 @@ var SHELL = (function () {
 
   /* Change... on the File Types tab: the programs that can open a document */
   function pickOpener(ext, done) {
-    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound'].filter(function (id) { return APPS.registry[id]; });
+    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound', 'mplayer'].filter(function (id) { return APPS.registry[id]; });
     var at = 0;
     box('fopick', 'Open With', ICON + 'folderopt16.png', 300, 260, function (d, win) {
       d.appendChild(text('Choose the program you want to use to open this file type:'));

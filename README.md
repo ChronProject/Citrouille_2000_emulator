@@ -19,6 +19,8 @@ Open `index.html` in any browser. No server needed.
 App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `good-mail`,
 `recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `horns-3`, `finder`, `welcome`.
 
+The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer` (Citrouille Media Player).
+
 ## What works
 
 - A switched-off black screen until you click, then the boot screen with an animating
@@ -199,7 +201,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     finds it again.
   - **Add/Remove Programs**: the programs under Program Files, with sizes. Remove deletes
     the program's folder and the shortcuts Setup made, so it no longer starts. Calculator,
-    Citrouille Paint and Sound are Tarte components, removed and put back in the Tarte
+    Citrouille Paint and Sound Recorder are Tarte components, removed and put back in the Tarte
     Components Wizard. The shell, Notepad, Command Prompt and Task Manager are neither.
     Tarte Actualisation, here and in Add Printer, gives the browser's "Cannot find server"
     page, worded as Internet Explorer 5's, the machine having no way onto the Internet.
@@ -366,7 +368,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   double click; the full path in the title or address bar; hidden extensions; pop-up
   descriptions; and File Types, where Change... picks the program for a type.
 - **Help**: Start > Help, F1, any program's Help Topics, or a `.chm` file in
-  `C:\Citrouille\Help`. Contents, Index and Search over 58 topics about the machine's own
+  `C:\Citrouille\Help`. Contents, Index and Search over 62 topics about the machine's own
   programs and settings, modelled on Windows 2000 Professional's Help (its procedure
   topics: a "To ..." label, numbered steps, Notes, Related Topics); the topics are in
   `js/help.js`. Contents is a tree of books inside books: Introducing Citrouille Tarte 2000,
@@ -390,6 +392,58 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   Internet the Network Connection Wizard. It is also `welcome.exe` in
   `C:\Citrouille\System`, under Start > Programs > Accessories > System Tools. Under
   `#dev` it stays shut; `#dev:welcome` opens it.
+- **Entertainment** (Start > Programs > Accessories > Entertainment): three programs that play sound,
+  each with a Help topic in the Entertainment book, a file in `C:\Citrouille\System`, the Run box
+  and `start`.
+  - **CD Player** (`js/cdplayer.js`, `cdplayer.exe`), after the Deluxe CD Player of Windows 2000.
+    The compact disc drive D: is its drive: the tracks are the `.wav` and `.mp3` files in the root
+    of D: and in a `Music` folder on it, in the order of their names. `drive\D` holds a short
+    audio disc, `Track01.wav` to `Track04.wav` (made by `tools/build-cd-disc.py`), so D: is an
+    **Audio CD (D:)** in Explorer, with the player's icon, as the real one names a disc of audio;
+    with the disc out it is a Compact Disc, with nothing to read, as before. AutoPlay on the audio
+    disc opens CD Player and plays it. Menus Disc, View (Normal View, Tiny View, and the display:
+    Track Time Elapsed, Track Time Remaining, CD Time Elapsed, CD Time Remaining; clicking the
+    time goes through them), Options (Playlist..., Preferences..., and the five modes the Help
+    lists: Standard, Random, Repeat Track, Repeat All, Preview), Internet (Download Track Names,
+    which says there is no way onto the Internet) and Help (F1). Buttons Play, Pause, Stop,
+    Previous Track, Skip Back, Skip Forward, Next Track and Eject, a volume slider (a share of the
+    tray's volume) and Mute; the status bar gives the length of the disc and of the track. Eject
+    takes the disc out and the player says **No Disc** and **Please insert an audio CD**; Eject
+    again closes the tray, and a disc taken out in Explorer is noticed too. Playlist (Disc
+    Settings) holds the artist, the title, a name for each track and the order; Preferences the
+    time display and the Preview time. All of it is kept in `localStorage` as `c2k.cdplayer`.
+  - **Sound Recorder** (`js/sndrec.js`, `sndrec.exe`, registry id `sound`), after `sndrec32`, which
+    replaces the plain player this program was. A sound is kept as samples, so the menus work
+    on it: File (New, Open, Save, Save As, Revert, Properties with Format Conversion and
+    Convert Now, Exit), Edit (Copy, Paste Insert, Paste Mix, Insert File, Mix with File, Delete
+    Before and After Current Position, which ask first, Audio Properties, which opens Sounds and
+    Multimedia), Effects (Increase Volume (by 25%), Decrease Volume, Increase Speed (by 100%),
+    Decrease Speed, Add Echo, Reverse). Position and Length, the wave display (the green line, which
+    a sound it cannot edit does not have), the slider and the buttons Rewind, Fast Forward,
+    Play, Stop and Record. Save writes a plain PCM `.wav` into the machine's disk (the file's
+    `src` is a data URL and `wave` its header); a new sound is 11.025 kHz, 8 Bit, Mono. Record
+    asks the browser for the microphone (`getUserMedia`; the browser shows its own permission
+    prompt), takes it through the Web Audio API at the sound's format, for at most 60 seconds at
+    a time, over the sound from the slider on. A machine with no microphone, or one the person
+    refuses, gets "There is no sound recording device." A sound that is not plain PCM (an
+    `.mp3`) plays but is not edited.
+  - **Citrouille Media Player** (`js/mplayer.js`, `mplayer2.exe`), after the Windows Media Player
+    6.4 of Windows 2000, with no library and no channels, as the 6.4 had none. Menus File (Open,
+    Open URL, which says there is no way onto the Internet, Close, Properties, Exit), View
+    (Standard, Compact, Minimal, Full Screen, Statistics, Captions, Always on Top, Zoom, Options,
+    Playback with Auto Rewind and Repeat), Play, Favorites, Go and Help. The display is a
+    `<video>`, so a video file the browser can play shows its picture; a sound shows the bars
+    (or the waves) of its spectrum, from an `AnalyserNode` (not over `file://`, where the browser
+    would silence the sound). Seek bar, Play, Pause, Stop, Previous, Rewind, Fast Forward, Next
+    (the other media files of the folder), Mute and the volume. A file the browser cannot play
+    says "Invalid file format." Opening: `.mp3`, `.ogg`, `.avi`, `.mpg`, `.mpeg`, `.mp4` and `.webm`
+    open here (the types are in `js/fs.js`), `.wav` in Sound Recorder, as in Windows 2000.
+  - What the real programs have that these lack: CD Player's album database, Internet download and
+    upload, drive menu for several drives, Album Options and track Intro length per track; Sound
+    Recorder's Save As format Change, compressed formats (it plays an `.mp3` but cannot edit it),
+    OLE link and insert, and scrolling of the wave display (it shows the whole sound); Media
+    Player's captions files, Media Guide, Organize Favorites' folders, playlists (`.asx`), the
+    Zoom of a window to a size other than the four, and the Statistics of a real stream.
 - **Good Mail**: three-message inbox.
 - **Struggle of Nations 2** and **Horns 3**: stub screens, deliberately.
 
@@ -424,7 +478,8 @@ rewritten on every build.
 | a text file: `.txt` `.ini` `.bat` `.log` `.inf` | copies the text in, so Notepad opens it |
 | a `.doc` written as text, plain or with tags such as `<b>` and `<p>` | copies it in, so Taperlettre opens it with its formatting |
 | a picture: `.bmp` `.png` `.gif` `.jpg` | opens it in Image Viewer, straight from `drive\` |
-| a sound: `.wav` `.mp3` | plays it in Sound, straight from `drive\` |
+| a sound: `.wav` | plays it in Sound Recorder, straight from `drive\`, and the recorder can read its samples back (a page opened from a file cannot read `drive\`, and then the sound plays but is not edited) |
+| a sound or video: `.mp3` `.ogg` `.avi` `.mpg` `.mpeg` `.mp4` `.webm` | opens in Citrouille Media Player, straight from `drive\`, as far as the browser can play it |
 | a non-text file containing only a line like `size: 88 KB` | a placeholder: it is listed as an 88 KB file and opens the way a real one would (gibberish in Notepad for a `.doc`, "No preview available" for a picture) |
 | any other file | listed at its real size |
 | a line in `tools\system-files.txt` | a system file kept as a name and a size, with its insides made when it is opened (see **System files** below) |
@@ -697,6 +752,11 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/minesweeper.png`, `ms-field.png`, `ms-outer.png` | Minesweeper's pictures, drawn pixel by pixel in the style of Windows 2000's by `tools/build-minesweeper-art.py` (the sheet's layout is in the script's header): sixteen 16px cells, the twelve 13 by 23 seven-segment digits and five 24px face buttons, and the 3px sunken edge round the field and the 3px raised edge round the game as `border-image`s. The classic colours; the digits' shapes, flag and mine are this machine's own |
 | `assets/icons/solitaire32.png`, `solitaire16.png` | Solitaire's icons: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`game_solitaire-0` and `-1`). No Citrouille artwork exists for it |
 | `assets/ui/cards.png`, `cardbacks.png`, `cardslots.png` | Solitaire's cards, drawn pixel by pixel by `tools/build-cards.py`: the 52 faces (71 by 96, thirteen across and clubs, diamonds, hearts and spades down, the corners left clear, the rank with a small suit beside it so a stack shows both, pips laid out as on playing cards, a jack, queen and king drawn as plain pictures), twelve backs of the machine's own designs (crosshatch, weave, castle, island, hand of cards, robot, roses, fish, shell, pyramids, sun, night), and three pictures of an empty place (a pile, a deck that can be turned over, a deck that cannot). The size and the order of the suits are those of Windows' `cards.dll`; none of the pictures are. The suits are the usual four |
+| `assets/icons/cdplayer32.png`, `cdplayer16.png` | CD Player's icons, and the icon of D: while an audio disc is in: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`cd_audio_cd-0` and `-1`). No Citrouille artwork exists for it |
+| `assets/icons/mplayer32.png`, `mplayer16.png` | Citrouille Media Player's icons: copied unchanged from the same pack (`active_movie-1` and `-0`, the ActiveMovie of Windows Media Player 6.4's day). No Citrouille artwork exists for it |
+| `assets/icons/sndrec32.png`, `sndrec16.png` | Sound Recorder's icons: copied unchanged from the same pack (`microphone-0` and `-1`). No Citrouille artwork exists for it |
+| `assets/ui/media-glyphs.png` | the pictures on the transport buttons of the three programs (play, stop, pause, record, rewind, fast forward, previous, next, skip back and forward, eject, speaker, muted speaker), sixteen 16 by 16 cells across with the greyed copy of each in the row below, drawn pixel by pixel by `tools/build-media-art.py` |
+| `drive/D/Track01.wav` to `Track04.wav` | the audio disc in D:, four short tunes of sine tones, 8 Bit Mono at 11.025 kHz, made by `tools/build-cd-disc.py`: not recorded from anything |
 
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise
