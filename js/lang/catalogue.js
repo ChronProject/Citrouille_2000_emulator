@@ -305,23 +305,23 @@ var LANG_CATALOGUE = [
   "S&mall Icons", // apps.js:320
   "&List", // apps.js:322
   "&Details", // apps.js:324
-  "Arrange &Icons", // apps.js:327 apps.js:1177 main.js:682
-  "Line &Up Icons", // apps.js:330 apps.js:1178 main.js:693
+  "Arrange &Icons", // apps.js:327 apps.js:1177 main.js:687
+  "Line &Up Icons", // apps.js:330 apps.js:1178 main.js:698
   "&Refresh", // apps.js:332 cpanel2.js:396 cpanel2.js:816
-  "by &Name", // apps.js:340 main.js:683
-  "by &Type", // apps.js:341 main.js:684
-  "by Si&ze", // apps.js:342 main.js:685
-  "&Auto Arrange", // apps.js:344 main.js:687
-  "Ne&w", // apps.js:364 main.js:707
-  "&Folder", // apps.js:365 main.js:708
-  "&Shortcut", // apps.js:367 main.js:709
-  "Taperlettre Document", // apps.js:372 fs.js:776 main.js:713
+  "by &Name", // apps.js:340 main.js:688
+  "by &Type", // apps.js:341 main.js:689
+  "by Si&ze", // apps.js:342 main.js:690
+  "&Auto Arrange", // apps.js:344 main.js:692
+  "Ne&w", // apps.js:364 main.js:712
+  "&Folder", // apps.js:365 main.js:713
+  "&Shortcut", // apps.js:367 main.js:714
+  "Taperlettre Document", // apps.js:372 fs.js:776 main.js:718
   "Text Document", // apps.js:374 fs.js:775 fs.js:781
-  "Wave Sound", // apps.js:376 fs.js:789 main.js:715
+  "Wave Sound", // apps.js:376 fs.js:789 main.js:720
   "R&estore", // apps.js:392 apps.js:724 shell.js:196
   "Empty Recycle &Bin", // apps.js:394 apps.js:1186 shell.js:142
   "&Delete", // apps.js:397 apps.js:406 apps.js:726
-  "&Open", // apps.js:400 cpanel2.js:675 main.js:1032
+  "&Open", // apps.js:400 cpanel2.js:675 main.js:1037
   "Create &Shortcut", // apps.js:403 cpanel2.js:683 cpanel2.js:989
   "Rena&me", // apps.js:407 cpanel2.js:991 shell.js:118
   "P&roperties", // apps.js:411 apps.js:727 apps.js:1190
@@ -333,9 +333,9 @@ var LANG_CATALOGUE = [
   "Citrouille Explorer", // apps.js:440 shell.js:1455
   "This product is licensed to:", // apps.js:440
   "Confirm File Delete", // apps.js:512 apps.js:571 cpanel2.js:1117
-  "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:601
-  "Are you sure you want to delete these {0} items?", // apps.js:514 apps.js:573 main.js:602
-  "Shortcut", // apps.js:540 cpanel2.js:684 cpanel2.js:1301
+  "Are you sure you want to delete '{0}'?", // apps.js:513 apps.js:572 main.js:606
+  "Are you sure you want to delete these {0} items?", // apps.js:514 apps.js:573 main.js:607
+  "Shortcut", // apps.js:540 cpanel2.js:684 cpanel2.js:1307
   "Citrouille cannot create a shortcut here.", // apps.js:540 cpanel2.js:684
   "Do you want the shortcut to be placed on the desktop instead?", // apps.js:540 cpanel2.js:684
   "Home", // apps.js:599 apps.js:658 apps.js:2695
@@ -347,7 +347,7 @@ var LANG_CATALOGUE = [
   "Type: {0}{1}{2}{3}", // apps.js:695
   "Target: {0}", // apps.js:697 shell.js:640
   "Type: File Folder", // apps.js:705
-  "Contains: {0} item(s)", // apps.js:705 main.js:350
+  "Contains: {0} item(s)", // apps.js:705 main.js:355
   "My Documents", // apps.js:762 cplfx.js:761 cplfx.js:775
   "Control Panel", // apps.js:769 apps.js:911 fs.js:95
   "Desktop", // apps.js:816 cpanel.js:1490 cpanel.js:1585
@@ -356,11 +356,11 @@ var LANG_CATALOGUE = [
   "Name", // apps.js:1056 cpanel.js:861 cpanel.js:1288
   "Size", // apps.js:1056 cpanel.js:1288 cpanel2.js:175
   "Type", // apps.js:1056 cpanel.js:861 cpanel.js:1288
-  "R&efresh", // apps.js:1181 apps.js:1204 main.js:695
-  "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:700
+  "R&efresh", // apps.js:1181 apps.js:1204 main.js:700
+  "Paste &Shortcut", // apps.js:1197 apps.js:1220 main.js:705
   "&Customise This Folder...", // apps.js:1214
   "Rename", // apps.js:1256 cpanel.js:1373 cpanel2.js:997
-  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:523 shell.js:802
+  "Cannot rename {0}: Access is denied.", // apps.js:1256 main.js:528 shell.js:802
   "Untitled", // apps.js:1460 apps.js:1568 apps.js:1598
   "{0} - Notepad", // apps.js:1460 apps.js:1571
   "&About Notepad", // apps.js:1471
@@ -447,7 +447,7 @@ var LANG_CATALOGUE = [
   "Plays sound files", // apps.js:2858
   "Displays pictures", // apps.js:2867
   "Creates and edits text files using basic text formatting", // apps.js:2881
-  "Task Manager", // apps.js:2887 cplfx.js:1680 shell.js:1177
+  "Task Manager", // apps.js:2887 cplfx.js:1678 shell.js:1177
   "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2903
   "Tarlen Ashbrow", // cpanel.js:25
   "Apply", // cpanel.js:203 cpanel.js:1479 cpanel2.js:900
@@ -686,7 +686,7 @@ var LANG_CATALOGUE = [
   "Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration.", // cpanel.js:805
   "Automatically detect settings", // cpanel.js:806
   "Use automatic configuration script", // cpanel.js:807
-  "Address", // cpanel.js:809 main.js:902
+  "Address", // cpanel.js:809 main.js:907
   "Proxy server", // cpanel.js:810
   "Use a proxy server", // cpanel.js:811
   "Advanced...", // cpanel.js:813 cpanel.js:1653 cpanel.js:1668
@@ -1035,7 +1035,7 @@ var LANG_CATALOGUE = [
   "Secure Boot Settings", // cpanel.js:1459
   "Secure boot ensures that the Citrouille logon prompt appears only when you press Ctrl-Alt-Delete.", // cpanel.js:1460
   "Require users to press Ctrl-Alt-Delete before logging on", // cpanel.js:1461
-  "User name:", // cpanel.js:1468 cplfx.js:1693 cplfx.js:1767
+  "User name:", // cpanel.js:1468 cplfx.js:1691 cplfx.js:1765
   "Full name:", // cpanel.js:1468
   "Description:", // cpanel.js:1468 cpanel2.js:277
   "Group Membership", // cpanel.js:1472
@@ -1143,7 +1143,7 @@ var LANG_CATALOGUE = [
   "Show Web content on my Active Desktop", // cpanel.js:1614
   "My Current Home Page", // cpanel.js:1615
   "Synchronise", // cpanel.js:1618
-  "New Active Desktop Item", // cpanel.js:1619 main.js:678
+  "New Active Desktop Item", // cpanel.js:1619 main.js:683
   "There is no way onto the Internet from this machine yet.", // cpanel.js:1619
   "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:1620
   "Effects", // cpanel.js:1622
@@ -1251,7 +1251,7 @@ var LANG_CATALOGUE = [
   "System CMOS/real time clock", // cpanel2.js:67
   "System speaker", // cpanel2.js:68
   "System timer", // cpanel2.js:68
-  "Add/Remove Programs", // cpanel2.js:104 cpanel2.js:156 cpanel2.js:1310
+  "Add/Remove Programs", // cpanel2.js:104 cpanel2.js:156 cpanel2.js:1316
   "Citrouille cannot remove {0} while it is running. Close {1}, and then try again.", // cpanel2.js:104
   "Change or\nRemove\nPrograms", // cpanel2.js:162
   "Add New\nPrograms", // cpanel2.js:162
@@ -1454,7 +1454,7 @@ var LANG_CATALOGUE = [
   "# Locks", // cpanel2.js:514
   "Storage", // cpanel2.js:517
   "Disk Management", // cpanel2.js:518
-  "Volume", // cpanel2.js:518 cpanel2.js:520 main.js:1144
+  "Volume", // cpanel2.js:518 cpanel2.js:520 main.js:1149
   "Layout", // cpanel2.js:518 cpanel2.js:835
   "File System", // cpanel2.js:518 cpanel2.js:520
   "Partition", // cpanel2.js:519
@@ -1526,7 +1526,7 @@ var LANG_CATALOGUE = [
   "File", // cpanel2.js:577 cpanel2.js:580 cpanel2.js:595
   "Drivers", // cpanel2.js:578
   "ODBC Drivers that are installed on your system:", // cpanel2.js:579
-  "Version", // cpanel2.js:580 cpanel2.js:595 cpanel2.js:1226
+  "Version", // cpanel2.js:580 cpanel2.js:595 cpanel2.js:1232
   "Company", // cpanel2.js:580
   "CT Text Driver (*.txt; *.csv)", // cpanel2.js:580 cpanel2.js:591
   "ODBCJT32.DLL", // cpanel2.js:580
@@ -1589,7 +1589,7 @@ var LANG_CATALOGUE = [
   "Cancel All Documents", // cpanel2.js:679
   "S&haring...", // cpanel2.js:680
   "Use Printer Offline", // cpanel2.js:681
-  "Printers", // cpanel2.js:690 cpanel2.js:894 cpanel2.js:1316
+  "Printers", // cpanel2.js:690 cpanel2.js:894 cpanel2.js:1322
   "Are you sure you want to delete the printer {0}?", // cpanel2.js:690
   "LPT1:", // cpanel2.js:702 cpanel2.js:727 cpanel2.js:875
   "Generic / Text Only", // cpanel2.js:702 cpanel2.js:740
@@ -1827,53 +1827,53 @@ var LANG_CATALOGUE = [
   "At system startup", // cpanel2.js:1182
   "At logon", // cpanel2.js:1183
   "Could not start", // cpanel2.js:1190
-  "Scheduled Task Wizard", // cpanel2.js:1220 cpanel2.js:1224 cpanel2.js:1233
-  "Welcome to the Scheduled Task Wizard", // cpanel2.js:1221
-  "This wizard helps you schedule a task for Citrouille to perform, such as running a program at a time that is convenient for you.", // cpanel2.js:1222
-  "Click Next to continue.", // cpanel2.js:1222
-  "Click the program you want Citrouille to run.", // cpanel2.js:1224
-  "To see more programs, click Browse.", // cpanel2.js:1225
-  "Application", // cpanel2.js:1226 fs.js:783
-  "Type a name for this task.", // cpanel2.js:1233
-  "Perform this task:", // cpanel2.js:1235
-  "You must type a name for the task.", // cpanel2.js:1238
-  "Select the time and day you want this task to start.", // cpanel2.js:1241
-  "Start time:", // cpanel2.js:1243 cpanel2.js:1283
-  "Start date:", // cpanel2.js:1244 cpanel2.js:1284
-  "Enter the name and password of a user. The task will run as if it were started by that user.", // cpanel2.js:1246
-  "Enter the user name:", // cpanel2.js:1248
-  "Enter the password:", // cpanel2.js:1251
-  "Confirm password:", // cpanel2.js:1252
-  "If a password is not entered, scheduled tasks might not run.", // cpanel2.js:1253
-  "The passwords you typed do not match.", // cpanel2.js:1254
-  "You have successfully scheduled the following task:", // cpanel2.js:1255
-  "Open advanced properties for this task when I click Finish.", // cpanel2.js:1258
-  "Click Finish to add this task to your Tarte schedule.", // cpanel2.js:1259
-  "Task", // cpanel2.js:1272 shell.js:1209
-  "Run:", // cpanel2.js:1274
-  "Start in:", // cpanel2.js:1276
-  "Comments:", // cpanel2.js:1277
-  "Run as:", // cpanel2.js:1279
-  "Set password...", // cpanel2.js:1279
-  "Enabled (scheduled task runs at specified time)", // cpanel2.js:1280
-  "Schedule", // cpanel2.js:1281
-  "Schedule Task:", // cpanel2.js:1283
-  "Scheduled Task Completed", // cpanel2.js:1286
-  "Delete the task if it is not scheduled to run again.", // cpanel2.js:1287
-  "Stop the task if it runs for:", // cpanel2.js:1288
-  "hour(s)", // cpanel2.js:1288
-  "Power Management", // cpanel2.js:1289
-  "Don't start the task if the computer is running on batteries.", // cpanel2.js:1290
-  "Installs and removes programs and Tarte components.", // cpanel2.js:1310
-  "Add/Remove Hardware", // cpanel2.js:1311
-  "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1311
-  "Administrative Tools", // cpanel2.js:1312
-  "Configures administrative settings for your computer.", // cpanel2.js:1312
-  "Network and Dial-up Connections", // cpanel2.js:1314
-  "Connects to other computers, networks, and the Internet.", // cpanel2.js:1314
-  "Adds, removes, and changes settings for printers.", // cpanel2.js:1316
-  "Scheduled Tasks", // cpanel2.js:1318
-  "Schedules computer tasks to run automatically.", // cpanel2.js:1318
+  "Scheduled Task Wizard", // cpanel2.js:1226 cpanel2.js:1230 cpanel2.js:1239
+  "Welcome to the Scheduled Task Wizard", // cpanel2.js:1227
+  "This wizard helps you schedule a task for Citrouille to perform, such as running a program at a time that is convenient for you.", // cpanel2.js:1228
+  "Click Next to continue.", // cpanel2.js:1228
+  "Click the program you want Citrouille to run.", // cpanel2.js:1230
+  "To see more programs, click Browse.", // cpanel2.js:1231
+  "Application", // cpanel2.js:1232 fs.js:783
+  "Type a name for this task.", // cpanel2.js:1239
+  "Perform this task:", // cpanel2.js:1241
+  "You must type a name for the task.", // cpanel2.js:1244
+  "Select the time and day you want this task to start.", // cpanel2.js:1247
+  "Start time:", // cpanel2.js:1249 cpanel2.js:1289
+  "Start date:", // cpanel2.js:1250 cpanel2.js:1290
+  "Enter the name and password of a user. The task will run as if it were started by that user.", // cpanel2.js:1252
+  "Enter the user name:", // cpanel2.js:1254
+  "Enter the password:", // cpanel2.js:1257
+  "Confirm password:", // cpanel2.js:1258
+  "If a password is not entered, scheduled tasks might not run.", // cpanel2.js:1259
+  "The passwords you typed do not match.", // cpanel2.js:1260
+  "You have successfully scheduled the following task:", // cpanel2.js:1261
+  "Open advanced properties for this task when I click Finish.", // cpanel2.js:1264
+  "Click Finish to add this task to your Tarte schedule.", // cpanel2.js:1265
+  "Task", // cpanel2.js:1278 shell.js:1209
+  "Run:", // cpanel2.js:1280
+  "Start in:", // cpanel2.js:1282
+  "Comments:", // cpanel2.js:1283
+  "Run as:", // cpanel2.js:1285
+  "Set password...", // cpanel2.js:1285
+  "Enabled (scheduled task runs at specified time)", // cpanel2.js:1286
+  "Schedule", // cpanel2.js:1287
+  "Schedule Task:", // cpanel2.js:1289
+  "Scheduled Task Completed", // cpanel2.js:1292
+  "Delete the task if it is not scheduled to run again.", // cpanel2.js:1293
+  "Stop the task if it runs for:", // cpanel2.js:1294
+  "hour(s)", // cpanel2.js:1294
+  "Power Management", // cpanel2.js:1295
+  "Don't start the task if the computer is running on batteries.", // cpanel2.js:1296
+  "Installs and removes programs and Tarte components.", // cpanel2.js:1316
+  "Add/Remove Hardware", // cpanel2.js:1317
+  "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1317
+  "Administrative Tools", // cpanel2.js:1318
+  "Configures administrative settings for your computer.", // cpanel2.js:1318
+  "Network and Dial-up Connections", // cpanel2.js:1320
+  "Connects to other computers, networks, and the Internet.", // cpanel2.js:1320
+  "Adds, removes, and changes settings for printers.", // cpanel2.js:1322
+  "Scheduled Tasks", // cpanel2.js:1324
+  "Schedules computer tasks to run automatically.", // cpanel2.js:1324
   "Brick", // cplfx.js:26 cplfx.js:147
   "Desert", // cplfx.js:27 cplfx.js:148
   "Eggplant", // cplfx.js:28 cplfx.js:149
@@ -1999,35 +1999,35 @@ var LANG_CATALOGUE = [
   "Use the Task Manager to close an application that is not responding.", // cplfx.js:1670
   "Lock Computer", // cplfx.js:1672
   "Log Off...", // cplfx.js:1675
-  "Log Off", // cplfx.js:1676 main.js:1481 main.js:1578
-  "There is only one user on this machine.", // cplfx.js:1676 main.js:1481 main.js:1578
-  "Shut Down...", // cplfx.js:1678
-  "Change Password...", // cplfx.js:1679
-  "Change Password", // cplfx.js:1689 cplfx.js:1700 cplfx.js:1704
-  "{0} (this computer)", // cplfx.js:1692
-  "Log on to:", // cplfx.js:1693
-  "Old Password:", // cplfx.js:1693
-  "New Password:", // cplfx.js:1693
-  "Confirm New Password:", // cplfx.js:1693
-  "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.", // cplfx.js:1700
-  "The passwords you typed do not match. Type the same password in both text boxes.", // cplfx.js:1704
-  "Your password has been changed.", // cplfx.js:1710
-  "Computer Locked", // cplfx.js:1748
-  "This computer is in use and has been locked.", // cplfx.js:1752
-  "Only {0} or an administrator can unlock this computer.", // cplfx.js:1753
-  "Press Ctrl-Alt-Delete to unlock this computer.", // cplfx.js:1754
-  "Unlock Computer", // cplfx.js:1761 cplfx.js:1774
-  "This computer is in use and has been locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1764
-  "Password:", // cplfx.js:1767 cplfx.js:1841
-  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.", // cplfx.js:1775
-  "The computer is locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1776
-  "Welcome to Citrouille", // cplfx.js:1826
-  "Press Ctrl-Alt-Delete to begin.", // cplfx.js:1829
-  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.", // cplfx.js:1831
-  "Log On to Citrouille", // cplfx.js:1838
-  "Shutdown...", // cplfx.js:1847
-  "Logon Message", // cplfx.js:1860
-  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1864
+  "Shut Down...", // cplfx.js:1676
+  "Change Password...", // cplfx.js:1677
+  "Change Password", // cplfx.js:1687 cplfx.js:1698 cplfx.js:1702
+  "{0} (this computer)", // cplfx.js:1690
+  "Log on to:", // cplfx.js:1691
+  "Old Password:", // cplfx.js:1691
+  "New Password:", // cplfx.js:1691
+  "Confirm New Password:", // cplfx.js:1691
+  "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.", // cplfx.js:1698
+  "The passwords you typed do not match. Type the same password in both text boxes.", // cplfx.js:1702
+  "Your password has been changed.", // cplfx.js:1708
+  "Computer Locked", // cplfx.js:1746
+  "This computer is in use and has been locked.", // cplfx.js:1750
+  "Only {0} or an administrator can unlock this computer.", // cplfx.js:1751
+  "Press Ctrl-Alt-Delete to unlock this computer.", // cplfx.js:1752
+  "Unlock Computer", // cplfx.js:1759 cplfx.js:1772
+  "This computer is in use and has been locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1762
+  "Password:", // cplfx.js:1765 cplfx.js:1851
+  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.", // cplfx.js:1773
+  "The computer is locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1774
+  "Please wait...", // cplfx.js:1816
+  "Saving your settings...", // cplfx.js:1817
+  "Welcome to Citrouille", // cplfx.js:1836
+  "Press Ctrl-Alt-Delete to begin.", // cplfx.js:1839
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.", // cplfx.js:1841
+  "Log On to Citrouille", // cplfx.js:1848
+  "Shutdown...", // cplfx.js:1857
+  "Logon Message", // cplfx.js:1870
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1874
   "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:711
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:53
@@ -2093,74 +2093,76 @@ var LANG_CATALOGUE = [
   "No topics found.", // help.js:476
   "Related Topics", // help.js:556
   "Show", // help.js:575
-  "Help", // help.js:622 main.js:1582
-  "Active Des&ktop", // main.js:667
-  "&Show Web Content", // main.js:668
-  "Show Desktop &Icons", // main.js:669
-  "&Lock Desktop Items", // main.js:673
-  "S&ynchronise", // main.js:674
-  "&Customise My Desktop...", // main.js:676
-  "&New Desktop Item...", // main.js:677
-  "The computer is not connected to the Internet.", // main.js:678
-  "Links", // main.js:912
-  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:932
-  "&Address", // main.js:937
-  "&Links", // main.js:938
-  "&Desktop", // main.js:939
-  "&Quick Launch", // main.js:940
-  "&New Toolbar...", // main.js:946
-  "New Toolbar", // main.js:953 main.js:960
-  "Choose a folder, or type an Internet address:", // main.js:954
-  "Cannot find '{0}'.", // main.js:960
-  "&Open Volume Controls", // main.js:995
-  "&Adjust Audio Properties", // main.js:996
-  "&Adjust Date/Time", // main.js:1020
-  "E&xplore", // main.js:1033 shell.js:96 shell.js:111
-  "S&earch...", // main.js:1034 shell.js:97 shell.js:112
-  "&Toolbars", // main.js:1046
-  "&Cascade Windows", // main.js:1048
-  "Tile Windows &Horizontally", // main.js:1049
-  "Tile Windows &Vertically", // main.js:1050
-  "&Minimise All Windows", // main.js:1051
-  "Tas&k Manager...", // main.js:1055
-  "Taskbar and Start Menu Properties", // main.js:1067
-  "Always on top", // main.js:1072
-  "Show clock", // main.js:1072
-  "Mute", // main.js:1193
-  "Volume: muted", // main.js:1212
-  "Volume: {0}%", // main.js:1213
-  "Today: {0}", // main.js:1324
-  "(Empty)", // main.js:1387 main.js:1389
-  "&My Documents", // main.js:1416
-  "&Programs", // main.js:1459
-  "F&avourites", // main.js:1461
-  "&Documents", // main.js:1463
-  "&Settings", // main.js:1464
-  "&Control Panel", // main.js:1465
-  "&Network and Dial-up Connections", // main.js:1466
-  "&Printers", // main.js:1467
-  "&Folder Options...", // main.js:1468
-  "&Taskbar && Start Menu...", // main.js:1469
-  "&Find", // main.js:1471
-  "&Files or Folders...", // main.js:1472
-  "&Computer...", // main.js:1474
-  "&Run...", // main.js:1477
-  "&Log Off Citrouille...", // main.js:1479
-  "Sh&ut Down...", // main.js:1483
-  "Run", // main.js:1518 main.js:1538
-  "Type the name of a program:", // main.js:1523
-  "Cannot find \"{0}\".", // main.js:1538
-  "Log off {0}", // main.js:1551
-  "Ends your session, leaving the computer running on full power.", // main.js:1551
-  "Shut down", // main.js:1552
-  "Ends your session and shuts down Citrouille so that you can safely turn off power.", // main.js:1552
-  "Restart", // main.js:1553
-  "Ends your session, shuts down Citrouille, and starts Citrouille again.", // main.js:1553
-  "Stand by", // main.js:1554
-  "Maintains your session, keeping the computer running on low power with data still in memory.", // main.js:1554
-  "Shut Down Citrouille", // main.js:1558
-  "What do you want the computer to do?", // main.js:1565
-  "It is now safe to turn off your computer.", // main.js:1592
+  "Help", // help.js:622 main.js:1584
+  "Active Des&ktop", // main.js:672
+  "&Show Web Content", // main.js:673
+  "Show Desktop &Icons", // main.js:674
+  "&Lock Desktop Items", // main.js:678
+  "S&ynchronise", // main.js:679
+  "&Customise My Desktop...", // main.js:681
+  "&New Desktop Item...", // main.js:682
+  "The computer is not connected to the Internet.", // main.js:683
+  "Links", // main.js:917
+  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:937
+  "&Address", // main.js:942
+  "&Links", // main.js:943
+  "&Desktop", // main.js:944
+  "&Quick Launch", // main.js:945
+  "&New Toolbar...", // main.js:951
+  "New Toolbar", // main.js:958 main.js:965
+  "Choose a folder, or type an Internet address:", // main.js:959
+  "Cannot find '{0}'.", // main.js:965
+  "&Open Volume Controls", // main.js:1000
+  "&Adjust Audio Properties", // main.js:1001
+  "&Adjust Date/Time", // main.js:1025
+  "E&xplore", // main.js:1038 shell.js:96 shell.js:111
+  "S&earch...", // main.js:1039 shell.js:97 shell.js:112
+  "&Toolbars", // main.js:1051
+  "&Cascade Windows", // main.js:1053
+  "Tile Windows &Horizontally", // main.js:1054
+  "Tile Windows &Vertically", // main.js:1055
+  "&Minimise All Windows", // main.js:1056
+  "Tas&k Manager...", // main.js:1060
+  "Taskbar and Start Menu Properties", // main.js:1072
+  "Always on top", // main.js:1077
+  "Show clock", // main.js:1077
+  "Mute", // main.js:1198
+  "Volume: muted", // main.js:1217
+  "Volume: {0}%", // main.js:1218
+  "Today: {0}", // main.js:1329
+  "(Empty)", // main.js:1392 main.js:1394
+  "&My Documents", // main.js:1421
+  "&Programs", // main.js:1464
+  "F&avourites", // main.js:1466
+  "&Documents", // main.js:1468
+  "&Settings", // main.js:1469
+  "&Control Panel", // main.js:1470
+  "&Network and Dial-up Connections", // main.js:1471
+  "&Printers", // main.js:1472
+  "&Folder Options...", // main.js:1473
+  "&Taskbar && Start Menu...", // main.js:1474
+  "&Find", // main.js:1476
+  "&Files or Folders...", // main.js:1477
+  "&Computer...", // main.js:1479
+  "&Run...", // main.js:1482
+  "&Log Off Citrouille...", // main.js:1484
+  "Sh&ut Down...", // main.js:1485
+  "Run", // main.js:1520 main.js:1540
+  "Type the name of a program:", // main.js:1525
+  "Cannot find \"{0}\".", // main.js:1540
+  "Log off {0}", // main.js:1553
+  "Ends your session, leaving the computer running on full power.", // main.js:1553
+  "Shut down", // main.js:1554
+  "Ends your session and shuts down Citrouille so that you can safely turn off power.", // main.js:1554
+  "Restart", // main.js:1555
+  "Ends your session, shuts down Citrouille, and starts Citrouille again.", // main.js:1555
+  "Stand by", // main.js:1556
+  "Maintains your session, keeping the computer running on low power with data still in memory.", // main.js:1556
+  "Shut Down Citrouille", // main.js:1560
+  "What do you want the computer to do?", // main.js:1567
+  "Log Off Citrouille", // main.js:1596
+  "Are you sure you want to log off?", // main.js:1596
+  "It is now safe to turn off your computer.", // main.js:1619
   "Mithalvan", // regional.js:18 rundean.js:16
   "Sithvan", // regional.js:18 rundean.js:17
   "Ungertre", // regional.js:18 rundean.js:18

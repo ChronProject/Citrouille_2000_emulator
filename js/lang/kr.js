@@ -1908,8 +1908,6 @@ LANG.add('kr', {
   "&Computer...": "&Datorer...",
   "&Run...": "&Kör...",
   "&Log Off Citrouille...": "&Logga ut Citrouille...",
-  "Log Off": "Logga ut",
-  "There is only one user on this machine.": "Det finns bara en användare på den här datorn.",
   "Sh&ut Down...": "Stä&ng av...",
   "Run": "Kör",
   "Type the name of a program:": "Ange namnet på ett program:",
@@ -2358,7 +2356,11 @@ LANG.add('kr', {
   "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.": "Användarnamnet eller det gamla lösenordet är felaktigt. Bokstäver i lösenord måste skrivas med rätt skiftläge.",
   "The passwords you typed do not match. Type the same password in both text boxes.": "Lösenorden du skrev stämmer inte överens. Skriv samma lösenord i båda textrutorna.",
   "Your password has been changed.": "Lösenordet har ändrats.",
-  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.": "Lösenordet är felaktigt. Skriv lösenordet igen. Bokstäver i lösenord måste skrivas med rätt skiftläge."
+  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.": "Lösenordet är felaktigt. Skriv lösenordet igen. Bokstäver i lösenord måste skrivas med rätt skiftläge.",
+  "Please wait...": "Vänta...",
+  "Saving your settings...": "Sparar dina inställningar...",
+  "Log Off Citrouille": "Logga ut från Citrouille",
+  "Are you sure you want to log off?": "Vill du logga ut?"
 }, {
   usinghelp: ["Använda Hjälp", ["Hjälp", "söka efter ämnen", "Index", "Sök"], "<p>Hjälp förklarar hur du använder Citrouille Tarte 2000 och de program som medföljer. Det finns tre sätt att hitta ett ämne:</p><ul><li><b>Innehåll</b> visar ämnena efter område. Klicka på en bok för att öppna den och klicka sedan på ett ämne.</li><li><b>Index</b> visar ord i alfabetisk ordning. Skriv de första bokstäverna i ett ord och klicka sedan på <b>Visa</b>.</li><li><b>Sök</b> hittar alla ämnen som innehåller ett visst ord. Skriv ordet, klicka på <b>Visa ämnen</b> och dubbelklicka sedan på ett ämne.</li></ul><p class=\"hp-head\">Anmärkningar</p><ul><li>Kommandot <b>Hjälpämnen</b> på ett programs Hjälp-meny öppnar Hjälp vid det ämne som gäller programmet.</li><li>Om du vill gå tillbaka till ett ämne som du redan har läst klickar du på <b>Bakåt</b>. Om du vill ge ämnet mer utrymme klickar du på <b>Dölj</b>.</li></ul>"],
   desktop: ["Skrivbordet", ["skrivbord", "ikoner", "Den här datorn", "Papperskorgen"], "<p>Skrivbordet är den skärmbild som visas när datorn har startat. Ikonerna öppnar de platser som du använder mest:</p><ul><li><b>Den här datorn</b> visar diskenheterna och Kontrollpanelen.</li><li><b>Utforskaren</b> visar mapparna på enhet C.</li><li><b>Papperskorgen</b> innehåller de filer och mappar som du har tagit bort.</li></ul><p>Dubbelklicka på en ikon om du vill öppna den. Högerklicka på den om du vill se vad mer du kan göra med den.</p>"],

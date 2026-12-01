@@ -1672,9 +1672,7 @@ var CPLFX = (function () {
       var lockB = ui.button('Lock Computer', function () { close(function () { lock(function () { }); }); });
       var grid = el('div', 'lg-grid', d.body);
       [lockB,
-       ui.button('Log Off...', function () {
-         close(function () { SND.play('shutdown'); APPS.dialog('Log Off', 'There is only one user on this machine.', { icon: ICON + 'sm-logoff.png' }); });
-       }),
+       ui.button('Log Off...', function () { close(function () { SHELL.confirmLogOff(); }); }),
        ui.button('Shut Down...', function () { close(function () { SHELL.shutdownDialog(); }); }),
        ui.button('Change Password...', change),
        ui.button('Task Manager', function () { close(function () { APPS.run('taskmgr'); }); }),
@@ -1807,6 +1805,18 @@ var CPLFX = (function () {
   function centre(b) {
     b.style.left = Math.floor((SCREEN.w - b.offsetWidth) / 2) + 'px';
     b.style.top = Math.floor((SCREEN.h - b.offsetHeight) / 2) + 'px';
+  }
+  /* The session ends: Windows' Please wait... box says Saving your settings... for a
+     moment over the logon desktop, and then the logon goes as at startup, which with no
+     logon asked for logs straight back on; then() starts the new session. */
+  function loggedOff(then) {
+    session.on = false;
+    logonEl = el('div', null, screenEl());
+    logonEl.id = 'logon';
+    var d = logonBox('Please wait...', 400);
+    d.body.appendChild(ui.text('Saving your settings...'));
+    centre(d.box);
+    setTimeout(function () { logonEl.remove(); logonEl = null; logon(then); }, 1200);
   }
   function logon(then) {
     function done() { sessionStarts(); then(); }
@@ -2303,7 +2313,8 @@ var CPLFX = (function () {
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver, accSettings: accSettings,
-    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, security: security, passwordIs: passwordIs, monitorMinutes: monitorMinutes, logon: logon,
+    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, security: security, passwordIs: passwordIs, loggedOff: loggedOff,
+    session: function () { return { on: session.on, at: session.at }; }, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, moveBy: moveBy, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot

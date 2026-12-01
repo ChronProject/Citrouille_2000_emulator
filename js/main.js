@@ -212,10 +212,15 @@
       /* Users and Passwords may want the user to log on first */
       CPLFX.logon(function () { loggedOn(opts); });
     }
+    /* after a log off, the next logon is a session like the first, but the computer has not
+       started again */
+    relogon = function () { loggedOn({ relogon: true }); };
     function loggedOn(opts) {
       SND.playOrArm('startup');
-      /* Task Scheduler starts the tasks set to run when the computer starts */
-      if (CPANEL.tasksBoot) CPANEL.tasksBoot();
+      /* Task Scheduler starts the tasks set to run when the computer starts, or, logging on
+         again, those set to run at logon */
+      if (opts.relogon) { if (CPANEL.tasksLogon) CPANEL.tasksLogon(); }
+      else if (CPANEL.tasksBoot) CPANEL.tasksBoot();
       /* Getting Started greets the user, unless its box has been cleared */
       WELCOME.atBoot(opts);
       if (opts.open) {
@@ -1476,10 +1481,7 @@
       { label: '&Help', icon: I + 'sm-help.png', action: function () { APPS.run('help'); } },
       { label: '&Run...', icon: I + 'sm-run.png', action: runDialog },
       '-',
-      { label: '&Log Off Citrouille...', icon: I + 'sm-logoff.png', action: function () {
-        SND.play('shutdown');
-        APPS.dialog('Log Off', 'There is only one user on this machine.',
-                    { icon: I + 'sm-logoff.png' }); } },
+      { label: '&Log Off Citrouille...', icon: I + 'sm-logoff.png', action: confirmLogOff },
       { label: 'Sh&ut Down...', icon: I + 'sm-shutdown.png', action: shutdownDialog }
     ];
 
@@ -1575,13 +1577,38 @@
         if (pick === 'shutdown') shutdown();
         else if (pick === 'restart') { shutdown(); setTimeout(function () { location.reload(); }, 1500); }
         else if (pick === 'standby') CPLFX.standby();
-        else { SND.play('shutdown'); APPS.dialog('Log Off', 'There is only one user on this machine.', { icon: ICON16 + 'sm-logoff.png' }); }
+        else logOff();
       });
       win.defButton = ok;
       d.appendChild(SHELL._ui.btnRow(ok, SHELL._ui.button('Cancel', function () { WM.close(win); }),
                                      SHELL._ui.button('Help', function () { HELP.open(); })));
     });
   }
+
+  /* Log Off, as Windows 2000 logged its one user off: Start's Log Off and Citrouille
+     Security's ask first, the Shut Down dialog's choice does not. Every program closes,
+     the session's sound plays (the scheme has no logoff sound of its own, so it is the
+     shutdown one), Saving your settings... shows a moment, and then the logon desktop
+     comes up, or, without "Users must enter a user name and password", the machine logs
+     straight back on, as Windows' automatic logon did. Logging on starts a fresh session
+     the way startup does. */
+  function confirmLogOff() {
+    APPS.dialog('Log Off Citrouille', 'Are you sure you want to log off?', { kind: 'question', buttons: ['Yes', 'No'],
+      symbol: ICON16 + 'sm-logoff.png', icon: ICON16 + 'sm-logoff.png', onPick: function (a) { if (a === 'Yes') logOff(); } });
+  }
+  var loggingOff = false;
+  function logOff() {
+    if (loggingOff) return;
+    loggingOff = true;
+    Menu.hide(); StartMenu.hide(); hideCalendar(); hideVolume();
+    WM.list.slice().forEach(function (w) { w.onClose = null; WM.close(w); });
+    SND.play('shutdown');
+    CPLFX.loggedOff(function () {
+      loggingOff = false;
+      if (relogon) relogon();
+    });
+  }
+  var relogon = null;
 
   function shutdown() {
     SND.play('shutdown');
@@ -1762,6 +1789,8 @@
     SHELL.deskBuild = buildIcons;
     SHELL.shutdown = shutdown;
     SHELL.shutdownDialog = shutdownDialog;
+    SHELL.confirmLogOff = confirmLogOff;
+    SHELL.logOff = logOff;
     SHELL.tickClock = tickClock;
     SHELL.trayVolumeShown = function () { return document.getElementById('trayvol').style.display !== 'none'; };
     SHELL.setTrayVolume = function (on) { document.getElementById('trayvol').style.display = on ? '' : 'none'; };

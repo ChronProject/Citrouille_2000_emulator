@@ -177,7 +177,15 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     with Users and Passwords' settings, so it holds after a restart; from then on Log On to
     Citrouille, Unlock Computer and the password on coming back from standby want it, and
     changing it to nothing takes it away again. Wherever the machine says to press
-    Ctrl-Alt-Delete, as Users and Passwords does, Ctrl+Alt+End stands in for it.
+    Ctrl-Alt-Delete, as Users and Passwords does, Ctrl+Alt+End stands in for it. Log Off
+    logs the owner off as Windows 2000 did: Start's Log Off Citrouille... and Citrouille
+    Security's Log Off... ask "Are you sure you want to log off?" (the Shut Down dialog's
+    choice does not), every program closes, Saving your settings... shows a moment, and
+    the logon desktop comes up, Welcome first if Ctrl-Alt-Delete is required. Without
+    "Users must enter a user name and password" the machine logs straight back on, as
+    Windows' automatic logon did. Each logon starts a fresh session: the startup sound,
+    Task Scheduler's "When I log on" tasks, Getting Started if it shows at startup, and a
+    new Logon Date.
   - **Phone and Modem Options**: locations, with every country and its telephone code from
     the Weltenzyklopädie (`js/countries.js`).
   - **Scheduled Tasks**: a task runs at its time on the machine's clock while the page is
@@ -606,10 +614,8 @@ To add or finish a language:
   control but does not place the caret or select text, and hovering does not light
   anything that only CSS lights. The pointer's own Speed and Acceleration are Windows'
   steps, with its acceleration thresholds approximated.
-- Users and Passwords will not add a second user, so that Log Off's "only one user" stays
-  true.
-- A new language of menus and dialogs takes effect only at the next startup, since Log
-  Off logs nobody off. The Help viewer's Alt+C, Alt+N and Alt+S keep their Kanish letters
+- A new language of menus and dialogs takes effect only at the next startup, the language
+  being read as the machine starts. The Help viewer's Alt+C, Alt+N and Alt+S keep their Kanish letters
   in every language, its tabs drawing no access keys. Taperlettre's B, C and U buttons
   are pictures and stay as drawn. The German wording follows
   German Windows 2000 where it was known; see the dictionary for the rest.

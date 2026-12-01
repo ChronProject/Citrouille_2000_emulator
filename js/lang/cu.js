@@ -1906,8 +1906,6 @@ LANG.add('cu', {
   "&Computer...": "C&omputer...",
   "&Run...": "&Esegui...",
   "&Log Off Citrouille...": "C&hiudi sessione Citrouille...",
-  "Log Off": "Chiudi sessione",
-  "There is only one user on this machine.": "Nel computer è presente un solo utente.",
   "Sh&ut Down...": "&Arresta il sistema...",
   "Run": "Esegui",
   "Type the name of a program:": "Digitare il nome di un programma:",
@@ -2356,7 +2354,11 @@ LANG.add('cu', {
   "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.": "Il nome utente o la vecchia password non sono corretti. Le lettere delle password devono essere digitate rispettando le maiuscole e le minuscole.",
   "The passwords you typed do not match. Type the same password in both text boxes.": "Le password digitate non corrispondono. Digitare la stessa password in entrambe le caselle di testo.",
   "Your password has been changed.": "La password è stata cambiata.",
-  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.": "La password non è corretta. Digitarla di nuovo. Le lettere delle password devono essere digitate rispettando le maiuscole e le minuscole."
+  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.": "La password non è corretta. Digitarla di nuovo. Le lettere delle password devono essere digitate rispettando le maiuscole e le minuscole.",
+  "Please wait...": "Attendere...",
+  "Saving your settings...": "Salvataggio delle impostazioni personali...",
+  "Log Off Citrouille": "Disconnessione da Citrouille",
+  "Are you sure you want to log off?": "Disconnettersi?"
 }, {
   usinghelp: ["Uso della Guida", ["Guida", "ricerca di argomenti", "Indice", "Cerca"], "<p>La Guida spiega come utilizzare Citrouille Tarte 2000 e i programmi inclusi. Esistono tre modi per trovare un argomento:</p><ul><li><b>Sommario</b> elenca gli argomenti per categoria. Fare clic su un libro per aprirlo, quindi fare clic su un argomento.</li><li><b>Indice</b> elenca le parole in ordine alfabetico. Digitare le prime lettere di una parola, quindi fare clic su <b>Mostra</b>.</li><li><b>Cerca</b> trova tutti gli argomenti che contengono una parola. Digitare la parola, fare clic su <b>Elenco argomenti</b>, quindi fare doppio clic su un argomento.</li></ul><p class=\"hp-head\">Note</p><ul><li>Il comando <b>Argomenti della Guida</b> del menu ? di un programma apre la Guida all'argomento relativo al programma.</li><li>Per tornare a un argomento già letto, fare clic su <b>Indietro</b>. Per dare più spazio all'argomento, fare clic su <b>Nascondi</b>.</li></ul>"],
   desktop: ["Il desktop", ["desktop", "icone", "Risorse del computer", "Cestino"], "<p>Il desktop è la schermata visualizzata dopo l'avvio del computer. Le relative icone aprono i luoghi utilizzati più spesso:</p><ul><li><b>Risorse del computer</b> mostra le unità disco e il Pannello di controllo.</li><li><b>Esplora file</b> mostra le cartelle dell'unità C.</li><li><b>Cestino</b> contiene i file e le cartelle eliminati.</li></ul><p>Per aprire un'icona, fare doppio clic su di essa. Per vedere che altro è possibile fare con l'icona, fare clic su di essa con il pulsante destro del mouse.</p>"],

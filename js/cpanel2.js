@@ -1207,6 +1207,12 @@
   }
   setInterval(look, 5000);
   C.tasksLook = look;
+  /* logging on again after a log off: the "When I log on" tasks only */
+  C.tasksLogon = function () {
+    S.tasks.list.slice().forEach(function (t) {
+      if (t.on !== false && t.freq === 'logon') runTask(t, RUNDEAN.now().getTime());
+    });
+  };
   C.tasksBoot = function () {
     lastLook = RUNDEAN.now().getTime();
     S.tasks.list.slice().forEach(function (t) {

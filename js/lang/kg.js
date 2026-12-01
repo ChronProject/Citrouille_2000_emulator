@@ -1920,8 +1920,6 @@ LANG.add('kg', {
   "&Computer...": "&Computer...",
   "&Run...": "&Ausführen...",
   "&Log Off Citrouille...": "Citrouille ab&melden...",
-  "Log Off": "Abmelden",
-  "There is only one user on this machine.": "Auf diesem Computer gibt es nur einen Benutzer.",
   "Sh&ut Down...": "&Beenden...",
   "Run": "Ausführen",
   "Type the name of a program:": "Geben Sie den Namen eines Programms ein:",
@@ -2356,7 +2354,11 @@ LANG.add('kg', {
   "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.": "Der Benutzername oder das alte Kennwort ist falsch. Achten Sie bei Kennwörtern auf die Groß-/Kleinschreibung.",
   "The passwords you typed do not match. Type the same password in both text boxes.": "Die eingegebenen Kennwörter stimmen nicht überein. Geben Sie in beide Textfelder dasselbe Kennwort ein.",
   "Your password has been changed.": "Das Kennwort wurde geändert.",
-  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.": "Das Kennwort ist falsch. Geben Sie das Kennwort erneut ein. Achten Sie bei Kennwörtern auf die Groß-/Kleinschreibung."
+  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.": "Das Kennwort ist falsch. Geben Sie das Kennwort erneut ein. Achten Sie bei Kennwörtern auf die Groß-/Kleinschreibung.",
+  "Please wait...": "Bitte warten...",
+  "Saving your settings...": "Speichern der persönlichen Einstellungen...",
+  "Log Off Citrouille": "Von Citrouille abmelden",
+  "Are you sure you want to log off?": "Möchten Sie sich wirklich abmelden?"
 }, {
   usinghelp: ["Verwenden der Hilfe", ["Hilfe", "Themen suchen", "Index", "Suchen"], "<p>Die Hilfe erklärt, wie Sie Citrouille Tarte 2000 und die mitgelieferten Programme verwenden. Es gibt drei Möglichkeiten, ein Thema zu finden:</p><ul><li><b>Inhalt</b> führt die Themen nach Sachgebieten auf. Klicken Sie auf ein Buch, um es zu öffnen, und klicken Sie dann auf ein Thema.</li><li><b>Index</b> führt Stichwörter in alphabetischer Reihenfolge auf. Geben Sie die ersten Buchstaben eines Wortes ein, und klicken Sie dann auf <b>Anzeigen</b>.</li><li><b>Suchen</b> findet alle Themen, die ein bestimmtes Wort enthalten. Geben Sie das Wort ein, klicken Sie auf <b>Themen auflisten</b>, und doppelklicken Sie dann auf ein Thema.</li></ul><p class=\"hp-head\">Hinweise</p><ul><li>Der Befehl <b>Hilfethemen</b> im Menü \"?\" eines Programms öffnet die Hilfe bei dem Thema für dieses Programm.</li><li>Klicken Sie auf <b>Zurück</b>, um zu einem bereits gelesenen Thema zurückzukehren. Klicken Sie auf <b>Ausblenden</b>, um dem Thema mehr Platz zu geben.</li></ul>"],
   desktop: ["Der Desktop", ["Desktop", "Symbole", "Arbeitsplatz", "Papierkorb"], "<p>Der Desktop ist der Bildschirm, den Sie nach dem Starten des Computers sehen. Seine Symbole öffnen die Orte, die Sie am häufigsten verwenden:</p><ul><li><b>Arbeitsplatz</b> zeigt die Laufwerke und die Systemsteuerung an.</li><li><b>Datei-Explorer</b> zeigt die Ordner auf Laufwerk C an.</li><li><b>Papierkorb</b> enthält die Dateien und Ordner, die Sie gelöscht haben.</li></ul><p>Doppelklicken Sie auf ein Symbol, um es zu öffnen. Klicken Sie mit der rechten Maustaste darauf, um zu sehen, was Sie sonst damit tun können.</p>"],
