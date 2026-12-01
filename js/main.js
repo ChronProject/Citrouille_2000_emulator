@@ -1519,8 +1519,12 @@
           /* the name is matched without regard to case, and said back as it was typed */
           var typed = inp.value.trim(), v = typed.toLowerCase().replace(/\.exe$/, '');
           WM.close(WM.find(id));
+          /* a program is found by its id or by the name of its file, as sol for sol.exe */
+          var byFile = Object.keys(APPS.registry).filter(function (k) {
+            var e = APPS.registry[k].exe; return e && e.toLowerCase().replace(/\.exe$/, '') === v; })[0];
           if (APPS.registry[v]) APPS.run(v);
           else if (v === 'explorer') APPS.run('my-computer');
+          else if (byFile) APPS.run(byFile);
           else APPS.dialog.error('Run', 'Cannot find "' + typed + '".');
         };
         inp.addEventListener('keydown', function (e) { if (e.key === 'Enter') ok.click(); });

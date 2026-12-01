@@ -186,6 +186,59 @@ var HELP = (function () {
                'To use the result in another program, click ' + b('Copy') + ' on the ' + b('Edit') + ' menu.']),
       ['startprog']],
 
+    minesweeper: ['Playing Minesweeper', ['Minesweeper', 'games', 'mines', 'flags', 'question marks', 'best times'],
+      '<p>The object of Minesweeper is to find all the mines as quickly as you can without uncovering any of them. If you uncover a mine, you lose the game.</p>' +
+      h('To play Minesweeper') +
+      steps(['On the ' + b('Game') + ' menu, click ' + b('New') + '.',
+             'To start the timer, click any square on the playing field.']) +
+      notes(['To uncover a square, click it. The first square you uncover is never a mine.',
+             'A number on a square tells you how many mines are in the eight squares round it.',
+             'To mark a square you think holds a mine, right-click it. Right-click it again to mark it with a question mark (?), and once more to clear the mark. To leave out the question marks, clear ' + b('Marks (?)') + ' on the ' + b('Game') + ' menu.',
+             'If you have marked as many of the squares round a number as the number says, click the number with both mouse buttons at once to uncover the squares that are left. If you have marked a square wrongly, you uncover a mine and lose.',
+             'The mine counter shows the number of mines less the number of flags you have placed, and the timer counts the seconds since your first click.',
+             'To see the fastest times, click ' + b('Best Times') + ' on the ' + b('Game') + ' menu. To start a new game at any time, press F2.']),
+      ['minefield']],
+
+    minefield: ['Customising the playing field', ['Minesweeper', 'playing field', 'custom field', 'levels'],
+      h('To customise the playing field') +
+      steps(['On the ' + b('Game') + ' menu, click ' + b('Custom') + '.',
+             'In ' + b('Height') + ', ' + b('Width') + ' and ' + b('Mines') + ', type the number of squares down, the number of squares across and the number of mines to place.',
+             'Click ' + b('OK') + '.']) +
+      notes(['The field can be from 9 to 24 squares high and from 8 to 30 squares wide. It holds at least 10 mines, and at most one less than the number of squares high times the number of squares across less one.',
+             b('Beginner') + ', ' + b('Intermediate') + ' and ' + b('Expert') + ' on the ' + b('Game') + ' menu give a field of 9 by 9 squares with 10 mines, 16 by 16 with 40 mines, and 30 by 16 with 99 mines.',
+             'The fastest times are kept for those three levels only.']),
+      ['minesweeper']],
+
+    solitaire: ['Playing Solitaire', ['Solitaire', 'games', 'cards', 'row stacks', 'suit stacks', 'deck'],
+      '<p>The object of Solitaire is to use all the cards in the deck to build up the four suit stacks in ascending order, beginning with the aces.</p>' +
+      h('To play Solitaire') +
+      steps(['On the ' + b('Game') + ' menu, click ' + b('Deal') + '.',
+             'Double-click any aces on the seven row stacks to move them to the spaces at the upper right of the table, and then make any other plays available on the table.',
+             'When you have made all the plays available, click the deck to begin turning over cards.']) +
+      notes(['The card that is face up beside the deck is always available for play. If you are using Draw Three, click the deck to turn over the cards before you turn over any row stack cards.',
+             'You build row stacks downwards, in alternating colours, to free up the cards you need for the suit stacks.',
+             'To move a card or a run of cards from one row stack to another, drag it. To move a card from the deck or a row stack to a suit stack, double-click it.',
+             'To move every card that can go to a suit stack, right-click the table or press CTRL+A.',
+             'When a row stack is empty, you can move a king, together with any cards on it, to the empty space.',
+             'When the deck is empty, click the space where it was to turn the cards over again.',
+             'To take back your last move, click ' + b('Undo') + ' on the ' + b('Game') + ' menu. To start a new game at any time, press F2.']),
+      ['soloptions']],
+
+    soloptions: ['Changing the game options', ['Solitaire', 'scoring', 'Vegas scoring', 'draw one', 'draw three', 'card backs', 'deck design'],
+      h('To change the game options') +
+      steps(['On the ' + b('Game') + ' menu, click ' + b('Options') + '.',
+             'Under ' + b('Draw') + ', click ' + b('Draw One') + ' or ' + b('Draw Three') + '.',
+             'Under ' + b('Scoring') + ', click ' + b('Standard') + ', ' + b('Vegas') + ' or ' + b('None') + '.',
+             'For a more challenging game, select ' + b('Timed game') + '. To show the score and the time played, select ' + b('Status bar') + '.',
+             'To see only the outline of a card while you drag it, select ' + b('Outline dragging') + '.']) +
+      h('To choose the design of the deck') +
+      steps(['On the ' + b('Game') + ' menu, click ' + b('Deck') + '.',
+             'Click the design you want, and then click ' + b('OK') + '.']) +
+      notes(['In Standard scoring, a card from the deck to a row stack scores 5, a card to a suit stack scores 10, turning over a row stack card scores 5, and a card taken back from a suit stack to a row stack costs 15. In a timed game you lose 2 points for every 10 seconds, and a game won in more than 30 seconds earns a bonus.',
+             'In Vegas scoring you pay $52 for the deck and win $5 for every card you place on a suit stack. Select ' + b('Keep running score') + ' to add each game to the last.',
+             'In Draw One you go through the deck once; each time you turn it over again costs 100 points. In Draw Three the third turn over and each one after costs 20.']),
+      ['solitaire']],
+
     cmd: ['Using Command Prompt', ['Command Prompt', 'commands', 'DIR', 'batch files'],
       '<p>' + 'Command Prompt' + ' carries out commands typed at the keyboard. Type a command, and then press ENTER.' + '</p>' +
       bullets([
@@ -902,6 +955,7 @@ var HELP = (function () {
     ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'shutdown']],
     ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'recycle', 'find', 'shortcuts', 'views']],
     ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
+    ['Games', [['Minesweeper', ['minesweeper', 'minefield']], ['Solitaire', ['solitaire', 'soloptions']]]],
     ['Personalising your computer', ['taskbar', 'startmenu']],
     ['Control Panel', ['control',
       ['Accessibility Options', ['access']],
@@ -950,7 +1004,8 @@ var HELP = (function () {
      help file that has been deleted or renamed cannot be shown; one opened directly, from
      wherever it is, can. */
   var FILE_OF = { calc: 'calc.chm', paint: 'citpaint.chm', cmd: 'cmd.chm', notepad: 'notepad.chm',
-                  imageview: 'imgview.chm', sound: 'sndrec.chm', taskmgr: 'taskmgr.chm', taperlettre: 'taperlettre.chm' };
+                  imageview: 'imgview.chm', sound: 'sndrec.chm', taskmgr: 'taskmgr.chm', taperlettre: 'taperlettre.chm',
+                  minesweeper: 'minesweeper.chm', solitaire: 'sol.chm' };
   function open(topic, fromFile) {
     if (topic && !T[topic]) topic = null;
     var need = 'C:\\Citrouille\\Help\\' + (FILE_OF[topic] || 'tarte.chm');
@@ -1342,5 +1397,17 @@ var HELP = (function () {
     run: function (node) { return open(node && CHM[node.name.toLowerCase()] || null, !!node); }
   };
 
-  return { open: open, TOPICS: T, BOOKS: BOOKS, INDEX: INDEX };
+  /* Help at one of its tabs (0 Contents, 1 Index, 2 Search), with a topic behind it, as a
+     program's Search for Help on does */
+  function openTab(tab, topic) {
+    var w = open(topic || null);
+    if (w) {
+      if (st.hidden) toggleTabs();
+      navTabs.show(tab);
+      focusNav();
+    }
+    return w;
+  }
+
+  return { open: open, openTab: openTab, TOPICS: T, BOOKS: BOOKS, INDEX: INDEX };
 })();
