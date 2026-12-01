@@ -12,12 +12,18 @@
 #   size         what Explorer lists, in KB. Windows 2000's own size where it is known.
 #   kind         dll exe cpl drv sys ocx   a program file (MZ and PE header, imports, version)
 #                hive evt nls cur          a registry hive, an event log, a code page, a cursor
-#                file                      a file already in drive\ (only gets a date)
+#                page                      the paging file: it has a size and nothing to show
+#                file                      a file already in drive\ (only gets a date and its flags)
+#                attr                      a file or folder already in drive\ (only gets its flags)
 #                note                      a file already on the machine whose size stays as it is
 #                                          (only gets its description and imports here)
 #                setuplog                  Repair\setup.log, written from the lines below
 #   flags        u  the file is in use: it cannot be deleted, renamed or moved, and nor can
-#                   the folder it is in. - for none.
+#                   the folder it is in.
+#                h  hidden: not listed unless Folder Options shows hidden files
+#                s  system: with h, not listed while Hide protected operating system files is ticked
+#                r  read-only
+#                - for none.
 #   description  the file description in the version resource. - for none.
 #   imports      the files its import table names, separated by spaces. - for none, and a
 #                blank gives the usual set for the kind.
@@ -217,3 +223,13 @@ C:\Citrouille\Inf\layout.inf | = | file | - | - | -
 C:\Citrouille\Inf\sysoc.inf | = | file | - | - | -
 C:\Citrouille\Repair\setup.log | = | setuplog | - | - | -
 C:\Citrouille\setuplog.txt | = | file | - | - | -
+
+# ---- the root of C: and what is hidden. h hidden, s system, r read-only (flags go with u in the fourth column)
+# The paging file is as big as the machine's paging file in js\cpanel.js (PAGING_MB, 181 MB). Nothing can open it.
+C:\pagefile.sys | 185344 | page | uhs | - | -
+C:\boot.ini | = | file | hsr | - | -
+C:\tarldr | 214 | exe | hs | Boot Loader | -
+C:\tardetect.com | 34 | exe | hs | Hardware Detection Program | -
+C:\Recycled | = | attr | hs | - | -
+C:\Citrouille\Inf | = | attr | h | - | -
+C:\Program Files\Uninstall Information | = | attr | hs | - | -

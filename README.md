@@ -377,10 +377,23 @@ A line marked `u` is in use: it cannot be deleted, renamed or moved, nor can the
 is in. The others are ordinary files that can be deleted and restored from the Recycle Bin.
 Each file also carries a date (`mtime` on the node, set by `@date` in the table, 7 December
 1999 5:00 AM like the rest of Windows 2000) that survives a checkout, which a file date in
-`drive\` would not. The machine does not show dates anywhere yet. Folder Options has the
-"Show hidden files" and "Hide protected operating system files" settings, but the Explorer
-does not read them, so `pagefile.sys`, `boot.ini` and the other hidden files of a real C:
-root are not on the drive.
+`drive\` would not. The machine does not show dates anywhere yet.
+
+Hidden and system files work as in Windows 2000. A line's flags can carry `h` (hidden), `s`
+(system) and `r` (read-only), and a line of kind `attr` or `file` gives them to something
+already in `drive\`. Hidden files are left out of Explorer, the Open and Save dialogs, the
+Start menu, the desktop and Find, and Command Prompt's `dir` leaves out hidden and system
+ones unless it is given `/a` (or `/a:h`, `/a:s`, `/a:r`, `/a:d`, `/a:-h` and so on).
+Folder Options > View decides the rest: "Show hidden files and folders" lists the hidden
+ones, drawn dimmed, but one that is hidden and system stays out while "Hide protected
+operating system files" is ticked, and unticking that asks first. Both choices are
+`hidden` and `hideProtected` in `SHELL.folderOpts`, kept in localStorage as
+`c2k.cpl.folder`. The root of C: has `pagefile.sys` (181 MB, the size of the machine's
+paging file), `boot.ini`, the boot loader `tarldr` and `tardetect.com`, all hidden and
+system; `C:\Recycled` and `Uninstall Information` are hidden and system, and `C:\Citrouille\Inf`
+is hidden. Properties has no attribute boxes and Command Prompt has no `attrib`, so there
+is nothing yet to change them from inside the machine. The read-only flag is kept and not
+acted on.
 
 Opening a placeholder program or library by double clicking says there is no program
 associated with it, the same as for any other file the machine does not run. A line with

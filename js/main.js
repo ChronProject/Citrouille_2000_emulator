@@ -323,7 +323,7 @@
       var pos = deskPos[node.name];
 
       var d = document.createElement('div');
-      d.className = 'dicon';
+      d.className = 'dicon' + (FS.isHidden(node) ? ' ghost' : '');
       d.style.left = pos.x + 'px';
       d.style.top = pos.y + 'px';
 

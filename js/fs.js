@@ -37,7 +37,7 @@ var FS = (function () {
     return (list || []).map(function (n) {
       var here = at + '\\' + n.name;
       /* marked as the disk's, so its name is shown as it is in every language */
-      if (n.children) { var d = folder(n.name, fromDisk(n.children, here)); d.disk = true; return d; }
+      if (n.children) { var d = folder(n.name, fromDisk(n.children, here)); d.disk = true; if (n.attr) d.attr = n.attr; return d; }
       var f = file(n.name, extOf(n.name), n.size, n.text);
       f.disk = true;
       if (n.src) f.src = urlOf(n.src);
@@ -50,6 +50,7 @@ var FS = (function () {
       if (n.imp) f.imp = n.imp;
       if (n.date) f.mtime = n.date;         /* when it was made, as 1999-12-07T05:00 */
       if (n.use) diskInUse.push(here);
+      if (n.attr) f.attr = n.attr;          /* h hidden, s system, r read-only */
       return f;
     });
   }
@@ -569,6 +570,7 @@ var FS = (function () {
     }
     function walkIn(node, path) {
       (node.children || []).forEach(function (c) {
+        if (!listable(c)) return;
         var p = path + '\\' + c.name;
         if (nameOk(c.name) && textOk(c)) out.push({ node: c, path: p });
         if (c.type === 'folder') walkIn(c, p);
@@ -805,6 +807,7 @@ var FS = (function () {
     nls:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'NLS File' },
     evt:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'EVT File' },
     /* a cursor opens in Image Viewer, which draws the one js/sysfile.js makes of it */
+    com:  { icon: I + 'file-exe16.png',   big: I + 'file-exe32.png',   type: 'CT-DOS Application' },
     cur:  { icon: I + 'file-image16.png', big: I + 'file-image32.png', type: 'Cursor', open: 'imageview' },
     ttf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'TrueType Font File' },
     wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
@@ -922,8 +925,25 @@ var FS = (function () {
     return I + 'folder' + z + '.png';
   }
 
-  /* folders first, then files, each alphabetically, the way Explorer lists them */
-  function sortChildren(list) {
+  /* ---------- hidden and system files ---------- */
+
+  /* A node's attributes are the letters in attr: h hidden, s system, r read-only. Whether a
+     hidden one is listed is Folder Options' say (SHELL.folderOpts): not at all by default;
+     with "Show hidden files and folders" the hidden ones are, but one that is hidden and
+     system stays out while "Hide protected operating system files" is ticked. */
+  function isHidden(node) { return !!node && String(node.attr || '').indexOf('h') >= 0; }
+  function isSystem(node) { return !!node && String(node.attr || '').indexOf('s') >= 0; }
+  function listable(node) {
+    if (!isHidden(node)) return true;
+    var o = window.SHELL && SHELL.folderOpts;
+    if (!o || !o.hidden) return false;
+    return !(isSystem(node) && o.hideProtected);
+  }
+
+  /* folders first, then files, each alphabetically, the way Explorer lists them; hidden
+     ones are left out as the options say, unless all is given (Command Prompt asks) */
+  function sortChildren(list, all) {
+    if (!all) list = list.filter(listable);
     return list.slice().sort(function (a, b) {
       if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
       return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
@@ -932,7 +952,8 @@ var FS = (function () {
 
   /* Arrange Icons and the Details column headings: folders still come first, then by the
      key, then by name; desc turns the key round but leaves the folders first. */
-  function sortBy(list, key, desc) {
+  function sortBy(list, key, desc, all) {
+    if (!all) list = list.filter(listable);
     function size(n) { return n.type === 'file' ? (n.size || 0) : 0; }
     function byName(a, b) {
       var x = a.name.toLowerCase(), y = b.name.toLowerCase();
@@ -1071,6 +1092,7 @@ var FS = (function () {
     /* the system files' fields are added only where there are any, so a copy kept before
        they existed still matches the files that were already there */
     if (n.gen) t += JSON.stringify([n.gen, n.desc, n.imp, n.date, n.use]);
+    if (n.attr) t += JSON.stringify(n.attr);
     for (var i = 0; i < t.length; i++) h = (h * 31 + t.charCodeAt(i)) | 0;
     return h;
   }
@@ -1149,7 +1171,11 @@ var FS = (function () {
               if (dest && indexIn(dest, c.name) < 0) dest.children.push(c);
               return;
             }
-            if (r.children) { merge(r.children, c, p); return; }
+            if (r.children) {
+              if (r.attr && !c.attr) c.attr = r.attr;
+              merge(r.children, c, p);
+              return;
+            }
             if (was === DISK_SIGS[p.toLowerCase()]) return;
             var dir = resolve(at), j = dir && dir.type === 'folder' ? indexIn(dir, r.name) : -1;
             if (j >= 0 && dir.children[j].type === 'file') dir.children[j] = c;
@@ -1180,7 +1206,7 @@ var FS = (function () {
     setOpener: setOpener, ensureFolder: ensureFolder,
     driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,
     formatDrive: formatDrive,
-    sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize,
+    sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize, isHidden: isHidden, isSystem: isSystem, listable: listable,
     add: add, move: move, removeAt: removeAt, rename: rename, createIn: createIn,
     setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,
     batch: batch, undo: undo, canUndo: canUndo, undoLabel: undoLabel,

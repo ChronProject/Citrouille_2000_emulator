@@ -420,6 +420,10 @@ var ACCESSORIES = (function () {
         /* /W lists the names across the screen and /B lists the bare names; the other
            switches change nothing here */
         var sw = a.filter(function (x) { return x.charAt(0) === '/'; }).join('').toLowerCase();
+        /* /A shows every file; /A:H, /A:S, /A:R, /A:D or /A:-H and so on pick by attribute. Without
+           it the hidden and system files are left out. */
+        var attrSw = /\/a(:?)([-hsrda]*)/.exec(sw);
+        if (attrSw) sw = sw.replace(attrSw[0], '');
         a = a.filter(function (x) { return x.charAt(0) !== '/'; });
         var wide = sw.indexOf('w') >= 0, bare = sw.indexOf('b') >= 0;
         var target = abs(a[0] || '.');
@@ -430,7 +434,20 @@ var ACCESSORIES = (function () {
           if (wild(leaf) || (n && n.type === 'file')) { pat = matcher(leaf); target = FS.parentPath(target); n = FS.resolve(target); }
         }
         if (!n || n.type !== 'folder') { out('File Not Found'); return; }
-        var list = FS.sortChildren(n.children).filter(function (c) { return !pat || pat(c.name); });
+        function attrOk(c) {
+          var at = String(c.attr || '') + (c.type === 'folder' ? 'd' : '');
+          if (!attrSw) return at.indexOf('h') < 0 && at.indexOf('s') < 0;
+          if (!attrSw[2]) return true;
+          var want = attrSw[2], ok = true, i = 0;
+          while (i < want.length) {
+            var neg = want.charAt(i) === '-';
+            if (neg) i++;
+            var ch = want.charAt(i++);
+            if (ch && (at.indexOf(ch) >= 0) === neg) ok = false;
+          }
+          return ok;
+        }
+        var list = FS.sortChildren(n.children, true).filter(function (c) { return (!pat || pat(c.name)) && attrOk(c); });
         if (bare) {
           if (!list.length) out('File Not Found');
           list.forEach(function (c) { out(c.name); });

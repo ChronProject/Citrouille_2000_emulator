@@ -223,7 +223,8 @@ if (Test-Path -LiteralPath $tableFile) {
         $list = Get-Folder $disk $parts
         $old = Find-Child $list $name
 
-        if ($kind -eq 'note' -or $kind -eq 'file' -or $kind -eq 'setuplog') {
+        $attr = (($flags.ToLowerInvariant().ToCharArray() | Where-Object { 'hsr'.Contains([string]$_) }) -join '')
+        if ($kind -eq 'note' -or $kind -eq 'file' -or $kind -eq 'attr' -or $kind -eq 'setuplog') {
             if ($kind -ne 'setuplog' -and -not $old) { throw "system-files.txt: $path is not in drive\ (kind $kind)" }
             if ($kind -eq 'setuplog') {
                 if ($old) { throw "system-files.txt: $path is already in drive\" }
@@ -237,9 +238,11 @@ if (Test-Path -LiteralPath $tableFile) {
                 $old['gen'] = [IO.Path]::GetExtension($name).TrimStart('.').ToLowerInvariant()
                 if ($desc) { $old['desc'] = $desc }
                 if ($imp -and $imp -ne '-') { $old['imp'] = $imp }
-            } else {
+            } elseif ($kind -eq 'file') {
                 $old['date'] = $date
             }
+            # h hidden, s system, r read-only: what Explorer lists depends on them
+            if ($attr) { $old['attr'] = $attr }
             continue
         }
         if ($old) { throw "system-files.txt: $path is already in drive\" }
@@ -250,6 +253,7 @@ if (Test-Path -LiteralPath $tableFile) {
         elseif ($imp -eq '-' -and @('dll','exe','cpl','drv','sys','ocx') -contains $kind) { $node['imp'] = '-' }
         if ($date) { $node['date'] = $date }
         if ($flags -match 'u') { $node['use'] = $true }
+        if ($attr) { $node['attr'] = $attr }
         [void]$list.Add($node)
         [void]$logLines.Add($path)
         $tableCount++
