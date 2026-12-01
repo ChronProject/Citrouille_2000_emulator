@@ -281,7 +281,7 @@ var LANG_CATALOGUE = [
   "Copy", // accessories.js:2575 cpanel.js:1709 fs.js:434
   "Paste", // accessories.js:2576
   "Undo", // accessories.js:2577
-  "Date/Time", // accessories.js:2579 shell.js:2003
+  "Date/Time", // accessories.js:2579 help.js:870 shell.js:2003
   "Align Left", // accessories.js:2602
   "Align Right", // accessories.js:2604
   "Bullets", // accessories.js:2605
@@ -310,7 +310,7 @@ var LANG_CATALOGUE = [
   "&Disconnect Network Drive...", // apps.js:178
   "&Synchronise...", // apps.js:179
   "Folder &Options...", // apps.js:181
-  "Back", // apps.js:193 help.js:364
+  "Back", // apps.js:193 help.js:1017
   "Folders", // apps.js:193
   "Recycle Bin", // apps.js:239 apps.js:767 apps.js:920
   "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:303
@@ -478,8 +478,8 @@ var LANG_CATALOGUE = [
   "Finish", // cpanel.js:300 shell.js:901 shell.js:985
   "High Contrast Black (large)", // cpanel.js:503 cplfx.js:165 cplfx.js:661
   "Settings", // cpanel.js:510 cpanel.js:559 cpanel.js:762
-  "Accessibility Options", // cpanel.js:517 cpanel.js:2169
-  "Keyboard", // cpanel.js:518 cpanel.js:2172
+  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:867
+  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:876
   "StickyKeys", // cpanel.js:519 cplfx.js:1122
   "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:519
   "Use StickyKeys", // cpanel.js:520
@@ -496,7 +496,7 @@ var LANG_CATALOGUE = [
   "ShowSounds", // cpanel.js:531
   "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:532
   "Use ShowSounds", // cpanel.js:533
-  "Display", // cpanel.js:535 help.js:443 help.js:481
+  "Display", // cpanel.js:535 help.js:871 help.js:1096
   "High Contrast", // cpanel.js:536 cplfx.js:1122
   "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:536
   "Use High Contrast", // cpanel.js:537
@@ -507,7 +507,7 @@ var LANG_CATALOGUE = [
   "Fast", // cpanel.js:541 cpanel.js:876 cpanel.js:882
   "Narrow", // cpanel.js:543
   "Wide", // cpanel.js:543
-  "Mouse", // cpanel.js:545 cpanel.js:2174
+  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:877
   "MouseKeys", // cpanel.js:546 cplfx.js:1122
   "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:546
   "Use MouseKeys", // cpanel.js:547
@@ -637,7 +637,7 @@ var LANG_CATALOGUE = [
   "Colours...", // cpanel.js:702
   "Colours", // cpanel.js:702 cpanel.js:2057
   "Fonts...", // cpanel.js:702
-  "Fonts", // cpanel.js:702 shell.js:2010
+  "Fonts", // cpanel.js:702 help.js:873 shell.js:2010
   "Languages...", // cpanel.js:703
   "Language Preference", // cpanel.js:703
   "Accessibility...", // cpanel.js:703
@@ -968,7 +968,7 @@ var LANG_CATALOGUE = [
   "Scanners and Cameras Properties", // cpanel.js:1398
   "Devices", // cpanel.js:1399 cpanel2.js:343
   "The following scanners or cameras are installed:", // cpanel.js:1400
-  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177
+  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:883
   "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1419
   "Scanner and Camera Installation Wizard", // cpanel.js:1427 cpanel.js:1432 cpanel.js:1441
   "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1429
@@ -1340,10 +1340,10 @@ var LANG_CATALOGUE = [
   "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:2172
   "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:2174
   "Configures your telephone dialling rules and modems.", // cpanel.js:2175
-  "Power Options", // cpanel.js:2176
+  "Power Options", // cpanel.js:2176 help.js:880
   "Configures energy-saving settings for your computer.", // cpanel.js:2176
   "Configures installed scanners and cameras.", // cpanel.js:2177
-  "System", // cpanel.js:2178 cpanel2.js:576 shell.js:1164
+  "System", // cpanel.js:2178 cpanel2.js:576 help.js:886
   "Provides system information and changes environment settings.", // cpanel.js:2178
   "Manages users and passwords on this computer.", // cpanel.js:2179
   "The page cannot be displayed", // cpanel2.js:24
@@ -2060,14 +2060,14 @@ var LANG_CATALOGUE = [
   "Power Management", // cpanel2.js:1429
   "Don't start the task if the computer is running on batteries.", // cpanel2.js:1430
   "Installs and removes programs and Tarte components.", // cpanel2.js:1450
-  "Add/Remove Hardware", // cpanel2.js:1451
+  "Add/Remove Hardware", // cpanel2.js:1451 help.js:868
   "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1451
   "Administrative Tools", // cpanel2.js:1452
   "Configures administrative settings for your computer.", // cpanel2.js:1452
-  "Network and Dial-up Connections", // cpanel2.js:1454
+  "Network and Dial-up Connections", // cpanel2.js:1454 help.js:878
   "Connects to other computers, networks, and the Internet.", // cpanel2.js:1454
   "Adds, removes, and changes settings for printers.", // cpanel2.js:1456
-  "Scheduled Tasks", // cpanel2.js:1458
+  "Scheduled Tasks", // cpanel2.js:1458 help.js:884
   "Schedules computer tasks to run automatically.", // cpanel2.js:1458
   "Brick", // cplfx.js:26 cplfx.js:155
   "Desert", // cplfx.js:27 cplfx.js:156
@@ -2272,27 +2272,31 @@ var LANG_CATALOGUE = [
   "File Folder", // fs.js:874
   "{0} File", // fs.js:903
   "Notes", // help.js:15
-  "Introducing Citrouille Tarte 2000", // help.js:232
-  "Files and folders", // help.js:233
-  "Citrouille Help", // help.js:265 help.js:336 help.js:476
-  "Cannot find the file {0}.", // help.js:265
-  "Show &Tabs", // help.js:331
-  "Hide &Tabs", // help.js:331
-  "&Back", // help.js:332
-  "&Forward", // help.js:333
-  "&Home", // help.js:334
-  "Hide", // help.js:363 help.js:575
-  "Forward", // help.js:365
-  "Contents", // help.js:380
-  "Index", // help.js:388
-  "Type in the keyword to find:", // help.js:389 help.js:447
-  "Search", // help.js:446
-  "List Topics", // help.js:449
-  "Select topic to display:", // help.js:452
-  "No topics found.", // help.js:476
-  "Related Topics", // help.js:556
-  "Show", // help.js:575
-  "Help", // help.js:622 main.js:1584
+  "Introducing Citrouille Tarte 2000", // help.js:862
+  "Files and folders", // help.js:863
+  "Personalising your computer", // help.js:865
+  "Folder Options", // help.js:872 shell.js:1853 shell.js:2007
+  "Regional Options", // help.js:882 regional.js:286 regional.js:440
+  "Sounds and Multimedia", // help.js:885 shell.js:2013
+  "Citrouille Help", // help.js:918 help.js:989 help.js:1129
+  "Cannot find the file {0}.", // help.js:918
+  "Show &Tabs", // help.js:984
+  "Hide &Tabs", // help.js:984
+  "&Back", // help.js:985
+  "&Forward", // help.js:986
+  "&Home", // help.js:987
+  "Hide", // help.js:1016 help.js:1253
+  "Forward", // help.js:1018
+  "Contents", // help.js:1033
+  "Index", // help.js:1041
+  "Type in the keyword to find:", // help.js:1042 help.js:1100
+  "Search", // help.js:1099
+  "List Topics", // help.js:1102
+  "Select topic to display:", // help.js:1105
+  "No topics found.", // help.js:1129
+  "Related Topics", // help.js:1234
+  "Show", // help.js:1253
+  "Help", // help.js:1300 main.js:1584
   "Active Des&ktop", // main.js:672
   "&Show Web Content", // main.js:673
   "Show Desktop &Icons", // main.js:674
@@ -2466,7 +2470,6 @@ var LANG_CATALOGUE = [
   "Emasic", // regional.js:282
   "Krenish-Gwerinish Runes", // regional.js:282
   "Eastern (Curan letters)", // regional.js:282
-  "Regional Options", // regional.js:286 regional.js:440
   "Settings for the current user", // regional.js:288
   "Many programs support international settings for numbers, currencies, times, and dates. Set the locale in order to use the standard settings.", // regional.js:290
   "Your locale (location):", // regional.js:291
@@ -2692,7 +2695,6 @@ var LANG_CATALOGUE = [
   "Energy saving features of monitor", // shell.js:1786
   "Power...", // shell.js:1787
   "To adjust the power settings for your monitor, click Power.", // shell.js:1788
-  "Folder Options", // shell.js:1853 shell.js:2007
   "These files are required for Citrouille to start and run properly.", // shell.js:1872
   "Are you sure you want to display them?", // shell.js:1872
   "Active Desktop", // shell.js:1885
@@ -2731,7 +2733,6 @@ var LANG_CATALOGUE = [
   "Changes the desktop background and the screen saver.", // shell.js:2006
   "Changes how folders open and what they show, and which program opens each type of file.", // shell.js:2008
   "Displays and manages the fonts on your computer.", // shell.js:2011
-  "Sounds and Multimedia", // shell.js:2013
   "Assigns sounds to events and sets the sound volume.", // shell.js:2014
   "Register Now", // welcome.js:25
   "Register your copy of Citrouille Tarte 2000 with Citrouille Corporation for product support and news of updates.", // welcome.js:26
@@ -2790,5 +2791,31 @@ var LANG_CATALOGUE = [
   "help:datetime",
   "help:sounds",
   "help:fonts",
+  "help:appearance",
+  "help:effects",
+  "help:settings",
+  "help:mouse",
+  "help:keyboard",
+  "help:access",
+  "help:power",
+  "help:regional",
+  "help:users",
+  "help:system",
+  "help:folderopts",
+  "help:views",
+  "help:startmenu",
+  "help:draganddrop",
+  "help:printers",
+  "help:phone",
+  "help:tasks",
+  "help:hardware",
+  "help:inet",
+  "help:network",
+  "help:addremove",
+  "help:gamectl",
+  "help:scanners",
+  "help:offline",
+  "help:taperruler",
+  "help:tapobject",
   null
 ];
