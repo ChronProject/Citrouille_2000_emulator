@@ -533,16 +533,24 @@ var SHELL = (function () {
     var ch = document.createElement('div'); ch.className = 'chan';
     var th = document.createElement('div'); th.className = 'thumb';
     s.appendChild(ch); s.appendChild(th);
-    var travel = length - 11, v = value;
+    var v = value;
+    /* The row a slider sits in can squeeze it narrower than the length it was built with,
+       so the thumb's travel follows the track as it is laid out. */
+    function travel() {
+      var w = (dir === 'h' ? s.offsetWidth : s.offsetHeight) || length;
+      return w - 11;
+    }
     function place() {
-      if (dir === 'h') th.style.left = Math.round(v * travel) + 'px';
-      else th.style.top = Math.round((1 - v) * travel) + 'px';
+      var t = travel();
+      if (dir === 'h') th.style.left = Math.round(v * t) + 'px';
+      else th.style.top = Math.round((1 - v) * t) + 'px';
     }
     place();
+    if (window.ResizeObserver) new ResizeObserver(place).observe(s);
     function fromEvent(e) {
-      var r = s.getBoundingClientRect(), k = WM.screenScale();
+      var r = s.getBoundingClientRect(), k = WM.screenScale(), travelPx = travel();
       var pos = dir === 'h' ? (e.clientX - r.left) / k - 5 : (e.clientY - r.top) / k - 5;
-      var f = Math.max(0, Math.min(travel, Math.round(pos))) / travel;
+      var f = Math.max(0, Math.min(travelPx, Math.round(pos))) / travelPx;
       v = dir === 'h' ? f : 1 - f;
       place();
       if (onChange) onChange(v);
