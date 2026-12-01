@@ -1289,12 +1289,11 @@ var CPANEL = (function () {
                       [{ cols: [S.system.name + '\\' + OWNER, (kb / 1024).toFixed(2) + ' MB', 'Local', REGIONAL.shortDate()] }], { picked: 0 });
         t.style.flex = '1 1 auto';
         p.appendChild(t);
-        /* The one profile is the logged-on owner's, so, as Windows had it, it cannot be
-           deleted or copied while it is in use; Change Type... shows that it is local,
-           there being no roaming profile path to choose */
+        /* The one profile is the logged-on owner's, so it cannot be deleted; Copy To...
+           opens its dialog, where the copy fails on the files in use, and Change Type...
+           shows that the profile is local, there being no roaming profile path */
         var dl = button('Delete', null); dl.disabled = true;
-        var cp = button('Copy To...', null); cp.disabled = true;
-        right(p, dl, button('Change Type...', profileType), cp);
+        right(p, dl, button('Change Type...', profileType), button('Copy To...', profileCopy));
       }],
       ['Advanced', function (p) {
         var g = group('Performance', p);
@@ -1323,6 +1322,59 @@ var CPANEL = (function () {
       spacer(d);
       setTimeout(function () { var ok = win.defButton; if (ok) ok.disabled = true; }, 0);
     });
+  }
+  /* Copy To, as Windows 2000 laid it out: where to copy the profile, Browse... for a
+     folder, and who is permitted to use the copy, with Change... for that. The owner's
+     profile is loaded while he is logged on, so the copy stops at its first file in use,
+     with the shell's copy error. */
+  function profileCopy() {
+    var who = S.system.name + '\\' + OWNER;
+    small('profcopy', 'Copy To', ICON + 'system16.png', 360, 220, function (d) {
+      var g = group('Copy profile to', d);
+      var f = ui.field(''); f.classList.add('sh-grow'); g.appendChild(row(f));
+      g.appendChild(row(button('Browse...', function () { browseFolder(function (path) { f.value = path; }); })));
+      var g2 = group('Permitted to use', d);
+      var u = text(who); g2.appendChild(u);
+      g2.appendChild(row(button('Change...', function () { pickUser(function (n) { who = n; u.textContent = n; }); })));
+      d.querySelector('.sh-row input').id = 'profcopy-path';
+    }, function (win) {
+      var path = win.el.querySelector('#profcopy-path').value.replace(/^\s+|\s+$/g, '');
+      if (!path) { dialog.error('Copy To', 'The specified path is invalid.'); return false; }
+      dialog.error('Error Copying File or Folder', 'Cannot copy NTUSER: The process cannot access the file because it is being used by another process.');
+      return false;
+    });
+  }
+  /* Browse for Folder: the machine's folders, a level of indent for each level down */
+  function browseFolder(done) {
+    var rows = [];
+    ['A:', 'C:', 'D:'].forEach(function (drive) {
+      (function walk(n, path, depth) {
+        if (!n) return;
+        rows.push({ label: depth ? n.name : path, path: path, depth: depth });
+        (n.children || []).filter(function (c) { return c.type === 'folder'; }).sort(function (a, b) {
+          return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1; }).forEach(function (c) { walk(c, path + '\\' + c.name, depth + 1); });
+      })(FS.resolve(drive), drive, 0);
+    });
+    var at = rows.length > 1 ? 1 : 0;
+    small('browsefolder', 'Browse for Folder', ICON + 'folder16.png', 300, 330, function (d) {
+      d.appendChild(text('Choose a folder:'));
+      var l = ui.listBox(rows.map(function (r) { return { label: r.label, icon: ICON + (r.depth ? 'folder16.png' : 'drive-hdd16.png') }; }),
+                         { picked: at, onPick: function (i) { at = i; } });
+      l.style.flex = '1 1 auto';
+      Array.prototype.forEach.call(l.children, function (e, i) { if (rows[i]) e.style.paddingLeft = (rows[i].depth * 16) + 'px'; });
+      d.appendChild(l);
+    }, function () { if (rows[at]) done(rows[at].path); });
+  }
+  /* Select User or Group: the machine's own users and groups (Local Users and Groups) */
+  function pickUser(done) {
+    var names = [OWNER, 'Administrators', 'Backup Operators', 'Guests', 'Power Users', 'Replicator', 'Users'], at = 0;
+    small('pickuser', 'Select User or Group', ICON + 'users16.png', 360, 300, function (d) {
+      d.appendChild(row(text('Look in:'), (function () { var cb = ui.combo([{ value: 'm', label: S.system.name }], 'm'); cb.style.width = '200px'; return cb; })()));
+      var t = table(['Name', 'In Folder'], [160, 150], names.map(function (n) { return { cols: [n, S.system.name], icon: ICON + 'users16.png' }; }),
+                    { picked: 0, onPick: function (i) { at = i; } });
+      t.style.flex = '1 1 auto';
+      d.appendChild(t);
+    }, function () { done(S.system.name + '\\' + names[at]); });
   }
   function identChanges(v, show) {
     var o = { name: v.name, workgroup: v.workgroup, member: 'wg', domain: '' };
