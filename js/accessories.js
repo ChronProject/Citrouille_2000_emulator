@@ -1775,13 +1775,42 @@ var ACCESSORIES = (function () {
      inch and a point is 1/72 of an inch, so a size is drawn pt * 96 / 72 pixels high,
      rounded: 8 pt is the 11 px the rest of the machine is set in. A pixel font is sharp
      only at its own pixel size, so the family a piece of text is set in follows its size:
-     "Citrouille UI 21" is Tahoma at 16 pt. The size each font was first made in keeps the
-     plain family name (css/fonts.css), and the others are in css/font-sizes.css. */
+     "Citrouille UI 21" is Tahoma at 16 pt, which the machine shows as Loxbury. The size
+     each of the first two fonts was first made in keeps the plain family name
+     (css/fonts.css), and the others are in css/font-sizes.css. */
   var SIZES = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36, 48, 72];
+  /* name is what the machine shows; the real font each was traced from is named in
+     tools/build-fonts.ps1. px is the size that has the plain family name, 0 for a font
+     whose every size is numbered. New fonts are added at the end: a format holds an index
+     into this list, so none may move. */
   var FONTS = [
-    { name: 'Tahoma', css: 'Citrouille UI', px: 11, generic: 'sans-serif' },
-    { name: 'Citrouille Mono', css: 'Citrouille Mono', px: 12, generic: 'monospace' }
+    { name: 'Loxbury', css: 'Citrouille UI', px: 11, generic: 'sans-serif' },
+    { name: 'Citrouille Mono', css: 'Citrouille Mono', px: 12, generic: 'monospace' },
+    { name: 'Arial', css: 'Citrouille Arial', px: 0, generic: 'sans-serif' },
+    { name: 'Arial Black', css: 'Citrouille Arial Black', px: 0, generic: 'sans-serif' },
+    { name: 'Verdana', css: 'Citrouille Verdana', px: 0, generic: 'sans-serif' },
+    { name: 'Impact', css: 'Citrouille Impact', px: 0, generic: 'sans-serif' },
+    { name: 'Courier New', css: 'Citrouille Courier New', px: 0, generic: 'monospace' },
+    { name: 'Lucida Console', css: 'Citrouille Lucida Console', px: 0, generic: 'monospace' },
+    { name: 'Times New Curan', css: 'Citrouille Times New Curan', px: 0, generic: 'serif' },
+    { name: 'Giorgia', css: 'Citrouille Giorgia', px: 0, generic: 'serif' },
+    { name: 'Valdino Linetype', css: 'Citrouille Valdino Linetype', px: 0, generic: 'serif' },
+    { name: 'Lucida Sans Universal', css: 'Citrouille Lucida Sans Universal', px: 0, generic: 'sans-serif' },
+    { name: 'Citdings', css: 'Citrouille Citdings', px: 0, generic: 'sans-serif' },
+    { name: 'Citrouille Sans Serif', css: 'Citrouille Sans Serif', px: 0, generic: 'sans-serif' },
+    { name: 'Comic Sans CT', css: 'Citrouille Comic Sans CT', px: 0, generic: 'sans-serif' },
+    { name: 'Trebuchet CT', css: 'Citrouille Trebuchet CT', px: 0, generic: 'sans-serif' },
+    { name: 'Symbol', css: 'Citrouille Symbol', px: 0, generic: 'sans-serif' },
+    { name: 'Webdings', css: 'Citrouille Webdings', px: 0, generic: 'sans-serif' },
+    { name: 'Marlett', css: 'Citrouille Marlett', px: 0, generic: 'sans-serif' }
   ];
+  /* the fonts in the order WordPad lists them, which is alphabetical */
+  function fontNames() {
+    return FONTS.map(function (f) { return f.name; }).sort(function (a, b) {
+      a = a.toLowerCase(); b = b.toLowerCase();
+      return a < b ? -1 : a > b ? 1 : 0;
+    });
+  }
   function ptToPx(pt) { return Math.round(pt * 96 / 72); }
   /* the pixel sizes tools/build-fonts.ps1 builds: every one from 4 to 48, and the listed
      sizes above that */
@@ -1793,10 +1822,18 @@ var ACCESSORIES = (function () {
      font, stretched and cut the same way. */
   function familiesAt(f, pt) {
     var px = ptToPx(pt);
-    if (px === f.px) return '"' + f.css + '", ' + f.generic;
-    if (hasPixelFont(px)) return '"' + f.css + ' ' + px + '", ' + f.generic;
+    if (px === f.px) return '"' + f.css + '", ' + uiAt(px, f) + f.generic;
+    if (hasPixelFont(px)) return '"' + f.css + ' ' + px + '", ' + uiAt(px, f) + f.generic;
     var near = px < 4 ? 4 : px < 64 ? 64 : 96;
-    return '"' + f.css + ' Scalable", "' + f.css + ' ' + near + '", ' + f.generic;
+    return '"' + f.css + ' Scalable", "' + f.css + ' ' + near + '", ' + uiAt(near, f) + f.generic;
+  }
+  /* What draws a character the font itself has no glyph for: the UI font at the same size,
+     which also holds the runes, the Japanese and the currency signs (css/script-fonts.css).
+     It comes straight after the font, so a character the font does have is never drawn
+     from it. Loxbury needs no entry because it is that family. */
+  function uiAt(px, f) {
+    if (f.css === 'Citrouille UI') return '';
+    return '"Citrouille UI' + (px === 11 ? '' : ' ' + px) + '", ';
   }
   /* a size the way WordPad shows it, to the nearest half point: "13" or "10.5" */
   function ptLabel(pt) {
@@ -2165,7 +2202,9 @@ var ACCESSORIES = (function () {
       var e = node.nodeType === 1 ? node : node.parentNode;
       var cs = getComputedStyle(e), fam = cs.fontFamily.replace(/["']/g, '');
       var px = Math.round(parseFloat(cs.fontSize)), font = 0;
-      FONTS.forEach(function (f, i) { if (fam.indexOf(f.css) === 0) font = i; });
+      /* the first family of the stack, without its size: "Citrouille Arial 21" is Arial */
+      var first = fam.split(',')[0].replace(/^\s+|\s+$/g, '').replace(/ (Scalable|\d+)$/, '');
+      FONTS.forEach(function (f, i) { if (first === f.css) font = i; });
       var pt = parseFloat(cs.getPropertyValue('--tl-pt'));
       if (!(pt > 0) || ptToPx(pt) !== px) pt = ptOfPx(px);
       return { font: font, face: unquoteFace(cs.getPropertyValue('--tl-face')), pt: pt };
@@ -2312,7 +2351,7 @@ var ACCESSORIES = (function () {
     }
     /* A font name typed in, as WordPad takes it: one of the machine's fonts in any mix of
        capitals is that font, and any other name is kept as typed, with no message, and
-       drawn in the font the machine falls back on, which is Tahoma. A blank box changes
+       drawn in the font the machine falls back on, which is Loxbury. A blank box changes
        nothing. */
     function fontByName(text) {
       var n = String(text).replace(/^\s+|\s+$/g, '');
@@ -2350,7 +2389,7 @@ var ACCESSORIES = (function () {
       u.box('tlfont:' + id, 'Font', I + 'taper16.png', 360, 252, function (d, w) {
         var style = (isB0 ? 2 : 0) + (isI0 ? 1 : 0);
         var styles = ['Regular', 'Cunaric', 'Bold', 'Bold Cunaric'];
-        var names = FONTS.map(function (f) { return f.name; });
+        var names = fontNames();
         function lower(a) { return a.map(function (x) { return String(x).toLowerCase(); }); }
         var cols = el('div', 'sh-row', d); cols.style.alignItems = 'flex-start';
         function column(cls, label, value, rows, picked, onPick, max) {
@@ -2529,7 +2568,7 @@ var ACCESSORIES = (function () {
         var boxOpts = function (max) {
           return { max: max, onDone: focusEd, onCancel: function () { syncBar(); focusEd(); } };
         };
-        fontCombo = ui().editCombo(FONTS.map(function (f) { return { value: f.name, label: f.name }; }), 'Tahoma',
+        fontCombo = ui().editCombo(fontNames().map(function (n) { return { value: n, label: n }; }), 'Loxbury',
                                    fontBoxTyped, boxOpts(31));
         fontCombo.classList.add('tl-font');
         fb.appendChild(fontCombo);

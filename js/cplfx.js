@@ -147,9 +147,10 @@ var CPLFX = (function () {
      border width, scroll bar size, caption button width and caption height, palette title
      width and height, menu width and height; then the caption, palette title, menu,
      status (tooltip and status bar), message box and icon fonts, each face, pixels, bold
-     and italic (tah Tahoma, mss Microsoft Sans Serif, tnr Times New Roman, sf Small
-     Fonts). A "(large)" or "(extra large)" scheme has its plain one's colours. Tarte
-     Standard's caption is the machine's own Microsoft Sans Serif. */
+     and italic (tah Loxbury, which is Tahoma, mss Citrouille Sans Serif, which is Microsoft
+     Sans Serif, tnr Times New Curan, which is Times New Roman, sf Small Fonts). A "(large)"
+     or "(extra large)" scheme has its plain one's colours. Tarte Standard's caption is the
+     machine's own Citrouille Sans Serif. */
   var METRICS = {
     'Brick': '1-13-18-18-15-15-18-18:tah-12-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
     'Desert': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-1-0:mss-11-0-0:mss-11-0-0',
@@ -188,10 +189,19 @@ var CPLFX = (function () {
     'Tarte Standard (large)': '1-18-21-21-18-18-18-18:tah-16-1-0:tah-13-1-0:tah-13-0-0:tah-13-0-0:tah-13-0-0:tah-13-0-0',
     'Tarte Standard': '1-16-18-18-12-12-18-18:mss-11-1-0:tah-11-1-0:tah-11-0-0:tah-11-0-0:tah-11-0-0:tah-11-0-0'
   };
-  var FACES = { tah: 'Tahoma', mss: 'Microsoft Sans Serif', tnr: 'Times New Roman', sf: 'Small Fonts' };
+  var FACES = { tah: 'Loxbury', mss: 'Citrouille Sans Serif', tnr: 'Times New Curan', sf: 'Small Fonts' };
+  /* the names the real fonts went by, which a look saved before the machine renamed them
+     still holds */
+  var OLD_FACES = { 'Tahoma': 'Loxbury', 'Microsoft Sans Serif': 'Citrouille Sans Serif', 'Times New Roman': 'Times New Curan' };
+  function renamed(m) {
+    Object.keys(m).forEach(function (k) {
+      if (m[k] && typeof m[k] === 'object' && OLD_FACES[m[k].face]) m[k].face = OLD_FACES[m[k].face];
+    });
+    return m;
+  }
   var ICON_DEFAULTS = { iconSize: 32, iconH: 43, iconV: 43 };
   function metricsOf(name) {
-    if (userScheme(name)) return copyOf(userScheme(name).m);
+    if (userScheme(name)) return renamed(copyOf(userScheme(name).m));
     var s = (METRICS[name] || METRICS[DEFAULT_SCHEME]).split(':'), n = s[0].split('-').map(Number), m = {};
     ['border', 'scroll', 'capW', 'capH', 'smW', 'smH', 'menuW', 'menuH'].forEach(function (k, i) { m[k] = n[i]; });
     ['cap', 'sm', 'menu', 'status', 'msg', 'icon'].forEach(function (k, i) {
@@ -205,17 +215,23 @@ var CPLFX = (function () {
   function metrics(d) {
     var m = metricsOf(d.scheme), own = d.metrics || {};
     Object.keys(own).forEach(function (k) { if (k in m) m[k] = typeof own[k] === 'object' ? copyOf(own[k]) : own[k]; });
-    return m;
+    return renamed(m);
   }
   function copyOf(o) { return JSON.parse(JSON.stringify(o)); }
   var M0 = metricsOf(DEFAULT_SCHEME);
   function sameFont(a, b) { return a.face === b.face && a.px === b.px && a.bold === b.bold && a.italic === b.italic; }
 
-  /* The machine's type is pixel fonts: Tahoma at every pixel size from 4 to 48, regular and
-     bold, Taperlettre's (css/font-sizes.css), Microsoft Sans Serif bold at 11 pixels for
-     captions, and Citrouille Mono. A font the machine does not have is drawn in Tahoma, as
-     Taperlettre draws one, and cunaric (italic) is the browser's slant. */
-  var INSTALLED = { 'tahoma.ttf': 'Tahoma', 'citmono.ttf': 'Citrouille Mono' };
+  /* The machine's type is pixel fonts: Loxbury (Tahoma) at every pixel size from 4 to 48,
+     regular and bold, Taperlettre's (css/font-sizes.css), Citrouille Sans Serif bold at 11
+     pixels for captions, and Citrouille Mono. Any other font, those of the Fonts folder
+     included, is drawn in Loxbury, as Taperlettre draws a font the machine does not have,
+     and cunaric (italic) is the browser's slant. */
+  var INSTALLED = { 'loxbury.ttf': 'Loxbury', 'citmono.ttf': 'Citrouille Mono', 'arial.ttf': 'Arial',
+    'ariblk.ttf': 'Arial Black', 'verdana.ttf': 'Verdana', 'impact.ttf': 'Impact', 'cour.ttf': 'Courier New',
+    'lucon.ttf': 'Lucida Console', 'times.ttf': 'Times New Curan', 'giorgia.ttf': 'Giorgia',
+    'valdino.ttf': 'Valdino Linetype', 'l_10646.ttf': 'Lucida Sans Universal', 'citdings.ttf': 'Citdings',
+    'citsans.ttf': 'Citrouille Sans Serif', 'comic.ttf': 'Comic Sans CT', 'trebuc.ttf': 'Trebuchet CT',
+    'symbol.ttf': 'Symbol', 'webdings.ttf': 'Webdings', 'marlett.ttf': 'Marlett' };
   function installedFonts() {
     var dir = FS.resolve('C:\\Citrouille\\Fonts'), out = [];
     (dir && dir.children ? dir.children : []).forEach(function (c) {
@@ -226,7 +242,7 @@ var CPLFX = (function () {
     return out.sort();
   }
   function familyOf(f) {
-    if (f.face === 'Microsoft Sans Serif' && f.px === 11 && f.bold) return '"Citrouille Caption",var(--caption)';
+    if (f.face === 'Citrouille Sans Serif' && f.px === 11 && f.bold) return '"Citrouille Caption",var(--caption)';
     var mono = f.face === 'Citrouille Mono', base = mono ? 'Citrouille Mono' : 'Citrouille UI', own = mono ? 12 : 11;
     var gen = mono ? 'monospace' : 'sans-serif';
     if (f.px === own) return '"' + base + '",' + gen;
