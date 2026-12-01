@@ -95,7 +95,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     page, worded as Internet Explorer 5's, the machine having no way onto the Internet.
   - **Accessibility Options**, on the machine's own keyboard handling: StickyKeys holds a
     Shift, Ctrl or Alt pressed on its own for the next key, locks it when pressed twice and
-    goes off when two are held together; FilterKeys, with Windows' default settings,
+    goes off when two are held together, and a latched modifier holds for the next mouse
+    click as well; FilterKeys, with Windows' default settings,
     ignores a key held for less than a second and a held key's repeats; ToggleKeys sounds a
     high tone for Caps Lock, Num Lock or Scroll Lock turned on and a low one for off;
     SoundSentry flashes the active caption bar, the active window or the screen, as its
@@ -542,8 +543,8 @@ To add or finish a language:
 - Accessibility Options: a key StickyKeys or FilterKeys holds back is handed to the page
   again in script, and a browser does nothing itself with such a key, so the machine types
   it: characters, Backspace, Delete, Enter, the caret keys and the Ctrl letters of the edit
-  commands work in its text boxes, but an input method's composition does not. A latched
-  modifier does not reach a mouse click. FilterKeys, StickyKeys, ToggleKeys, MouseKeys and
+  commands work in its text boxes. Keys an input method is composing with are left to it,
+  so composition works with the features on. FilterKeys, StickyKeys, ToggleKeys, MouseKeys and
   High Contrast have Windows' default settings and no Settings of their own; the warning's
   Settings button opens Accessibility Options. High Contrast is High Contrast Black, there
   being no large fonts. ShowSounds, Show extra keyboard help and SerialKey devices stay

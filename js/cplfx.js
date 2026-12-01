@@ -603,7 +603,9 @@ var CPLFX = (function () {
     return { key: e.key, code: e.code, location: e.location, shift: e.shiftKey, ctrl: e.ctrlKey, alt: e.altKey, meta: e.metaKey };
   }
   function swallow(e) { e.preventDefault(); e.stopImmediatePropagation(); }
-  function realKey(e) { return (e.isTrusted || e.c2kReal) && !e.c2kSynth; }
+  /* a key the machine may act on: a real one, and not one an input method is composing
+     with, which is left to the input method */
+  function realKey(e) { return (e.isTrusted || e.c2kReal) && !e.c2kSynth && !e.isComposing && e.keyCode !== 229; }
 
   /* ---------- Accessibility Options ---------- */
 
@@ -676,6 +678,26 @@ var CPLFX = (function () {
     SND.tone([latch[m] ? (latch[m] === 2 ? 1400 : 1000) : 500], 40);
   }
   function releaseLatches() { Object.keys(latch).forEach(function (m) { if (latch[m] === 1) latch[m] = 0; }); }
+
+  /* A latched modifier holds for the next mouse click too, as in Windows: every mouse
+     event of the click, from the press to the click itself, reads the modifier as held
+     (MouseEvent's own shiftKey, ctrlKey and altKey report it, whoever asks), and the latch
+     is let go once the button is up. */
+  var CLICKS = { mousedown: 1, mouseup: 1, click: 1, dblclick: 1, contextmenu: 1, auxclick: 1 };
+  ['shiftKey', 'ctrlKey', 'altKey'].forEach(function (prop) {
+    var d = Object.getOwnPropertyDescriptor(MouseEvent.prototype, prop), m = { shiftKey: 'shift', ctrlKey: 'ctrl', altKey: 'alt' }[prop];
+    if (!d || !d.get || !d.configurable) return;
+    Object.defineProperty(MouseEvent.prototype, prop, { configurable: true, enumerable: d.enumerable, get: function () {
+      var v = d.get.call(this);
+      if (v || !CLICKS[this.type] || !(this.isTrusted || this.c2kReal)) return v;
+      var a = S('access');
+      return !!(a && a.sticky && latch[m]);
+    } });
+  });
+  window.addEventListener('mouseup', function (e) {
+    if (!(e.isTrusted || e.c2kReal) || !latched()) return;
+    setTimeout(releaseLatches, 0);
+  }, true);
 
   /* FilterKeys, with Windows' settings for it: a key must be held for a second before it
      counts, and keys held down do not repeat */
