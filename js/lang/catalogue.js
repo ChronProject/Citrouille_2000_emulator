@@ -25,7 +25,7 @@ var LANG_CATALOGUE = [
   "Citrouille Calculator", // accessories.js:173
   "Citrouille Tarte 2000", // accessories.js:173 accessories.js:289 accessories.js:580
   "Enter", // accessories.js:219 accessories.js:695 accessories.js:717
-  "Delete", // accessories.js:221 apps.js:620 backupwin.js:170
+  "Delete", // accessories.js:221 addrbook.js:291 addrbook.js:413
   "Access is denied.", // accessories.js:247 accessories.js:388 accessories.js:390
   "The process cannot access the file because it is being used by another process.", // accessories.js:248 accessories.js:251
   "The device is not ready.", // accessories.js:249 accessories.js:347 fs.js:247
@@ -85,7 +85,7 @@ var LANG_CATALOGUE = [
   "Pencil", // accessories.js:766
   "Brush", // accessories.js:766
   "Airbrush", // accessories.js:767
-  "Line", // accessories.js:767
+  "Line", // accessories.js:767 hypertrm.js:676
   "Rectangle", // accessories.js:768
   "Ellipse", // accessories.js:768
   "&Basic colours:", // accessories.js:912
@@ -114,7 +114,7 @@ var LANG_CATALOGUE = [
   "Save As", // accessories.js:1503 accessories.js:2826 apps.js:1595
   "Cannot write to {0}.", // accessories.js:1503 accessories.js:1629 accessories.js:2826
   "Save changes to {0}?", // accessories.js:1513 accessories.js:2836 sndrec.js:433
-  "Yes", // accessories.js:1514 accessories.js:2837 apps.js:532
+  "Yes", // accessories.js:1514 accessories.js:2837 addrbook.js:462
   "No", // accessories.js:1514 accessories.js:1516 accessories.js:2837
   "Citrouille Paint cannot set this picture as the wallpaper.", // accessories.js:1522
   "Flip and Rotate", // accessories.js:1552
@@ -134,7 +134,7 @@ var LANG_CATALOGUE = [
   "Save Copy As", // accessories.js:1629
   "Edit Colours", // accessories.js:1649
   "untitled - Citrouille Paint", // accessories.js:1658
-  "&File", // accessories.js:1661 accessories.js:3207 apps.js:173
+  "&File", // accessories.js:1661 accessories.js:3207 addrbook.js:181
   "&Update Document", // accessories.js:1662
   "Ctrl+S", // accessories.js:1662 accessories.js:1674 accessories.js:3210
   "Save Copy &As...", // accessories.js:1663
@@ -149,7 +149,7 @@ var LANG_CATALOGUE = [
   "Ctrl+O", // accessories.js:1673 accessories.js:3209 apps.js:1663
   "&Save", // accessories.js:1674 accessories.js:3210 apps.js:1664
   "Save &As...", // accessories.js:1675 accessories.js:3211 apps.js:1665
-  "E&xit", // accessories.js:1682 accessories.js:3216 apps.js:1670
+  "E&xit", // accessories.js:1682 accessories.js:3216 addrbook.js:223
   "Alt+F4", // accessories.js:1682 wm.js:329 wm.js:347
   "&Undo", // accessories.js:1685 accessories.js:3219 apps.js:1949
   "Ctrl+Z", // accessories.js:1685 accessories.js:3219 apps.js:385
@@ -158,7 +158,7 @@ var LANG_CATALOGUE = [
   "Ctrl+T", // accessories.js:1689
   "&Colour Box", // accessories.js:1690
   "Ctrl+L", // accessories.js:1690
-  "&Status Bar", // accessories.js:1691 accessories.js:3234 backupwin.js:189
+  "&Status Bar", // accessories.js:1691 accessories.js:3234 addrbook.js:237
   "&Zoom", // accessories.js:1693 mplayer.js:116
   "&Normal Size", // accessories.js:1694
   "Ctrl+PgUp", // accessories.js:1694
@@ -185,7 +185,7 @@ var LANG_CATALOGUE = [
   "Loxbury", // accessories.js:1804 accessories.js:3298 apps.js:1781
   "Citrouille UI", // accessories.js:1804 accessories.js:1853 cplfx.js:259
   "Citrouille Mono", // accessories.js:1805 accessories.js:1805 apps.js:1780
-  "Arial", // accessories.js:1806 cplfx.js:229 fontview.js:23
+  "Arial", // accessories.js:1806 charmap.js:130 cplfx.js:229
   "Arial Black", // accessories.js:1807 cplfx.js:230 fontview.js:24
   "Verdana", // accessories.js:1808 cplfx.js:230 fontview.js:25
   "Impact", // accessories.js:1809 cplfx.js:230 fontview.js:26
@@ -194,13 +194,13 @@ var LANG_CATALOGUE = [
   "Giorgia", // accessories.js:1813 cplfx.js:231 fontview.js:30
   "Valdino Linetype", // accessories.js:1814 cplfx.js:232 fontview.js:31
   "Lucida Sans Universal", // accessories.js:1815 cplfx.js:232 fontview.js:32
-  "Citdings", // accessories.js:1816 cplfx.js:232 fontview.js:33
+  "Citdings", // accessories.js:1816 charmap.js:23 cplfx.js:232
   "Citrouille Sans Serif", // accessories.js:1817 accessories.js:1817 cplfx.js:192
   "Comic Sans CT", // accessories.js:1818 cplfx.js:233 fontview.js:35
   "Trebuchet CT", // accessories.js:1819 cplfx.js:233 fontview.js:36
-  "Symbol", // accessories.js:1820 cplfx.js:234 fontview.js:37
-  "Webdings", // accessories.js:1821 cplfx.js:234 fontview.js:38
-  "Marlett", // accessories.js:1822 cplfx.js:234 fontview.js:39
+  "Symbol", // accessories.js:1820 charmap.js:23 cplfx.js:234
+  "Webdings", // accessories.js:1821 charmap.js:23 cplfx.js:234
+  "Marlett", // accessories.js:1822 charmap.js:23 cplfx.js:234
   "Document", // accessories.js:1884 apps.js:1406
   "{0} - Taperlettre", // accessories.js:1885
   "Taperlettre", // accessories.js:2271 accessories.js:2694 accessories.js:2836
@@ -219,14 +219,14 @@ var LANG_CATALOGUE = [
   "Tab stop position:", // accessories.js:2343
   "Set", // accessories.js:2358
   "Clear", // accessories.js:2367
-  "Clear All", // accessories.js:2376 cdplayer.js:419
+  "Clear All", // accessories.js:2376 addrbook.js:848 cdplayer.js:419
   "Bitmap Image", // accessories.js:2628 accessories.js:2679 apps.js:373
   "Cannot find {0}.", // accessories.js:2694 accessories.js:2788
   "Insert Object", // accessories.js:2700 accessories.js:2788
   "Create New", // accessories.js:2710
   "Create from File", // accessories.js:2711
   "Object Type:", // accessories.js:2715
-  "File:", // accessories.js:2721
+  "File:", // accessories.js:2721 hypertrm.js:739
   "Browse...", // accessories.js:2725 backupwin.js:249 backupwin.js:283
   "Link", // accessories.js:2733
   "Display As Icon", // accessories.js:2742
@@ -243,7 +243,7 @@ var LANG_CATALOGUE = [
   "Taperlettre Documents", // accessories.js:2821 accessories.js:2848
   "Taperlettre has finished searching the document.", // accessories.js:2872
   "Find", // accessories.js:2888 accessories.js:3281 apps.js:1729
-  "Find Next", // accessories.js:2891 apps.js:1736 wm.js:469
+  "Find Next", // accessories.js:2891 apps.js:1736 wm.js:471
   "Find what:", // accessories.js:2892 apps.js:1736
   "Date and Time", // accessories.js:2904
   "Available formats:", // accessories.js:2906
@@ -254,46 +254,46 @@ var LANG_CATALOGUE = [
   "Cunaric", // accessories.js:3127 accessories.js:3308 cplfx.js:434
   "Bold", // accessories.js:3127 accessories.js:3307 apps.js:1787
   "Bold Cunaric", // accessories.js:3127
-  "Font:", // accessories.js:3157 apps.js:1825 cplfx.js:436
+  "Font:", // accessories.js:3157 apps.js:1825 charmap.js:143
   "Font style:", // accessories.js:3160 apps.js:1825
   "Size:", // accessories.js:3161 apps.js:1825 cpanel2.js:1035
-  "Underline", // accessories.js:3166 accessories.js:3309
+  "Underline", // accessories.js:3166 accessories.js:3309 hypertrm.js:676
   "Size must be a number.", // accessories.js:3170
   "Size must be between 1 and 1638 points.", // accessories.js:3170
   "Document - Taperlettre", // accessories.js:3204
-  "Page Set&up...", // accessories.js:3214
+  "Page Set&up...", // accessories.js:3214 hypertrm.js:173
   "Cu&t", // accessories.js:3221 accessories.js:3408 apps.js:425
   "Ctrl+X", // accessories.js:3221 apps.js:425 apps.js:1951
   "Cle&ar", // accessories.js:3224
-  "Del", // accessories.js:3224 apps.js:1954
+  "Del", // accessories.js:3224 apps.js:1954 dialer.js:143
   "Select A&ll", // accessories.js:3225
-  "Ctrl+A", // accessories.js:3225 apps.js:432 apps.js:1956
+  "Ctrl+A", // accessories.js:3225 addrbook.js:228 apps.js:432
   "&Find...", // accessories.js:3227 apps.js:1694
-  "Ctrl+F", // accessories.js:3227 apps.js:1694 mplayer.js:135
+  "Ctrl+F", // accessories.js:3227 addrbook.js:230 apps.js:1694
   "Find &Next", // accessories.js:3228 apps.js:1695
-  "&Toolbar", // accessories.js:3234
+  "&Toolbar", // accessories.js:3234 addrbook.js:236 hypertrm.js:191
   "&Format Bar", // accessories.js:3234
   "&Ruler", // accessories.js:3234
   "&Insert", // accessories.js:3236
   "&Date and Time...", // accessories.js:3237
   "&Object...", // accessories.js:3238
   "F&ormat", // accessories.js:3240
-  "&Font...", // accessories.js:3241 accessories.js:3412
+  "&Font...", // accessories.js:3241 accessories.js:3412 hypertrm.js:194
   "&Bullet Style", // accessories.js:3242 accessories.js:3413
   "&Paragraph...", // accessories.js:3244 accessories.js:3415
   "&Tabs...", // accessories.js:3245
   "&About Taperlettre", // accessories.js:3250
   "About Taperlettre", // accessories.js:3251
   "Citrouille Corporation", // accessories.js:3251 cpanel.js:22 fontview.js:19
-  "New", // accessories.js:3276
+  "New", // accessories.js:3276 addrbook.js:287 hypertrm.js:257
   "Open", // accessories.js:3277 apps.js:2316 apps.js:2341
-  "Save", // accessories.js:3278 apps.js:2341 wm.js:469
-  "Print", // accessories.js:3280 cpanel2.js:988 cpanel2.js:1021
+  "Save", // accessories.js:3278 apps.js:2341 dialer.js:283
+  "Print", // accessories.js:3280 addrbook.js:294 cpanel2.js:988
   "Cut", // accessories.js:3283
-  "Copy", // accessories.js:3284 backupwiz.js:16 cpanel.js:1709
+  "Copy", // accessories.js:3284 backupwiz.js:16 charmap.js:167
   "Paste", // accessories.js:3285
   "Undo", // accessories.js:3286
-  "Date/Time", // accessories.js:3288 help.js:1145 shell.js:2072
+  "Date/Time", // accessories.js:3288 help.js:1246 shell.js:2072
   "Align Left", // accessories.js:3311
   "Align Right", // accessories.js:3313
   "Bullets", // accessories.js:3314
@@ -303,6 +303,159 @@ var LANG_CATALOGUE = [
   "Performs text-based (command-line) functions", // accessories.js:3608
   "Creates and edits drawings", // accessories.js:3614
   "Creates and edits text documents with complex formatting", // accessories.js:3621
+  "Name", // addrbook.js:26 addrbook.js:128 addrbook.js:163
+  "E-Mail Address", // addrbook.js:26 addrbook.js:699 addrbook.js:815
+  "Business Phone", // addrbook.js:26 addrbook.js:134 addrbook.js:815
+  "Home Phone", // addrbook.js:26 addrbook.js:131 addrbook.js:815
+  "Company", // addrbook.js:132 cpanel2.js:580
+  "Notes", // addrbook.js:135 help.js:15
+  "Address Book - Main Identity", // addrbook.js:178
+  "&Tools", // addrbook.js:184 apps.js:176 backupwin.js:190
+  "&New Contact...", // addrbook.js:203
+  "New &Group...", // addrbook.js:204 addrbook.js:288
+  "New &Folder...", // addrbook.js:205 addrbook.js:288
+  "Propert&ies", // addrbook.js:207
+  "&Delete", // addrbook.js:208 addrbook.js:357 addrbook.js:410
+  "&Import", // addrbook.js:210
+  "&Address Book (WAB)...", // addrbook.js:211 addrbook.js:216
+  "&Business Card (vCard)...", // addrbook.js:212 addrbook.js:217
+  "&Other Address Book...", // addrbook.js:213 addrbook.js:218
+  "E&xport", // addrbook.js:215
+  "Address Book", // addrbook.js:221 addrbook.js:294 addrbook.js:362
+  "Select &All", // addrbook.js:228 apps.js:432 apps.js:1956
+  "&Find People...", // addrbook.js:230
+  "Folders and &Groups", // addrbook.js:238
+  "&Sort By", // addrbook.js:240
+  "&Ascending", // addrbook.js:241
+  "D&escending", // addrbook.js:242
+  "&Refresh", // addrbook.js:243 apps.js:335 cpanel2.js:396
+  "&Send Mail", // addrbook.js:248 addrbook.js:296 addrbook.js:411
+  "&Dial", // addrbook.js:249 addrbook.js:296 dialer.js:130
+  "&About Address Book", // addrbook.js:256
+  "About Address Book", // addrbook.js:257
+  "Citrouille Address Book", // addrbook.js:257
+  "New &Contact...", // addrbook.js:288 addrbook.js:358
+  "Properties", // addrbook.js:290 addrbook.js:516 addrbook.js:656
+  "Find People", // addrbook.js:293 addrbook.js:784 addrbook.js:839
+  "Action", // addrbook.js:295
+  "Folders and Groups", // addrbook.js:301
+  "Shared Contacts", // addrbook.js:316 addrbook.js:363
+  "Main Identity's Contacts", // addrbook.js:316 addrbook.js:364
+  "{0} Object(s)", // addrbook.js:385
+  "P&roperties", // addrbook.js:410 apps.js:414 apps.js:711
+  "D&ial", // addrbook.js:411
+  "Home", // addrbook.js:413 addrbook.js:418 addrbook.js:583
+  "End", // addrbook.js:413 addrbook.js:419 apps.js:582
+  "Are you sure you want to delete '{0}'?", // addrbook.js:461 shell.js:675
+  "Are you sure you want to delete these {0} items?", // addrbook.js:461 shell.js:666
+  "Are you sure you want to delete this group?", // addrbook.js:475
+  "Are you sure you want to delete this folder?", // addrbook.js:475
+  "New Folder", // addrbook.js:489 fs.js:498
+  "Type a name for the new folder:", // addrbook.js:490
+  "{0} Properties", // addrbook.js:516 addrbook.js:681 apps.js:676
+  "Enter name and e-mail information about this contact here.", // addrbook.js:527
+  "First:", // addrbook.js:531
+  "Middle:", // addrbook.js:531
+  "Last:", // addrbook.js:531
+  "Title:", // addrbook.js:532 cdplayer.js:396 mplayer.js:424
+  "Display:", // addrbook.js:535 cpanel.js:2055
+  "Nickname:", // addrbook.js:547
+  "Add", // addrbook.js:549 addrbook.js:602 addrbook.js:636
+  "Add new:", // addrbook.js:550 addrbook.js:636
+  "Edit", // addrbook.js:554 addrbook.js:608 addrbook.js:642
+  "Remove", // addrbook.js:558 addrbook.js:609 addrbook.js:643
+  "Set as Default", // addrbook.js:559 addrbook.js:656 regional.js:236
+  "(Default E-Mail)", // addrbook.js:569
+  "Send E-Mail using plain text only.", // addrbook.js:581
+  "Enter home information about this contact here.", // addrbook.js:584
+  "Street Address:", // addrbook.js:585 addrbook.js:593 addrbook.js:724
+  "City:", // addrbook.js:585 addrbook.js:593 addrbook.js:724
+  "State/Province:", // addrbook.js:585 addrbook.js:594 addrbook.js:724
+  "Zip Code:", // addrbook.js:586 addrbook.js:594 addrbook.js:724
+  "Country/Region:", // addrbook.js:586 addrbook.js:594 addrbook.js:725
+  "Phone:", // addrbook.js:587 addrbook.js:595 addrbook.js:725
+  "Fax:", // addrbook.js:587 addrbook.js:595 addrbook.js:725
+  "Cellular:", // addrbook.js:587
+  "Personal Web Page:", // addrbook.js:588
+  "Business", // addrbook.js:590
+  "Enter business-related information about this contact here.", // addrbook.js:591
+  "Company:", // addrbook.js:592
+  "Job Title:", // addrbook.js:592
+  "Department:", // addrbook.js:592
+  "Office:", // addrbook.js:593
+  "Pager:", // addrbook.js:595
+  "Business Web Page:", // addrbook.js:596
+  "Personal", // addrbook.js:598
+  "Enter personal information about this contact here.", // addrbook.js:599
+  "Spouse:", // addrbook.js:600
+  "Children:", // addrbook.js:602
+  "Birthday:", // addrbook.js:614
+  "Anniversary:", // addrbook.js:614
+  "Unspecified", // addrbook.js:615
+  "Female", // addrbook.js:615 addrbook.js:615
+  "Male", // addrbook.js:615 addrbook.js:615
+  "Gender:", // addrbook.js:617
+  "Other", // addrbook.js:619 addrbook.js:799 addrbook.js:829
+  "Add other information about this contact here.", // addrbook.js:620
+  "Notes:", // addrbook.js:621 addrbook.js:730
+  "Group membership:", // addrbook.js:627
+  "NetMeeting", // addrbook.js:633
+  "Specify conferencing information for this contact here.", // addrbook.js:634
+  "Conferencing addresses:", // addrbook.js:639
+  "Digital IDs", // addrbook.js:649 addrbook.js:660
+  "Select a digital ID to see its certificates, or import one for this contact.", // addrbook.js:650
+  "Select an e-mail address:", // addrbook.js:651
+  "Digital IDs:", // addrbook.js:654
+  "Import...", // addrbook.js:659
+  "The file does not contain a digital ID.", // addrbook.js:661
+  "Group", // addrbook.js:683 cpanel.js:1836
+  "Type a name for your group, and then add members. You can add contacts from your Address Book, or add new names.", // addrbook.js:684
+  "Group Name:", // addrbook.js:686
+  "Select Members...", // addrbook.js:687
+  "New Contact...", // addrbook.js:688
+  "Name:", // addrbook.js:710 addrbook.js:724 addrbook.js:791
+  "E-Mail:", // addrbook.js:710
+  "Group Details", // addrbook.js:722
+  "Enter any additional information about this group here.", // addrbook.js:723
+  "Web Page:", // addrbook.js:725
+  "You must type a name for this group.", // addrbook.js:739
+  "Select Group Members", // addrbook.js:752
+  "Select ->", // addrbook.js:759
+  "<- Remove", // addrbook.js:760
+  "Bigfoot Internet Directory Service", // addrbook.js:779
+  "InfoSpace Internet Directory Service", // addrbook.js:779
+  "InfoSpace Business Directory", // addrbook.js:780
+  "Switchboard Business Directory", // addrbook.js:780
+  "Verisign Internet Directory Service", // addrbook.js:780
+  "WhoWhere Internet Directory Service", // addrbook.js:781
+  "Look in:", // addrbook.js:788 apps.js:2340 cpanel.js:1601
+  "People", // addrbook.js:790
+  "E-mail:", // addrbook.js:791 cpanel.js:773
+  "Address:", // addrbook.js:791 cpanel.js:685 cpanel.js:859
+  "Other:", // addrbook.js:791
+  "Advanced", // addrbook.js:797 cpanel.js:603 cpanel.js:785
+  "Define Criteria", // addrbook.js:798
+  "E-mail", // addrbook.js:799 addrbook.js:828
+  "Address", // addrbook.js:799 addrbook.js:829 cpanel.js:854
+  "Phone", // addrbook.js:799 addrbook.js:829
+  "starts with", // addrbook.js:800 addrbook.js:832
+  "ends with", // addrbook.js:800 addrbook.js:832
+  "sounds like", // addrbook.js:800
+  "Add to list", // addrbook.js:805
+  "The directory service could not be reached.", // addrbook.js:838
+  "The connection to {0} failed. Check your network connection and try again.", // addrbook.js:839
+  "{0} name(s) found.", // addrbook.js:844
+  "Find Now", // addrbook.js:846
+  "Stop", // addrbook.js:847 cdplayer.js:166 defrag.js:292
+  "Close", // addrbook.js:853 backupui.js:211 backupui.js:226
+  "There is no default mail client or the current mail client cannot fulfill the messaging request. Please run your mail program and set it as the default mail client.", // addrbook.js:870
+  "The file does not contain a business card.", // addrbook.js:900
+  "vCard files", // addrbook.js:902 addrbook.js:926
+  "The file does not contain any contacts.", // addrbook.js:907
+  "Text File (Comma Separated Values)", // addrbook.js:909 addrbook.js:927
+  "The file is not an Address Book file.", // addrbook.js:915
+  "Address Book files", // addrbook.js:924 addrbook.js:928
+  "Keeps the names, addresses and phone numbers of the people you know", // addrbook.js:980
   "Before you can set up a page or print a document, you need to install a printer.", // apps.js:39
   "Problem with Shortcut", // apps.js:63 apps.js:88 shell.js:858
   "The item \"{0}\" that this shortcut refers to has been changed or moved, so this shortcut will no longer work properly.", // apps.js:64 apps.js:89 shell.js:858
@@ -317,12 +470,11 @@ var LANG_CATALOGUE = [
   "3½-Inch Floppy Disk", // apps.js:129 cpanel2.js:494
   "Compact Disc", // apps.js:130
   "Local Disk", // apps.js:131 cpanel2.js:494
-  "&Tools", // apps.js:176 backupwin.js:190
   "&Map Network Drive...", // apps.js:177
   "&Disconnect Network Drive...", // apps.js:178
   "&Synchronise...", // apps.js:179
   "Folder &Options...", // apps.js:181
-  "Back", // apps.js:193 help.js:1296
+  "Back", // apps.js:193 help.js:1398
   "Folders", // apps.js:193
   "Recycle Bin", // apps.js:239 apps.js:748 apps.js:901
   "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:303
@@ -335,7 +487,6 @@ var LANG_CATALOGUE = [
   "&Details", // apps.js:327
   "Arrange &Icons", // apps.js:330 apps.js:1161 main.js:671
   "Line &Up Icons", // apps.js:333 apps.js:1162 main.js:682
-  "&Refresh", // apps.js:335 cpanel2.js:396 cpanel2.js:816
   "by &Name", // apps.js:343 main.js:672
   "by &Type", // apps.js:344 main.js:673
   "by Si&ze", // apps.js:345 main.js:674
@@ -348,13 +499,10 @@ var LANG_CATALOGUE = [
   "Wave Sound", // apps.js:379 fs.js:908 main.js:704
   "R&estore", // apps.js:395 apps.js:708 shell.js:195
   "Empty Recycle &Bin", // apps.js:397 apps.js:1170 shell.js:141
-  "&Delete", // apps.js:400 apps.js:409 apps.js:710
   "&Open", // apps.js:403 cpanel2.js:675 main.js:1021
   "Create &Shortcut", // apps.js:406 cpanel2.js:683 cpanel2.js:1069
   "Rena&me", // apps.js:410 cpanel2.js:1071 shell.js:117
-  "P&roperties", // apps.js:414 apps.js:711 apps.js:1174
   "&Close", // apps.js:416 mplayer.js:98 shell.js:1115
-  "Select &All", // apps.js:432 apps.js:1956 shell.js:914
   "&Invert Selection", // apps.js:433
   "&About Citrouille Explorer", // apps.js:441
   "About Citrouille Explorer", // apps.js:442
@@ -363,12 +511,9 @@ var LANG_CATALOGUE = [
   "Shortcut", // apps.js:530 cpanel2.js:684 cpanel2.js:1445
   "Citrouille cannot create a shortcut here.", // apps.js:530 cpanel2.js:684
   "Do you want the shortcut to be placed on the desktop instead?", // apps.js:530 cpanel2.js:684
-  "Home", // apps.js:581 apps.js:640 apps.js:2445
-  "End", // apps.js:582 apps.js:640 apps.js:2445
   "{0} items Properties", // apps.js:664
   "Type: Multiple", // apps.js:665
   "Origin: {0}", // apps.js:674
-  "{0} Properties", // apps.js:676 apps.js:687 apps.js:2165
   "Type: {0}{1}{2}{3}", // apps.js:677
   "Target: {0}", // apps.js:679 shell.js:650
   "Type: File Folder", // apps.js:689
@@ -376,9 +521,8 @@ var LANG_CATALOGUE = [
   "My Documents", // apps.js:746 backup.js:94 cplfx.js:806
   "Control Panel", // apps.js:753 apps.js:895 fs.js:122
   "Desktop", // apps.js:800 cpanel.js:1886 cpanel.js:1981
-  "System Folder", // apps.js:896 fs.js:972
+  "System Folder", // apps.js:896 fs.js:976
   "{0} object(s){1}", // apps.js:1031
-  "Name", // apps.js:1040 cpanel.js:909 cpanel.js:1517
   "Size", // apps.js:1040 cpanel.js:1517 cpanel2.js:175
   "Type", // apps.js:1040 cpanel.js:909 cpanel.js:1517
   "R&efresh", // apps.js:1165 apps.js:1188 main.js:684
@@ -403,7 +547,7 @@ var LANG_CATALOGUE = [
   "Up", // apps.js:1736 apps.js:2325
   "Down", // apps.js:1736
   "Sample", // apps.js:1825
-  "AaBbYyZz", // apps.js:1825
+  "AaBbYyZz", // apps.js:1825 hypertrm.js:693
   "De&lete", // apps.js:1954
   "Time/&Date", // apps.js:1957
   "&Word Wrap", // apps.js:1959
@@ -412,7 +556,6 @@ var LANG_CATALOGUE = [
   "&About Image Viewer", // apps.js:1999
   "Image Viewer", // apps.js:2000 apps.js:2092 apps.js:2124
   "Citrouille Image Viewer", // apps.js:2000
-  "Add", // apps.js:2017 cpanel.js:1413
   "No preview available.", // apps.js:2041
   "Drawing failed.", // apps.js:2048
   "Zoom &In", // apps.js:2105
@@ -430,7 +573,6 @@ var LANG_CATALOGUE = [
   "File name:", // apps.js:2325 cplfx.js:831
   "Files of type:", // apps.js:2325
   "Save in:", // apps.js:2340
-  "Look in:", // apps.js:2340 cpanel.js:1601 shell.js:1135
   "Cannot find the file \"{0}\".", // apps.js:2476
   "Check the file name and try again.", // apps.js:2476
   "{0} already exists.", // apps.js:2486
@@ -450,7 +592,7 @@ var LANG_CATALOGUE = [
   "File", // backupui.js:105 backupwin.js:246 backupwiz.js:210
   "Drive:", // backupui.js:180
   "Label:", // backupui.js:180
-  "Status:", // backupui.js:183
+  "Status:", // backupui.js:183 hypertrm.js:731
   "Time elapsed: {0}", // backupui.js:187 backupui.js:221 backupui.js:228
   "Processing:", // backupui.js:189
   "Estimated:", // backupui.js:193
@@ -458,7 +600,6 @@ var LANG_CATALOGUE = [
   "Files:", // backupui.js:193
   "Bytes:", // backupui.js:193
   "Report...", // backupui.js:201
-  "Close", // backupui.js:211 backupui.js:226 defrag.js:343
   "Processing: {0}", // backupui.js:217
   "Advanced Backup Options", // backupwin.js:23
   "Verify data after backup", // backupwin.js:26 backupwiz.js:230
@@ -500,7 +641,6 @@ var LANG_CATALOGUE = [
   "Add Job", // backupwin.js:137
   "Scheduled Job Options", // backupwin.js:165
   "Job name:", // backupwin.js:166 backupwiz.js:250
-  "Properties", // backupwin.js:169 cpanel.js:596 cpanel.js:751
   "Backup - [Untitled]", // backupwin.js:186
   "&Job", // backupwin.js:188
   "&Backup Wizard", // backupwin.js:191
@@ -669,7 +809,6 @@ var LANG_CATALOGUE = [
   "About CD Player", // cdplayer.js:141
   "Citrouille CD Player", // cdplayer.js:141
   "Play", // cdplayer.js:164 mplayer.js:182 sndrec.js:242
-  "Stop", // cdplayer.js:166 defrag.js:292 mplayer.js:184
   "Previous Track", // cdplayer.js:168
   "Skip Back", // cdplayer.js:169
   "Skip Forward", // cdplayer.js:170
@@ -685,14 +824,12 @@ var LANG_CATALOGUE = [
   "Track: {0} m:s", // cdplayer.js:351
   "Disc Settings", // cdplayer.js:389
   "Artist:", // cdplayer.js:394
-  "Title:", // cdplayer.js:396 mplayer.js:424
   "Available Tracks:", // cdplayer.js:399
   "Play List:", // cdplayer.js:400
   "Track name:", // cdplayer.js:408
   "Set Name", // cdplayer.js:412
   "Add to Playlist", // cdplayer.js:417
-  "Remove", // cdplayer.js:418 cpanel.js:591 cpanel.js:761
-  "Reset", // cdplayer.js:420
+  "Reset", // cdplayer.js:420 charmap.js:206
   "Preferences", // cdplayer.js:439 cpanel2.js:1009
   "Time display options", // cdplayer.js:442
   "Track time elapsed", // cdplayer.js:443
@@ -701,6 +838,30 @@ var LANG_CATALOGUE = [
   "CD time remaining", // cdplayer.js:444
   "Preview time", // cdplayer.js:451
   "Plays audio CDs", // cdplayer.js:515
+  "Windows: Symbol", // charmap.js:65
+  "Unicode", // charmap.js:66
+  "Windows: Western", // charmap.js:66
+  "Character Map", // charmap.js:108 charmap.js:467
+  "A&bout Character Map...", // charmap.js:112
+  "About Character Map", // charmap.js:122
+  "Citrouille Character Map", // charmap.js:122
+  "Help", // charmap.js:151 help.js:1681 main.js:1572
+  "Characters to copy:", // charmap.js:164
+  "Select", // charmap.js:166
+  "Advanced view", // charmap.js:175
+  "Character set:", // charmap.js:180
+  "Go to Unicode:", // charmap.js:183
+  "Group by:", // charmap.js:185
+  "All", // charmap.js:186 cpanel.js:1279 cpanel2.js:1014
+  "Unicode Subrange", // charmap.js:186 charmap.js:377
+  "Unicode Category", // charmap.js:187 charmap.js:377
+  "Search for:", // charmap.js:189
+  "Search", // charmap.js:191 charmap.js:206 help.js:1480
+  "No matching characters.", // charmap.js:244
+  "Character Code: 0x{0}", // charmap.js:250
+  "Keystroke: {0}", // charmap.js:257
+  "Select a group to show only its characters.", // charmap.js:379
+  "Selects special characters and copies them to your documents", // charmap.js:469
   "Tarlen Ashbrow", // cpanel.js:25
   "Apply", // cpanel.js:203 cpanel.js:1875 cpanel2.js:979
   "Save Scheme", // cpanel.js:229
@@ -714,8 +875,8 @@ var LANG_CATALOGUE = [
   "Finish", // cpanel.js:300 shell.js:970 shell.js:1054
   "High Contrast Black (large)", // cpanel.js:503 cplfx.js:165 cplfx.js:665
   "Settings", // cpanel.js:510 cpanel.js:559 cpanel.js:762
-  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:1142
-  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:1151
+  "Accessibility Options", // cpanel.js:517 cpanel.js:2169 help.js:1243
+  "Keyboard", // cpanel.js:518 cpanel.js:2172 help.js:1252
   "StickyKeys", // cpanel.js:519 cplfx.js:1126
   "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:519
   "Use StickyKeys", // cpanel.js:520
@@ -733,7 +894,7 @@ var LANG_CATALOGUE = [
   "ShowSounds", // cpanel.js:531
   "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:532
   "Use ShowSounds", // cpanel.js:533
-  "Display", // cpanel.js:535 help.js:1146 help.js:1375
+  "Display", // cpanel.js:535 help.js:1247 help.js:1477
   "High Contrast", // cpanel.js:536 cplfx.js:1126
   "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:536
   "Use High Contrast", // cpanel.js:537
@@ -744,7 +905,7 @@ var LANG_CATALOGUE = [
   "Fast", // cpanel.js:541 cpanel.js:876 cpanel.js:882
   "Narrow", // cpanel.js:543
   "Wide", // cpanel.js:543
-  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:1152
+  "Mouse", // cpanel.js:545 cpanel.js:2174 help.js:1253
   "MouseKeys", // cpanel.js:546 cplfx.js:1126
   "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:546
   "Use MouseKeys", // cpanel.js:547
@@ -773,7 +934,6 @@ var LANG_CATALOGUE = [
   "Are you sure you want to delete {0}?", // cpanel.js:593
   "The game controller is not connected. Make sure it is plugged in to the game port, and then try again.", // cpanel.js:597
   "Troubleshoot...", // cpanel.js:601 cpanel.js:924 cpanel.js:1417
-  "Advanced", // cpanel.js:603 cpanel.js:785 cpanel.js:1195
   "Controller IDs", // cpanel.js:604
   "Controller ID", // cpanel.js:608
   "Game Controller", // cpanel.js:608
@@ -852,7 +1012,6 @@ var LANG_CATALOGUE = [
   "Internet Properties", // cpanel.js:677
   "Home page", // cpanel.js:679
   "You can change which page to use for your home page.", // cpanel.js:684
-  "Address:", // cpanel.js:685 cpanel.js:859
   "Use Current", // cpanel.js:687
   "Use Default", // cpanel.js:688 cpanel.js:1107
   "Use Blank", // cpanel.js:689
@@ -871,7 +1030,7 @@ var LANG_CATALOGUE = [
   "Colours...", // cpanel.js:702
   "Colours", // cpanel.js:702 cpanel.js:2057
   "Fonts...", // cpanel.js:702
-  "Fonts", // cpanel.js:702 help.js:1148 shell.js:2079
+  "Fonts", // cpanel.js:702 help.js:1249 shell.js:2079
   "Languages...", // cpanel.js:703
   "Language Preference", // cpanel.js:703
   "Accessibility...", // cpanel.js:703
@@ -912,7 +1071,6 @@ var LANG_CATALOGUE = [
   "Internet programs", // cpanel.js:771
   "You can specify which program Citrouille automatically uses for each Internet service.", // cpanel.js:772
   "HTML editor:", // cpanel.js:773
-  "E-mail:", // cpanel.js:773
   "Newsgroups:", // cpanel.js:773
   "Internet call:", // cpanel.js:773
   "Calendar:", // cpanel.js:774
@@ -923,7 +1081,7 @@ var LANG_CATALOGUE = [
   "You can reset your home and search pages to their defaults.", // cpanel.js:781
   "Citrouille Search should check to see whether it is the default browser", // cpanel.js:783
   "Settings:", // cpanel.js:786
-  "Restore Defaults", // cpanel.js:809 shell.js:1982
+  "Restore Defaults", // cpanel.js:809 hypertrm.js:563 shell.js:1982
   "These settings take effect the next time the browser starts.", // cpanel.js:814
   "Check for newer versions of stored pages:", // cpanel.js:819
   "Every visit to the page", // cpanel.js:821
@@ -943,7 +1101,6 @@ var LANG_CATALOGUE = [
   "Automatic configuration may override manual settings. To ensure the use of manual settings, disable automatic configuration.", // cpanel.js:850
   "Automatically detect settings", // cpanel.js:851
   "Use automatic configuration script", // cpanel.js:852
-  "Address", // cpanel.js:854 cpanel2.js:1130 cpanel2.js:1137
   "Proxy server", // cpanel.js:855
   "Use a proxy server", // cpanel.js:856
   "Keyboard Properties", // cpanel.js:868
@@ -1078,7 +1235,7 @@ var LANG_CATALOGUE = [
   "NDISWAN TAPI Service Provider", // cpanel.js:1141 cpanel.js:1144
   "TAPI Kernel-Mode Service Provider", // cpanel.js:1142 cpanel.js:1145
   "Unimodem 5 Service Provider", // cpanel.js:1142 cpanel.js:1145
-  "My Location", // cpanel.js:1151 cpanel.js:1241
+  "My Location", // cpanel.js:1151 cpanel.js:1241 hypertrm.js:579
   "Phone And Modem Options", // cpanel.js:1155
   "Dialling Rules", // cpanel.js:1156
   "The list below shows the locations you have specified. Select the location from which you are dialling.", // cpanel.js:1157
@@ -1116,7 +1273,7 @@ var LANG_CATALOGUE = [
   "Edit Area Code Rule", // cpanel.js:1249
   "New Area Code Rule", // cpanel.js:1249
   "This area code rule will only apply to calls made to the area code and prefix combination you specify below.", // cpanel.js:1251
-  "Area code:", // cpanel.js:1252
+  "Area code:", // cpanel.js:1252 hypertrm.js:513
   "Prefixes", // cpanel.js:1253 cpanel.js:1277
   "Specify the prefixes to be used for this area code rule.", // cpanel.js:1254
   "Include all the prefixes within this area code", // cpanel.js:1255
@@ -1132,7 +1289,6 @@ var LANG_CATALOGUE = [
   "Location name:", // cpanel.js:1272
   "Area Code Rules", // cpanel.js:1274
   "This location has the area code rules shown below.", // cpanel.js:1275
-  "All", // cpanel.js:1279 cpanel2.js:1014
   "Calling Card", // cpanel.js:1286
   "Select the calling card you will use, or click New to add a different card.", // cpanel.js:1287
   "None (Direct Dial)", // cpanel.js:1288
@@ -1199,7 +1355,7 @@ var LANG_CATALOGUE = [
   "Scanners and Cameras Properties", // cpanel.js:1398
   "Devices", // cpanel.js:1399 cpanel2.js:343
   "The following scanners or cameras are installed:", // cpanel.js:1400
-  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:1158
+  "Scanners and Cameras", // cpanel.js:1419 cpanel.js:2177 help.js:1259
   "The device is not connected. Make sure it is plugged in and turned on, and then try again.", // cpanel.js:1419
   "Scanner and Camera Installation Wizard", // cpanel.js:1427 cpanel.js:1432 cpanel.js:1441
   "Welcome to the Scanner and Camera Installation Wizard", // cpanel.js:1429
@@ -1218,7 +1374,6 @@ var LANG_CATALOGUE = [
   "Communications Port (COM2)", // cpanel.js:1444 cpanel2.js:63
   "Printer Port (LPT1)", // cpanel.js:1444 cpanel2.js:63
   "Type a name for this device.", // cpanel.js:1447
-  "Name:", // cpanel.js:1450 shell.js:1561 sndrec.js:613
   "Completing the Scanner and Camera Installation Wizard", // cpanel.js:1452
   "You have successfully completed the Scanner and Camera Installation Wizard.", // cpanel.js:1453
   "ASHBROW-7Q4K2M", // cpanel.js:1460
@@ -1380,7 +1535,6 @@ var LANG_CATALOGUE = [
   "Users must enter a user name and password to use this computer.", // cpanel.js:1834
   "Users for this computer:", // cpanel.js:1835
   "User Name", // cpanel.js:1836 cpanel2.js:502
-  "Group", // cpanel.js:1836
   "This computer is set up for one user only.", // cpanel.js:1840
   "You cannot remove the user account you are currently logged on with.", // cpanel.js:1842
   "Password for {0}", // cpanel.js:1844
@@ -1514,7 +1668,6 @@ var LANG_CATALOGUE = [
   "Show icons using all possible colours", // cpanel.js:2048
   "Show window contents while dragging", // cpanel.js:2049
   "Hide keyboard navigation indicators until I use the Alt key", // cpanel.js:2050
-  "Display:", // cpanel.js:2055
   "Default Monitor on Citrouille Video Adapter", // cpanel.js:2055
   "256 Colours", // cpanel.js:2058
   "High Colour (16 bit)", // cpanel.js:2058
@@ -1570,10 +1723,10 @@ var LANG_CATALOGUE = [
   "Customises your keyboard settings, such as the cursor blink rate and the character repeat rate.", // cpanel.js:2172
   "Customises your mouse settings, such as the button configuration, double-click speed, mouse pointers, and motion speed.", // cpanel.js:2174
   "Configures your telephone dialling rules and modems.", // cpanel.js:2175
-  "Power Options", // cpanel.js:2176 help.js:1155
+  "Power Options", // cpanel.js:2176 help.js:1256
   "Configures energy-saving settings for your computer.", // cpanel.js:2176
   "Configures installed scanners and cameras.", // cpanel.js:2177
-  "System", // cpanel.js:2178 cpanel2.js:576 help.js:1161
+  "System", // cpanel.js:2178 cpanel2.js:576 help.js:1262
   "Provides system information and changes environment settings.", // cpanel.js:2178
   "Manages users and passwords on this computer.", // cpanel.js:2179
   "The page cannot be displayed", // cpanel2.js:24
@@ -1773,7 +1926,7 @@ var LANG_CATALOGUE = [
   "CD-ROM Disc", // cpanel2.js:494
   "Computer Management", // cpanel2.js:495 cpanel2.js:641
   "Computer Management (Local)", // cpanel2.js:495
-  "System Tools", // cpanel2.js:496 help.js:1139 extra.txt
+  "System Tools", // cpanel2.js:496 help.js:1240 extra.txt
   "System Information", // cpanel2.js:498
   "Item", // cpanel2.js:498 regional.js:240
   "OS Name", // cpanel2.js:499
@@ -1883,7 +2036,6 @@ var LANG_CATALOGUE = [
   "Drivers", // cpanel2.js:578
   "ODBC Drivers that are installed on your system:", // cpanel2.js:579
   "Version", // cpanel2.js:580 cpanel2.js:595 cpanel2.js:1347
-  "Company", // cpanel2.js:580
   "CT Text Driver (*.txt; *.csv)", // cpanel2.js:580 cpanel2.js:591
   "ODBCJT32.DLL", // cpanel2.js:580
   "Tracing", // cpanel2.js:583
@@ -2021,8 +2173,8 @@ var LANG_CATALOGUE = [
   "Retry", // cpanel2.js:800 shell.js:722 shell.js:723
   "&Printer", // cpanel2.js:811
   "&Document", // cpanel2.js:812
-  "&Pause", // cpanel2.js:812 defrag.js:242 mplayer.js:128
-  "&Resume", // cpanel2.js:812 defrag.js:242
+  "&Pause", // cpanel2.js:812 defrag.js:242 hypertrm.js:213
+  "&Resume", // cpanel2.js:812 defrag.js:242 hypertrm.js:214
   "Res&tart", // cpanel2.js:813
   "&Cancel", // cpanel2.js:813
   "Document Name", // cpanel2.js:820
@@ -2091,16 +2243,16 @@ var LANG_CATALOGUE = [
   "Configure LPT Port", // cpanel2.js:944
   "Timeout (seconds)", // cpanel2.js:945
   "Transmission Retry:", // cpanel2.js:946
-  "Port Settings", // cpanel2.js:950
-  "Bits per second:", // cpanel2.js:952
-  "Data bits:", // cpanel2.js:953
-  "Parity:", // cpanel2.js:953
-  "Even", // cpanel2.js:953
-  "Odd", // cpanel2.js:953
-  "Mark", // cpanel2.js:953
-  "Stop bits:", // cpanel2.js:954
-  "Flow control:", // cpanel2.js:954
-  "Xon / Xoff", // cpanel2.js:954
+  "Port Settings", // cpanel2.js:950 hypertrm.js:554
+  "Bits per second:", // cpanel2.js:952 hypertrm.js:561
+  "Data bits:", // cpanel2.js:953 hypertrm.js:561
+  "Parity:", // cpanel2.js:953 hypertrm.js:561
+  "Even", // cpanel2.js:953 hypertrm.js:557
+  "Odd", // cpanel2.js:953 hypertrm.js:557
+  "Mark", // cpanel2.js:953 hypertrm.js:557
+  "Stop bits:", // cpanel2.js:954 hypertrm.js:562
+  "Flow control:", // cpanel2.js:954 hypertrm.js:562
+  "Xon / Xoff", // cpanel2.js:954 hypertrm.js:559
   "There is nothing to configure for this port.", // cpanel2.js:958
   "Always available", // cpanel2.js:962
   "Available from", // cpanel2.js:962
@@ -2145,7 +2297,7 @@ var LANG_CATALOGUE = [
   "Disa&ble", // cpanel2.js:1068
   "Connection name:", // cpanel2.js:1078
   "A connection name cannot contain any of the following characters:", // cpanel2.js:1082
-  "Connect using:", // cpanel2.js:1090
+  "Connect using:", // cpanel2.js:1090 hypertrm.js:514
   "PCI bus 0, device 9, function 0", // cpanel2.js:1092
   "Components checked are used by this connection:", // cpanel2.js:1093
   "Client for Citrouille Networks", // cpanel2.js:1095
@@ -2284,14 +2436,14 @@ var LANG_CATALOGUE = [
   "Power Management", // cpanel2.js:1433
   "Don't start the task if the computer is running on batteries.", // cpanel2.js:1434
   "Installs and removes programs and Tarte components.", // cpanel2.js:1454
-  "Add/Remove Hardware", // cpanel2.js:1455 help.js:1143
+  "Add/Remove Hardware", // cpanel2.js:1455 help.js:1244
   "Installs, removes, and troubleshoots hardware.", // cpanel2.js:1455
   "Administrative Tools", // cpanel2.js:1456
   "Configures administrative settings for your computer.", // cpanel2.js:1456
-  "Network and Dial-up Connections", // cpanel2.js:1458 help.js:1153
+  "Network and Dial-up Connections", // cpanel2.js:1458 help.js:1254
   "Connects to other computers, networks, and the Internet.", // cpanel2.js:1458
   "Adds, removes, and changes settings for printers.", // cpanel2.js:1460
-  "Scheduled Tasks", // cpanel2.js:1462 help.js:1159
+  "Scheduled Tasks", // cpanel2.js:1462 help.js:1260
   "Schedules computer tasks to run automatically.", // cpanel2.js:1462
   "Global", // cpanel2.js:1483
   "Configure drives independently", // cpanel2.js:1486
@@ -2351,7 +2503,7 @@ var LANG_CATALOGUE = [
   "Change Icon", // cplfx.js:830
   "%SystemRoot%\\System\\shell32.dll", // cplfx.js:832
   "Current icon:", // cplfx.js:835
-  "Change Icon...", // cplfx.js:863
+  "Change Icon...", // cplfx.js:863 hypertrm.js:615
   "Default Icon", // cplfx.js:870
   "Monitor Settings", // cplfx.js:975
   "Your desktop has been reconfigured. Do you want to keep these settings?", // cplfx.js:976
@@ -2515,6 +2667,40 @@ var LANG_CATALOGUE = [
   "File name", // defrag.js:396
   "Report.txt", // defrag.js:402
   "Rearranges the files on a disk so that programs start faster", // defrag.js:431
+  "There are no phone lines available.", // dialer.js:23
+  "Phone Dialer", // dialer.js:109 dialer.js:244 dialer.js:259
+  "&Connect", // dialer.js:112
+  "&Hang Up", // dialer.js:131
+  "&Speed Dial...", // dialer.js:138
+  "&Connect Using...", // dialer.js:148
+  "&Dialing Properties...", // dialer.js:149
+  "Show &Log...", // dialer.js:151
+  "&Log Calls", // dialer.js:152
+  "&About Phone Dialer", // dialer.js:159
+  "About Phone Dialer", // dialer.js:160
+  "Citrouille Phone Dialer", // dialer.js:160
+  "Number to dial:", // dialer.js:173
+  "Dial", // dialer.js:177 hypertrm.js:590
+  "Speed dial", // dialer.js:190
+  "To install a modem, open Phone and Modem Options in Control Panel.", // dialer.js:244
+  "No phone line", // dialer.js:246
+  "Dialing", // dialer.js:261 hypertrm.js:424
+  "Dialing {0}...", // dialer.js:262
+  "Using {0}.", // dialer.js:263
+  "Hang Up", // dialer.js:264
+  "Hung up", // dialer.js:264 dialer.js:266 dialer.js:268
+  "Not answered", // dialer.js:269
+  "The call was not answered.", // dialer.js:269
+  "Program Speed Dial", // dialer.js:276
+  "Enter a name and a number for speed dial button {0}:", // dialer.js:277
+  "Number:", // dialer.js:280
+  "Save and Dial", // dialer.js:284
+  "Speed Dial", // dialer.js:296
+  "Button", // dialer.js:298
+  "Number to dial", // dialer.js:298
+  "Connect Using", // dialer.js:317
+  "Line used for calling:", // dialer.js:318
+  "Dials phone numbers for you and keeps a log of the calls", // dialer.js:402
   "Downloaded Program Files", // diskcleanup.js:29
   "Downloaded Program Files are ActiveX controls and Java applets downloaded automatically from the Internet when you view certain pages. They are temporarily stored in the Downloaded Program Files folder on your hard disk.", // diskcleanup.js:30
   "Temporary Internet Files", // diskcleanup.js:31
@@ -2596,7 +2782,6 @@ var LANG_CATALOGUE = [
   "The destination folder is a subfolder of the source folder.", // fs.js:249
   "A file with the name you specified already exists. Specify a different file name.", // fs.js:250
   "&Undo {0}", // fs.js:347
-  "New Folder", // fs.js:498
   "New Text Document.txt", // fs.js:499
   "New Taperlettre Document.doc", // fs.js:500
   "Shortcut to {0}", // fs.js:831
@@ -2613,7 +2798,7 @@ var LANG_CATALOGUE = [
   "NLS File", // fs.js:899
   "EVT File", // fs.js:900
   "CT-DOS Application", // fs.js:902
-  "Cursor", // fs.js:903
+  "Cursor", // fs.js:903 hypertrm.js:675
   "TrueType Font File", // fs.js:905
   "OpenType Font File", // fs.js:906
   "Font file", // fs.js:907
@@ -2626,38 +2811,146 @@ var LANG_CATALOGUE = [
   "PNG Image", // fs.js:918
   "GIF Image", // fs.js:919
   "JPEG Image", // fs.js:920 fs.js:921
-  "File Folder", // fs.js:975
-  "{0} File", // fs.js:1007
-  "Notes", // help.js:15
-  "Introducing Citrouille Tarte 2000", // help.js:1134
-  "Files and folders", // help.js:1135
-  "Games", // help.js:1137 extra.txt
-  "Minesweeper", // help.js:1137 minesweeper.js:81 minesweeper.js:552
-  "Solitaire", // help.js:1137 solitaire.js:66 solitaire.js:464
-  "Entertainment", // help.js:1138 extra.txt
-  "Personalising your computer", // help.js:1140
-  "Folder Options", // help.js:1147 shell.js:1922 shell.js:2076
-  "Regional Options", // help.js:1157 regional.js:309 regional.js:463
-  "Sounds and Multimedia", // help.js:1160 shell.js:2082
-  "Citrouille Help", // help.js:1197 help.js:1268 help.js:1408
-  "Cannot find the file {0}.", // help.js:1197
-  "Show &Tabs", // help.js:1263
-  "Hide &Tabs", // help.js:1263
-  "&Back", // help.js:1264
-  "&Forward", // help.js:1265
-  "&Home", // help.js:1266
-  "Hide", // help.js:1295 help.js:1532
-  "Forward", // help.js:1297
-  "Contents", // help.js:1312
-  "Index", // help.js:1320
-  "Type in the keyword to find:", // help.js:1321 help.js:1379
-  "Search", // help.js:1378
-  "List Topics", // help.js:1381
-  "Select topic to display:", // help.js:1384
-  "No topics found.", // help.js:1408
-  "Related Topics", // help.js:1513
-  "Show", // help.js:1532
-  "Help", // help.js:1579 main.js:1572
+  "HyperTerminal Session", // fs.js:923
+  "Address Book File", // fs.js:924
+  "vCard File", // fs.js:925
+  "File Folder", // fs.js:979
+  "{0} File", // fs.js:1011
+  "Introducing Citrouille Tarte 2000", // help.js:1234
+  "Files and folders", // help.js:1235
+  "Games", // help.js:1238 extra.txt
+  "Minesweeper", // help.js:1238 minesweeper.js:81 minesweeper.js:552
+  "Solitaire", // help.js:1238 solitaire.js:66 solitaire.js:464
+  "Entertainment", // help.js:1239 extra.txt
+  "Personalising your computer", // help.js:1241
+  "Folder Options", // help.js:1248 shell.js:1922 shell.js:2076
+  "Regional Options", // help.js:1258 regional.js:309 regional.js:463
+  "Sounds and Multimedia", // help.js:1261 shell.js:2082
+  "Citrouille Help", // help.js:1299 help.js:1370 help.js:1510
+  "Cannot find the file {0}.", // help.js:1299
+  "Show &Tabs", // help.js:1365
+  "Hide &Tabs", // help.js:1365
+  "&Back", // help.js:1366
+  "&Forward", // help.js:1367
+  "&Home", // help.js:1368
+  "Hide", // help.js:1397 help.js:1634
+  "Forward", // help.js:1399
+  "Contents", // help.js:1414
+  "Index", // help.js:1422
+  "Type in the keyword to find:", // help.js:1423 help.js:1481
+  "List Topics", // help.js:1483
+  "Select topic to display:", // help.js:1486
+  "No topics found.", // help.js:1510
+  "Related Topics", // help.js:1615
+  "Show", // help.js:1634
+  "Auto detect", // hypertrm.js:31 hypertrm.js:58 hypertrm.js:426
+  "Minitel", // hypertrm.js:31
+  "Viewdata", // hypertrm.js:31
+  "VT340+", // hypertrm.js:31
+  "Xmodem", // hypertrm.js:32
+  "1K Xmodem", // hypertrm.js:32
+  "Ymodem", // hypertrm.js:32
+  "Ymodem-G", // hypertrm.js:32
+  "Zmodem", // hypertrm.js:32 hypertrm.js:719
+  "Zmodem with Crash Recovery", // hypertrm.js:32
+  "Kermit", // hypertrm.js:32
+  "Direct to Com1", // hypertrm.js:49
+  "Direct to Com2", // hypertrm.js:49
+  "Untitled - HyperTerminal", // hypertrm.js:145
+  "&Call", // hypertrm.js:151 hypertrm.js:199
+  "&Transfer", // hypertrm.js:152
+  "&New Connection", // hypertrm.js:168
+  "HyperTerminal", // hypertrm.js:173 hypertrm.js:174 hypertrm.js:217
+  "Prop&erties", // hypertrm.js:176
+  "Paste to &Host", // hypertrm.js:184
+  "&Disconnect", // hypertrm.js:200
+  "&Wait for a Call", // hypertrm.js:202
+  "&Stop Waiting", // hypertrm.js:203
+  "&Send File...", // hypertrm.js:208
+  "&Receive File...", // hypertrm.js:209
+  "Capture &Text", // hypertrm.js:210
+  "&Start...", // hypertrm.js:211
+  "S&top", // hypertrm.js:212
+  "Send Te&xt File...", // hypertrm.js:216
+  "Capture to &Printer", // hypertrm.js:217
+  "&About HyperTerminal", // hypertrm.js:224
+  "About HyperTerminal", // hypertrm.js:225
+  "Citrouille HyperTerminal", // hypertrm.js:225
+  "Call", // hypertrm.js:260
+  "Disconnect", // hypertrm.js:261
+  "Send", // hypertrm.js:263 hypertrm.js:707 hypertrm.js:707
+  "Receive", // hypertrm.js:264 hypertrm.js:710 hypertrm.js:710
+  "Capture", // hypertrm.js:284
+  "Print echo", // hypertrm.js:284
+  "Connected {0}", // hypertrm.js:424
+  "Waiting for a call", // hypertrm.js:424
+  "Disconnected", // hypertrm.js:424
+  "{0} - HyperTerminal", // hypertrm.js:433
+  "Connection Description", // hypertrm.js:465
+  "New Connection", // hypertrm.js:466
+  "Enter a name and choose an icon for the connection:", // hypertrm.js:470
+  "Icon:", // hypertrm.js:474
+  "Country/region:", // hypertrm.js:513
+  "Phone number:", // hypertrm.js:513 hypertrm.js:585
+  "Connect To", // hypertrm.js:530 hypertrm.js:609
+  "Enter details for the phone number that you want to dial:", // hypertrm.js:534
+  "Com1", // hypertrm.js:547
+  "Com2", // hypertrm.js:547
+  "The modem's settings are changed in Phone and Modem Options in Control Panel.", // hypertrm.js:549
+  "Connect", // hypertrm.js:580
+  "Your location:", // hypertrm.js:587
+  "Dialing Properties...", // hypertrm.js:588
+  "Modify...", // hypertrm.js:597
+  "Use country/region code and area code", // hypertrm.js:618
+  "Redial on busy", // hypertrm.js:619
+  "Function, arrow, and ctrl keys act as", // hypertrm.js:621
+  "Terminal keys", // hypertrm.js:622
+  "Windows keys", // hypertrm.js:622
+  "Backspace key sends", // hypertrm.js:623
+  "Ctrl+H", // hypertrm.js:624
+  "Ctrl+H, Space, Ctrl+H", // hypertrm.js:624
+  "Terminal Setup...", // hypertrm.js:626
+  "Emulation:", // hypertrm.js:627
+  "Telnet terminal ID:", // hypertrm.js:629
+  "Backscroll buffer lines:", // hypertrm.js:632
+  "Play sound when connecting or disconnecting", // hypertrm.js:633
+  "Input Translation...", // hypertrm.js:634
+  "Host Translation Setup", // hypertrm.js:635
+  "The input translation of the host's character set is not in use.", // hypertrm.js:635
+  "ASCII Setup...", // hypertrm.js:637
+  "ASCII Setup", // hypertrm.js:651
+  "ASCII Sending", // hypertrm.js:653
+  "Send line ends with line feeds", // hypertrm.js:654
+  "Echo typed characters locally", // hypertrm.js:655
+  "Line delay:", // hypertrm.js:658
+  "Character delay:", // hypertrm.js:659
+  "ASCII Receiving", // hypertrm.js:660
+  "Append line feeds to incoming line ends", // hypertrm.js:661
+  "Force incoming data to 7-bit ASCII", // hypertrm.js:662
+  "Wrap lines that exceed terminal width", // hypertrm.js:663
+  "ANSI Terminal Setup", // hypertrm.js:673
+  "Block", // hypertrm.js:676
+  "Blink", // hypertrm.js:677
+  "Send File", // hypertrm.js:707
+  "{0} file send for {1}", // hypertrm.js:707
+  "Sending:", // hypertrm.js:707
+  "Receive File", // hypertrm.js:710
+  "{0} file receive for {1}", // hypertrm.js:710
+  "Storing as:", // hypertrm.js:710
+  "Place the file on the computer that will receive it, and then choose a protocol.", // hypertrm.js:715
+  "Place the file in a folder on this computer, and then choose a protocol.", // hypertrm.js:715
+  "Filename:", // hypertrm.js:717
+  "Place received file in the following folder:", // hypertrm.js:717
+  "Protocol:", // hypertrm.js:721
+  "Waiting", // hypertrm.js:731
+  "Capture Text", // hypertrm.js:738 hypertrm.js:747
+  "Start", // hypertrm.js:745 shell.js:770 shell.js:800
+  "HyperTerminal sessions", // hypertrm.js:780 hypertrm.js:807
+  "The file {0} is not a HyperTerminal connection.", // hypertrm.js:786
+  "Do you want to save session {0}?", // hypertrm.js:798
+  "You are currently connected. Do you want to disconnect now?", // hypertrm.js:814
+  "You are currently connected. Are you sure you want to disconnect?", // hypertrm.js:828
+  "Connects to other computers, Telnet sites, bulletin boards and online services", // hypertrm.js:910
   "Active Des&ktop", // main.js:656
   "&Show Web Content", // main.js:657
   "Show Desktop &Icons", // main.js:658
@@ -2942,7 +3235,6 @@ var LANG_CATALOGUE = [
   "Input Locale Properties", // regional.js:233
   "Input locale:  {0}", // regional.js:233
   "Keyboard layout/IME:  {0}", // regional.js:233
-  "Set as Default", // regional.js:236
   "Hot keys for input locales", // regional.js:239
   "Key sequence", // regional.js:240
   "Switch between input locales", // regional.js:240
@@ -3060,12 +3352,10 @@ var LANG_CATALOGUE = [
   "Desktop (create shortcut)", // shell.js:237
   "Location: {0}{1}{2}", // shell.js:647
   "Confirm Multiple File Delete", // shell.js:665
-  "Are you sure you want to delete these {0} items?", // shell.js:666
   "Are you sure you want to send these {0} items to the Recycle Bin?", // shell.js:667
   "Confirm Folder Delete", // shell.js:670
   "Are you sure you want to delete the folder '{0}' and all its contents?", // shell.js:671
   "Are you sure you want to remove the folder '{0}' and move all its contents to the Recycle Bin?", // shell.js:672
-  "Are you sure you want to delete '{0}'?", // shell.js:675
   "Are you sure you want to send '{0}' to the Recycle Bin?", // shell.js:676
   "'{0}' is too large for the Recycle Bin. Do you want to permanently delete it?", // shell.js:702
   "{0}\\ is not accessible.", // shell.js:721
@@ -3079,7 +3369,6 @@ var LANG_CATALOGUE = [
   "Volume label", // shell.js:762
   "Format options", // shell.js:764
   "Quick Format", // shell.js:766
-  "Start", // shell.js:770 shell.js:800 wm.js:469
   "WARNING: Formatting will erase ALL data on this disk.", // shell.js:771
   "To format the disk, click OK. To quit, click CANCEL.", // shell.js:771
   "Formatting {0}", // shell.js:777
@@ -3116,7 +3405,7 @@ var LANG_CATALOGUE = [
   "Search for Files and Folders", // shell.js:1127
   "Search for files or folders named:", // shell.js:1131
   "Containing text:", // shell.js:1133
-  "Search Now", // shell.js:1137 wm.js:470
+  "Search Now", // shell.js:1137 wm.js:472
   "Open Containing &Folder", // shell.js:1155
   "Enter your search criteria to begin.", // shell.js:1177
   "Search Results{0}", // shell.js:1190
@@ -3321,7 +3610,7 @@ var LANG_CATALOGUE = [
   "&Size", // wm.js:339
   "Mi&nimise", // wm.js:341
   "Ma&ximise", // wm.js:342
-  "&Remove", // wm.js:802
+  "&Remove", // wm.js:804
   "Click here to begin.", // index.html
   "Keyboard layout: KN", // index.html
   "start|&Help", // extra.txt
@@ -3338,6 +3627,11 @@ var LANG_CATALOGUE = [
   "dfrg|&Action", // extra.txt
   "bk|&View", // extra.txt
   "dfrg|&Stop", // extra.txt
+  "Communications", // extra.txt
+  "ht|&Font...", // extra.txt
+  "wab|&Delete", // extra.txt
+  "abl|&Send Mail", // extra.txt
+  "wab|&Tools", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",
@@ -3407,5 +3701,9 @@ var LANG_CATALOGUE = [
   "help:restore",
   "help:bkschedule",
   "help:erd",
+  "help:charmap",
+  "help:dialer",
+  "help:hypertrm",
+  "help:wab",
   null
 ];

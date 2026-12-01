@@ -1120,7 +1120,107 @@ var HELP = (function () {
              'Click ' + b('OK') + '. When it is done, label the disk and keep it in a safe place.']) +
       notes(['The disk holds setup.log, autoexec.nt and config.nt. They help repair system files that are damaged or erased.',
              'The registry copy is saved in the Repair folder in C:\\Citrouille. Do not change or delete that folder.']),
-      ['backup']]
+      ['backup']],
+    charmap: ['Using Character Map', ['Character Map', 'special characters', 'symbols', 'Unicode', 'copying characters'],
+      '<p>Character Map shows the characters in a font, so that you can copy characters that are not on your keyboard into a document.</p>' +
+      h('To insert a special character into a document') +
+      steps([
+        'In the ' + b('Font') + ' list, click the font you want to use.',
+        'Click the character you want. It appears enlarged while you hold the mouse button down.',
+        'Click ' + b('Select') + ', and then click ' + b('Copy') + '.',
+        'Open your document and put the insertion point where the character is to go.',
+        'On the ' + b('Edit') + ' menu, click ' + b('Paste') + '.']) +
+      h('To find a character') +
+      steps([
+        'Select the ' + b('Advanced view') + ' check box.',
+        'To go to a character by its code, type the four-digit code in ' + b('Go to Unicode') + '.',
+        'To find a character by its name, type all or part of the name in ' + b('Search for') + ', and then click ' + b('Search') + '. Click ' + b('Reset') + ' to show all the characters again.',
+        'To show only one group of characters, click ' + b('Unicode Subrange') + ' or ' + b('Unicode Category') + ' in ' + b('Group by') + ', and then click a group in the list that appears.']) +
+      notes([
+        'To see the name of a character and the key that types it, point to the character. The status bar shows both.',
+        'Double-click a character to put it in ' + b('Characters to copy') + ' at once. Characters already in the box stay there, so you can copy several together.',
+        'Move through the characters with the arrow keys, PAGE UP, PAGE DOWN, HOME and END. CTRL+HOME and CTRL+END go to the first and last character, and the SPACEBAR switches the enlarged character on and off.',
+        'A font holds only the characters it was made with. Symbol, Webdings, Marlett and Citdings hold pictures in place of letters.']),
+      ['notepad', 'taperlettre']],
+
+    dialer: ['Using Phone Dialer', ['Phone Dialer', 'dialling', 'speed dial', 'calls', 'call log', 'modems'],
+      '<p>Phone Dialer places a telephone call from your computer through a modem.</p>' +
+      h('To place a call') +
+      steps([
+        'Type the number in ' + b('Number to dial') + ', or click the keys of the dial pad.',
+        'Click ' + b('Dial') + '.',
+        'To end the call, click ' + b('Hang Up') + '.']) +
+      h('To dial a number you have called before') +
+      steps([
+        'Click the arrow beside ' + b('Number to dial') + ', and then click the number.',
+        'Click ' + b('Dial') + '.']) +
+      h('To set up the speed dial buttons') +
+      steps([
+        'On the ' + b('Edit') + ' menu, click ' + b('Speed Dial') + '.',
+        'Type a name and a number for each button, and then click ' + b('Save') + '.']) +
+      h('To keep a log of your calls') +
+      steps([
+        'On the ' + b('Tools') + ' menu, click ' + b('Log Calls') + '.',
+        'To read the log, click ' + b('Show Log') + ' on the ' + b('Tools') + ' menu.']) +
+      notes([
+        'Each key sounds the two tones a telephone sends for it.',
+        'A speed dial button that has no number opens a box where you type a name and a number for it, and then click ' + b('Save') + ' or ' + b('Save and Dial') + '.',
+        'A call needs a modem. To see the phone lines the computer has, click ' + b('Connect Using') + ' on the ' + b('Tools') + ' menu. To install a modem, open ' + b('Phone and Modem Options') + ' in Control Panel.',
+        'To change the area code and the other rules a number is dialled by, click ' + b('Dialing Properties') + ' on the ' + b('Tools') + ' menu.']),
+      ['phone']],
+
+    hypertrm: ['Using HyperTerminal', ['HyperTerminal', 'connections', 'serial ports', 'capturing text', 'ASCII Setup', 'modems, testing'],
+      '<p>HyperTerminal connects your computer to another computer through a modem or a serial port, and shows what the other computer sends.</p>' +
+      h('To set up a new connection') +
+      steps([
+        'On the ' + b('File') + ' menu, click ' + b('New Connection') + '.',
+        'In the ' + b('Name') + ' box, type a name that describes the connection. In the ' + b('Icon') + ' box, click an icon, and then click ' + b('OK') + '.',
+        'In the ' + b('Connect To') + ' dialog box, enter the phone number you want to dial, or click the port to use in ' + b('Connect using') + ', and then click ' + b('OK') + '.',
+        'If the connection uses a modem, click ' + b('Dial') + '.']) +
+      h('To use a saved connection') +
+      steps([
+        'On the ' + b('File') + ' menu, click ' + b('Open') + '.',
+        'Click the connection you want, and then click ' + b('Open') + '.']) +
+      h('To show the characters you type') +
+      steps([
+        'On the ' + b('File') + ' menu, click ' + b('Properties') + ', and then click the ' + b('Settings') + ' tab.',
+        'Click ' + b('ASCII Setup') + ', select the ' + b('Echo typed characters locally') + ' check box, and then click ' + b('OK') + '.']) +
+      h('To save what arrives in a file') +
+      steps([
+        'On the ' + b('Transfer') + ' menu, point to ' + b('Capture Text') + ', and then click ' + b('Start') + '.',
+        'Type the name of the file, and then click ' + b('Start') + '. To finish, click ' + b('Stop') + ' on the same menu.']) +
+      notes([
+        'A saved connection is a file with the extension .ht, kept in the HyperTerminal folder inside Communications on the Start menu.',
+        'A connection made direct to a port is open as soon as you call it. What you type goes out of the port, and nothing is shown unless the characters are echoed locally.',
+        'To test a modem, click ' + b('Cancel') + ' in the Connection Description box, type ' + t('at') + ', and press ENTER. A modem that works answers ' + t('OK') + '.',
+        'A connection by modem needs a modem. The computer has none.']),
+      ['phone']],
+
+    wab: ['Using Address Book', ['Address Book', 'contacts', 'groups', 'folders', 'vCard', 'Find People'],
+      '<p>Address Book keeps the names, e-mail addresses and phone numbers of the people you know.</p>' +
+      h('To add a contact') +
+      steps([
+        'Click ' + b('New') + ' on the toolbar, and then click ' + b('New Contact') + '.',
+        'On the ' + b('Name') + ' tab, type the name and the e-mail address. Fill in the other tabs as you wish.',
+        'Click ' + b('OK') + '.']) +
+      h('To make a group') +
+      steps([
+        'Click ' + b('New') + ' on the toolbar, and then click ' + b('New Group') + '.',
+        'In ' + b('Group Name') + ', type a name for the group.',
+        'Click ' + b('Select Members') + ', click each contact to add, click ' + b('Select') + ', and then click ' + b('OK') + '.']) +
+      h('To find a person') +
+      steps([
+        'Click ' + b('Find People') + ' on the toolbar.',
+        'In ' + b('Look in') + ', click ' + b('Address Book') + '. Type part of a name, an e-mail address or a phone number, and then click ' + b('Find Now') + '.']) +
+      h('To copy contacts in or out of the Address Book') +
+      steps([
+        'On the ' + b('File') + ' menu, point to ' + b('Import') + ' or ' + b('Export') + '.',
+        'Click ' + b('Business Card (vCard)') + ' for a .vcf file, ' + b('Address Book (WAB)') + ' for a .wab file, or ' + b('Other Address Book') + ' for a text file of comma separated values.']) +
+      notes([
+        'The Address Book starts with no contacts. It is kept in the file Main Identity.wab, in the Address Book folder inside Application Data.',
+        'The Internet directory services in ' + b('Find People') + ' cannot be reached, because there is no network connection to them.',
+        'On the ' + b('Action') + ' menu, ' + b('Send Mail') + ' needs a mail program, and ' + b('Dial') + ' opens Phone Dialer with the contact\'s number.']),
+      ['dialer']]
   };
 
   /* A topic the dictionary of the language of menus and dialogs translates is shown in
@@ -1133,7 +1233,8 @@ var HELP = (function () {
   var BOOKS = [
     ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'shutdown']],
     ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'recycle', 'find', 'shortcuts', 'views']],
-    ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
+    ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr',
+      'charmap', 'dialer', 'hypertrm', 'wab']],
     ['Games', [['Minesweeper', ['minesweeper', 'minefield']], ['Solitaire', ['solitaire', 'soloptions']]]],
     ['Entertainment', ['cdplayer', 'cdlist', 'mplayer', 'soundedit']],
     ['System Tools', [['Disk Cleanup', ['cleanmgr']], ['Disk Defragmenter', ['defrag', 'defragwin']], ['Backup', ['backup', 'restore', 'bkschedule', 'erd']]]],
@@ -1190,6 +1291,7 @@ var HELP = (function () {
                   cleanmgr: 'cleanmgr.chm', defrag: 'dfrg.chm', defragwin: 'dfrg.chm', backup: 'backup.chm', restore: 'backup.chm',
                   bkschedule: 'backup.chm', erd: 'backup.chm' };
   FILE_OF.cdplayer = 'cdplayer.chm'; FILE_OF.mplayer = 'mplayer2.chm';
+  FILE_OF.charmap = 'charmap.chm'; FILE_OF.dialer = 'dialer.chm'; FILE_OF.hypertrm = 'hypertrm.chm'; FILE_OF.wab = 'wab.chm';
   function open(topic, fromFile) {
     if (topic && !T[topic]) topic = null;
     var need = 'C:\\Citrouille\\Help\\' + (FILE_OF[topic] || 'tarte.chm');

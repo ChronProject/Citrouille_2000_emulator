@@ -155,3 +155,64 @@ Restore completed on {0}.
 Citrouille\Downloaded Program Files
 Citrouille\Web\Temporary Internet Files
 Citrouille\Temp
+Accessories\Communications
+{0}\Main Identity.wab
+Main Identity.wab
+Citrouille Address Book data file
+BEGIN:VCARD
+VERSION:2.1
+ORG:{0};{1}
+EMAIL;INTERNET{0}:{1}
+;PREF
+TEL;HOME;VOICE
+TEL;HOME;FAX
+TEL;CELL;VOICE
+TEL;WORK;VOICE
+TEL;WORK;FAX
+TEL;PAGER
+ADR;HOME:;;{0}
+ADR;WORK:;;{0}
+URL;HOME
+URL;WORK
+END:VCARD
+{0}Street
+{0}City
+{0}State
+{0}Zip
+{0}Country
+First Name
+Middle Name
+Last Name
+Title
+Nickname
+E-mail Address
+Home Street
+Home City
+Home State
+Home Postal Code
+Home Country/Region
+Home Fax
+Mobile Phone
+Personal Web Page
+Job Title
+Department
+Office Location
+Business Street
+Business City
+Business State
+Business Postal Code
+Business Country/Region
+Business Fax
+Business Web Page
+Ctrl+Shift+N
+Shift+{0}
+Alt+{0}
+Contacts.vcf
+Contacts.csv
+Address Book.wab
+Capture.txt
+{0}\{1}.ht
+HyperTerminal data file
+text-decoration:underline;
+NO CARRIER
+Accessories\Communications\HyperTerminal

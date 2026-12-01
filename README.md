@@ -20,6 +20,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
 `recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `cleanmgr`, `defrag`, `backup`, `horns-3`, `finder`, `welcome`.
 
 The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer` (Citrouille Media Player).
+`recycle-bin`, `citrouille-search`, `minesweeper`, `solitaire`, `charmap`, `dialer`, `hypertrm`, `wab`, `horns-3`, `finder`, `welcome`.
 
 ## What works
 
@@ -127,6 +128,76 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
     through the Backup Wizard and, with "Later", the Scheduled Task Wizard of Control Panel, preset with
     Backup and skipping its program page; the task runs Backup with the job (`APPS.run('backup', null,
     null, { job: id })`), and the calendar shows the Backup icon on the days a job's task falls.
+- **Character Map** (`js/charmap.js`, Start > Programs > Accessories > System Tools, `charmap.exe`):
+  Windows 2000's window, which has no menu bar. The Font list holds the machine's fonts, Arial
+  first; the grid shows the characters of the font sixteen across, in the pixel family for 16 px
+  (`ACCESSORIES.fonts.familiesAtPx`), and the character under the pointer is shown enlarged at
+  32 px while the button is held (the Space bar switches it on and off from the keyboard). The
+  arrow keys, Page Up and Down, Home and End and Ctrl+Home and Ctrl+End move through the grid.
+  The status bar gives the Unicode value and name, `U+0041: Latin Capital Letter A`, and the key
+  that types it, `Keystroke: Shift+A` or `Keystroke: Alt+0233` (a US keyboard; the Windows-1252
+  bytes for Alt). A face holds what the machine's own pixel fonts hold (`tools/PixelFont.cs`):
+  Windows-1252 and a few arrows and shapes, so Greek and Cyrillic are not offered; Symbol,
+  Webdings, Marlett and Citdings hold the bytes 0x20 to 0xFF, whose status text is
+  `Character Code: 0x41`. Select puts the character in Characters to copy, a double click does
+  too, and Copy puts that text on the machine's clipboard (`APPS.setClip`), which Notepad and
+  Taperlettre paste from (the font is not carried across). Advanced view adds Character set
+  (Unicode, Windows: Western, and Windows: Symbol for the symbol faces), Group by (All, Unicode
+  Subrange and Unicode Category, each of which opens its list of groups beside the window), Go to
+  Unicode (four hex digits) and Search for (words that begin a word of the name, as `euro`; Search
+  becomes Reset). The names are `js/charnames.js`, written by `tools/build-charnames.py` from
+  Python's `unicodedata` for Basic Latin, Latin-1, Latin Extended-A, Greek, basic Cyrillic,
+  punctuation, currency, arrows and shapes, and stay English in every language. The window menu
+  has About Character Map (a window may now give `win.sysItems`).
+- **Phone Dialer** (`js/dialer.js`, Accessories > Communications, `dialer.exe`): the small Phone Dialer
+  of Windows 98 and NT 4 (Windows 2000's own has directories and conferences): a Number to dial
+  box that keeps the numbers dialled, Dial, the twelve keys, and eight Speed dial buttons. Every
+  key and every digit typed sounds its dual tone, the row and the column frequency of a telephone
+  (697, 770, 852 and 941 Hz with 1209, 1336 and 1477 Hz) summed as a short wave and played through
+  `SND.openSrc`. Menus: Connect (Dial, Hang Up, Exit), Edit (Speed Dial..., Cut, Copy, Paste,
+  Delete), Tools (Connect Using..., Dialing Properties..., which opens Phone and Modem Options,
+  Show Log... and Log Calls) and Help. Speed Dial saves eight names and numbers; a button with no
+  number opens Program Speed Dial. The machine has no modem (Phone and Modem Options finds none to
+  install), so Dial says `There are no phone lines available.` and Connect Using lists none.
+  `Dialer.modems()` reads `localStorage` `c2k.cpl.modems`, a list of `{ name }`; with one, Dial shows
+  the Dialing box with its Hang Up button, rings for four seconds and ends as a call nobody
+  answers. Log Calls writes each call to `c2k.dialer.log` and Show Log opens it in Notepad as
+  `C:\Citrouille\dialer.log`. The numbers, speed dial and the choice are in `c2k.dialer`.
+- **HyperTerminal** (`js/hypertrm.js` and the terminal in `js/vtterm.js`, Accessories > Communications
+  > HyperTerminal, `hypertrm.exe`): File, Edit, View, Call, Transfer and Help menus, a toolbar and a
+  status bar (`Connected 0:00:12`, the emulation, `2400 8-N-1`, SCROLL, CAPS, NUM, Capture, Print
+  echo). It starts with Connection Description (name and icon), then Connect To (country, area code,
+  phone number, Connect using: the modems, Direct to Com1 and Direct to Com2, with Configure... giving
+  the port's bits per second, data bits, parity, stop bits and flow control) and, for a modem, Connect
+  (Dial, Modify...). A connection Direct to a port is open as soon as it is called and its time
+  runs; what is typed goes out of the port, where nothing answers, and shows only if ASCII Setup's
+  Echo typed characters locally is on, as on a real serial line (a Return alone is a carriage return,
+  so it stays on the line unless Send line ends with line feeds is on). Properties has the Connect To
+  and Settings tabs (keys as Terminal or Windows, what Backspace sends, the emulation, backscroll
+  lines, ASCII Setup, ANSI Terminal Setup, Input Translation). The screen is 80 by 24, white on black,
+  in Citrouille Mono, with a backscroll buffer, and reads ANSI and VT100 sequences (cursor moves,
+  erase, insert and delete, scrolling regions, colours, bold, underline, reverse); every emulation
+  but TTY reads them alike. Capture Text writes what arrives to a file, with Stop, Pause and
+  Resume. Send File and Receive File ask for a protocol and then wait, as nothing answers. A
+  saved connection is a text file `.ht` under `HyperTerminal data file` in `C:\Citrouille\Start
+  Menu\Programs\Accessories\Communications\HyperTerminal`, beside the program's shortcut, as
+  Windows keeps them, and opens in HyperTerminal. A modem line, if one is ever installed
+  (`c2k.cpl.modems`), takes AT commands at the keyboard (`AT` answers `OK`) and dialling ends in
+  `NO CARRIER`.
+- **Address Book** (`js/addrbook.js`, Accessories, `wab.exe`): the Windows Address Book of Outlook
+  Express 5. Toolbar New, Properties, Delete, Find People, Print and Action; a tree of Folders and
+  Groups (Shared Contacts, Main Identity's Contacts, its groups, and the folders made with New
+  Folder); a list with Name, E-Mail Address, Business Phone and Home Phone, sortable by clicking a
+  heading or View > Sort By. A contact's property sheet has Name (names, Display, Nickname,
+  e-mail addresses with Add, Edit, Remove and Set as Default), Home, Business, Personal, Other,
+  NetMeeting and Digital IDs; a group has Group (members chosen with Select Members, or New
+  Contact) and Group Details. Find People searches the Address Book by name, e-mail, address,
+  phone and other, and by criteria on the Advanced tab; the Internet directory services in its
+  Look in list fail as without a network. Import and Export do vCard 2.1 (`.vcf`), the book's
+  own `.wab` and a text file of comma separated values, read by its headings. Send Mail says there
+  is no mail client; Dial opens Phone Dialer with the number. It starts with no contacts. The book
+  is kept in `localStorage` `c2k.wab` and written as `C:\Citrouille\Application Data\Address
+  Book\Main Identity.wab` (JSON under a heading line, not Windows' binary file).
 - **My Computer / File Explorer / Homework**: browse a fake filesystem, open text files
   in Notepad. Dragging from an empty part of a folder draws the selection rectangle,
   which picks every icon or name it touches; with Ctrl it adds to what is picked.
@@ -816,6 +887,11 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/defrag32.png`, `defrag16.png` | Disk Defragmenter's icons: copied unchanged from the Windows 98 icon pack (`defragment-0` and `-1`) |
 | `assets/icons/backup32.png`, `backup16.png` | Backup's icons, also the `.bkf` file type's: copied unchanged from the Windows 98 icon pack (`backup_devices_2-0` and `-1`) |
 
+| `assets/icons/charmap32.png`, `charmap16.png`, `hypertrm32.png`, `hypertrm16.png`, `wab32.png`, `wab16.png` | Character Map's, HyperTerminal's and Address Book's icons, copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`charmap_w2k-0` and `-1`, `modem-2` and `-0`, `address_book-0` and `-1`) by `tools/build-comms-icons.py`; the pack has no HyperTerminal icon, so the telephone on its modem stands in for it, and a saved connection shows the same |
+| `assets/icons/dialer32.png`, `dialer16.png` | Phone Dialer's icons: the 32 and 16 pixel pictures of `phone_desk.ico` in the same pack, read out of the .ico by the same script (the pack has no png of it) |
+| `assets/ui/glyphs/ht-send.png`, `ht-receive.png`, `ht-props.png`, `ht-hang.png` | HyperTerminal's toolbar pictures for Send, Receive, Properties and Disconnect, 16 by 16, drawn pixel by pixel by `tools/build-hypertrm-art.py` in the pack's style (a page with an arrow or a tick; `ht-hang.png` is `dialer16.png` with a red bar across it). New, Open and Call use `file16.png`, `folder-open16.png` and `dialer16.png` |
+| `assets/ui/glyphs/wab-group.png`, `wab-delete.png` | Address Book's group mark (two people) and Delete cross, 16 by 16, drawn pixel by pixel by `tools/build-wab-art.py` in the pack's style, as the pack has no 16 pixel picture of either |
+
 Two glyphs are drawn by hand, pixel by pixel, because no reference shows them: the restore
 button, since no maximised window appears in any of the art, and the enabled maximise
 button, because the one on the Finder window is the greyed-out version (Finder cannot be
@@ -942,6 +1018,22 @@ To add or finish a language:
   still a plain box, and `SYSTOOLS.openFor` is what its buttons will call. The Backup Logs folder, the
   temporary files and cached pages Disk Cleanup finds, and `Downloaded Program Files` being empty are this
   machine's own.
+- Character Map has no private characters (the Private Character Editor is not made), no DOS
+  character sets, no dragging a character into a document, and offers only what the machine's
+  pixel fonts hold, so no Greek, Cyrillic or other scripts; its grid is sixteen across, as the brief
+  asked, not Windows 2000's own count. The status bar's `Character Code: 0x41` for the symbol faces
+  is a guess. Phone Dialer is the small dialer of Windows 98 and NT 4, so it has none of
+  Windows 2000's directories, conferences, video or hold; its messages (`There are no phone lines
+  available.`, `The call was not answered.`) and Log format are written here, not copied, and a
+  call can only be tried with a modem put in `c2k.cpl.modems`. HyperTerminal has no TCP/IP
+  (Winsock) or Telnet connection, no file transfer (Send File and Receive File choose a protocol
+  and then wait), no Minitel, Viewdata or VT52 screens (every emulation but TTY is read as ANSI),
+  no Print echo or Capture to Printer, no Input Translation tables, a Terminal Setup of only the
+  cursor, no calling cards and no sounds; the real `.ht` format is not used. Address Book has no
+  Internet directory services, accounts or options, no digital ID handling, no switching of
+  identity, no vCard 3.0 or photographs, no drag and drop of contacts into groups, and no Windows
+  `.wab` file (its own is JSON). The wording of its Delete, Find People failure and mail client
+  messages is written here.
 - The Start menu's "Citrouille 2000" banner is 14px bold, which has no pixel font yet, so
   it is smoothed.
 - In Taperlettre, a size above 36 points other than 48 and 72 is cut to whole pixels by an

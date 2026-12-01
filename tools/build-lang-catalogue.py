@@ -18,10 +18,10 @@ import io, json, os, re, sys
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 JS = os.path.join(ROOT, 'js')
-# the scripts whose text is not the system's: the disk, the web, the countries' names,
+# the scripts whose text is not the system's: the disk, the web, the countries' names, the Unicode names,
 # the scroll bars (no text), the language files themselves and sysfile.js, whose strings are
 # the insides of the stand-in system files (import names, registry keys), not interface text
-SKIP_FILES = {'disk.js', 'web.js', 'countries.js', 'scrollbars.js', 'lang.js', 'sysfile.js'}
+SKIP_FILES = {'disk.js', 'web.js', 'countries.js', 'scrollbars.js', 'lang.js', 'sysfile.js', 'charnames.js'}
 
 ESC = {'n': '\n', 't': '\t', 'r': '\r', 'b': '\b', 'f': '\f', 'v': '\v', '0': '\0'}
 

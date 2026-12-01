@@ -347,6 +347,8 @@ var WM = (function () {
         { label: '&Close', key: 'Alt+F4', bold: true, action: function () { close(win); } }
       ];
     }
+    /* a program's own entries, such as About, follow Close after a separator of their own */
+    if (win.sysItems && win.sysItems.length) items.push('-'), win.sysItems.forEach(function (it) { items.push(it); });
     Menu.show(x, y, items, opts);
   }
 
