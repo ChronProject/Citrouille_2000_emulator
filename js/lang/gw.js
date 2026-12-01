@@ -2854,7 +2854,7 @@ LANG.add('gw', {
   "&About Disk Defragmenter": "&Ynghylch Dad-ddarniwr Disgiau",
   "About Disk Defragmenter": "Ynghylch Dad-ddarniwr Disgiau",
   "Citrouille Disk Defragmenter": "Dad-ddarniwr Disgiau Citrouille",
-  "&Analyse": "Dad&ansoddi",
+  "&Analyse": "Dada&nsoddi",
   "&Defragment": "&Dad-ddarnio",
   "&Stop": "&Stopio",
   "&View Report": "&Gweld Adroddiad",
@@ -2913,7 +2913,9 @@ LANG.add('gw', {
   "You can free more disk space by removing programs that you no longer use.": "Gallwch ryddhau rhagor o ofod disg drwy dynnu rhaglenni nad ydych yn eu defnyddio mwyach.",
   "Are you sure you want to perform these actions?": "Ydych chi'n siŵr eich bod am gyflawni'r gweithredoedd hyn?",
   "Disk Cleanup is cleaning up unnecessary files on ({0}). This may take several minutes to complete.": "Mae Glanhau Disg yn glanhau ffeiliau diangen ar ({0}). Gall hyn gymryd sawl munud.",
-  "Frees space on your hard disk by removing files you do not need": "Yn rhyddhau gofod ar eich disg galed drwy dynnu ffeiliau nad oes eu hangen arnoch"
+  "Frees space on your hard disk by removing files you do not need": "Yn rhyddhau gofod ar eich disg galed drwy dynnu ffeiliau nad oes eu hangen arnoch",
+  "dfrg|&Action": "&Gweithred",
+  "bk|&View": "G&weld"
 }, {
   usinghelp: ["Defnyddio Cymorth", ["Cymorth", "canfod pynciau", "Mynegai", "Chwilio"], "<p>Mae Cymorth yn esbonio sut i ddefnyddio Citrouille Tarte 2000 a'r rhaglenni sy'n dod gydag ef. Mae tair ffordd o ddod o hyd i bwnc:</p><ul><li>Mae <b>Cynnwys</b> yn rhestru'r pynciau fesul maes. Cliciwch lyfr i'w agor, ac yna cliciwch bwnc.</li><li>Mae <b>Mynegai</b> yn rhestru geiriau yn nhrefn yr wyddor. Teipiwch lythrennau cyntaf gair, ac yna cliciwch <b>Dangos</b>.</li><li>Mae <b>Chwilio</b> yn dod o hyd i bob pwnc sy'n cynnwys gair. Teipiwch y gair, cliciwch <b>Rhestru Pynciau</b>, ac yna cliciwch bwnc ddwywaith.</li></ul><p class=\"hp-head\">Nodiadau</p><ul><li>Mae'r gorchymyn <b>Pynciau Cymorth</b> ar ddewislen Cymorth rhaglen yn agor Cymorth ar bwnc y rhaglen honno.</li><li>I fynd yn ôl at bwnc rydych wedi'i ddarllen eisoes, cliciwch <b>Nôl</b>. I roi mwy o le i'r pwnc, cliciwch <b>Cuddio</b>.</li></ul>"],
   desktop: ["Y bwrdd gwaith", ["bwrdd gwaith", "eiconau", "Fy Nghyfrifiadur", "Bin Ailgylchu"], "<p>Y bwrdd gwaith yw'r sgrin a welwch pan fydd y cyfrifiadur wedi cychwyn. Mae ei eiconau'n agor y lleoedd rydych yn eu defnyddio fwyaf:</p><ul><li>Mae <b>Fy Nghyfrifiadur</b> yn dangos y gyriannau disg a'r Panel Rheoli.</li><li>Mae <b>Archwiliwr Ffeiliau</b> yn dangos y ffolderi ar yriant C.</li><li>Mae <b>Bin Ailgylchu</b> yn dal y ffeiliau a'r ffolderi rydych wedi'u dileu.</li></ul><p>I agor eicon, cliciwch ef ddwywaith. I weld beth arall y gallwch ei wneud ag ef, de-gliciwch ef.</p>"],

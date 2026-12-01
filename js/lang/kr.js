@@ -2698,7 +2698,7 @@ LANG.add('kr', {
   "Backup - [Untitled]": "Säkerhetskopiering - [Namnlös]",
   "&Job": "&Jobb",
   "&Backup Wizard": "&Guide för säkerhetskopiering",
-  "&Restore Wizard": "Guide för å&terställning",
+  "&Restore Wizard": "Guide för &återställning",
   "&Create an Emergency Repair Disk": "Skapa &nödreparationsdisk",
   "Re&port...": "&Rapport...",
   "&About Backup": "&Om Säkerhetskopiering",
@@ -2913,7 +2913,9 @@ LANG.add('kr', {
   "You can free more disk space by removing programs that you no longer use.": "Du kan frigöra mer diskutrymme genom att ta bort program som du inte längre använder.",
   "Are you sure you want to perform these actions?": "Är du säker på att du vill utföra de här åtgärderna?",
   "Disk Cleanup is cleaning up unnecessary files on ({0}). This may take several minutes to complete.": "Diskrensning tar bort onödiga filer på ({0}). Det kan ta flera minuter.",
-  "Frees space on your hard disk by removing files you do not need": "Frigör utrymme på hårddisken genom att ta bort filer du inte behöver"
+  "Frees space on your hard disk by removing files you do not need": "Frigör utrymme på hårddisken genom att ta bort filer du inte behöver",
+  "dfrg|&Action": "&Åtgärd",
+  "bk|&View": "Vi&sa"
 }, {
   usinghelp: ["Använda Hjälp", ["Hjälp", "söka efter ämnen", "Index", "Sök"], "<p>Hjälp förklarar hur du använder Citrouille Tarte 2000 och de program som medföljer. Det finns tre sätt att hitta ett ämne:</p><ul><li><b>Innehåll</b> visar ämnena efter område. Klicka på en bok för att öppna den och klicka sedan på ett ämne.</li><li><b>Index</b> visar ord i alfabetisk ordning. Skriv de första bokstäverna i ett ord och klicka sedan på <b>Visa</b>.</li><li><b>Sök</b> hittar alla ämnen som innehåller ett visst ord. Skriv ordet, klicka på <b>Visa ämnen</b> och dubbelklicka sedan på ett ämne.</li></ul><p class=\"hp-head\">Anmärkningar</p><ul><li>Kommandot <b>Hjälpämnen</b> på ett programs Hjälp-meny öppnar Hjälp vid det ämne som gäller programmet.</li><li>Om du vill gå tillbaka till ett ämne som du redan har läst klickar du på <b>Bakåt</b>. Om du vill ge ämnet mer utrymme klickar du på <b>Dölj</b>.</li></ul>"],
   desktop: ["Skrivbordet", ["skrivbord", "ikoner", "Den här datorn", "Papperskorgen"], "<p>Skrivbordet är den skärmbild som visas när datorn har startat. Ikonerna öppnar de platser som du använder mest:</p><ul><li><b>Den här datorn</b> visar diskenheterna och Kontrollpanelen.</li><li><b>Utforskaren</b> visar mapparna på enhet C.</li><li><b>Papperskorgen</b> innehåller de filer och mappar som du har tagit bort.</li></ul><p>Dubbelklicka på en ikon om du vill öppna den. Högerklicka på den om du vill se vad mer du kan göra med den.</p>"],

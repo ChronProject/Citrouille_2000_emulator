@@ -2694,7 +2694,7 @@ LANG.add('kg', {
   "Scheduled Job Options": "Optionen für geplanten Auftrag",
   "Job name:": "Auftragsname:",
   "Backup - [Untitled]": "Sicherung - [Unbenannt]",
-  "&Job": "&Auftrag",
+  "&Job": "A&uftrag",
   "&Backup Wizard": "&Sicherungs-Assistent",
   "&Restore Wizard": "&Wiederherstellungs-Assistent",
   "&Create an Emergency Repair Disk": "Notfalldiskette &erstellen",
@@ -2911,7 +2911,9 @@ LANG.add('kg', {
   "You can free more disk space by removing programs that you no longer use.": "Sie können mehr Speicherplatz freigeben, indem Sie Programme entfernen, die Sie nicht mehr verwenden.",
   "Are you sure you want to perform these actions?": "Möchten Sie diese Aktionen wirklich ausführen?",
   "Disk Cleanup is cleaning up unnecessary files on ({0}). This may take several minutes to complete.": "Die Datenträgerbereinigung entfernt nicht benötigte Dateien auf ({0}). Das kann mehrere Minuten dauern.",
-  "Frees space on your hard disk by removing files you do not need": "Gibt Speicherplatz auf der Festplatte frei, indem nicht benötigte Dateien entfernt werden"
+  "Frees space on your hard disk by removing files you do not need": "Gibt Speicherplatz auf der Festplatte frei, indem nicht benötigte Dateien entfernt werden",
+  "dfrg|&Action": "&Vorgang",
+  "bk|&View": "&Ansicht"
 }, {
   usinghelp: ["Verwenden der Hilfe", ["Hilfe", "Themen suchen", "Index", "Suchen"], "<p>Die Hilfe erklärt, wie Sie Citrouille Tarte 2000 und die mitgelieferten Programme verwenden. Es gibt drei Möglichkeiten, ein Thema zu finden:</p><ul><li><b>Inhalt</b> führt die Themen nach Sachgebieten auf. Klicken Sie auf ein Buch, um es zu öffnen, und klicken Sie dann auf ein Thema.</li><li><b>Index</b> führt Stichwörter in alphabetischer Reihenfolge auf. Geben Sie die ersten Buchstaben eines Wortes ein, und klicken Sie dann auf <b>Anzeigen</b>.</li><li><b>Suchen</b> findet alle Themen, die ein bestimmtes Wort enthalten. Geben Sie das Wort ein, klicken Sie auf <b>Themen auflisten</b>, und doppelklicken Sie dann auf ein Thema.</li></ul><p class=\"hp-head\">Hinweise</p><ul><li>Der Befehl <b>Hilfethemen</b> im Menü \"?\" eines Programms öffnet die Hilfe bei dem Thema für dieses Programm.</li><li>Klicken Sie auf <b>Zurück</b>, um zu einem bereits gelesenen Thema zurückzukehren. Klicken Sie auf <b>Ausblenden</b>, um dem Thema mehr Platz zu geben.</li></ul>"],
   desktop: ["Der Desktop", ["Desktop", "Symbole", "Arbeitsplatz", "Papierkorb"], "<p>Der Desktop ist der Bildschirm, den Sie nach dem Starten des Computers sehen. Seine Symbole öffnen die Orte, die Sie am häufigsten verwenden:</p><ul><li><b>Arbeitsplatz</b> zeigt die Laufwerke und die Systemsteuerung an.</li><li><b>Datei-Explorer</b> zeigt die Ordner auf Laufwerk C an.</li><li><b>Papierkorb</b> enthält die Dateien und Ordner, die Sie gelöscht haben.</li></ul><p>Doppelklicken Sie auf ein Symbol, um es zu öffnen. Klicken Sie mit der rechten Maustaste darauf, um zu sehen, was Sie sonst damit tun können.</p>"],

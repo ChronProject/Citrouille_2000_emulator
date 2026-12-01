@@ -2854,7 +2854,7 @@ LANG.add('cu', {
   "Citrouille Disk Defragmenter": "Deframmentazione disco Citrouille",
   "&Analyse": "&Analizza",
   "&Defragment": "&Deframmenta",
-  "&Stop": "A&rresta",
+  "&Stop": "Arre&sta",
   "&View Report": "&Visualizza rapporto",
   "Capacity": "Capacità",
   "Free Space": "Spazio disponibile",
@@ -2911,7 +2911,9 @@ LANG.add('cu', {
   "You can free more disk space by removing programs that you no longer use.": "È possibile liberare più spazio rimuovendo i programmi non più utilizzati.",
   "Are you sure you want to perform these actions?": "Eseguire queste azioni?",
   "Disk Cleanup is cleaning up unnecessary files on ({0}). This may take several minutes to complete.": "Pulitura disco sta eliminando i file non necessari su ({0}). L'operazione potrebbe richiedere diversi minuti.",
-  "Frees space on your hard disk by removing files you do not need": "Libera spazio sul disco rigido rimuovendo i file non necessari"
+  "Frees space on your hard disk by removing files you do not need": "Libera spazio sul disco rigido rimuovendo i file non necessari",
+  "dfrg|&Action": "&Azione",
+  "bk|&View": "&Visualizza"
 }, {
   usinghelp: ["Uso della Guida", ["Guida", "ricerca di argomenti", "Indice", "Cerca"], "<p>La Guida spiega come utilizzare Citrouille Tarte 2000 e i programmi inclusi. Esistono tre modi per trovare un argomento:</p><ul><li><b>Sommario</b> elenca gli argomenti per categoria. Fare clic su un libro per aprirlo, quindi fare clic su un argomento.</li><li><b>Indice</b> elenca le parole in ordine alfabetico. Digitare le prime lettere di una parola, quindi fare clic su <b>Mostra</b>.</li><li><b>Cerca</b> trova tutti gli argomenti che contengono una parola. Digitare la parola, fare clic su <b>Elenco argomenti</b>, quindi fare doppio clic su un argomento.</li></ul><p class=\"hp-head\">Note</p><ul><li>Il comando <b>Argomenti della Guida</b> del menu ? di un programma apre la Guida all'argomento relativo al programma.</li><li>Per tornare a un argomento già letto, fare clic su <b>Indietro</b>. Per dare più spazio all'argomento, fare clic su <b>Nascondi</b>.</li></ul>"],
   desktop: ["Il desktop", ["desktop", "icone", "Risorse del computer", "Cestino"], "<p>Il desktop è la schermata visualizzata dopo l'avvio del computer. Le relative icone aprono i luoghi utilizzati più spesso:</p><ul><li><b>Risorse del computer</b> mostra le unità disco e il Pannello di controllo.</li><li><b>Esplora file</b> mostra le cartelle dell'unità C.</li><li><b>Cestino</b> contiene i file e le cartelle eliminati.</li></ul><p>Per aprire un'icona, fare doppio clic su di essa. Per vedere che altro è possibile fare con l'icona, fare clic su di essa con il pulsante destro del mouse.</p>"],

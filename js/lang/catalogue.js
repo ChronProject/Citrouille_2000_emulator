@@ -3202,6 +3202,8 @@ var LANG_CATALOGUE = [
   "{0} minutes", // extra.txt
   "{0} seconds", // extra.txt
   "sol|&Undo", // extra.txt
+  "dfrg|&Action", // extra.txt
+  "bk|&View", // extra.txt
   "help:usinghelp",
   "help:desktop",
   "help:startprog",

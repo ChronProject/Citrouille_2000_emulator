@@ -17,3 +17,5 @@ minutes
 {0} seconds
 Games
 sol|&Undo
+dfrg|&Action
+bk|&View

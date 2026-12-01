@@ -2696,7 +2696,7 @@ LANG.add('fl', {
   "Backup - [Untitled]": "Sikkerhetskopiering - [Uten navn]",
   "&Job": "&Jobb",
   "&Backup Wizard": "&Veiviser for sikkerhetskopiering",
-  "&Restore Wizard": "&Veiviser for gjenoppretting",
+  "&Restore Wizard": "Veiviser for &gjenoppretting",
   "&Create an Emergency Repair Disk": "&Opprett nødreparasjonsdiskett",
   "Re&port...": "&Rapport...",
   "&About Backup": "&Om Sikkerhetskopiering",
@@ -2911,7 +2911,9 @@ LANG.add('fl', {
   "You can free more disk space by removing programs that you no longer use.": "Du kan frigjøre mer diskplass ved å fjerne programmer som du ikke lenger bruker.",
   "Are you sure you want to perform these actions?": "Er du sikker på at du vil utføre disse handlingene?",
   "Disk Cleanup is cleaning up unnecessary files on ({0}). This may take several minutes to complete.": "Diskopprydding rydder opp i unødvendige filer på ({0}). Dette kan ta flere minutter.",
-  "Frees space on your hard disk by removing files you do not need": "Frigjør plass på harddisken ved å fjerne filer du ikke trenger"
+  "Frees space on your hard disk by removing files you do not need": "Frigjør plass på harddisken ved å fjerne filer du ikke trenger",
+  "dfrg|&Action": "Hand&ling",
+  "bk|&View": "&Vis"
 }, {
   usinghelp: ["Slik bruker du Hjelp", ["Hjelp", "finne emner", "Indeks", "Søk"], "<p>Hjelp forklarer hvordan du bruker Citrouille Tarte 2000 og programmene som følger med. Det er tre måter å finne et emne på:</p><ul><li><b>Innhold</b> viser emnene etter fagområde. Klikk en bok for å åpne den, og klikk deretter et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rekkefølge. Skriv de første bokstavene i et ord, og klikk deretter <b>Vis</b>.</li><li><b>Søk</b> finner alle emner som inneholder et ord. Skriv ordet, klikk <b>Vis emner</b>, og dobbeltklikk deretter et emne.</li></ul><p class=\"hp-head\">Merknader</p><ul><li>Kommandoen <b>Hjelpeemner</b> på Hjelp-menyen i et program åpner Hjelp ved emnet for det programmet.</li><li>Hvis du vil gå tilbake til et emne du allerede har lest, klikker du <b>Tilbake</b>. Hvis du vil gi emnet mer plass, klikker du <b>Skjul</b>.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Min datamaskin", "Papirkurv"], "<p>Skrivebordet er bildet du ser når datamaskinen har startet. Ikonene åpner stedene du bruker mest:</p><ul><li><b>Min datamaskin</b> viser diskstasjonene og Kontrollpanel.</li><li><b>Filutforsker</b> viser mappene på stasjon C.</li><li><b>Papirkurv</b> inneholder filene og mappene du har slettet.</li></ul><p>Hvis du vil åpne et ikon, dobbeltklikker du det. Hvis du vil se hva annet du kan gjøre med det, høyreklikker du det.</p>"],
