@@ -669,8 +669,8 @@ var CPANEL = (function () {
                ['Trusted sites', 'This zone contains Web sites that you trust not to damage your computer or data.'],
                ['Restricted sites', 'This zone contains Web sites that could potentially damage your computer or data.']];
   var LEVELS = [['Low', '- Minimal safeguards and warning prompts are provided\n- Most content is downloaded and run without prompts\n- All active content can run'],
-                ['Medium-low', '- Same as Medium without prompts\n- Most content will be run without prompts\n- Unsigned ActiveX controls will not be downloaded'],
-                ['Medium', '- Safe browsing and still functional\n- Prompts before downloading potentially unsafe content\n- Unsigned ActiveX controls will not be downloaded'],
+                ['Medium-low', '- Same as Medium without prompts\n- Most content will be run without prompts\n- Unsigned Tarte controls will not be downloaded'],
+                ['Medium', '- Safe browsing and still functional\n- Prompts before downloading potentially unsafe content\n- Unsigned Tarte controls will not be downloaded'],
                 ['High', '- The safest way to browse but also the least functional\n- Less secure features are disabled']];
   function internetOptions() {
     var N = ICON + 'inetopt16.png';

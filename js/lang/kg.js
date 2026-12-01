@@ -6,7 +6,7 @@
 
 LANG.add('kg', {
   "Control Panel extension": "Systemsteuerungserweiterung",
-  "ActiveX Control": "ActiveX-Steuerelement",
+  "Tarte Control": "Tarte-Steuerelement",
   "NLS File": "NLS-Datei",
   "EVT File": "EVT-Datei",
   "CT-DOS Application": "CT-DOS-Anwendung",
@@ -582,7 +582,7 @@ LANG.add('kg', {
   "Medium-low": "Niedriger",
   "- Same as Medium without prompts": "- Wie \"Mittel\", jedoch ohne Eingabeaufforderungen",
   "- Most content will be run without prompts": "- Die meisten Inhalte werden ohne Eingabeaufforderung ausgeführt",
-  "- Unsigned ActiveX controls will not be downloaded": "- Unsignierte ActiveX-Steuerelemente werden nicht heruntergeladen",
+  "- Unsigned Tarte controls will not be downloaded": "- Unsignierte Tarte-Steuerelemente werden nicht heruntergeladen",
   "Medium": "Mittel",
   "- Safe browsing and still functional": "- Sicheres Browsen, trotzdem funktionell",
   "- Prompts before downloading potentially unsafe content": "- Eingabeaufforderung vor dem Herunterladen potenziell unsicherer Inhalte",

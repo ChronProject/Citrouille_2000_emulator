@@ -6,7 +6,7 @@
 
 LANG.add('vn', {
   "Control Panel extension": "Extension du Panneau de configuration",
-  "ActiveX Control": "Contrôle ActiveX",
+  "Tarte Control": "Contrôle Tarte",
   "NLS File": "Fichier NLS",
   "EVT File": "Fichier EVT",
   "CT-DOS Application": "Application CT-DOS",
@@ -595,7 +595,7 @@ LANG.add('vn', {
   "Medium-low": "Moyen-faible",
   "- Same as Medium without prompts": "- Identique à Moyen, sans invite",
   "- Most content will be run without prompts": "- La plupart du contenu sera exécuté sans invite",
-  "- Unsigned ActiveX controls will not be downloaded": "- Les contrôles ActiveX non signés ne seront pas téléchargés",
+  "- Unsigned Tarte controls will not be downloaded": "- Les contrôles Tarte non signés ne seront pas téléchargés",
   "Medium": "Moyen",
   "- Safe browsing and still functional": "- Navigation sûre et toujours fonctionnelle",
   "- Prompts before downloading potentially unsafe content": "- Invite avant le téléchargement de contenu potentiellement dangereux",

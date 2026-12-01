@@ -6,7 +6,7 @@
 
 LANG.add('cu', {
   "Control Panel extension": "Estensione del Pannello di controllo",
-  "ActiveX Control": "Controllo ActiveX",
+  "Tarte Control": "Controllo Tarte",
   "NLS File": "File NLS",
   "EVT File": "File EVT",
   "CT-DOS Application": "Applicazione CT-DOS",
@@ -595,7 +595,7 @@ LANG.add('cu', {
   "Medium-low": "Medio-basso",
   "- Same as Medium without prompts": "- Come Medio senza richieste",
   "- Most content will be run without prompts": "- La maggior parte del contenuto verrà eseguita senza richieste",
-  "- Unsigned ActiveX controls will not be downloaded": "- I controlli ActiveX non firmati non verranno scaricati",
+  "- Unsigned Tarte controls will not be downloaded": "- I controlli Tarte non firmati non verranno scaricati",
   "Medium": "Medio",
   "- Safe browsing and still functional": "- Esplorazione sicura e funzionale",
   "- Prompts before downloading potentially unsafe content": "- Richiesta prima di scaricare contenuto potenzialmente pericoloso",

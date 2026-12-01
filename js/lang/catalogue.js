@@ -608,7 +608,7 @@ var LANG_CATALOGUE = [
   "Medium-low", // cpanel.js:672
   "- Same as Medium without prompts", // cpanel.js:672
   "- Most content will be run without prompts", // cpanel.js:672
-  "- Unsigned ActiveX controls will not be downloaded", // cpanel.js:672 cpanel.js:673
+  "- Unsigned Tarte controls will not be downloaded", // cpanel.js:672 cpanel.js:673
   "Medium", // cpanel.js:673 cpanel.js:1120
   "- Safe browsing and still functional", // cpanel.js:673
   "- Prompts before downloading potentially unsafe content", // cpanel.js:673
@@ -2259,7 +2259,7 @@ var LANG_CATALOGUE = [
   "System File", // fs.js:804
   "DAT File", // fs.js:805
   "Control Panel extension", // fs.js:806
-  "ActiveX Control", // fs.js:807
+  "Tarte Control", // fs.js:807
   "NLS File", // fs.js:808
   "EVT File", // fs.js:809
   "CT-DOS Application", // fs.js:811

@@ -8,7 +8,7 @@
 
 LANG.add('gw', {
   "Control Panel extension": "Estyniad y Panel Rheoli",
-  "ActiveX Control": "Rheolydd ActiveX",
+  "Tarte Control": "Rheolydd Tarte",
   "NLS File": "Ffeil NLS",
   "EVT File": "Ffeil EVT",
   "CT-DOS Application": "Rhaglen CT-DOS",
@@ -597,7 +597,7 @@ LANG.add('gw', {
   "Medium-low": "Canolig-isel",
   "- Same as Medium without prompts": "- Yr un fath â Chanolig heb negeseuon",
   "- Most content will be run without prompts": "- Bydd y rhan fwyaf o'r cynnwys yn cael ei redeg heb negeseuon",
-  "- Unsigned ActiveX controls will not be downloaded": "- Ni fydd rheolyddion ActiveX heb eu llofnodi yn cael eu llwytho i lawr",
+  "- Unsigned Tarte controls will not be downloaded": "- Ni fydd rheolyddion Tarte heb eu llofnodi yn cael eu llwytho i lawr",
   "Medium": "Canolig",
   "- Safe browsing and still functional": "- Pori diogel sy'n dal yn ymarferol",
   "- Prompts before downloading potentially unsafe content": "- Yn holi cyn llwytho i lawr gynnwys a allai fod yn anniogel",

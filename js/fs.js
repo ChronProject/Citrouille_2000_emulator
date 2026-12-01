@@ -804,7 +804,7 @@ var FS = (function () {
     sys:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'System File' },
     dat:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'DAT File' },
     cpl:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Control Panel extension' },
-    ocx:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'ActiveX Control' },
+    ocx:  { icon: I + 'file-sys16.png',   big: I + 'file-sys32.png',   type: 'Tarte Control' },
     nls:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'NLS File' },
     evt:  { icon: I + 'file16.png',       big: I + 'file32.png',       type: 'EVT File' },
     /* a cursor opens in Image Viewer, which draws the one js/sysfile.js makes of it */

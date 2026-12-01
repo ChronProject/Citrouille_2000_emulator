@@ -7,7 +7,7 @@
 
 LANG.add('ak', {
   "Control Panel extension": "コントロール パネル拡張",
-  "ActiveX Control": "ActiveX コントロール",
+  "Tarte Control": "タルト コントロール",
   "NLS File": "NLS ファイル",
   "EVT File": "EVT ファイル",
   "CT-DOS Application": "CT-DOS アプリケーション",
@@ -586,7 +586,7 @@ LANG.add('ak', {
   "Medium-low": "中低",
   "- Same as Medium without prompts": "- 警告がない以外は [中] と同じです",
   "- Most content will be run without prompts": "- ほとんどのコンテンツは警告なしで実行されます",
-  "- Unsigned ActiveX controls will not be downloaded": "- 署名のない ActiveX コントロールはダウンロードされません",
+  "- Unsigned Tarte controls will not be downloaded": "- 署名のない タルト コントロールはダウンロードされません",
   "Medium": "中",
   "- Safe browsing and still functional": "- 安全にブラウズでき、機能も損なわれません",
   "- Prompts before downloading potentially unsafe content": "- 安全でない可能性のあるコンテンツをダウンロードする前に警告します",

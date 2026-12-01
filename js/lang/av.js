@@ -6,7 +6,7 @@
 
 LANG.add('av', {
   "Control Panel extension": "Kontrolpanel-udvidelse",
-  "ActiveX Control": "ActiveX-kontrolelement",
+  "Tarte Control": "Tarte-kontrolelement",
   "NLS File": "NLS-fil",
   "EVT File": "EVT-fil",
   "CT-DOS Application": "CT-DOS-program",
@@ -595,7 +595,7 @@ LANG.add('av', {
   "Medium-low": "Mellemlav",
   "- Same as Medium without prompts": "- Samme som Mellem uden advarsler",
   "- Most content will be run without prompts": "- Det meste indhold køres uden advarsler",
-  "- Unsigned ActiveX controls will not be downloaded": "- Usignerede ActiveX-objekter hentes ikke",
+  "- Unsigned Tarte controls will not be downloaded": "- Usignerede Tarte-objekter hentes ikke",
   "Medium": "Mellem",
   "- Safe browsing and still functional": "- Sikkert gennemsyn med fuld funktionalitet",
   "- Prompts before downloading potentially unsafe content": "- Advarsel, før potentielt usikkert indhold hentes",

@@ -8,7 +8,7 @@
 
 LANG.add('kr', {
   "Control Panel extension": "Kontrollpanelstillägg",
-  "ActiveX Control": "ActiveX-kontroll",
+  "Tarte Control": "Tarte-kontroll",
   "NLS File": "NLS-fil",
   "EVT File": "EVT-fil",
   "CT-DOS Application": "CT-DOS-program",
@@ -597,7 +597,7 @@ LANG.add('kr', {
   "Medium-low": "Medel-låg",
   "- Same as Medium without prompts": "- Samma som Medel men utan meddelanden",
   "- Most content will be run without prompts": "- Det mesta innehållet körs utan meddelanden",
-  "- Unsigned ActiveX controls will not be downloaded": "- Osignerade ActiveX-kontroller hämtas inte",
+  "- Unsigned Tarte controls will not be downloaded": "- Osignerade Tarte-kontroller hämtas inte",
   "Medium": "Medel",
   "- Safe browsing and still functional": "- Säker surfning med bibehållen funktionalitet",
   "- Prompts before downloading potentially unsafe content": "- Meddelande innan potentiellt osäkert innehåll hämtas",
