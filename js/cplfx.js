@@ -1910,7 +1910,7 @@ var CPLFX = (function () {
   document.documentElement.addEventListener('mouseleave', invertedOff);
   function fire(type, t, o) {
     var c = clientOf();
-    var ev = new MouseEvent(type, { bubbles: type !== 'mouseenter' && type !== 'mouseleave', cancelable: true, view: window,
+    var ev = WM.mouseEvent(type, { bubbles: type !== 'mouseenter' && type !== 'mouseleave', cancelable: true, view: window,
       clientX: c.x, clientY: c.y, screenX: c.x, screenY: c.y, button: o && o.button || 0, buttons: ptr.buttons,
       detail: o && o.detail || 0, ctrlKey: !!(o && o.ctrlKey), shiftKey: !!(o && o.shiftKey), altKey: !!(o && o.altKey),
       relatedTarget: o && o.related || null });

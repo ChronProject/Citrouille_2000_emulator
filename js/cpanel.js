@@ -329,7 +329,7 @@ var CPANEL = (function () {
       setTimeout(function () {
         var to = at.isConnected ? at : document.elementFromPoint(x, y);
         if (!to) return;
-        var d = new MouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y,
+        var d = WM.mouseEvent('dblclick', { bubbles: true, cancelable: true, view: window, clientX: x, clientY: y,
                                              button: 0, buttons: 0, detail: 2, ctrlKey: mods.ctrlKey,
                                              shiftKey: mods.shiftKey, altKey: mods.altKey });
         d.c2kMade = true;
@@ -339,7 +339,7 @@ var CPANEL = (function () {
   }, true);
 
   function remade(type, e, button) {
-    var ev = new MouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY,
+    var ev = WM.mouseEvent(type, { bubbles: true, cancelable: true, view: window, clientX: e.clientX, clientY: e.clientY,
                                     screenX: e.screenX, screenY: e.screenY, ctrlKey: e.ctrlKey, shiftKey: e.shiftKey,
                                     altKey: e.altKey, metaKey: e.metaKey, button: button, detail: e.detail,
                                     buttons: type === 'mousedown' ? (button === 0 ? 1 : 2) : 0 });

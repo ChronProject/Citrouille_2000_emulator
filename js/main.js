@@ -587,7 +587,7 @@
     if ((k === 'F10' && e.shiftKey) || k === 'ContextMenu') {
       var at = sel[0] || document.getElementById('desktop');
       var r = at.getBoundingClientRect(), sc = WM.screenScale();
-      at.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true,
+      at.dispatchEvent(WM.mouseEvent('contextmenu', { bubbles: true, cancelable: true,
         clientX: r.left + 8 * sc, clientY: r.top + 8 * sc }));
       return true;
     }

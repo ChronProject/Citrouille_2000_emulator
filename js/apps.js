@@ -651,7 +651,7 @@ var APPS = (function () {
             var r = (at && at.el ? at.el : list).getBoundingClientRect();
             var x = Math.round((r.left - sr.left) / sc) + 8, y = Math.round((r.top - sr.top) / sc) + 8;
             if (at) Menu.show(x, y, itemMenu(at));
-            else list.dispatchEvent(new MouseEvent('contextmenu', { bubbles: true, cancelable: true,
+            else list.dispatchEvent(WM.mouseEvent('contextmenu', { bubbles: true, cancelable: true,
                                                                    clientX: r.left + 8 * sc, clientY: r.top + 8 * sc }));
             return true;
           }

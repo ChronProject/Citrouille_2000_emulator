@@ -297,6 +297,21 @@ var WM = (function () {
     return sr.width / SCREEN.w;
   }
 
+  /* A mouse event the machine makes itself, which keeps the place it is made with. While
+     the pointer is locked, Firefox reads every mouse event's position as the place the
+     lock began, the events a page makes included, whatever they were made with, so the
+     drawn pointer of js/cplfx.js seemed to stand still to everything that asked where it
+     was: sliders, tooltips, dragging. A value of the event's own is one Firefox's reading
+     cannot overrule; Chromium keeps what an event is made with either way. */
+  function mouseEvent(type, init) {
+    var ev = new MouseEvent(type, init);
+    var x = init.clientX || 0, y = init.clientY || 0;
+    var own = { clientX: x, clientY: y, x: x, y: y, pageX: x + window.pageXOffset, pageY: y + window.pageYOffset,
+                screenX: init.screenX != null ? init.screenX : x, screenY: init.screenY != null ? init.screenY : y };
+    Object.keys(own).forEach(function (k) { Object.defineProperty(ev, k, { value: own[k], configurable: true }); });
+    return ev;
+  }
+
   function toScreenPoint(cx, cy) {
     var sr = document.getElementById('screen').getBoundingClientRect();
     var s = sr.width / SCREEN.w;
@@ -627,7 +642,7 @@ var WM = (function () {
   return {
     init: init, open: open, close: close, focus: focus, find: find,
     setTitle: setTitle, setIcon: setIcon, minimize: minimize, restore: restore,
-    blurAll: blurAll, screenScale: screenScale, sysMenu: sysMenu, sysMenuKey: sysMenuKey,
+    blurAll: blurAll, screenScale: screenScale, mouseEvent: mouseEvent, sysMenu: sysMenu, sysMenuKey: sysMenuKey,
     get focused() { return focused; },        /* the window in front, null on the desktop */
     /* the keyboard: the menu bar, and Tab, Enter and Escape in a dialog */
     openBar: openBar, toggleBar: toggleBar, barKey: barKey, barLetter: barLetter,
