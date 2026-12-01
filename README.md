@@ -169,7 +169,8 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     from the sixteen-colour drop-down or Other..., and the preview shows the result before
     it is applied. A scheme redraws the title bar buttons, check boxes, option buttons,
     sunken edges and arrows in its colours, and the programs' own style sheets have their
-    system colours swapped as they load. Effects: Scroll unrolls menus and tooltips, no
+    system colours swapped as they load. Effects: Fade, the default, fades menus and tooltips
+    in, Scroll unrolls them, no
     transition effects shows them at once, the window frame is dragged and sized as the
     inverting outline when Show window contents while dragging is cleared, the access keys
     stay underlined when the keyboard indicators are not hidden, large icons draw the
@@ -531,9 +532,7 @@ To add or finish a language:
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a
   character off. Windows+Pause, like the Windows key, usually never arrives.
 - Display: Appearance's Size and Font lists stay empty, the type being pixel fonts made at
-  one size, and a title bar's second gradient colour is the scheme's and cannot be set. The
-  default Fade effect fades tooltips only, as before, so that a machine at its defaults is
-  unchanged. A scheme recolours the chrome and the colours the programs'
+  one size, and a title bar's second gradient colour is the scheme's and cannot be set. A scheme recolours the chrome and the colours the programs'
   style sheets name, but not their pictures (toolbar buttons, Paint's tools), and a colour a
   program sets on an element directly stays. 256 Colours rounds each colour without
   Windows' dithering, and Show icons using all possible colours and the Web tab change
