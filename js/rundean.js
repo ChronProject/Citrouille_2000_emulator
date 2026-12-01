@@ -27,9 +27,10 @@ var RUNDEAN = (function () {
     { name: 'Ungervan',    days: 31 }
   ];
 
-  /* A week runs Protadag to Iliosdag, with a weekend day at each end of it rather than
-     two together. The short forms are the first two letters, the way the Windows month
-     control abbreviates. */
+  /* A week runs Protadag to Iliosdag, and its weekend is the last two days, Ektosdag and
+     Iliosdag (the wiki's Rundean calendar article words it as weekends "at the beginning
+     and end of a week", which the author says is not so). The short forms are the first
+     two letters, the way the Windows month control abbreviates. */
   var WEEKDAYS = [
     { name: 'Protadag',  ab: 'Pr' },
     { name: 'Deftdag',   ab: 'De' },
