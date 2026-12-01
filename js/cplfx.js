@@ -389,8 +389,8 @@ var CPLFX = (function () {
       if (!f) { fc.classList.add('dis'); fs.classList.add('dis'); }
       /* the buttons carry the initials of the words for Bold and Cunaric in the language of
          menus and dialogs, as localised Windows used its own letters there; Japanese
-         Windows kept B and I */
-      var lb = LANG.id() === 'ak' ? 'B' : LANG.t('Bold').charAt(0).toUpperCase(), lc = LANG.id() === 'ak' ? 'I' : LANG.t('Cunaric').charAt(0).toUpperCase();
+         Windows kept the English letters, so Akasoran has Kanish's B and C */
+      var lb = LANG.id() === 'ak' ? 'B' : LANG.t('Bold').charAt(0).toUpperCase(), lc = LANG.id() === 'ak' ? 'C' : LANG.t('Cunaric').charAt(0).toUpperCase();
       var bi = ui.row(toggle(lb, 'bold'), toggle(lc, 'italic')); bi.classList.add('cp-bi');
       rows.appendChild(ui.row(fld('Font:', fc), fld('Size:', fs), fld('Colour:', col3), bi));
       [fc, fs].forEach(function (x) { if (!f) { x.style.pointerEvents = 'none'; x.style.color = 'var(--shadow)'; } });
