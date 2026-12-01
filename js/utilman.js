@@ -110,11 +110,11 @@ var UTILMAN = (function () {
     if (win) { WM.restore(win); WM.focus(win); return win; }
     var u = ui();
     var sel = 0, listEl = null, startB, stopB, c1, c2;
-    win = u.box('utilman', 'Utility Manager', I + 'access16.png', 330, 332, function (d, w) {
+    win = u.box('utilman', 'Utility Manager', I + 'access16.png', 396, 332, function (d, w) {
       var rows = function () {
         return list().map(function (id) { return { cols: [progs[id].label, running(id) ? 'Running' : 'Not running'], icon: progs[id].icon16 }; });
       };
-      var table = CPANEL.table(['Name', 'Status'], [172, 118], rows(), { picked: 0, onPick: function (i) { sel = i; sync(); } });
+      var table = CPANEL.table(['Name', 'Status'], [210, 150], rows(), { picked: 0, onPick: function (i) { sel = i; sync(); } });
       table.style.height = '96px';
       listEl = table.list;
       d.appendChild(table);
