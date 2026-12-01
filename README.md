@@ -109,7 +109,7 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     locking on a second press, two keys at once turning it off and its sounds; FilterKeys'
     Ignore repeated keystrokes (BounceKeys) or Ignore quick keystrokes and slow down the
     repeat rate, each with its Advanced Settings and test box, and its beeps; High
-    Contrast's scheme; MouseKeys' top speed, acceleration, Ctrl and Shift, and the Num Lock
+    Contrast's scheme, Windows 2000's High Contrast Black (large) by default; MouseKeys' top speed, acceleration, Ctrl and Shift, and the Num Lock
     state it works in. StickyKeys, FilterKeys and MouseKeys can show their status in the
     tray, StickyKeys' with the latched and locked keys.
   - **Mouse**: the double-click speed is the machine's (the browser's own double-click is
@@ -181,8 +181,14 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
   - **Display**: Appearance has Windows 2000's colour schemes, Brick to Wheat and the four
     High Contrast ones, with Windows' own colours for every item, as its registry kept them
     under `Control Panel\Appearance\Schemes`; Tarte Classic is Windows Classic and Tarte
-    Standard the machine's own look. The Colour buttons set an item's colour and its text's
-    from the sixteen-colour drop-down or Other..., and the preview shows the result before
+    Standard the machine's own look, with Windows' own (large) and (extra large) schemes,
+    each with its sizes and fonts as Windows kept them. Each item's Size, Colour 1, Colour 2
+    (the title bars' second gradient colour), Font, font Size, font Colour, B and I work:
+    caption height and buttons, border width, scroll bar size, menu height, icon size and
+    spacing, and the caption, menu, tooltip and status bar, message box and icon fonts. The
+    fonts are the machine's installed ones, Tahoma from 4 to 48 pixels regular and bold as
+    Taperlettre has them. The Colour buttons pick from the sixteen-colour drop-down or
+    Other..., and the preview shows the result before
     it is applied. A scheme redraws the title bar buttons, check boxes, option buttons,
     sunken edges and arrows in its colours, and the programs' own style sheets and the colours they
     set on elements have their system colours swapped, and the pictures Windows put through
@@ -553,8 +559,15 @@ To add or finish a language:
 - With the buttons swapped, the caret the right button places in an input or a textarea
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a
   character off. Windows+Pause, like the Windows key, usually never arrives.
-- Display: Appearance's Size and Font lists stay empty, the type being pixel fonts made at
-  one size, and a title bar's second gradient colour is the scheme's and cannot be set. A scheme maps the pictures Windows mapped (Paint's tools,
+- Display: the type is the machine's pixel fonts, so a font it does not have (Times New
+  Roman, Small Fonts, Microsoft Sans Serif other than bold at 11 pixels) is drawn in Tahoma
+  at the size set, a size over 48 pixels from the installed Tahoma cut to whole pixels, and
+  italic is the browser's slant. The caption buttons' and scroll arrows' Marlett glyphs are
+  approximated: a caption button keeps its 2-pixel bevel and has the default glyph
+  stretched to the room, pixel for pixel, and a scroll arrow is a triangle of an odd
+  width near half the bar. The scroll bars that js/scrollbars.js draws keep 16 pixels; the
+  taskbar and the Start menu keep their own sizes; and Palette Title is kept but drawn
+  nowhere, the machine having no palette windows. A scheme maps the pictures Windows mapped (Paint's tools,
   Taperlettre's bars and Help's buttons) but leaves the colour pictures Windows did not,
   such as Explorer's Back, Forward and Up. At the default scheme those mapped pictures keep
   the #C0C0C0 they are drawn with, where Windows would have drawn the face colour. 256 Colours dithers the wallpaper with an

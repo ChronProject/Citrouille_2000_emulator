@@ -50,10 +50,11 @@ var CPLFX = (function () {
     'Wheat': 'eeeed0 00401d 808000 bcbc41 dedea0 ffffff 000000 000000 000000 ffffff dedea0 dedea0 bcbc41 808000 ffffff dedea0 bcbc41 bcbc41 000000 ffffff eeeed0 000000 dedea0 000000 ffffff c0c0c0 808000 c8b048 b8b880'
   };
   var DEFAULT_SCHEME = 'Tarte Standard';
-  function schemeNames() { return Object.keys(SCHEMES).sort(); }
-  /* a scheme's colours as { name: '#RRGGBB' } */
+  function schemeNames() { return Object.keys(METRICS).sort(); }
+  /* a scheme's colours as { name: '#RRGGBB' }; a "(large)" or "(extra large)" one has its
+     plain one's */
   function colours(name) {
-    var list = (SCHEMES[name] || SCHEMES[DEFAULT_SCHEME]).split(' '), c = {};
+    var list = (SCHEMES[name] || SCHEMES[String(name).replace(/ \((large|extra large)\)$/, '')] || SCHEMES[DEFAULT_SCHEME]).split(' '), c = {};
     ORDER.forEach(function (k, i) { c[k] = '#' + list[i]; });
     return c;
   }
@@ -66,15 +67,16 @@ var CPLFX = (function () {
     return c;
   }
   function isDefaultLook(d) {
-    return (d.scheme === DEFAULT_SCHEME || !SCHEMES[d.scheme]) && !Object.keys(d.custom || {}).length;
+    return (d.scheme === DEFAULT_SCHEME || !METRICS[d.scheme]) && !Object.keys(d.custom || {}).length &&
+           !Object.keys(d.metrics || {}).length;
   }
 
   /* The items Appearance lists, each with the colours its Colour button and its font's
      Colour button set; an item with neither has only a size, which the machine's pixel
      fonts and fixed sprites cannot change. */
   var ITEM_COLOURS = {
-    '3D Objects': ['face', 'btext'], 'Active Title Bar': ['title1', 'ttext'], 'Active Window Border': ['aborder'],
-    'Application Background': ['appws'], 'Desktop': ['desktop'], 'Inactive Title Bar': ['tinact', 'ttextin'],
+    '3D Objects': ['face', 'btext'], 'Active Title Bar': ['title1', 'ttext', 'title2'], 'Active Window Border': ['aborder'],
+    'Application Background': ['appws'], 'Desktop': ['desktop'], 'Inactive Title Bar': ['tinact', 'ttextin', 'tinact2'],
     'Inactive Window Border': ['iborder'], 'Menu': ['menu', 'mtext'], 'Message Box': [null, 'wtext'],
     'Scrollbar': ['scroll'], 'Selected Items': ['sel', 'seltext'], 'ToolTip': ['infobk', 'infotext'],
     'Window': ['window', 'wtext']
@@ -130,6 +132,267 @@ var CPLFX = (function () {
     });
     return svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + rows.length +
                   "' shape-rendering='crispEdges'>" + out.join('') + '</svg>');
+  }
+
+  /* ---------- Appearance: sizes and fonts ---------- */
+
+  /* Each scheme's sizes and fonts, Windows' own as its registry kept them with the colours:
+     border width, scroll bar size, caption button width and caption height, palette title
+     width and height, menu width and height; then the caption, palette title, menu,
+     status (tooltip and status bar), message box and icon fonts, each face, pixels, bold
+     and italic (tah Tahoma, mss Microsoft Sans Serif, tnr Times New Roman, sf Small
+     Fonts). A "(large)" or "(extra large)" scheme has its plain one's colours. Tarte
+     Standard's caption is the machine's own Microsoft Sans Serif. */
+  var METRICS = {
+    'Brick': '1-13-18-18-15-15-18-18:tah-12-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Desert': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-1-0:mss-11-0-0:mss-11-0-0',
+    'Eggplant': '1-16-19-19-17-17-18-18:tnr-15-1-0:tnr-13-1-0:tnr-13-0-0:tnr-13-0-0:tnr-13-0-0:mss-11-0-0',
+    'High Contrast #1 (extra large)': '6-32-38-38-29-29-38-38:tah-31-1-0:tah-23-1-0:tah-31-0-0:tah-23-0-0:tah-31-0-0:tah-23-0-0',
+    'High Contrast #1 (large)': '6-28-31-31-26-26-30-30:tah-24-1-0:tah-20-1-0:tah-24-0-0:tah-20-0-0:tah-24-0-0:tah-20-1-0',
+    'High Contrast #1': '1-17-20-20-15-15-18-18:mss-11-1-0:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-1-0',
+    'High Contrast #2 (extra large)': '6-32-38-38-28-28-38-38:tah-31-1-0:tah-23-0-0:tah-31-0-0:tah-23-0-0:tah-31-0-0:tah-23-0-0',
+    'High Contrast #2 (large)': '6-28-31-31-26-26-30-30:tah-24-1-0:tah-20-1-0:tah-24-0-0:tah-20-0-0:tah-24-0-0:tah-20-1-0',
+    'High Contrast #2': '1-17-20-20-15-15-18-18:mss-11-1-0:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-1-0',
+    'High Contrast Black (extra large)': '6-32-37-37-28-28-38-38:tah-31-1-0:tah-23-0-0:tah-31-0-0:tah-23-0-0:tah-31-0-0:tah-23-0-0',
+    'High Contrast Black (large)': '6-28-31-31-26-26-30-30:tah-24-1-0:tah-20-1-0:tah-24-0-0:tah-20-0-0:tah-24-0-0:tah-20-1-0',
+    'High Contrast Black': '1-17-20-20-15-15-18-18:mss-11-1-0:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-1-0',
+    'High Contrast White (extra large)': '6-30-38-38-28-28-38-38:tah-31-1-0:tah-23-0-0:tah-31-1-0:tah-23-0-0:tah-21-1-0:tah-23-1-0',
+    'High Contrast White (large)': '7-26-31-31-24-24-27-27:tah-24-1-0:tah-19-1-0:tah-21-1-0:tah-19-0-0:tah-21-1-0:tah-20-1-0',
+    'High Contrast White': '1-17-20-20-15-15-18-18:mss-11-1-0:mss-11-1-0:mss-11-1-0:mss-11-0-0:mss-11-1-0:mss-11-1-0',
+    'Lilac (large)': '1-15-29-29-21-21-21-21:tah-23-1-0:tah-16-1-0:tah-16-0-0:tah-16-0-0:tah-17-0-0:tah-16-0-0',
+    'Lilac': '1-15-22-22-16-16-18-18:tah-16-1-0:tah-11-1-0:tah-13-0-0:tah-11-0-0:tah-13-0-0:tah-11-0-0',
+    'Maple': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Marine (high colour)': '1-13-18-18-13-13-18-18:mss-11-1-0:sf-9-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Plum (high colour)': '1-16-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Pumpkin (large)': '1-21-26-26-22-22-22-22:mss-19-1-0:mss-16-1-0:mss-16-0-0:mss-13-0-0:mss-16-0-0:mss-16-0-0',
+    'Rainy Day': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Red, White, and Blue (VGA)': '1-13-19-19-17-17-18-18:tnr-15-1-0:tnr-13-1-0:tnr-13-0-0:tnr-13-0-0:tnr-13-0-0:mss-11-0-0',
+    'Rose (large)': '2-17-28-28-21-21-22-22:tnr-23-0-0:tnr-16-1-0:mss-17-0-0:mss-16-0-0:mss-17-0-0:mss-17-0-0',
+    'Rose': '1-15-23-23-17-17-18-18:tnr-19-0-0:tnr-13-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Slate': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Spruce': '1-15-18-18-15-15-18-18:mss-12-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Storm (VGA)': '1-13-18-18-15-15-18-18:tah-11-1-0:mss-11-0-0:tah-11-0-0:tah-11-0-0:tah-11-0-0:tah-11-0-0',
+    'Teal (VGA)': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Wheat': '1-13-18-18-15-15-18-18:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Tarte Classic (extra large)': '1-21-24-24-18-18-21-21:tah-19-1-0:tah-13-1-0:tah-16-0-0:tah-13-0-0:tah-16-0-0:tah-16-0-0',
+    'Tarte Classic (large)': '1-18-22-22-18-18-18-18:mss-16-1-0:mss-13-1-0:mss-13-0-0:mss-13-0-0:mss-13-0-0:mss-13-0-0',
+    'Tarte Classic': '1-16-18-18-15-15-18-18:mss-11-1-0:mss-11-1-0:mss-11-0-0:mss-11-0-0:mss-11-0-0:mss-11-0-0',
+    'Tarte Standard (extra large)': '1-21-24-24-18-18-21-21:tah-19-1-0:tah-13-1-0:tah-16-0-0:tah-13-0-0:tah-16-0-0:tah-16-0-0',
+    'Tarte Standard (large)': '1-18-21-21-18-18-18-18:tah-16-1-0:tah-13-1-0:tah-13-0-0:tah-13-0-0:tah-13-0-0:tah-13-0-0',
+    'Tarte Standard': '1-16-18-18-12-12-18-18:mss-11-1-0:tah-11-1-0:tah-11-0-0:tah-11-0-0:tah-11-0-0:tah-11-0-0'
+  };
+  var FACES = { tah: 'Tahoma', mss: 'Microsoft Sans Serif', tnr: 'Times New Roman', sf: 'Small Fonts' };
+  var ICON_DEFAULTS = { iconSize: 32, iconH: 43, iconV: 43 };
+  function metricsOf(name) {
+    var s = (METRICS[name] || METRICS[DEFAULT_SCHEME]).split(':'), n = s[0].split('-').map(Number), m = {};
+    ['border', 'scroll', 'capW', 'capH', 'smW', 'smH', 'menuW', 'menuH'].forEach(function (k, i) { m[k] = n[i]; });
+    ['cap', 'sm', 'menu', 'status', 'msg', 'icon'].forEach(function (k, i) {
+      var f = s[i + 1].split('-');
+      m[k] = { face: FACES[f[0]], px: +f[1], bold: f[2] === '1', italic: f[3] === '1' };
+    });
+    Object.keys(ICON_DEFAULTS).forEach(function (k) { m[k] = ICON_DEFAULTS[k]; });
+    return m;
+  }
+  /* a look's sizes and fonts: its scheme's, with those set item by item over them */
+  function metrics(d) {
+    var m = metricsOf(d.scheme), own = d.metrics || {};
+    Object.keys(own).forEach(function (k) { if (k in m) m[k] = typeof own[k] === 'object' ? copyOf(own[k]) : own[k]; });
+    return m;
+  }
+  function copyOf(o) { return JSON.parse(JSON.stringify(o)); }
+  var M0 = metricsOf(DEFAULT_SCHEME);
+  function sameFont(a, b) { return a.face === b.face && a.px === b.px && a.bold === b.bold && a.italic === b.italic; }
+
+  /* The machine's type is pixel fonts: Tahoma at every pixel size from 4 to 48, regular and
+     bold, Taperlettre's (css/font-sizes.css), Microsoft Sans Serif bold at 11 pixels for
+     captions, and Citrouille Mono. A font the machine does not have is drawn in Tahoma, as
+     Taperlettre draws one, and cunaric (italic) is the browser's slant. */
+  var INSTALLED = { 'tahoma.ttf': 'Tahoma', 'citmono.ttf': 'Citrouille Mono' };
+  function installedFonts() {
+    var dir = FS.resolve('C:\\Citrouille\\Fonts'), out = [];
+    (dir && dir.children ? dir.children : []).forEach(function (c) {
+      if (c.type !== 'file' || !/\.(ttf|fon|otf)$/i.test(c.name)) return;
+      var n = INSTALLED[c.name.toLowerCase()] || c.name.replace(/\.[^.]*$/, '');
+      if (out.indexOf(n) < 0) out.push(n);
+    });
+    return out.sort();
+  }
+  function familyOf(f) {
+    if (f.face === 'Microsoft Sans Serif' && f.px === 11 && f.bold) return '"Citrouille Caption",var(--caption)';
+    var mono = f.face === 'Citrouille Mono', base = mono ? 'Citrouille Mono' : 'Citrouille UI', own = mono ? 12 : 11;
+    var gen = mono ? 'monospace' : 'sans-serif';
+    if (f.px === own) return '"' + base + '",' + gen;
+    if (f.px >= 4 && f.px <= 48) return '"' + base + ' ' + f.px + '","' + base + ' Scalable",' + gen;
+    return '"' + base + ' Scalable",' + gen;
+  }
+  function lineOf(f) { var l = f.px + 3; return l + (l % 2); }
+  function fontCss(f) {
+    return 'font-family:' + familyOf(f) + ';font-size:' + f.px + 'px;font-weight:' + (f.bold ? 700 : 400) +
+           ';font-style:' + (f.italic ? 'italic' : 'normal');
+  }
+
+  /* Windows drew the caption buttons' and the scroll arrows' glyphs from the Marlett font,
+     at the size of the button. Here the default buttons' own pictures are drawn again at
+     the size set: the 2-pixel bevel kept, and the glyph inside stretched to the room,
+     pixel for pixel; an arrow is a triangle as wide as an odd number of pixels near half
+     the button. */
+  function buttonAt(name, w, h, c) {
+    var rows = SPRITES[name].split('-'), W0 = rows[0].length, H0 = rows.length, out = [];
+    var pal = { f: c.face, l: c.light, h: c.hilite, s: c.shadow, d: c.dark, k: c.btext, w: c.window, g: c.gray };
+    function src(x, y) {
+      /* the outer two rows and columns are the bevel; the inside is scaled */
+      var sx = x < 2 ? x : x >= w - 2 ? W0 - (w - x) : 2 + Math.floor((x - 2) * (W0 - 4) / (w - 4));
+      var sy = y < 2 ? y : y >= h - 2 ? H0 - (h - y) : 2 + Math.floor((y - 2) * (H0 - 4) / (h - 4));
+      return rows[sy].charAt(sx);
+    }
+    for (var y = 0; y < h; y++) {
+      var x = 0;
+      while (x < w) {
+        var ch = src(x, y), x2 = x;
+        while (x2 < w && src(x2, y) === ch) x2++;
+        if (ch !== '.') out.push("<rect x='" + x + "' y='" + y + "' width='" + (x2 - x) + "' height='1' fill='" + pal[ch] + "'/>");
+        x = x2;
+      }
+    }
+    return svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='" + w + "' height='" + h + "' shape-rendering='crispEdges'>" + out.join('') + '</svg>');
+  }
+  function triangle(dir, s, fill) {
+    var aw = 2 * Math.max(1, Math.floor((s - 2) / 4)) + 1, ah = (aw + 1) / 2, d = '';
+    for (var i = 0; i < ah; i++) {
+      var len = dir === 'up' || dir === 'left' ? 2 * i + 1 : aw - 2 * i;
+      var off = (aw - len) / 2;
+      d += dir === 'up' || dir === 'down' ? 'M' + off + ' ' + i + 'h' + len + 'v1H' + off + 'z' : 'M' + i + ' ' + off + 'h1v' + len + 'H' + i + 'z';
+    }
+    var vw = dir === 'up' || dir === 'down' ? aw : ah, vh = dir === 'up' || dir === 'down' ? ah : aw;
+    return { url: svgUrl("<svg xmlns='http://www.w3.org/2000/svg' width='" + vw + "' height='" + vh + "' shape-rendering='crispEdges'><path d='" + d + "' fill='" + fill + "'/></svg>"), w: vw, h: vh };
+  }
+  /* the rules that put a look's sizes and fonts on the screen, only those it changes */
+  function metricsCss(m, c, large) {
+    var out = [], v;
+    if (m.capH !== M0.capH || m.capW !== M0.capW || !sameFont(m.cap, M0.cap)) {
+      var bw = Math.max(8, m.capW - 2), bh = Math.max(6, m.capH - 4);
+      out.push('.titlebar{height:' + m.capH + 'px;flex-basis:' + m.capH + 'px}',
+               '.titlebar .ttext{' + fontCss(m.cap) + ';line-height:' + lineOf(m.cap) + 'px}',
+               '.tbtn{width:' + bw + 'px;height:' + bh + 'px}',
+               '.tbtns{margin-top:' + Math.max(1, Math.floor((m.capH - bh) / 2)) + 'px}',
+               '.tbtn.min{background-image:' + buttonAt('btn-min', bw, bh, c) + '}',
+               '.tbtn.max{background-image:' + buttonAt('btn-max', bw, bh, c) + '}',
+               '.tbtn.max.dis{background-image:' + buttonAt('btn-max-disabled', bw, bh, c) + '}',
+               '.tbtn.max.restore{background-image:' + buttonAt('btn-restore', bw, bh, c) + '}',
+               '.tbtn.close{background-image:' + buttonAt('btn-close', bw, bh, c) + '}');
+    }
+    if (m.border !== M0.border) {
+      v = 2 + m.border;
+      ['.window', '.window.blur'].forEach(function (sel) {
+        var ring = sel === '.window' ? 'var(--aborder)' : 'var(--iborder)';
+        out.push(sel + '{padding:' + v + 'px;box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--light),' +
+                 'inset -2px -2px 0 var(--shadow),inset 2px 2px 0 var(--hilite),inset 0 0 0 ' + v + 'px ' + ring + '}');
+      });
+    }
+    if (m.scroll !== M0.scroll) {
+      var s = m.scroll, up = triangle('up', s, c.btext), dn = triangle('down', s, c.btext), lt = triangle('left', s, c.btext), rt = triangle('right', s, c.btext);
+      var vx = Math.floor((s - up.w) / 2), vy = Math.floor((s - up.h) / 2), hx = Math.floor((s - lt.w) / 2), hy = Math.floor((s - lt.h) / 2);
+      out.push('*::-webkit-scrollbar{width:' + s + 'px;height:' + s + 'px}',
+               '*::-webkit-scrollbar-button:single-button{width:' + s + 'px;height:' + s + 'px;background-position:' + vx + 'px ' + vy + 'px}',
+               '*::-webkit-scrollbar-button:single-button:horizontal{background-position:' + hx + 'px ' + hy + 'px}',
+               '*::-webkit-scrollbar-button:single-button:active{background-position:' + (vx + 1) + 'px ' + (vy + 1) + 'px}',
+               '*::-webkit-scrollbar-button:single-button:horizontal:active{background-position:' + (hx + 1) + 'px ' + (hy + 1) + 'px}',
+               '*::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:' + up.url + '}',
+               '*::-webkit-scrollbar-button:single-button:vertical:increment{background-image:' + dn.url + '}',
+               '*::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:' + lt.url + '}',
+               '*::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:' + rt.url + '}');
+    }
+    if (m.menuH !== M0.menuH || !sameFont(m.menu, M0.menu)) {
+      var mh = Math.max(m.menuH, lineOf(m.menu) + 4);
+      out.push('.menubar{flex-basis:' + (mh + 1) + 'px}',
+               '.menubar button,.mitem,.cp-amenu{' + fontCss(m.menu) + ';line-height:' + lineOf(m.menu) + 'px}',
+               '.menu .mitem,.flyout .mitem{height:' + mh + 'px}');
+    }
+    if (!sameFont(m.status, M0.status)) out.push('#tip,.statusbar,.statusbar span{' + fontCss(m.status) + ';line-height:' + lineOf(m.status) + 'px}',
+                                                 '.statusbar{flex-basis:' + (lineOf(m.status) + 6) + 'px}',
+                                                 '.statusbar span{height:' + (lineOf(m.status) + 4) + 'px}');
+    if (!sameFont(m.msg, M0.msg)) out.push('.dlg-msg,.cp-amsg{' + fontCss(m.msg) + ';line-height:' + lineOf(m.msg) + 'px}');
+    if (!sameFont(m.icon, M0.icon)) out.push('.dicon .cap,.ex-list .ex-item span{' + fontCss(m.icon) + ';line-height:' + (lineOf(m.icon) - 2) + 'px}');
+    var size = large ? 48 : m.iconSize;
+    if (size !== 32 || m.iconH !== 43) {
+      out.push('.dicon{width:' + (32 + m.iconH) + 'px}', '.dicon .cap{max-width:' + (30 + m.iconH) + 'px}',
+               '.dicon .art{height:' + (size + 2) + 'px}');
+    }
+    return out.join('\n');
+  }
+
+  /* the items of Appearance and what each one's Size, Font and Colour 2 set, with the
+     Size box's range */
+  var ITEM_METRICS = {
+    'Active Title Bar': { size: 'capH', font: 'cap', two: 'title2' }, 'Active Window Border': { size: 'border' },
+    'Caption Buttons': { size: 'capW' }, 'Icon': { size: 'iconSize', font: 'icon' },
+    'Icon Spacing (Horizontal)': { size: 'iconH' }, 'Icon Spacing (Vertical)': { size: 'iconV' },
+    'Inactive Title Bar': { size: 'capH', font: 'cap', two: 'tinact2' }, 'Inactive Window Border': { size: 'border' },
+    'Menu': { size: 'menuH', font: 'menu' }, 'Message Box': { font: 'msg' }, 'Palette Title': { size: 'smH', font: 'sm' },
+    'Scrollbar': { size: 'scroll' }, 'Selected Items': { size: 'menuH', font: 'menu' }, 'ToolTip': { font: 'status' }
+  };
+  var RANGE = { capH: [8, 100], capW: [8, 100], border: [1, 15], iconSize: [16, 72], iconH: [0, 150], iconV: [0, 150],
+                menuH: [8, 100], smH: [8, 100], scroll: [8, 100] };
+  var PT = [6, 7, 8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 26, 28, 36];
+  function ptOf(px) { return Math.round(px * 72 / 96); }
+  /* Appearance's two rows under Scheme: Item, Size, Colour 1 and Colour 2; Font, its Size,
+     its Colour, B and I. Each is greyed when the item has no such thing. */
+  function appearanceRows(p, v, changed, look) {
+    var c = CPANEL.controls(v, changed), rows = el('div', 'cp-col cp-arows', p), wm;
+    function m() { return metrics(v); }
+    function setM(k, val) { v.metrics = v.metrics || {}; v.metrics[k] = val; changed(); look(); }
+    function own(i) { var k = ITEM_COLOURS[v.item]; return k && k[i] ? k[i] : null; }
+    function colour(key) {
+      return colourButton(function () { return key() ? effective(v)[key()] : null; }, function (col) {
+        v.custom = v.custom || {}; v.custom[key()] = col; changed(); look();
+      });
+    }
+    function draw() {
+      rows.innerHTML = '';
+      var im = ITEM_METRICS[v.item] || {}, mm = m();
+      var tmp = { n: im.size ? mm[im.size] : 0 };
+      var size = CPANEL.controls(tmp, function () { setTimeout(sizeChanged, 0); }).spin('n', 0, 999, 28);
+      if (im.size) size.field.value = mm[im.size];
+      else { size.field.value = ''; size.field.disabled = true; size.querySelectorAll('button').forEach(function (b) { b.disabled = true; }); }
+      function sizeChanged() {
+        var r = RANGE[im.size], n = Math.max(r[0], Math.min(r[1], parseInt(size.field.value, 10) || mm[im.size]));
+        if (!im.size) return;
+        size.field.value = n; if (n !== m()[im.size]) setM(im.size, n);
+      }
+      size.field.addEventListener('change', sizeChanged);
+      var col1 = colour(function () { return own(0); }), col2 = colour(function () { return im.two || null; });
+      /* as in Windows 2000, each label sits above its control */
+      function fld(label, ctl) { var f = el('div', 'cp-fld'); f.appendChild(ui.text(label)); f.appendChild(ctl); return f; }
+      rows.appendChild(ui.row(fld('Item:', c.combo('item', CPANEL.ITEMS_D, 150, function () { draw(); })), fld('Size:', size),
+                              fld('Colour 1:', col1), fld('Colour 2:', col2)));
+      var f = im.font ? mm[im.font] : null, fonts = installedFonts();
+      if (f && fonts.indexOf(f.face) < 0) fonts.push(f.face);
+      var fc = ui.combo(fonts.map(function (n) { return { value: n, label: n }; }), f ? f.face : '', function (n) {
+        var g = copyOf(m()[im.font]); g.face = n; setM(im.font, g);
+      });
+      fc.style.width = '150px';
+      var sizes = PT.slice(); if (f && sizes.indexOf(ptOf(f.px)) < 0) sizes.push(ptOf(f.px));
+      sizes.sort(function (a, b) { return a - b; });
+      var fs = ui.combo(sizes.map(function (n) { return { value: String(n), label: String(n) }; }), f ? String(ptOf(f.px)) : '', function (n) {
+        var g = copyOf(m()[im.font]); g.px = Math.round(parseFloat(n) * 96 / 72); setM(im.font, g);
+      });
+      fs.style.width = '40px';
+      var col3 = colour(function () { return own(1); });
+      function toggle(label, key) {
+        var b = ui.button(label, function () {
+          var g = copyOf(m()[im.font]); g[key] = !g[key]; setM(im.font, g); b.classList.toggle('on', g[key]);
+        }, 'cp-fontbtn cp-font-' + key);
+        b.classList.toggle('on', !!(f && f[key]));
+        b.disabled = !f;
+        return b;
+      }
+      if (!f) { fc.classList.add('dis'); fs.classList.add('dis'); }
+      var bi = ui.row(toggle('B', 'bold'), toggle('I', 'italic')); bi.classList.add('cp-bi');
+      rows.appendChild(ui.row(fld('Font:', fc), fld('Size:', fs), fld('Colour:', col3), bi));
+      [fc, fs].forEach(function (x) { if (!f) { x.style.pointerEvents = 'none'; x.style.color = 'var(--shadow)'; } });
+    }
+    draw();
+    return { redraw: draw };
   }
 
   /* The style sheet a scheme writes: the system colours as the variables the chrome is
@@ -354,19 +617,21 @@ var CPLFX = (function () {
      Accessibility Options has it on */
   function currentLook() {
     var a = S('access');
-    return a && a.hc ? { scheme: SCHEMES[a.hcScheme] ? a.hcScheme : 'High Contrast Black', custom: {} } : S('display');
+    return a && a.hc ? { scheme: METRICS[a.hcScheme] ? a.hcScheme : 'High Contrast Black (large)', custom: {}, metrics: {} } : S('display');
   }
   function applyScheme() {
     var d = currentLook();
     if (isDefaultLook(d)) {
       if (picColours) remapAll(null);
+      setTimeout(deskLayout, 0);
       if (schemeEl) { schemeEl.remove(); schemeEl = null; }
       if (styleWatch) { styleWatch.disconnect(); styleWatch = null; }
       return;
     }
     if (!schemeEl) { schemeEl = document.createElement('style'); schemeEl.id = 'c2k-scheme'; }
-    schemeEl.textContent = schemeCss(effective(d));
+    schemeEl.textContent = schemeCss(effective(d)) + '\n' + metricsCss(metrics(d), effective(d), !!S('display').large);
     document.head.appendChild(schemeEl);
+    deskLayout();
     if (picColours) remapAll(null);
     remapAll(effective(d));
     /* a program that opens for the first time brings its style sheet with it */
@@ -375,7 +640,7 @@ var CPLFX = (function () {
         var added = list.some(function (m) {
           return Array.prototype.some.call(m.addedNodes, function (n) { return n.tagName === 'STYLE' && n.id !== 'c2k-scheme' && n.id !== 'c2k-fx'; });
         });
-        if (added && schemeEl) { schemeEl.textContent = schemeCss(effective(currentLook())); document.head.appendChild(schemeEl); }
+        if (added && schemeEl) { schemeEl.textContent = schemeCss(effective(currentLook())) + '\n' + metricsCss(metrics(currentLook()), effective(currentLook()), !!S('display').large); document.head.appendChild(schemeEl); }
       });
       styleWatch.observe(document.head, { childList: true });
     }
@@ -387,7 +652,7 @@ var CPLFX = (function () {
     var props = ['--pv-desk', '--pv-tt', '--pv-i1', '--pv-i2', '--pv-it', '--pv-a1', '--pv-a2', '--face', '--hilite', '--shadow',
                  '--dark', '--light', '--sel', '--seltext', '--window', '--wtext', '--btext', '--mtext', '--menu', '--sunken-edge'];
     props.forEach(function (p) { box.style.removeProperty(p); });
-    box.querySelectorAll('.cp-amenu, .cp-amsg, .cp-aw').forEach(function (e) { e.style.color = ''; });
+    box.querySelectorAll('.cp-amenu, .cp-amsg, .cp-aw, .titlebar, .ttext').forEach(function (e) { e.removeAttribute('style'); });
     if (isDefaultLook(d)) return;
     var c = effective(d);
     var set = { '--pv-desk': c.desktop, '--pv-tt': c.ttext, '--pv-i1': c.tinact, '--pv-i2': c.tinact2, '--pv-it': c.ttextin,
@@ -399,6 +664,13 @@ var CPLFX = (function () {
     box.querySelectorAll('.cp-aw').forEach(function (e) { e.style.color = c.btext; });
     var m = box.querySelector('.cp-amenu'); if (m) { m.style.background = c.menu; m.style.color = c.mtext; }
     var t = box.querySelector('.cp-amsg'); if (t) t.style.color = c.wtext;
+    var mm = metrics(d);
+    box.querySelectorAll('.titlebar').forEach(function (tb) {
+      tb.style.height = mm.capH + 'px';
+      var tt = tb.querySelector('.ttext'); tt.style.cssText = fontCss(mm.cap) + ';line-height:' + lineOf(mm.cap) + 'px';
+    });
+    if (m) m.style.cssText += ';' + fontCss(mm.menu) + ';height:' + Math.max(mm.menuH, lineOf(mm.menu) + 4) + 'px';
+    if (t) t.style.cssText += ';' + fontCss(mm.msg);
   }
 
   /* The Colour button's drop-down: the sixteen colours of the standard palette, and
@@ -454,11 +726,20 @@ var CPLFX = (function () {
     s.classList.toggle('fx-scroll', !!d.trans && d.transKind === 'scroll');
     s.classList.toggle('fx-cues', !d.hideKeys);
     s.classList.toggle('fx-smooth', !!d.smooth);
-    var large = !!d.large;
-    if (s.classList.contains('fx-large') !== large) {
-      s.classList.toggle('fx-large', large);
-      if (SHELL.deskCells) SHELL.deskCells(large);
-    }
+    s.classList.toggle('fx-large', !!d.large);
+    deskLayout();
+  }
+  /* the desktop's icon size and spacing: Use large icons' 48 pixels or the Icon size, and
+     the Icon Spacing, of the look on the screen */
+  var deskNow = '32 43 43';
+  function deskLayout() {
+    if (!SHELL.deskCells) return;
+    var m = metrics(currentLook()), size = S('display').large ? 48 : m.iconSize;
+    /* a larger icon font makes room for its two lines of label */
+    var v = m.iconV + Math.max(0, 2 * (lineOf(m.icon) - 2 - 12)), key = size + ' ' + m.iconH + ' ' + v;
+    if (key === deskNow) return;
+    deskNow = key;
+    SHELL.deskCells(size, m.iconH, v);
   }
   /* Show window contents while dragging, cleared: the window stays where it is and a
      frame the width of its border follows the pointer, drawn by inverting what is under
@@ -1907,7 +2188,7 @@ var CPLFX = (function () {
   }
 
   return {
-    schemeNames: schemeNames, colours: colours, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
+    schemeNames: schemeNames, colours: colours, metrics: metrics, appearanceRows: appearanceRows, installedFonts: installedFonts, effective: effective, isDefaultLook: isDefaultLook, ITEM_COLOURS: ITEM_COLOURS,
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver, accSettings: accSettings,

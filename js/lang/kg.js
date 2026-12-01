@@ -2322,7 +2322,22 @@ LANG.add('kg', {
   "Use MouseKeys when NUM LOCK is:": "Tastaturmaus verwenden, wenn die NUM-Taste:",
   "Show MouseKey status on screen": "Status der Tastaturmaus anzeigen",
   "Serial port:": "Serieller Anschluss:",
-  "Baud rate:": "Baudrate:"
+  "Baud rate:": "Baudrate:",
+  "Colour 1:": "Farbe 1:",
+  "Colour 2:": "Farbe 2:",
+  "High Contrast #1 (large)": "Kontrast #1 (groß)",
+  "High Contrast #1 (extra large)": "Kontrast #1 (extragroß)",
+  "High Contrast #2 (large)": "Kontrast #2 (groß)",
+  "High Contrast #2 (extra large)": "Kontrast #2 (extragroß)",
+  "High Contrast Black (large)": "Kontrast Schwarz (groß)",
+  "High Contrast Black (extra large)": "Kontrast Schwarz (extragroß)",
+  "High Contrast White (large)": "Kontrast Weiß (groß)",
+  "High Contrast White (extra large)": "Kontrast Weiß (extragroß)",
+  "Lilac (large)": "Flieder (groß)",
+  "Tarte Classic (large)": "Tarte - klassisch (groß)",
+  "Tarte Classic (extra large)": "Tarte - klassisch (extragroß)",
+  "Tarte Standard (large)": "Tarte-Standard (groß)",
+  "Tarte Standard (extra large)": "Tarte-Standard (extragroß)"
 }, {
   usinghelp: ["Verwenden der Hilfe", ["Hilfe", "Themen suchen", "Index", "Suchen"], "<p>Die Hilfe erklärt, wie Sie Citrouille Tarte 2000 und die mitgelieferten Programme verwenden. Es gibt drei Möglichkeiten, ein Thema zu finden:</p><ul><li><b>Inhalt</b> führt die Themen nach Sachgebieten auf. Klicken Sie auf ein Buch, um es zu öffnen, und klicken Sie dann auf ein Thema.</li><li><b>Index</b> führt Stichwörter in alphabetischer Reihenfolge auf. Geben Sie die ersten Buchstaben eines Wortes ein, und klicken Sie dann auf <b>Anzeigen</b>.</li><li><b>Suchen</b> findet alle Themen, die ein bestimmtes Wort enthalten. Geben Sie das Wort ein, klicken Sie auf <b>Themen auflisten</b>, und doppelklicken Sie dann auf ein Thema.</li></ul><p class=\"hp-head\">Hinweise</p><ul><li>Der Befehl <b>Hilfethemen</b> im Menü \"?\" eines Programms öffnet die Hilfe bei dem Thema für dieses Programm.</li><li>Klicken Sie auf <b>Zurück</b>, um zu einem bereits gelesenen Thema zurückzukehren. Klicken Sie auf <b>Ausblenden</b>, um dem Thema mehr Platz zu geben.</li></ul>"],
   desktop: ["Der Desktop", ["Desktop", "Symbole", "Arbeitsplatz", "Papierkorb"], "<p>Der Desktop ist der Bildschirm, den Sie nach dem Starten des Computers sehen. Seine Symbole öffnen die Orte, die Sie am häufigsten verwenden:</p><ul><li><b>Arbeitsplatz</b> zeigt die Laufwerke und die Systemsteuerung an.</li><li><b>Datei-Explorer</b> zeigt die Ordner auf Laufwerk C an.</li><li><b>Papierkorb</b> enthält die Dateien und Ordner, die Sie gelöscht haben.</li></ul><p>Doppelklicken Sie auf ein Symbol, um es zu öffnen. Klicken Sie mit der rechten Maustaste darauf, um zu sehen, was Sie sonst damit tun können.</p>"],

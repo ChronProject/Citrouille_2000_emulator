@@ -2322,7 +2322,22 @@ LANG.add('cu', {
   "Use MouseKeys when NUM LOCK is:": "Usa Tasti mouse quando BLOC NUM è:",
   "Show MouseKey status on screen": "Mostra lo stato di Tasti mouse",
   "Serial port:": "Porta seriale:",
-  "Baud rate:": "Velocità in baud:"
+  "Baud rate:": "Velocità in baud:",
+  "Colour 1:": "Colore 1:",
+  "Colour 2:": "Colore 2:",
+  "High Contrast #1 (large)": "Contrasto elevato n. 1 (grande)",
+  "High Contrast #1 (extra large)": "Contrasto elevato n. 1 (molto grande)",
+  "High Contrast #2 (large)": "Contrasto elevato n. 2 (grande)",
+  "High Contrast #2 (extra large)": "Contrasto elevato n. 2 (molto grande)",
+  "High Contrast Black (large)": "Nero a contrasto elevato (grande)",
+  "High Contrast Black (extra large)": "Nero a contrasto elevato (molto grande)",
+  "High Contrast White (large)": "Bianco a contrasto elevato (grande)",
+  "High Contrast White (extra large)": "Bianco a contrasto elevato (molto grande)",
+  "Lilac (large)": "Lilla (grande)",
+  "Tarte Classic (large)": "Tarte classico (grande)",
+  "Tarte Classic (extra large)": "Tarte classico (molto grande)",
+  "Tarte Standard (large)": "Tarte Standard (grande)",
+  "Tarte Standard (extra large)": "Tarte Standard (molto grande)"
 }, {
   usinghelp: ["Uso della Guida", ["Guida", "ricerca di argomenti", "Indice", "Cerca"], "<p>La Guida spiega come utilizzare Citrouille Tarte 2000 e i programmi inclusi. Esistono tre modi per trovare un argomento:</p><ul><li><b>Sommario</b> elenca gli argomenti per categoria. Fare clic su un libro per aprirlo, quindi fare clic su un argomento.</li><li><b>Indice</b> elenca le parole in ordine alfabetico. Digitare le prime lettere di una parola, quindi fare clic su <b>Mostra</b>.</li><li><b>Cerca</b> trova tutti gli argomenti che contengono una parola. Digitare la parola, fare clic su <b>Elenco argomenti</b>, quindi fare doppio clic su un argomento.</li></ul><p class=\"hp-head\">Note</p><ul><li>Il comando <b>Argomenti della Guida</b> del menu ? di un programma apre la Guida all'argomento relativo al programma.</li><li>Per tornare a un argomento già letto, fare clic su <b>Indietro</b>. Per dare più spazio all'argomento, fare clic su <b>Nascondi</b>.</li></ul>"],
   desktop: ["Il desktop", ["desktop", "icone", "Risorse del computer", "Cestino"], "<p>Il desktop è la schermata visualizzata dopo l'avvio del computer. Le relative icone aprono i luoghi utilizzati più spesso:</p><ul><li><b>Risorse del computer</b> mostra le unità disco e il Pannello di controllo.</li><li><b>Esplora file</b> mostra le cartelle dell'unità C.</li><li><b>Cestino</b> contiene i file e le cartelle eliminati.</li></ul><p>Per aprire un'icona, fare doppio clic su di essa. Per vedere che altro è possibile fare con l'icona, fare clic su di essa con il pulsante destro del mouse.</p>"],

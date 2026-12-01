@@ -2324,7 +2324,22 @@ LANG.add('gw', {
   "Use MouseKeys when NUM LOCK is:": "Defnyddio Bysellau Llygoden pan fo NUM LOCK:",
   "Show MouseKey status on screen": "Dangos statws Bysellau Llygoden ar y sgrin",
   "Serial port:": "Porth cyfresol:",
-  "Baud rate:": "Cyfradd baud:"
+  "Baud rate:": "Cyfradd baud:",
+  "Colour 1:": "Lliw 1:",
+  "Colour 2:": "Lliw 2:",
+  "High Contrast #1 (large)": "Cyferbyniad Uchel #1 (mawr)",
+  "High Contrast #1 (extra large)": "Cyferbyniad Uchel #1 (mawr iawn)",
+  "High Contrast #2 (large)": "Cyferbyniad Uchel #2 (mawr)",
+  "High Contrast #2 (extra large)": "Cyferbyniad Uchel #2 (mawr iawn)",
+  "High Contrast Black (large)": "Cyferbyniad Uchel Du (mawr)",
+  "High Contrast Black (extra large)": "Cyferbyniad Uchel Du (mawr iawn)",
+  "High Contrast White (large)": "Cyferbyniad Uchel Gwyn (mawr)",
+  "High Contrast White (extra large)": "Cyferbyniad Uchel Gwyn (mawr iawn)",
+  "Lilac (large)": "Lelog (mawr)",
+  "Tarte Classic (large)": "Tarte Clasurol (mawr)",
+  "Tarte Classic (extra large)": "Tarte Clasurol (mawr iawn)",
+  "Tarte Standard (large)": "Tarte Safonol (mawr)",
+  "Tarte Standard (extra large)": "Tarte Safonol (mawr iawn)"
 }, {
   usinghelp: ["Defnyddio Cymorth", ["Cymorth", "canfod pynciau", "Mynegai", "Chwilio"], "<p>Mae Cymorth yn esbonio sut i ddefnyddio Citrouille Tarte 2000 a'r rhaglenni sy'n dod gydag ef. Mae tair ffordd o ddod o hyd i bwnc:</p><ul><li>Mae <b>Cynnwys</b> yn rhestru'r pynciau fesul maes. Cliciwch lyfr i'w agor, ac yna cliciwch bwnc.</li><li>Mae <b>Mynegai</b> yn rhestru geiriau yn nhrefn yr wyddor. Teipiwch lythrennau cyntaf gair, ac yna cliciwch <b>Dangos</b>.</li><li>Mae <b>Chwilio</b> yn dod o hyd i bob pwnc sy'n cynnwys gair. Teipiwch y gair, cliciwch <b>Rhestru Pynciau</b>, ac yna cliciwch bwnc ddwywaith.</li></ul><p class=\"hp-head\">Nodiadau</p><ul><li>Mae'r gorchymyn <b>Pynciau Cymorth</b> ar ddewislen Cymorth rhaglen yn agor Cymorth ar bwnc y rhaglen honno.</li><li>I fynd yn ôl at bwnc rydych wedi'i ddarllen eisoes, cliciwch <b>Nôl</b>. I roi mwy o le i'r pwnc, cliciwch <b>Cuddio</b>.</li></ul>"],
   desktop: ["Y bwrdd gwaith", ["bwrdd gwaith", "eiconau", "Fy Nghyfrifiadur", "Bin Ailgylchu"], "<p>Y bwrdd gwaith yw'r sgrin a welwch pan fydd y cyfrifiadur wedi cychwyn. Mae ei eiconau'n agor y lleoedd rydych yn eu defnyddio fwyaf:</p><ul><li>Mae <b>Fy Nghyfrifiadur</b> yn dangos y gyriannau disg a'r Panel Rheoli.</li><li>Mae <b>Archwiliwr Ffeiliau</b> yn dangos y ffolderi ar yriant C.</li><li>Mae <b>Bin Ailgylchu</b> yn dal y ffeiliau a'r ffolderi rydych wedi'u dileu.</li></ul><p>I agor eicon, cliciwch ef ddwywaith. I weld beth arall y gallwch ei wneud ag ef, de-gliciwch ef.</p>"],

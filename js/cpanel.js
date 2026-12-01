@@ -469,7 +469,7 @@ var CPANEL = (function () {
                                 skShort: true, skLock: true, skTwo: true, skSound: true, skStatus: false,
                                 fkShort: true, fkMode: 'slow', fkBounce: '0.50', fkRepeat: 'slow', fkDelay: '1.00', fkRate: '0.50',
                                 fkWait: '1.00', fkBeep: true, fkStatus: false, tkShort: true, hcShort: true,
-                                hcScheme: 'High Contrast Black', mkShort: true, mkSpeed: 5, mkAccel: 5, mkCtrl: true, mkNum: 'on',
+                                hcScheme: 'High Contrast Black (large)', mkShort: true, mkSpeed: 5, mkAccel: 5, mkCtrl: true, mkNum: 'on',
                                 mkStatus: false, serPort: 'COM1', serBaud: '300' });
   function accessibility() {
     var A = ICON + 'access16.png';
@@ -1488,7 +1488,7 @@ var CPANEL = (function () {
      the colours (8, 16 or 24 bits); js/cplfx.js makes them take effect */
   var DISP = settings('display', { scheme: 'Tarte Standard', item: 'Desktop', web: false, trans: true, transKind: 'fade',
                                   smooth: false, large: false, colours: true, drag: true, hideKeys: true, custom: {},
-                                  icons: {}, area: '800', bits: '24' });
+                                  icons: {}, area: '800', bits: '24', metrics: {} });
   var SOUNDX = settings('sounds', { play: 'dev', rec: 'dev', midi: 'synth', only: false });
   var TIMEZ = settings('timezone', { zone: 'tst', dst: false });
   var OFFLINE = settings('offline', { on: true, sync: false, remind: true, every: 60, shortcut: false, space: 10 });
@@ -1599,25 +1599,14 @@ var CPANEL = (function () {
           '<div class="cp-atext">Window Text</div></div>' +
           '<div class="cp-aw box"><div class="titlebar"><span class="ttext">Message Box</span></div>' +
           '<div class="cp-amsg">Message Text</div><button class="w2k"><span>OK</span></button></div>';
-        /* a scheme sets every colour at once and clears the ones set item by item; the
-           Colour buttons set the chosen item's own colour and its text's. Size and Font
-           stay empty: the machine's type is pixel fonts made at one size. */
-        var r = row(text('Scheme:'), c.combo('scheme', CPLFX.schemeNames(), 160, function () { v.custom = {}; look(); }),
+        /* a scheme sets every colour, size and font at once and clears the ones set item by
+           item */
+        var r = row(text('Scheme:'), c.combo('scheme', CPLFX.schemeNames(), 160, function () { v.custom = {}; v.metrics = {}; look(); rows.redraw(); }),
                     button('Save As...', null), button('Delete', null));
         p.appendChild(r);
-        function own(i) { var k = CPLFX.ITEM_COLOURS[v.item]; return k && k[i] ? k[i] : null; }
-        function colour(i) {
-          return CPLFX.colourButton(function () { return own(i) ? CPLFX.effective(v)[own(i)] : null; }, function (col) {
-            v.custom = v.custom || {}; v.custom[own(i)] = col; changed(); look();
-          });
-        }
-        var col1 = colour(0), col2 = colour(1);
-        var sz = ui.combo([{ value: '', label: '' }], ''); sz.style.width = '44px';
-        p.appendChild(row(text('Item:'), c.combo('item', ITEMS_D, 160, function () { col1.refresh(); col2.refresh(); }), text('Size:'), sz, text('Colour:'), col1));
-        var fz = ui.combo([{ value: '', label: '' }], ''); fz.style.width = '44px';
-        var ff = ui.combo([{ value: '', label: '' }], ''); ff.style.width = '160px';
-        p.appendChild(row(text('Font:'), ff, text('Size:'), fz, text('Colour:'), col2));
-        function look() { CPLFX.preview(pv, v); col1.refresh(); col2.refresh(); }
+        /* Item, Size, Colour 1 and 2, Font, its Size, Colour, B and I (js/cplfx.js) */
+        var rows = CPLFX.appearanceRows(p, v, changed, function () { look(); });
+        function look() { CPLFX.preview(pv, v); }
         look();
       } },
       { label: 'Web', build: function (p) {
@@ -1759,7 +1748,7 @@ var CPANEL = (function () {
     OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
     el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
     sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
-    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: SCHEMES,
+    hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, powerSchemes: SCHEMES, ITEMS_D: ITEMS_D,
     systemProperties: systemProperties, mouse: M,
     computerName: function () { return S.system.name; },
     /* set by js/cpanel2.js */

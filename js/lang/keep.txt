@@ -199,3 +199,6 @@ Vosenais (Nouvelle Cona)
 Vosenais (Vosennac)
 # cpl-settings
 %SystemRoot%\System\shell32.dll
+Microsoft Sans Serif
+Times New Roman
+Small Fonts

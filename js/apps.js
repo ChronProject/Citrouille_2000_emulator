@@ -2495,6 +2495,7 @@ var APPS = (function () {
         sym.style.cssText = 'flex:0 0 32px;width:auto;height:auto';
         var p = document.createElement('div');
         p.style.cssText = 'flex:1 1 auto;white-space:pre-wrap;padding-top:2px';
+        p.className = 'dlg-msg';                /* Display Properties' Message Box font */
         p.textContent = text;
         row.appendChild(sym); row.appendChild(p);
 

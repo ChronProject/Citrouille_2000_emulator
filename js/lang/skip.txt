@@ -83,3 +83,16 @@ CapsLock
 ScrollLock
 :not(.busy):not(.tracking-move):not(.tracking-size)
 {0}{cursor:none{1};--c2k-cur:{2}}
+"Citrouille Caption",var(--caption)
+"{0} {1}","{2} Scalable",{3}
+"{0} Scalable",{1}
+M{0} {1}h{2}v1H{3}z
+M{0} {1}h1v{2}H{3}z
+*::-webkit-scrollbar-button:single-button:horizontal{background-position:{0}px {1}px}
+*::-webkit-scrollbar-button:single-button:active{background-position:{0}px {1}px}
+*::-webkit-scrollbar-button:single-button:horizontal:active{background-position:{0}px {1}px}
+*::-webkit-scrollbar-button:single-button:vertical:decrement{background-image:{0}}
+*::-webkit-scrollbar-button:single-button:vertical:increment{background-image:{0}}
+*::-webkit-scrollbar-button:single-button:horizontal:decrement{background-image:{0}}
+*::-webkit-scrollbar-button:single-button:horizontal:increment{background-image:{0}}
+img, [style]

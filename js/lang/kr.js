@@ -2324,7 +2324,22 @@ LANG.add('kr', {
   "Use MouseKeys when NUM LOCK is:": "Använd Mustangenter när NUM LOCK är:",
   "Show MouseKey status on screen": "Visa status för Mustangenter på skärmen",
   "Serial port:": "Serieport:",
-  "Baud rate:": "Baudhastighet:"
+  "Baud rate:": "Baudhastighet:",
+  "Colour 1:": "Färg 1:",
+  "Colour 2:": "Färg 2:",
+  "High Contrast #1 (large)": "Hög kontrast nr 1 (stor)",
+  "High Contrast #1 (extra large)": "Hög kontrast nr 1 (extra stor)",
+  "High Contrast #2 (large)": "Hög kontrast nr 2 (stor)",
+  "High Contrast #2 (extra large)": "Hög kontrast nr 2 (extra stor)",
+  "High Contrast Black (large)": "Hög kontrast svart (stor)",
+  "High Contrast Black (extra large)": "Hög kontrast svart (extra stor)",
+  "High Contrast White (large)": "Hög kontrast vit (stor)",
+  "High Contrast White (extra large)": "Hög kontrast vit (extra stor)",
+  "Lilac (large)": "Syren (stor)",
+  "Tarte Classic (large)": "Tarte klassisk (stor)",
+  "Tarte Classic (extra large)": "Tarte klassisk (extra stor)",
+  "Tarte Standard (large)": "Tarte Standard (stor)",
+  "Tarte Standard (extra large)": "Tarte Standard (extra stor)"
 }, {
   usinghelp: ["Använda Hjälp", ["Hjälp", "söka efter ämnen", "Index", "Sök"], "<p>Hjälp förklarar hur du använder Citrouille Tarte 2000 och de program som medföljer. Det finns tre sätt att hitta ett ämne:</p><ul><li><b>Innehåll</b> visar ämnena efter område. Klicka på en bok för att öppna den och klicka sedan på ett ämne.</li><li><b>Index</b> visar ord i alfabetisk ordning. Skriv de första bokstäverna i ett ord och klicka sedan på <b>Visa</b>.</li><li><b>Sök</b> hittar alla ämnen som innehåller ett visst ord. Skriv ordet, klicka på <b>Visa ämnen</b> och dubbelklicka sedan på ett ämne.</li></ul><p class=\"hp-head\">Anmärkningar</p><ul><li>Kommandot <b>Hjälpämnen</b> på ett programs Hjälp-meny öppnar Hjälp vid det ämne som gäller programmet.</li><li>Om du vill gå tillbaka till ett ämne som du redan har läst klickar du på <b>Bakåt</b>. Om du vill ge ämnet mer utrymme klickar du på <b>Dölj</b>.</li></ul>"],
   desktop: ["Skrivbordet", ["skrivbord", "ikoner", "Den här datorn", "Papperskorgen"], "<p>Skrivbordet är den skärmbild som visas när datorn har startat. Ikonerna öppnar de platser som du använder mest:</p><ul><li><b>Den här datorn</b> visar diskenheterna och Kontrollpanelen.</li><li><b>Utforskaren</b> visar mapparna på enhet C.</li><li><b>Papperskorgen</b> innehåller de filer och mappar som du har tagit bort.</li></ul><p>Dubbelklicka på en ikon om du vill öppna den. Högerklicka på den om du vill se vad mer du kan göra med den.</p>"],

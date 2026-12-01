@@ -2322,7 +2322,22 @@ LANG.add('fl', {
   "Use MouseKeys when NUM LOCK is:": "Bruk Musetaster når NUM LOCK er:",
   "Show MouseKey status on screen": "Vis status for Musetaster på skjermen",
   "Serial port:": "Serieport:",
-  "Baud rate:": "Overføringshastighet:"
+  "Baud rate:": "Overføringshastighet:",
+  "Colour 1:": "Farge 1:",
+  "Colour 2:": "Farge 2:",
+  "High Contrast #1 (large)": "Høy kontrast nr. 1 (stor)",
+  "High Contrast #1 (extra large)": "Høy kontrast nr. 1 (ekstra stor)",
+  "High Contrast #2 (large)": "Høy kontrast nr. 2 (stor)",
+  "High Contrast #2 (extra large)": "Høy kontrast nr. 2 (ekstra stor)",
+  "High Contrast Black (large)": "Høy kontrast, svart (stor)",
+  "High Contrast Black (extra large)": "Høy kontrast, svart (ekstra stor)",
+  "High Contrast White (large)": "Høy kontrast, hvit (stor)",
+  "High Contrast White (extra large)": "Høy kontrast, hvit (ekstra stor)",
+  "Lilac (large)": "Lilla (stor)",
+  "Tarte Classic (large)": "Tarte klassisk (stor)",
+  "Tarte Classic (extra large)": "Tarte klassisk (ekstra stor)",
+  "Tarte Standard (large)": "Tarte Standard (stor)",
+  "Tarte Standard (extra large)": "Tarte Standard (ekstra stor)"
 }, {
   usinghelp: ["Slik bruker du Hjelp", ["Hjelp", "finne emner", "Indeks", "Søk"], "<p>Hjelp forklarer hvordan du bruker Citrouille Tarte 2000 og programmene som følger med. Det er tre måter å finne et emne på:</p><ul><li><b>Innhold</b> viser emnene etter fagområde. Klikk en bok for å åpne den, og klikk deretter et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rekkefølge. Skriv de første bokstavene i et ord, og klikk deretter <b>Vis</b>.</li><li><b>Søk</b> finner alle emner som inneholder et ord. Skriv ordet, klikk <b>Vis emner</b>, og dobbeltklikk deretter et emne.</li></ul><p class=\"hp-head\">Merknader</p><ul><li>Kommandoen <b>Hjelpeemner</b> på Hjelp-menyen i et program åpner Hjelp ved emnet for det programmet.</li><li>Hvis du vil gå tilbake til et emne du allerede har lest, klikker du <b>Tilbake</b>. Hvis du vil gi emnet mer plass, klikker du <b>Skjul</b>.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Min datamaskin", "Papirkurv"], "<p>Skrivebordet er bildet du ser når datamaskinen har startet. Ikonene åpner stedene du bruker mest:</p><ul><li><b>Min datamaskin</b> viser diskstasjonene og Kontrollpanel.</li><li><b>Filutforsker</b> viser mappene på stasjon C.</li><li><b>Papirkurv</b> inneholder filene og mappene du har slettet.</li></ul><p>Hvis du vil åpne et ikon, dobbeltklikker du det. Hvis du vil se hva annet du kan gjøre med det, høyreklikker du det.</p>"],

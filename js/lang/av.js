@@ -2322,7 +2322,22 @@ LANG.add('av', {
   "Use MouseKeys when NUM LOCK is:": "Brug Musetaster, når NUM LOCK er:",
   "Show MouseKey status on screen": "Vis status for Musetaster på skærmen",
   "Serial port:": "Seriel port:",
-  "Baud rate:": "Baudhastighed:"
+  "Baud rate:": "Baudhastighed:",
+  "Colour 1:": "Farve 1:",
+  "Colour 2:": "Farve 2:",
+  "High Contrast #1 (large)": "Højkontrast nr. 1 (stor)",
+  "High Contrast #1 (extra large)": "Højkontrast nr. 1 (ekstra stor)",
+  "High Contrast #2 (large)": "Højkontrast nr. 2 (stor)",
+  "High Contrast #2 (extra large)": "Højkontrast nr. 2 (ekstra stor)",
+  "High Contrast Black (large)": "Højkontrast sort (stor)",
+  "High Contrast Black (extra large)": "Højkontrast sort (ekstra stor)",
+  "High Contrast White (large)": "Højkontrast hvid (stor)",
+  "High Contrast White (extra large)": "Højkontrast hvid (ekstra stor)",
+  "Lilac (large)": "Syren (stor)",
+  "Tarte Classic (large)": "Tarte - klassisk (stor)",
+  "Tarte Classic (extra large)": "Tarte - klassisk (ekstra stor)",
+  "Tarte Standard (large)": "Tarte-standard (stor)",
+  "Tarte Standard (extra large)": "Tarte-standard (ekstra stor)"
 }, {
   usinghelp: ["Brug af Hjælp", ["Hjælp", "finde emner", "Indeks", "Søg"], "<p>Hjælp forklarer, hvordan du bruger Citrouille Tarte 2000 og de programmer, der følger med. Der er tre måder at finde et emne på:</p><ul><li><b>Indhold</b> viser emnerne efter område. Klik på en bog for at åbne den, og klik derefter på et emne.</li><li><b>Indeks</b> viser ord i alfabetisk rækkefølge. Skriv de første bogstaver i et ord, og klik derefter på <b>Vis</b>.</li><li><b>Søg</b> finder alle emner, der indeholder et ord. Skriv ordet, klik på <b>Vis emner</b>, og dobbeltklik derefter på et emne.</li></ul><p class=\"hp-head\">Bemærkninger</p><ul><li>Kommandoen <b>Hjælpemner</b> i et programs menu Hjælp åbner Hjælp ved det emne, der hører til programmet.</li><li>Klik på <b>Tilbage</b> for at gå tilbage til et emne, du allerede har læst. Klik på <b>Skjul</b> for at give emnet mere plads.</li></ul>"],
   desktop: ["Skrivebordet", ["skrivebord", "ikoner", "Denne computer", "Papirkurv"], "<p>Skrivebordet er den skærm, du ser, når computeren er startet. Dets ikoner åbner de steder, du bruger mest:</p><ul><li><b>Denne computer</b> viser diskdrevene og Kontrolpanel.</li><li><b>Stifinder</b> viser mapperne på drev C.</li><li><b>Papirkurv</b> indeholder de filer og mapper, du har slettet.</li></ul><p>Dobbeltklik på et ikon for at åbne det. Højreklik på det for at se, hvad du ellers kan gøre med det.</p>"],

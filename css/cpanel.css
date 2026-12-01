@@ -170,6 +170,15 @@
 /* Display Properties' Appearance: a Colour button shows its colour, and drops the sixteen
    colours of the palette with Other... under them */
 button.w2k.cp-colbtn{min-width:0;width:30px}
+/* B and I beside the Font: square buttons that stay down while they are on */
+button.w2k.cp-fontbtn{min-width:0;width:22px;padding:0}
+button.w2k.cp-fontbtn.on{box-shadow:inset 1px 1px 0 var(--dark),inset -1px -1px 0 var(--hilite),inset 2px 2px 0 var(--shadow);
+  background:var(--check)}
+.cp-font-bold span{font-weight:bold}.cp-font-italic span{font-style:italic}
+.cp-arows{gap:6px}
+.cp-arows > .sh-row{align-items:flex-end;gap:8px}
+.cp-fld{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
+.cp-bi{gap:2px}
 .cp-swatch{display:block;width:16px;height:8px;margin:2px 0 3px;box-shadow:0 0 0 1px var(--btext)}
 button.w2k.cp-colbtn:disabled .cp-swatch{box-shadow:none}
 .cp-palette{position:absolute;z-index:7000;background:var(--face);padding:4px;display:flex;flex-direction:column;gap:4px;

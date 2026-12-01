@@ -275,15 +275,20 @@
      from Explorer shows up here and vice versa. */
   var deskDrops = [];
 
-  /* Use large icons, from Display Properties: 48px icons, each cell 16px taller, and the
+  /* Display Properties' icon size (Use large icons' 48 pixels, or Appearance's Icon size)
+     and icon spacing: each cell is the icon and the spacing wide, and the icon, its label
+     and the spacing tall, as the 75 by 76 of the default 32-pixel icons 43 apart; the
      icons that were placed keep their row and column */
-  var bigIcons = false;
-  function deskCells(large) {
-    var oldH = CELL_H;
-    bigIcons = !!large;
-    CELL_H = bigIcons ? 92 : 76;
+  var iconScale = 1;
+  function deskCells(size, h, v) {
+    var oldW = CELL_W, oldH = CELL_H;
+    if (h == null) h = 43;
+    if (v == null) v = 43;
+    iconScale = size / 32;
+    CELL_W = 32 + h; CELL_H = 33 + v + (size - 32);
     Object.keys(deskPos).forEach(function (k) {
-      deskPos[k] = { x: deskPos[k].x, y: GRID_Y + Math.round((deskPos[k].y - GRID_Y) / oldH) * CELL_H };
+      deskPos[k] = { x: GRID_X + Math.round((deskPos[k].x - GRID_X) / oldW) * CELL_W,
+                     y: GRID_Y + Math.round((deskPos[k].y - GRID_Y) / oldH) * CELL_H };
     });
     deskFit();
   }
@@ -320,11 +325,11 @@
       var art = document.createElement('div');
       art.className = 'art';
       var im = document.createElement('img');
-      /* Use large icons: the 32px picture drawn half as big again, pixel for pixel */
-      if (bigIcons) im.onload = function () {
-        im.style.width = Math.round(im.naturalWidth * 1.5) + 'px';
-        im.style.height = Math.round(im.naturalHeight * 1.5) + 'px';
-      };
+      /* another icon size: the 32px picture drawn larger or smaller, pixel for pixel */
+      if (iconScale !== 1) { var k = iconScale; im.onload = function () {
+        im.style.width = Math.round(im.naturalWidth * k) + 'px';
+        im.style.height = Math.round(im.naturalHeight * k) + 'px';
+      }; }
       im.src = CPLFX.deskIcon(node) || FS.largeIconFor(node);
       im.alt = '';
       art.appendChild(im);
