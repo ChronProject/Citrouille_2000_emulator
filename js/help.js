@@ -239,6 +239,86 @@ var HELP = (function () {
              'In Draw One, each time you turn the deck over again costs 100 points. In Draw Three, turning it over again costs 20 points from the third time on.']),
       ['solitaire']],
 
+    magnify: ['Using Magnifier', ['Magnifier', 'magnification', 'low vision', 'tracking', 'invert colours', 'docking', 'accessibility'],
+      '<p>' + 'Magnifier is a display utility that makes the screen more readable for users who have low vision. Magnifier creates a separate window that shows a magnified part of your screen.' + '</p>' +
+      h('To open Magnifier') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('Accessibility') + ', and then click ' + b('Magnifier') + '.',
+             'Read the message that appears, and then click ' + b('OK') + '.']) +
+      h('To set the magnification level') +
+      steps(['In the ' + b('Magnifier Settings') + ' dialog box, click the arrow beside ' + b('Magnification level') + ', and then click a number from 1 to 9.']) +
+      h('To set tracking options') +
+      steps(['In the ' + b('Magnifier Settings') + ' dialog box, under ' + b('Tracking') + ', select ' + b('Follow mouse cursor') + ', ' + b('Follow keyboard focus') + ' or ' + b('Follow text editing') + '.']) +
+      h('To invert the colours of the Magnifier window') +
+      steps(['In the ' + b('Magnifier Settings') + ' dialog box, under ' + b('Presentation') + ', select the ' + b('Invert colours') + ' check box.']) +
+      h('To change the size or position of the Magnifier window') +
+      steps(['To change the size, move the pointer over the edge of the magnification window that faces the rest of the screen. The pointer becomes a double-pointed arrow. Drag the edge.',
+             'To change the position, place the pointer inside the magnification window. The pointer becomes a hand. Drag the window to the top, bottom or a side of the screen to dock it, or drop it anywhere else to leave it floating.']) +
+      notes(['The default magnification level is 2, and the window is docked at the top of the screen. A docked window takes its place off the desktop, so maximised windows fit in the space that is left.',
+             'To start Magnifier minimised, select ' + b('Start Minimised') + '. To hide the magnification window while Magnifier runs, clear ' + b('Show Magnifier') + '.',
+             b('Utility Manager') + ' can start Magnifier when the computer starts. To close Magnifier, click ' + b('Exit') + '.']),
+      ['osk', 'narrator', 'utilman']],
+
+    osk: ['Using On-Screen Keyboard', ['On-Screen Keyboard', 'keyboard', 'typing', 'hover to select', 'scanning', 'click sound', 'mobility impairments', 'accessibility'],
+      '<p>' + 'On-Screen Keyboard is a utility that displays a virtual keyboard on your screen and allows users with mobility impairments to type data using a pointing device or joystick. It is also useful for users who do not know how to type.' + '</p>' +
+      h('To open On-Screen Keyboard') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('Accessibility') + ', and then click ' + b('On-Screen Keyboard') + '.',
+             'Read the message that appears, and then click ' + b('OK') + '.']) +
+      h('To type by clicking') +
+      steps(['Click the window or box you want to type in.',
+             'Point to a key on On-Screen Keyboard, and then click it. The character appears in the window you clicked.']) +
+      h('To use hovering mode') +
+      steps(['On the ' + b('Settings') + ' menu, click ' + b('Typing Mode') + '.',
+             'Click ' + b('Hover to select') + ', and then click a time in ' + b('Minimum time to hover') + '.',
+             'Point to a key and keep the pointer still. When the time is up, the key is typed.']) +
+      h('To use scanning mode') +
+      steps(['On the ' + b('Settings') + ' menu, click ' + b('Typing Mode') + '.',
+             'Click ' + b('Joystick or key to select') + ', and then click a time in ' + b('Scanning interval') + '.',
+             'To choose what picks the key, click ' + b('Advanced') + ', and then click ' + b('Serial, parallel, or game port') + ' or ' + b('Keyboard key') + ' and a key.']) +
+      h('To select a keyboard layout') +
+      steps(['On the ' + b('Keyboard') + ' menu, click ' + b('Enhanced Keyboard') + ' to include the numeric keypad, or ' + b('Standard Keyboard') + ' to leave it out.',
+             'Click ' + b('101 keys') + ' for the U.S. standard keyboard, or ' + b('102 keys') + ' for the universal keyboard.']) +
+      notes(['In scanning mode, On-Screen Keyboard lights each row of keys from the top down. When the row with the key you want is lit, pick it. It then lights the groups of keys in the row, and then the keys of the group. When the key you want is lit, pick it.',
+             'SHIFT, CTRL, ALT and the Citrouille logo key stay down for the next key you type. Click one twice to keep it down until you click it a third time.',
+             'To hear a click when a key is typed, click ' + b('Use Click Sound') + ' on the ' + b('Settings') + ' menu. To keep the keyboard in front of other windows, click ' + b('Always on Top') + '.',
+             b('Utility Manager') + ' can start On-Screen Keyboard when the computer starts. To close it, click ' + b('Exit') + ' on the ' + b('File') + ' menu.']),
+      ['magnify', 'narrator', 'utilman']],
+
+    narrator: ['Using Narrator', ['Narrator', 'text-to-speech', 'speech', 'voice', 'blind', 'screen reader', 'accessibility'],
+      '<p>' + 'Narrator is a text-to-speech utility for users who are blind or have low vision. Narrator reads what is displayed on your screen: the contents of the active window, menu options, or the text you have typed. Narrator is designed to work with Notepad, Taperlettre, Control Panel programs and the desktop, and may not read words aloud correctly in other programs.' + '</p>' +
+      h('To open Narrator') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('Accessibility') + ', and then click ' + b('Narrator') + '.',
+             'Read the message that appears, and then click ' + b('OK') + '.']) +
+      h('To set the options of Narrator') +
+      steps(['In the ' + b('Narrator') + ' dialog box, select ' + b('Announce events on screen') + ' to have new windows and menus read aloud, ' + b('Read typed characters') + ' to have the keys you type read aloud, or ' + b('Move mouse pointer to the active item') + ' to have the mouse pointer follow the active item.']) +
+      h('To set voice options') +
+      steps(['Click ' + b('Voice') + '.',
+             'In the ' + b('Voice Settings') + ' dialog box, drag the ' + b('Speed') + ', ' + b('Volume') + ' and ' + b('Pitch') + ' dials to raise or lower the speed, volume and pitch of the voice, from 1 to 9.']) +
+      h('To use the keyboard with Narrator') +
+      bullets(['To read an entire window, select the window and then press CTRL+SHIFT+SPACEBAR.',
+             'To get information about the current item, press CTRL+SHIFT+ENTER.',
+             'To get a more detailed description of an item, press CTRL+SHIFT+INSERT.',
+             'To silence the speech, press CTRL.']) +
+      notes(['Narrator speaks in the language of menus and dialogs when the computer has a voice for it. It cannot open on a computer that has no text-to-speech software.',
+             'To start Narrator minimised, select ' + b('Start Narrator minimised') + '. ' + b('Utility Manager') + ' starts Narrator when it opens, and can start it when the computer starts.']),
+      ['magnify', 'osk', 'utilman']],
+
+    utilman: ['Using Utility Manager', ['Utility Manager', 'accessibility', 'Magnifier', 'Narrator', 'On-Screen Keyboard', 'start automatically'],
+      '<p>' + 'Utility Manager lets you check the status of an accessibility program, and start or stop it. The programs it manages are Narrator, Magnifier and On-Screen Keyboard. Narrator starts automatically when Utility Manager opens.' + '</p>' +
+      h('To open Utility Manager') +
+      steps(['Click ' + b('Start') + ', point to ' + b('Programs') + ', point to ' + b('Accessories') + ', point to ' + b('Accessibility') + ', and then click ' + b('Utility Manager') + '.']) +
+      h('To start or stop an accessibility program') +
+      steps(['In the ' + b('Name') + ' column, select the program.',
+             'Under ' + b('Options') + ', click ' + b('Start') + ' or ' + b('Stop') + '.']) +
+      h('To start a program when Utility Manager starts') +
+      steps(['In the ' + b('Name') + ' column, select the program.',
+             'Under ' + b('Options') + ', select the ' + b('Start automatically when Utility Manager starts') + ' check box. To cancel the automatic start, clear the check box.']) +
+      h('To start a program when the computer starts') +
+      steps(['In the ' + b('Name') + ' column, select the program.',
+             'Under ' + b('Options') + ', select the ' + b('Start automatically when Citrouille starts') + ' check box. To cancel the automatic start, clear the check box.']) +
+      notes(['The ' + b('Status') + ' column says whether each program is running.',
+             'To open Utility Manager from the keyboard, press the Citrouille logo key + U.']),
+      ['magnify', 'osk', 'narrator']],
+
     cmd: ['Using Command Prompt', ['Command Prompt', 'commands', 'DIR', 'batch files'],
       '<p>' + 'Command Prompt' + ' carries out commands typed at the keyboard. Type a command, and then press ENTER.' + '</p>' +
       bullets([
@@ -956,6 +1036,7 @@ var HELP = (function () {
     ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'recycle', 'find', 'shortcuts', 'views']],
     ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr']],
     ['Games', [['Minesweeper', ['minesweeper', 'minefield']], ['Solitaire', ['solitaire', 'soloptions']]]],
+    ['Accessibility', [['Magnifier', ['magnify']], ['Narrator', ['narrator']], ['On-Screen Keyboard', ['osk']], ['Utility Manager', ['utilman']]]],
     ['Personalising your computer', ['taskbar', 'startmenu']],
     ['Control Panel', ['control',
       ['Accessibility Options', ['access']],
