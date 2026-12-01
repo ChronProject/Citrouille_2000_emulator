@@ -183,7 +183,7 @@ var SndRec = (function () {
       { label: '&Open...', action: function () { sr.openDialog(); } },
       { label: '&Save', disabled: !sr.canSave(), action: function () { sr.save(); } },
       { label: 'Save &As...', action: function () { sr.saveAs(); } },
-      { label: '&Revert...', disabled: !sr.canRevert(), action: function () { sr.revert(); } },
+      { label: '&Revert...', ctx: 'sr', disabled: !sr.canRevert(), action: function () { sr.revert(); } },
       { label: '&Properties', action: function () { sr.properties(); } },
       '-',
       { label: 'E&xit', action: function () { WM.close(sr.win); } }
@@ -526,11 +526,12 @@ var SndRec = (function () {
         /* takes the microphone's samples at the machine's rate down to the sound's, a box
            average for each sample out */
         r.feed = function (d) {
-          for (var i = 0; i < d.length; i++) {
+          var max = Math.round(MAXREC * S.rate);
+          for (var i = 0; i < d.length && out.length < max; i++) {
             acc += d[i]; nAcc++; phase += ratio;
             if (phase >= 1) { phase -= 1; out.push(acc / nAcc); acc = 0; nAcc = 0; }
           }
-          if (out.length / S.rate >= MAXREC) { finishRecord(); }
+          if (out.length >= max) { finishRecord(); }
         };
         proc.onaudioprocess = function (e) { r.feed(e.inputBuffer.getChannelData(0)); };
         srcNode.connect(proc);
@@ -586,6 +587,16 @@ var SndRec = (function () {
         box.appendChild(u.btnRow(ok));
       });
     }
+    /* the sound at another rate, number of bits and channels */
+    function convertTo(rate, bits, ch) {
+      if (!S.plain) return;
+      stop();
+      var chs = convert(S.chs, S.rate, rate, ch);
+      release();
+      S.chs = chs; S.rate = rate; S.bits = bits; S.ch = ch;
+      stale = true; dirty = true; at = Math.min(at, length());
+      paint();
+    }
     var QUALITY = [['CD Quality', 44100, 16, 2], ['Radio Quality', 22050, 8, 1], ['Telephone Quality', 11025, 8, 1]];
     function convertDialog() {
       var attrs = [], pick = { rate: S.rate, bits: S.bits, ch: S.ch };
@@ -615,15 +626,7 @@ var SndRec = (function () {
           var p = v.split(','); pick.rate = +p[0]; pick.bits = +p[1]; pick.ch = +p[2];
         });
         r3.appendChild(a);
-        var ok = u.button('OK', function () {
-          WM.close(w);
-          stop();
-          var chs = convert(S.chs, S.rate, pick.rate, pick.ch);
-          release();
-          S.chs = chs; S.rate = pick.rate; S.bits = pick.bits; S.ch = pick.ch;
-          stale = true; dirty = true; at = Math.min(at, length());
-          paint();
-        });
+        var ok = u.button('OK', function () { WM.close(w); convertTo(pick.rate, pick.bits, pick.ch); });
         w.defButton = ok;
         box.appendChild(u.btnRow(ok, u.button('Cancel', function () { WM.close(w); })));
       });
@@ -638,7 +641,7 @@ var SndRec = (function () {
     return {
       win: win, load: load, guard: guard, openDialog: openDialog, save: save, saveAs: saveAs, revert: revert,
       canSave: canSave, canRevert: canRevert, properties: properties, copy: copy, paste: paste, fileInto: fileInto,
-      cut: cut, effect: effect, dispose: dispose, play: play, stop: stop, record: record, seek: seek,
+      cut: cut, effect: effect, convertTo: convertTo, dispose: dispose, play: play, stop: stop, record: record, seek: seek,
       editable: function () { return S.plain && !recording; },
       pos: function () { return at; }, length: length,
       get chs() { return S.chs; }, get rate() { return S.rate; }, get bits() { return S.bits; },

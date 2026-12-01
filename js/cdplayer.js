@@ -72,7 +72,7 @@ var CDPlayer = (function () {
 
   /* ---------- the window ---------- */
 
-  function open() {
+  function open(opts) {
     var cd = null;
     var win = WM.open({
       id: 'cdplayer', app: 'cdplayer', title: 'CD Player', icon: I + 'cdplayer16.png',
@@ -85,7 +85,7 @@ var CDPlayer = (function () {
         { label: '&Help', items: function () { return helpMenu(); } }
       ],
       onClose: function () { if (cd) cd.stop(true); if (cd) cd.dispose(); },
-      build: function (body, w) { cd = build(body, w); w.cd = cd; }
+      build: function (body, w) { cd = build(body, w); w.cd = cd; if (opts && opts.autoplay) cd.play(); }
     });
     win.accel = function (e) {
       if (!cd) return false;
@@ -98,7 +98,7 @@ var CDPlayer = (function () {
   function discMenu(cd) {
     var has = !!cd.tracks();
     return [
-      { label: '&1 ' + (has ? 'Audio CD (D:)' : 'Compact Disc (D:)'), checked: true, action: function () { } },
+      { label: has ? '&1 Audio CD (D:)' : '&1 Compact Disc (D:)', checked: true, action: function () { } },
       '-',
       { label: 'E&xit', action: function () { WM.close(cd.win); } }
     ];
@@ -250,8 +250,9 @@ var CDPlayer = (function () {
       audio = SND.openSrc(t.node.src);
       if (!audio) return false;
       level();
-      audio.addEventListener('loadedmetadata', function () { if (isFinite(audio.duration) && !t.secs) { t.secs = audio.duration; paint(); } });
-      audio.addEventListener('ended', function () { advance(); });
+      var el = audio;
+      el.addEventListener('loadedmetadata', function () { if (isFinite(el.duration) && !t.secs) { t.secs = el.duration; paint(); } });
+      el.addEventListener('ended', function () { if (audio === el) advance(); });
       return true;
     }
     function drop() {
@@ -314,7 +315,7 @@ var CDPlayer = (function () {
     /* what follows a track that has come to its end, by the mode */
     function advance() {
       var m = settings.mode;
-      if (m === 'repeatTrack') { audio.currentTime = 0; audio.play(); return; }
+      if (m === 'repeatTrack') { if (audio) { audio.currentTime = 0; audio.play(); } return; }
       if (at + 1 < order.length) { go(at + 1); return; }
       if (m === 'repeatAll') { drop(); state = 'stopped'; at = 0; play(); return; }
       stop();
@@ -512,7 +513,7 @@ var CDPlayer = (function () {
     label: 'CD Player', icon: I + 'cdplayer32.png', icon16: I + 'cdplayer16.png',
     exe: 'cdplayer.exe', size: 104, dir: 'C:\\Citrouille\\System', group: 'Accessories\\Entertainment',
     comment: 'Plays audio CDs',
-    run: function () { return open(); }
+    run: function (node, path, opts) { return open(opts); }
   };
 
   return { open: open };
