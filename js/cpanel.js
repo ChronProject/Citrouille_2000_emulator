@@ -1427,7 +1427,8 @@ var CPANEL = (function () {
 
   /* ---------- Users and Passwords ---------- */
 
-  var USERS = settings('users', { must: false, ctrlAltDel: false });
+  /* pw is the owner's password as js/cplfx.js keeps it, set in Change Password; none by default */
+  var USERS = settings('users', { must: false, ctrlAltDel: false, pw: '' });
   function usersPasswords() {
     var U = ICON + 'users16.png';
     return sheet({ id: 'cpl-users', title: 'Users and Passwords', icon: U, w: 404, h: 448, key: 'users', pages: [

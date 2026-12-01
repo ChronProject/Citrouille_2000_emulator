@@ -1463,6 +1463,9 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 .lg-banner{flex:0 0 64px;position:relative;margin:1px 0 0;background:linear-gradient(to right,#000 40%,#F07000)}
 .lg-body{display:flex;flex-direction:column;gap:8px;padding:12px 10px 8px}
 .lg-press{cursor:default}
+/* Citrouille Security's six buttons, three to a row as Windows 2000 had them */
+.lg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:6px 10px}
+.lg-grid button.w2k{min-width:0}
 /* the pointer the machine draws itself while it holds the computer's (js/cplfx.js) */
 .fx-pointer{position:absolute;z-index:9990;pointer-events:none;image-rendering:pixelated}
 /* the Inverted scheme's pointer: a black outline, and a white body inverting the screen */

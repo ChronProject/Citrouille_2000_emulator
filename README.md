@@ -170,7 +170,14 @@ App ids: `file-explorer`, `struggle-of-nations-2`, `my-computer`, `homework`, `g
     startup sound plays; his account has no password, so an empty one logs him on, and
     anything else gets Windows' Logon Message. Require users to press Ctrl-Alt-Delete puts
     the Welcome box first. A browser keeps Ctrl+Alt+Delete for the computer it runs on, so
-    Ctrl+Alt+End or a click on the box's prompt is taken for it too.
+    Ctrl+Alt+End or a click on the box's prompt is taken for it too. Logged on, the same keys
+    give Citrouille Security, Windows 2000's Windows Security: the logon information, and
+    Lock Computer, Log Off..., Shut Down..., Change Password..., Task Manager and Cancel, each
+    doing what Windows' did. Change Password sets the owner's password, kept (as a digest)
+    with Users and Passwords' settings, so it holds after a restart; from then on Log On to
+    Citrouille, Unlock Computer and the password on coming back from standby want it, and
+    changing it to nothing takes it away again. Wherever the machine says to press
+    Ctrl-Alt-Delete, as Users and Passwords does, Ctrl+Alt+End stands in for it.
   - **Phone and Modem Options**: locations, with every country and its telephone code from
     the Weltenzyklopädie (`js/countries.js`).
   - **Scheduled Tasks**: a task runs at its time on the machine's clock while the page is

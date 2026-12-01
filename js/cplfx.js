@@ -1617,6 +1617,121 @@ var CPLFX = (function () {
      Welcome box comes first. A browser keeps Ctrl+Alt+Delete for the computer running it,
      so Ctrl+Alt+End and a click on the box's prompt are taken for it as well. Nothing of
      the desktop shows, and nothing starts, until he is logged on. */
+  /* ---------- the owner's password, Citrouille Security and Change Password ---------- */
+
+  /* The owner's password is kept with Users and Passwords' settings, as a digest rather
+     than as it was typed; none, the default, is the empty string. */
+  function digest(p) {
+    var h = 0x811c9dc5;
+    for (var i = 0; i < p.length; i++) { h ^= p.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return 'f1:' + ('0000000' + h.toString(16)).slice(-8) + ':' + p.length;
+  }
+  function passwordIs(p) { var u = S('users'), pw = u && u.pw || ''; return pw ? digest(p) === pw : p === ''; }
+  function nameIs(n) { return String(n).toLowerCase() === CPANEL.OWNER.toLowerCase(); }
+  /* when this session logged on, written as Regional Options writes a date and a time */
+  var session = { on: false, at: '' };
+  function sessionStarts() {
+    session.on = true;
+    session.at = REGIONAL.shortDate() + ' ' + RUNDEAN.formatTime(RUNDEAN.now(), true);
+  }
+  /* a message box over the secure desktop, with its symbol, and what OK does */
+  function secureMessage(title, words, symbol, ok) {
+    var m = logonBox(title, 380);
+    m.box.removeChild(m.box.querySelector('.lg-banner'));
+    var r = el('div', 'cp-lead', m.body);
+    r.appendChild(CPANEL.img(ICON + symbol + '32.png'));
+    r.appendChild(ui.text(words));
+    var b = ui.button('OK', function () { m.box.remove(); ok(); });
+    m.body.appendChild(ui.btnRow(b));
+    centre(m.box);
+    setTimeout(function () { b.focus(); }, 0);
+    return { go: function () { b.click(); }, cancel: b };
+  }
+  /* Ctrl+Alt+Delete while logged on, or Ctrl+Alt+End, which the browser lets through: the
+     secure desktop with Citrouille Security, as Windows 2000's Windows Security */
+  var SEC_KEYS = null;
+  function security() {
+    if (logonEl || !session.on) return;
+    Menu.hide(); StartMenu.hide(); Tip.hide();
+    logonEl = el('div', null, screenEl());
+    logonEl.id = 'logon';
+    var who = CPANEL.computerName() + '\\' + CPANEL.OWNER, current = null;
+    function close(then) {
+      window.removeEventListener('keydown', SEC_KEYS, true);
+      logonEl.remove(); logonEl = null;
+      if (then) setTimeout(then, 0);
+    }
+    function main() {
+      logonEl.innerHTML = '';
+      var d = logonBox('Citrouille Security', 410);
+      var g = CPANEL.group('Logon Information', d.body);
+      g.appendChild(ui.text('You are logged on as ' + who + '.'));
+      g.appendChild(ui.text('Logon Date: ' + session.at));
+      var t = ui.text('Use the Task Manager to close an application that is not responding.'); t.classList.add('pxc');
+      d.body.appendChild(t);
+      var lockB = ui.button('Lock Computer', function () { close(function () { lock(function () { }); }); });
+      var grid = el('div', 'lg-grid', d.body);
+      [lockB,
+       ui.button('Log Off...', function () {
+         close(function () { SND.play('shutdown'); APPS.dialog('Log Off', 'There is only one user on this machine.', { icon: ICON + 'sm-logoff.png' }); });
+       }),
+       ui.button('Shut Down...', function () { close(function () { SHELL.shutdownDialog(); }); }),
+       ui.button('Change Password...', change),
+       ui.button('Task Manager', function () { close(function () { APPS.run('taskmgr'); }); }),
+       ui.button('Cancel', function () { close(); })
+      ].forEach(function (b) { grid.appendChild(b); });
+      centre(d.box);
+      current = { go: function () { lockB.click(); }, cancel: grid.lastChild };
+      setTimeout(function () { lockB.focus(); }, 0);
+    }
+    function change() {
+      logonEl.innerHTML = '';
+      var d = logonBox('Change Password', 430);
+      var name = ui.field(CPANEL.OWNER), old = ui.field(''), p1 = ui.field(''), p2 = ui.field('');
+      old.type = p1.type = p2.type = 'password';
+      var to = ui.combo([{ value: 'here', label: CPANEL.computerName() + ' (this computer)' }], 'here');
+      [['User name:', name], ['Log on to:', to], ['Old Password:', old], ['New Password:', p1], ['Confirm New Password:', p2]].forEach(function (x) {
+        var row = ui.row(ui.text(x[0]), x[1]); row.firstChild.style.width = '128px'; x[1].style.width = '212px';
+        d.body.appendChild(row);
+      });
+      function back(field) { return function () { current = d; field.value = ''; if (field === old) { p1.value = p2.value = ''; } field.focus(); }; }
+      function go() {
+        if (!nameIs(name.value) || !passwordIs(old.value)) {
+          current = secureMessage('Change Password', 'The user name or old password is incorrect. Letters in passwords must be typed using the correct case.', 'msg-error', back(old));
+          return;
+        }
+        if (p1.value !== p2.value) {
+          current = secureMessage('Change Password', 'The passwords you typed do not match. Type the same password in both text boxes.', 'msg-error', back(p1));
+          return;
+        }
+        var u = S('users');
+        u.pw = p1.value ? digest(p1.value) : '';
+        CPANEL.store('users');
+        current = secureMessage('Change Password', 'Your password has been changed.', 'msg-info', main);
+      }
+      var ok = ui.button('OK', go), cancel = ui.button('Cancel', main);
+      var btns = ui.btnRow(ok, cancel); btns.style.justifyContent = 'flex-end';
+      d.body.appendChild(btns);
+      d.go = go; d.cancel = cancel; current = d;
+      centre(d.box);
+      setTimeout(function () { old.focus(); }, 0);
+    }
+    SEC_KEYS = function (e) {
+      if (!logonEl) return;
+      e.stopPropagation();
+      if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); current.go(); }
+      else if (e.key === 'Escape') { e.preventDefault(); current.cancel.click(); }
+    };
+    window.addEventListener('keydown', SEC_KEYS, true);
+    main();
+  }
+  window.addEventListener('keydown', function (e) {
+    if (!(e.ctrlKey && e.altKey && (e.key === 'Delete' || e.key === 'End')) || logonEl || standbyEl) return;
+    if (!session.on) return;
+    e.preventDefault(); e.stopImmediatePropagation();
+    security();
+  }, true);
+
   var logonEl = null;
   var LOCK_KEYS = null;
   /* Computer Locked, and Unlock Computer after Ctrl-Alt-Delete (or Ctrl+Alt+End, or a click
@@ -1654,17 +1769,12 @@ var CPLFX = (function () {
         d.body.appendChild(row);
       });
       function go() {
-        if (name.value.toLowerCase() === CPANEL.OWNER.toLowerCase() && pass.value === '') { end(); return; }
+        if (nameIs(name.value) && passwordIs(pass.value)) { end(); return; }
         step = 'message';
-        var m = logonBox('Unlock Computer', 380);
-        m.box.removeChild(m.box.querySelector('.lg-banner'));
-        var mr = el('div', 'cp-lead', m.body);
-        mr.appendChild(CPANEL.img(ICON + 'msg-error32.png'));
-        mr.appendChild(ui.text('The computer is locked. Only ' + who + ' or an administrator can unlock this computer.'));
-        var b = ui.button('OK', function () { m.box.remove(); step = 'unlock'; current = d; pass.value = ''; pass.focus(); });
-        m.body.appendChild(ui.btnRow(b));
-        centre(m.box);
-        current = { go: function () { b.click(); }, cancel: b };
+        current = secureMessage('Unlock Computer', nameIs(name.value) ?
+          'The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.' :
+          'The computer is locked. Only ' + who + ' or an administrator can unlock this computer.', 'msg-error',
+          function () { step = 'unlock'; current = d; pass.value = ''; pass.focus(); });
       }
       var ok = ui.button('OK', go), cancel = ui.button('Cancel', locked);
       d.body.appendChild(ui.btnRow(ok, cancel));
@@ -1698,7 +1808,8 @@ var CPLFX = (function () {
     b.style.left = Math.floor((SCREEN.w - b.offsetWidth) / 2) + 'px';
     b.style.top = Math.floor((SCREEN.h - b.offsetHeight) / 2) + 'px';
   }
-  function logon(done) {
+  function logon(then) {
+    function done() { sessionStarts(); then(); }
     var u = S('users');
     if (!u || !u.must) { done(); return; }
     logonEl = el('div', null, screenEl());
@@ -1739,7 +1850,7 @@ var CPLFX = (function () {
       step = 'logon';
       setTimeout(function () { pass.focus(); }, 0);
       function go() {
-        if (name.value.toLowerCase() === CPANEL.OWNER.toLowerCase() && pass.value === '') { finish(); return; }
+        if (nameIs(name.value) && passwordIs(pass.value)) { finish(); return; }
         message();
       }
       d.go = go; d.cancel = cancel;
@@ -2192,7 +2303,7 @@ var CPLFX = (function () {
     applyScheme: applyScheme, preview: preview, colourButton: colourButton, applyEffects: applyEffects,
     outline: outline, frame: frame, frameOff: frameOff, deskIcon: deskIcon, iconList: iconList,
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver, accSettings: accSettings,
-    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, monitorMinutes: monitorMinutes, logon: logon,
+    latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, standby: standby, lock: lock, security: security, passwordIs: passwordIs, monitorMinutes: monitorMinutes, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
     moveTo: moveTo, moveBy: moveBy, drawnWanted: drawnWanted, invertedAt: invertedAt, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
