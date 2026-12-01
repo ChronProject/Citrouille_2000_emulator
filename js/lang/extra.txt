@@ -17,3 +17,8 @@ minutes
 {0} seconds
 Games
 sol|&Undo
+Communications
+ht|&Font...
+wab|&Delete
+abl|&Send Mail
+wab|&Tools

@@ -321,3 +321,25 @@ Goizédi
 Lunedi
 Soldi
 Lys
+Unicode
+Windows: Symbol
+Windows: Western
+Minitel
+Viewdata
+VT340+
+Xmodem
+1K Xmodem
+Ymodem
+Ymodem-G
+Zmodem
+Kermit
+Ctrl+H
+Ctrl+H, Space, Ctrl+H
+Bigfoot Internet Directory Service
+InfoSpace Internet Directory Service
+InfoSpace Business Directory
+Switchboard Business Directory
+Verisign Internet Directory Service
+WhoWhere Internet Directory Service
+Com1
+Com2
