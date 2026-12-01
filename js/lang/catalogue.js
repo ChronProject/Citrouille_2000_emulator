@@ -219,10 +219,10 @@ var LANG_CATALOGUE = [
   "The number must be between 1 and 1638.", // accessories.js:2333
   "Font", // accessories.js:2348 accessories.js:2393 apps.js:1823
   "Regular", // accessories.js:2350 apps.js:1792 apps.js:1794
-  "Cunaric", // accessories.js:2350 accessories.js:2540
+  "Cunaric", // accessories.js:2350 accessories.js:2540 cplfx.js:393
   "Bold", // accessories.js:2350 accessories.js:2539 apps.js:1792
   "Bold Cunaric", // accessories.js:2350
-  "Font:", // accessories.js:2380 apps.js:1830 cplfx.js:391
+  "Font:", // accessories.js:2380 apps.js:1830 cplfx.js:395
   "Font style:", // accessories.js:2383 apps.js:1830
   "Size:", // accessories.js:2384 apps.js:1830 cpanel2.js:956
   "Underline", // accessories.js:2389 accessories.js:2541
@@ -348,7 +348,7 @@ var LANG_CATALOGUE = [
   "Target: {0}", // apps.js:697 shell.js:640
   "Type: File Folder", // apps.js:705
   "Contains: {0} item(s)", // apps.js:705 main.js:355
-  "My Documents", // apps.js:762 cplfx.js:761 cplfx.js:775
+  "My Documents", // apps.js:762 cplfx.js:765 cplfx.js:779
   "Control Panel", // apps.js:769 apps.js:911 fs.js:95
   "Desktop", // apps.js:816 cpanel.js:1561 cpanel.js:1656
   "System Folder", // apps.js:912 fs.js:837
@@ -432,7 +432,7 @@ var LANG_CATALOGUE = [
   "Dimensions: {0} x {1} pixels", // apps.js:2419
   "Text Documents", // apps.js:2553
   "All Files", // apps.js:2554
-  "File name:", // apps.js:2575 cplfx.js:786
+  "File name:", // apps.js:2575 cplfx.js:790
   "Files of type:", // apps.js:2575
   "Save in:", // apps.js:2590
   "Look in:", // apps.js:2590 cpanel.js:1372 shell.js:1057
@@ -447,24 +447,24 @@ var LANG_CATALOGUE = [
   "Plays sound files", // apps.js:2858
   "Displays pictures", // apps.js:2867
   "Creates and edits text files using basic text formatting", // apps.js:2881
-  "Task Manager", // apps.js:2887 cplfx.js:1678 shell.js:1177
+  "Task Manager", // apps.js:2887 cplfx.js:1682 shell.js:1177
   "Cannot find the file '{0}' (or one of its components). Make sure the path and file name are correct and that all required libraries are available.", // apps.js:2903
   "Tarlen Ashbrow", // cpanel.js:25
   "Apply", // cpanel.js:203 cpanel.js:1550 cpanel2.js:900
   "< Back", // cpanel.js:240 shell.js:872 shell.js:891
   "Next >", // cpanel.js:241 cpanel.js:269 shell.js:872
   "Finish", // cpanel.js:269 shell.js:892 shell.js:976
-  "High Contrast Black (large)", // cpanel.js:472 cplfx.js:157 cplfx.js:620
+  "High Contrast Black (large)", // cpanel.js:472 cplfx.js:157 cplfx.js:624
   "Settings", // cpanel.js:479 cpanel.js:528 cpanel.js:731
   "Accessibility Options", // cpanel.js:486 cpanel.js:1807
   "Keyboard", // cpanel.js:487 cpanel.js:1810
-  "StickyKeys", // cpanel.js:488 cplfx.js:1081
+  "StickyKeys", // cpanel.js:488 cplfx.js:1085
   "Use StickyKeys if you want to use Shift, Ctrl, or Alt key by pressing one key at a time.", // cpanel.js:488
   "Use StickyKeys", // cpanel.js:489
-  "FilterKeys", // cpanel.js:490 cplfx.js:1081
+  "FilterKeys", // cpanel.js:490 cplfx.js:1085
   "Use FilterKeys if you want Citrouille to ignore brief or repeated keystrokes, or slow the repeat rate.", // cpanel.js:490
   "Use FilterKeys", // cpanel.js:491
-  "ToggleKeys", // cpanel.js:492 cplfx.js:1081
+  "ToggleKeys", // cpanel.js:492 cplfx.js:1085
   "Use ToggleKeys if you want to hear tones when pressing Caps Lock, Num Lock, and Scroll Lock.", // cpanel.js:492
   "Use ToggleKeys", // cpanel.js:493
   "Show extra keyboard help in programs", // cpanel.js:495
@@ -475,7 +475,7 @@ var LANG_CATALOGUE = [
   "Use ShowSounds to tell your programs to display captions for the speech and sounds they make.", // cpanel.js:501
   "Use ShowSounds", // cpanel.js:502
   "Display", // cpanel.js:504 help.js:443 help.js:481
-  "High Contrast", // cpanel.js:505 cplfx.js:1081
+  "High Contrast", // cpanel.js:505 cplfx.js:1085
   "Use this option if you want Citrouille to use colours and fonts designed for easy reading.", // cpanel.js:505
   "Use High Contrast", // cpanel.js:506
   "Cursor Options", // cpanel.js:507
@@ -486,13 +486,13 @@ var LANG_CATALOGUE = [
   "Narrow", // cpanel.js:512
   "Wide", // cpanel.js:512
   "Mouse", // cpanel.js:514 cpanel.js:1812
-  "MouseKeys", // cpanel.js:515 cplfx.js:1081
+  "MouseKeys", // cpanel.js:515 cplfx.js:1085
   "Use MouseKeys if you want to control the pointer with the numeric keypad on your keyboard.", // cpanel.js:515
   "Use MouseKeys", // cpanel.js:516
   "General", // cpanel.js:518 cpanel.js:547 cpanel.js:647
   "Automatic reset", // cpanel.js:519
   "Turn off accessibility features after idle for:", // cpanel.js:520
-  "Notification", // cpanel.js:523 cplfx.js:1159 cplfx.js:1174
+  "Notification", // cpanel.js:523 cplfx.js:1163 cplfx.js:1178
   "Give warning message when turning a feature on", // cpanel.js:524
   "Make a sound when turning a feature on or off", // cpanel.js:525
   "SerialKey devices", // cpanel.js:526
@@ -579,7 +579,7 @@ var LANG_CATALOGUE = [
   "This zone contains Web sites that you trust not to damage your computer or data.", // cpanel.js:638
   "Restricted sites", // cpanel.js:639
   "This zone contains Web sites that could potentially damage your computer or data.", // cpanel.js:639
-  "Low", // cpanel.js:640 cpanel.js:987 cplfx.js:1222
+  "Low", // cpanel.js:640 cpanel.js:987 cplfx.js:1226
   "- Minimal safeguards and warning prompts are provided", // cpanel.js:640
   "- Most content is downloaded and run without prompts", // cpanel.js:640
   "- All active content can run", // cpanel.js:640
@@ -590,7 +590,7 @@ var LANG_CATALOGUE = [
   "Medium", // cpanel.js:642 cpanel.js:987
   "- Safe browsing and still functional", // cpanel.js:642
   "- Prompts before downloading potentially unsafe content", // cpanel.js:642
-  "High", // cpanel.js:643 cpanel.js:987 cplfx.js:1222
+  "High", // cpanel.js:643 cpanel.js:987 cplfx.js:1226
   "- The safest way to browse but also the least functional", // cpanel.js:643
   "- Less secure features are disabled", // cpanel.js:643
   "Internet Properties", // cpanel.js:646
@@ -693,10 +693,10 @@ var LANG_CATALOGUE = [
   "Keyboard Properties", // cpanel.js:823
   "Speed", // cpanel.js:824 cpanel.js:980
   "Character repeat", // cpanel.js:825
-  "Repeat delay:", // cpanel.js:827 cplfx.js:1197
+  "Repeat delay:", // cpanel.js:827 cplfx.js:1201
   "Long", // cpanel.js:828
   "Short", // cpanel.js:828
-  "Repeat rate:", // cpanel.js:830 cplfx.js:1198
+  "Repeat rate:", // cpanel.js:830 cplfx.js:1202
   "Slow", // cpanel.js:831 cpanel.js:934 cpanel.js:983
   "Click here and hold down a key to test repeat rate:", // cpanel.js:832
   "Cursor blink rate", // cpanel.js:835
@@ -757,7 +757,7 @@ var LANG_CATALOGUE = [
   "Single-click to open an item (point to select)", // cpanel.js:929 shell.js:1874
   "Double-click to open an item (single-click to select)", // cpanel.js:930 shell.js:1880
   "Double-click speed", // cpanel.js:931
-  "Test area:", // cpanel.js:936 cplfx.js:1186 cplfx.js:1201
+  "Test area:", // cpanel.js:936 cplfx.js:1190 cplfx.js:1205
   "Pointers", // cpanel.js:946
   "Scheme", // cpanel.js:947
   "(None)", // cpanel.js:949 shell.js:954 shell.js:1661
@@ -855,7 +855,7 @@ var LANG_CATALOGUE = [
   "Turn off hard disks:", // cpanel.js:1144
   "System standby:", // cpanel.js:1145
   "Select the power-saving settings you want to use.", // cpanel.js:1148
-  "Options", // cpanel.js:1149 cplfx.js:1156 help.js:366
+  "Options", // cpanel.js:1149 cplfx.js:1160 help.js:366
   "Always show icon on the taskbar", // cpanel.js:1150
   "Prompt for password when computer goes off standby", // cpanel.js:1151
   "Hibernate", // cpanel.js:1153 cpanel.js:1155
@@ -1053,7 +1053,7 @@ var LANG_CATALOGUE = [
   "Secure Boot Settings", // cpanel.js:1530
   "Secure boot ensures that the Citrouille logon prompt appears only when you press Ctrl-Alt-Delete.", // cpanel.js:1531
   "Require users to press Ctrl-Alt-Delete before logging on", // cpanel.js:1532
-  "User name:", // cpanel.js:1539 cplfx.js:1691 cplfx.js:1765
+  "User name:", // cpanel.js:1539 cplfx.js:1695 cplfx.js:1769
   "Full name:", // cpanel.js:1539
   "Description:", // cpanel.js:1539 cpanel2.js:277
   "Group Membership", // cpanel.js:1543
@@ -1928,120 +1928,120 @@ var LANG_CATALOGUE = [
   "Item:", // cplfx.js:366
   "Colour 1:", // cplfx.js:367
   "Colour 2:", // cplfx.js:367
-  "Colour:", // cplfx.js:391
-  "Other...", // cplfx.js:702
-  "Colour", // cplfx.js:715
-  "Recycle Bin (full)", // cplfx.js:762
-  "Recycle Bin (empty)", // cplfx.js:762
-  "Change Icon", // cplfx.js:785
-  "%SystemRoot%\\System\\shell32.dll", // cplfx.js:787
-  "Current icon:", // cplfx.js:790
-  "Change Icon...", // cplfx.js:818
-  "Default Icon", // cplfx.js:825
-  "Monitor Settings", // cplfx.js:930
-  "Your desktop has been reconfigured. Do you want to keep these settings?", // cplfx.js:931
-  "Reverting in {0} seconds.", // cplfx.js:935
-  "The keyboard shortcut to turn on StickyKeys is to press the SHIFT key 5 times.", // cplfx.js:1083
-  "The keyboard shortcut to turn on FilterKeys is to hold down the right SHIFT key for 8 seconds.", // cplfx.js:1084
-  "The keyboard shortcut to turn on ToggleKeys is to hold down the NUM LOCK key for 5 seconds.", // cplfx.js:1085
-  "The keyboard shortcut to turn on High Contrast is to press left ALT, left SHIFT, and PRINT SCREEN at the same time.", // cplfx.js:1086
-  "The keyboard shortcut to turn on MouseKeys is to press left ALT, left SHIFT, and NUM LOCK at the same time.", // cplfx.js:1087
-  "You are about to turn on StickyKeys. StickyKeys lets you press the SHIFT, CTRL, or ALT key by pressing one key at a time.", // cplfx.js:1090
-  "You are about to turn on FilterKeys. FilterKeys makes your keyboard ignore brief or repeated keystrokes and slows down the repeat rate.", // cplfx.js:1091
-  "You are about to turn on ToggleKeys. ToggleKeys plays a tone when you press CAPS LOCK, NUM LOCK, or SCROLL LOCK.", // cplfx.js:1092
-  "You are about to turn on High Contrast. High Contrast changes the colours and fonts on your screen to make them easier to read.", // cplfx.js:1093
-  "You are about to turn on MouseKeys. MouseKeys lets you move the pointer with the numeric keypad.", // cplfx.js:1094
-  "To keep StickyKeys on, click OK. To cancel StickyKeys, click Cancel. To change the settings for StickyKeys, click Settings.", // cplfx.js:1097
-  "To keep FilterKeys on, click OK. To cancel FilterKeys, click Cancel. To change the settings for FilterKeys, click Settings.", // cplfx.js:1098
-  "To keep ToggleKeys on, click OK. To cancel ToggleKeys, click Cancel. To change the settings for ToggleKeys, click Settings.", // cplfx.js:1099
-  "To keep High Contrast on, click OK. To cancel High Contrast, click Cancel. To change the settings for High Contrast, click Settings.", // cplfx.js:1100
-  "To keep MouseKeys on, click OK. To cancel MouseKeys, click Cancel. To change the settings for MouseKeys, click Settings.", // cplfx.js:1101
-  "Keyboard shortcut", // cplfx.js:1147
-  "Use shortcut", // cplfx.js:1149
-  "Settings for StickyKeys", // cplfx.js:1154
-  "The shortcut for StickyKeys is: Press the SHIFT key five times.", // cplfx.js:1155
-  "Press modifier key twice to lock", // cplfx.js:1157
-  "Turn StickyKeys off if two keys are pressed at once", // cplfx.js:1158
-  "Make sounds when modifier key is pressed", // cplfx.js:1160
-  "Show StickyKeys status on screen", // cplfx.js:1161
-  "Settings for FilterKeys", // cplfx.js:1165
-  "The shortcut for FilterKeys is: Hold down right SHIFT for eight seconds.", // cplfx.js:1167
-  "Filter options", // cplfx.js:1168
-  "Ignore repeated keystrokes", // cplfx.js:1169
-  "Ignore quick keystrokes and slow down the repeat rate", // cplfx.js:1169
-  "Click and type here to test FilterKeys settings:", // cplfx.js:1172
-  "Beep when keys pressed or accepted", // cplfx.js:1175
-  "Show FilterKey status on screen", // cplfx.js:1176
-  "Advanced Settings for FilterKeys", // cplfx.js:1182 cplfx.js:1192
-  "BounceKeys", // cplfx.js:1184
-  "Ignore keystrokes repeated faster than:", // cplfx.js:1185
-  "RepeatKeys", // cplfx.js:1194
-  "No keyboard repeat", // cplfx.js:1195
-  "Slow down keyboard repeat rates", // cplfx.js:1195
-  "SlowKeys", // cplfx.js:1199
-  "Keys must be held down for:", // cplfx.js:1200
-  "Settings for ToggleKeys", // cplfx.js:1206
-  "The shortcut for ToggleKeys is: Hold down NUM LOCK for five seconds.", // cplfx.js:1207
-  "Settings for High Contrast", // cplfx.js:1211
-  "The shortcut for High Contrast is: Press left ALT+left SHIFT+PRINT SCREEN.", // cplfx.js:1212
-  "High Contrast appearance scheme", // cplfx.js:1213
-  "Your current appearance scheme is:", // cplfx.js:1214
-  "Settings for MouseKeys", // cplfx.js:1219
-  "The shortcut for MouseKeys is: Press left ALT+left SHIFT+NUM LOCK.", // cplfx.js:1220
-  "Pointer speed", // cplfx.js:1221
-  "Top speed:", // cplfx.js:1222
-  "Acceleration:", // cplfx.js:1223
-  "Hold down Ctrl to speed up and Shift to slow down", // cplfx.js:1224
-  "On", // cplfx.js:1225
-  "Off", // cplfx.js:1225
-  "Use MouseKeys when NUM LOCK is:", // cplfx.js:1226
-  "Show MouseKey status on screen", // cplfx.js:1227
-  "Settings for SerialKeys", // cplfx.js:1231
-  "Serial port:", // cplfx.js:1232
-  "Baud rate:", // cplfx.js:1233
-  "Settings for SoundSentry", // cplfx.js:1437
-  "Choose the visual warning:", // cplfx.js:1438
-  "Flash active caption bar", // cplfx.js:1440
-  "Flash active window", // cplfx.js:1440
-  "Flash desktop", // cplfx.js:1441
-  "AC power", // cplfx.js:1550
-  "&Adjust Power Properties", // cplfx.js:1570
-  "Citrouille Security", // cplfx.js:1666
-  "Logon Information", // cplfx.js:1667
-  "You are logged on as {0}.", // cplfx.js:1668
-  "Logon Date: {0}", // cplfx.js:1669
-  "Use the Task Manager to close an application that is not responding.", // cplfx.js:1670
-  "Lock Computer", // cplfx.js:1672
-  "Log Off...", // cplfx.js:1675
-  "Shut Down...", // cplfx.js:1676
-  "Change Password...", // cplfx.js:1677
-  "Change Password", // cplfx.js:1687 cplfx.js:1698 cplfx.js:1702
-  "{0} (this computer)", // cplfx.js:1690
-  "Log on to:", // cplfx.js:1691
-  "Old Password:", // cplfx.js:1691
-  "New Password:", // cplfx.js:1691
-  "Confirm New Password:", // cplfx.js:1691
-  "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.", // cplfx.js:1698
-  "The passwords you typed do not match. Type the same password in both text boxes.", // cplfx.js:1702
-  "Your password has been changed.", // cplfx.js:1708
-  "Computer Locked", // cplfx.js:1746
-  "This computer is in use and has been locked.", // cplfx.js:1750
-  "Only {0} or an administrator can unlock this computer.", // cplfx.js:1751
-  "Press Ctrl-Alt-Delete to unlock this computer.", // cplfx.js:1752
-  "Unlock Computer", // cplfx.js:1759 cplfx.js:1772
-  "This computer is in use and has been locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1762
-  "Password:", // cplfx.js:1765 cplfx.js:1851
-  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.", // cplfx.js:1773
-  "The computer is locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1774
-  "Please wait...", // cplfx.js:1816
-  "Saving your settings...", // cplfx.js:1817
-  "Welcome to Citrouille", // cplfx.js:1836
-  "Press Ctrl-Alt-Delete to begin.", // cplfx.js:1839
-  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.", // cplfx.js:1841
-  "Log On to Citrouille", // cplfx.js:1848
-  "Shutdown...", // cplfx.js:1857
-  "Logon Message", // cplfx.js:1870
-  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1874
+  "Colour:", // cplfx.js:395
+  "Other...", // cplfx.js:706
+  "Colour", // cplfx.js:719
+  "Recycle Bin (full)", // cplfx.js:766
+  "Recycle Bin (empty)", // cplfx.js:766
+  "Change Icon", // cplfx.js:789
+  "%SystemRoot%\\System\\shell32.dll", // cplfx.js:791
+  "Current icon:", // cplfx.js:794
+  "Change Icon...", // cplfx.js:822
+  "Default Icon", // cplfx.js:829
+  "Monitor Settings", // cplfx.js:934
+  "Your desktop has been reconfigured. Do you want to keep these settings?", // cplfx.js:935
+  "Reverting in {0} seconds.", // cplfx.js:939
+  "The keyboard shortcut to turn on StickyKeys is to press the SHIFT key 5 times.", // cplfx.js:1087
+  "The keyboard shortcut to turn on FilterKeys is to hold down the right SHIFT key for 8 seconds.", // cplfx.js:1088
+  "The keyboard shortcut to turn on ToggleKeys is to hold down the NUM LOCK key for 5 seconds.", // cplfx.js:1089
+  "The keyboard shortcut to turn on High Contrast is to press left ALT, left SHIFT, and PRINT SCREEN at the same time.", // cplfx.js:1090
+  "The keyboard shortcut to turn on MouseKeys is to press left ALT, left SHIFT, and NUM LOCK at the same time.", // cplfx.js:1091
+  "You are about to turn on StickyKeys. StickyKeys lets you press the SHIFT, CTRL, or ALT key by pressing one key at a time.", // cplfx.js:1094
+  "You are about to turn on FilterKeys. FilterKeys makes your keyboard ignore brief or repeated keystrokes and slows down the repeat rate.", // cplfx.js:1095
+  "You are about to turn on ToggleKeys. ToggleKeys plays a tone when you press CAPS LOCK, NUM LOCK, or SCROLL LOCK.", // cplfx.js:1096
+  "You are about to turn on High Contrast. High Contrast changes the colours and fonts on your screen to make them easier to read.", // cplfx.js:1097
+  "You are about to turn on MouseKeys. MouseKeys lets you move the pointer with the numeric keypad.", // cplfx.js:1098
+  "To keep StickyKeys on, click OK. To cancel StickyKeys, click Cancel. To change the settings for StickyKeys, click Settings.", // cplfx.js:1101
+  "To keep FilterKeys on, click OK. To cancel FilterKeys, click Cancel. To change the settings for FilterKeys, click Settings.", // cplfx.js:1102
+  "To keep ToggleKeys on, click OK. To cancel ToggleKeys, click Cancel. To change the settings for ToggleKeys, click Settings.", // cplfx.js:1103
+  "To keep High Contrast on, click OK. To cancel High Contrast, click Cancel. To change the settings for High Contrast, click Settings.", // cplfx.js:1104
+  "To keep MouseKeys on, click OK. To cancel MouseKeys, click Cancel. To change the settings for MouseKeys, click Settings.", // cplfx.js:1105
+  "Keyboard shortcut", // cplfx.js:1151
+  "Use shortcut", // cplfx.js:1153
+  "Settings for StickyKeys", // cplfx.js:1158
+  "The shortcut for StickyKeys is: Press the SHIFT key five times.", // cplfx.js:1159
+  "Press modifier key twice to lock", // cplfx.js:1161
+  "Turn StickyKeys off if two keys are pressed at once", // cplfx.js:1162
+  "Make sounds when modifier key is pressed", // cplfx.js:1164
+  "Show StickyKeys status on screen", // cplfx.js:1165
+  "Settings for FilterKeys", // cplfx.js:1169
+  "The shortcut for FilterKeys is: Hold down right SHIFT for eight seconds.", // cplfx.js:1171
+  "Filter options", // cplfx.js:1172
+  "Ignore repeated keystrokes", // cplfx.js:1173
+  "Ignore quick keystrokes and slow down the repeat rate", // cplfx.js:1173
+  "Click and type here to test FilterKeys settings:", // cplfx.js:1176
+  "Beep when keys pressed or accepted", // cplfx.js:1179
+  "Show FilterKey status on screen", // cplfx.js:1180
+  "Advanced Settings for FilterKeys", // cplfx.js:1186 cplfx.js:1196
+  "BounceKeys", // cplfx.js:1188
+  "Ignore keystrokes repeated faster than:", // cplfx.js:1189
+  "RepeatKeys", // cplfx.js:1198
+  "No keyboard repeat", // cplfx.js:1199
+  "Slow down keyboard repeat rates", // cplfx.js:1199
+  "SlowKeys", // cplfx.js:1203
+  "Keys must be held down for:", // cplfx.js:1204
+  "Settings for ToggleKeys", // cplfx.js:1210
+  "The shortcut for ToggleKeys is: Hold down NUM LOCK for five seconds.", // cplfx.js:1211
+  "Settings for High Contrast", // cplfx.js:1215
+  "The shortcut for High Contrast is: Press left ALT+left SHIFT+PRINT SCREEN.", // cplfx.js:1216
+  "High Contrast appearance scheme", // cplfx.js:1217
+  "Your current appearance scheme is:", // cplfx.js:1218
+  "Settings for MouseKeys", // cplfx.js:1223
+  "The shortcut for MouseKeys is: Press left ALT+left SHIFT+NUM LOCK.", // cplfx.js:1224
+  "Pointer speed", // cplfx.js:1225
+  "Top speed:", // cplfx.js:1226
+  "Acceleration:", // cplfx.js:1227
+  "Hold down Ctrl to speed up and Shift to slow down", // cplfx.js:1228
+  "On", // cplfx.js:1229
+  "Off", // cplfx.js:1229
+  "Use MouseKeys when NUM LOCK is:", // cplfx.js:1230
+  "Show MouseKey status on screen", // cplfx.js:1231
+  "Settings for SerialKeys", // cplfx.js:1235
+  "Serial port:", // cplfx.js:1236
+  "Baud rate:", // cplfx.js:1237
+  "Settings for SoundSentry", // cplfx.js:1441
+  "Choose the visual warning:", // cplfx.js:1442
+  "Flash active caption bar", // cplfx.js:1444
+  "Flash active window", // cplfx.js:1444
+  "Flash desktop", // cplfx.js:1445
+  "AC power", // cplfx.js:1554
+  "&Adjust Power Properties", // cplfx.js:1574
+  "Citrouille Security", // cplfx.js:1670
+  "Logon Information", // cplfx.js:1671
+  "You are logged on as {0}.", // cplfx.js:1672
+  "Logon Date: {0}", // cplfx.js:1673
+  "Use the Task Manager to close an application that is not responding.", // cplfx.js:1674
+  "Lock Computer", // cplfx.js:1676
+  "Log Off...", // cplfx.js:1679
+  "Shut Down...", // cplfx.js:1680
+  "Change Password...", // cplfx.js:1681
+  "Change Password", // cplfx.js:1691 cplfx.js:1702 cplfx.js:1706
+  "{0} (this computer)", // cplfx.js:1694
+  "Log on to:", // cplfx.js:1695
+  "Old Password:", // cplfx.js:1695
+  "New Password:", // cplfx.js:1695
+  "Confirm New Password:", // cplfx.js:1695
+  "The user name or old password is incorrect. Letters in passwords must be typed using the correct case.", // cplfx.js:1702
+  "The passwords you typed do not match. Type the same password in both text boxes.", // cplfx.js:1706
+  "Your password has been changed.", // cplfx.js:1712
+  "Computer Locked", // cplfx.js:1750
+  "This computer is in use and has been locked.", // cplfx.js:1754
+  "Only {0} or an administrator can unlock this computer.", // cplfx.js:1755
+  "Press Ctrl-Alt-Delete to unlock this computer.", // cplfx.js:1756
+  "Unlock Computer", // cplfx.js:1763 cplfx.js:1776
+  "This computer is in use and has been locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1766
+  "Password:", // cplfx.js:1769 cplfx.js:1855
+  "The password is incorrect. Please retype your password. Letters in passwords must be typed using the correct case.", // cplfx.js:1777
+  "The computer is locked. Only {0} or an administrator can unlock this computer.", // cplfx.js:1778
+  "Please wait...", // cplfx.js:1820
+  "Saving your settings...", // cplfx.js:1821
+  "Welcome to Citrouille", // cplfx.js:1840
+  "Press Ctrl-Alt-Delete to begin.", // cplfx.js:1843
+  "Requiring users to press Ctrl-Alt-Delete before logging on helps keep your password secure.", // cplfx.js:1845
+  "Log On to Citrouille", // cplfx.js:1852
+  "Shutdown...", // cplfx.js:1861
+  "Logon Message", // cplfx.js:1874
+  "The system could not log you on. Make sure your User name and domain are correct, then type your password again. Letters in passwords must be typed using the correct case.", // cplfx.js:1878
   "3½ Floppy (A:)", // fs.js:25 shell.js:234 shell.js:711
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:53
