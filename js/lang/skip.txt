@@ -58,6 +58,7 @@ Tahoma
 {0},monospace
 Subtract
 Accessories\Entertainment
+Accessories\Games
 drive/C/Citrouille/Media/
 Cannot {0} {1}:
 Whole-pixel scaling

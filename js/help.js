@@ -204,7 +204,7 @@ var HELP = (function () {
       steps(['On the ' + b('Game') + ' menu, click ' + b('Custom') + '.',
              'In ' + b('Height') + ', ' + b('Width') + ' and ' + b('Mines') + ', type the number of squares down, the number of squares across and the number of mines to place.',
              'Click ' + b('OK') + '.']) +
-      notes(['The field can be from 9 to 24 squares high and from 8 to 30 squares wide. It holds at least 10 mines, and at most one less than the number of squares high times the number of squares across less one.',
+      notes(['The field can be from 9 to 24 squares high and from 8 to 30 squares wide. It holds at least 10 mines, and at most (height - 1) x (width - 1) of them.',
              b('Beginner') + ', ' + b('Intermediate') + ' and ' + b('Expert') + ' on the ' + b('Game') + ' menu give a field of 9 by 9 squares with 10 mines, 16 by 16 with 40 mines, and 30 by 16 with 99 mines.',
              'The fastest times are kept for those three levels only.']),
       ['minesweeper']],
@@ -236,7 +236,7 @@ var HELP = (function () {
              'Click the design you want, and then click ' + b('OK') + '.']) +
       notes(['In Standard scoring, a card from the deck to a row stack scores 5, a card to a suit stack scores 10, turning over a row stack card scores 5, and a card taken back from a suit stack to a row stack costs 15. In a timed game you lose 2 points for every 10 seconds, and a game won in more than 30 seconds earns a bonus.',
              'In Vegas scoring you pay $52 for the deck and win $5 for every card you place on a suit stack. Select ' + b('Keep running score') + ' to add each game to the last.',
-             'In Draw One you go through the deck once; each time you turn it over again costs 100 points. In Draw Three the third turn over and each one after costs 20.']),
+             'In Draw One, each time you turn the deck over again costs 100 points. In Draw Three, turning it over again costs 20 points from the third time on.']),
       ['solitaire']],
 
     cmd: ['Using Command Prompt', ['Command Prompt', 'commands', 'DIR', 'batch files'],

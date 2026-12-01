@@ -14,3 +14,5 @@ Starting up...
 Copyright ©
 minutes
 {0} minutes
+{0} seconds
+Games
