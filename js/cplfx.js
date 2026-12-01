@@ -1153,13 +1153,26 @@ var CPLFX = (function () {
     if (ptr.el) ptr.el.style.display = '';
     return t;
   }
+  /* The pointer is kept to a fraction of a pixel and shown on the nearest whole one. A slow
+     pointer goes less than a pixel for a small movement of the mouse, and Windows kept that
+     remainder and added the next movement to it, so a slow hand still moves the pointer.
+     Rounding each movement away instead left it standing until the mouse moved fast. */
   function moveTo(x, y, o) {
-    ptr.x = Math.max(0, Math.min(SCREEN.w - 1, Math.round(x)));
-    ptr.y = Math.max(0, Math.min(SCREEN.h - 1, Math.round(y)));
+    ptr.fx = Math.max(0, Math.min(SCREEN.w - 1, x));
+    ptr.fy = Math.max(0, Math.min(SCREEN.h - 1, y));
+    ptr.x = Math.round(ptr.fx);
+    ptr.y = Math.round(ptr.fy);
     var t = targetAt();
     hover(t, o);
     fire('mousemove', t, o);
     drawPointer();
+  }
+  /* a movement from where the pointer is, its fraction included, unless something has put
+     it on a whole pixel since (a click that takes the pointer, Snap To) */
+  function moveBy(dx, dy, o) {
+    var x = ptr.fx != null && Math.round(ptr.fx) === ptr.x ? ptr.fx : ptr.x;
+    var y = ptr.fy != null && Math.round(ptr.fy) === ptr.y ? ptr.fy : ptr.y;
+    moveTo(x + dx, y + dy, o);
   }
   function accelerate(d) {
     var a = ACCEL[S('mouse').accel] || ACCEL.medium, n = Math.abs(d);
@@ -1208,7 +1221,7 @@ var CPLFX = (function () {
       }
       e.stopImmediatePropagation();
       if (type !== 'wheel') e.preventDefault();
-      if (type === 'mousemove') moveTo(ptr.x + accelerate(e.movementX / WM.screenScale()), ptr.y + accelerate(e.movementY / WM.screenScale()), e);
+      if (type === 'mousemove') moveBy(accelerate(e.movementX / WM.screenScale()), accelerate(e.movementY / WM.screenScale()), e);
       else if (type === 'mousedown' && (e.button === 0 || e.button === 2)) press(e.button, e);
       else if (type === 'mouseup' && (e.button === 0 || e.button === 2)) release(e.button, e);
       else if (type === 'wheel') {
@@ -1360,7 +1373,7 @@ var CPLFX = (function () {
     applyAccess: applyAccess, shortcut: shortcut, sentrySettings: sentrySettings, deliver: deliver,
     latch: function () { return latch; }, applyPower: applyPower, monitorOff: monitorOff, logon: logon,
     applyPointer: applyPointer, cursorDir: cursorDir, cursorCss: cursorCss, pointerAt: function () { return { x: ptr.x, y: ptr.y }; },
-    moveTo: moveTo, drawnWanted: drawnWanted, applyCaret: applyCaret, caretWanted: caretWanted,
+    moveTo: moveTo, moveBy: moveBy, drawnWanted: drawnWanted, applyCaret: applyCaret, caretWanted: caretWanted,
     AREAS: AREAS, area: area, applyArea: applyArea, applyDepth: applyDepth, applyDisplay: applyDisplay, atBoot: atBoot
   };
 })();
