@@ -961,7 +961,7 @@ var HELP = (function () {
       notes([
         'The ' + b('Connections') + ' tab holds the dial-up and LAN settings, ' + b('Content') + ' has the Content Advisor and certificates, and ' + b('Programs') + ' picks the program for each Internet service.',
         'The ' + b('Advanced') + ' tab lists settings for browsing, multimedia, printing and security. Click ' + b('Restore Defaults') + ' to put them back.',
-        'The settings are kept, but there is no way onto the Internet from this computer yet.']),
+        'Citrouille Search uses the home page, and keeps its history for the number of days set here.']),
       ['network', 'control']],
 
     network: ['Look at network connections and TCP/IP settings', ['Network and Dial-up Connections', 'TCP/IP'],
@@ -977,7 +977,7 @@ var HELP = (function () {
       steps([
         'Right-click ' + b('Local Area Connection') + ', and then click ' + b('Disable') + '. To turn it on again, click ' + b('Enable') + '.']) +
       notes([
-        'The network cable is unplugged, so the connection shows that it is not connected, and nothing uses the settings.',
+        'Double-click the connection to see how long it has been up and what it has carried. While it is disabled, Citrouille Search cannot show Web pages.',
         'Click ' + b('Advanced') + ' to set several IP addresses, gateways, DNS servers and WINS addresses.',
         'Select ' + b('Show icon in taskbar when connected') + ' to show the connection on the taskbar.',
         'To create a connection, double-click ' + b('Make New Connection') + ' and follow the ' + 'Network Connection Wizard' + '.']),
@@ -1051,7 +1051,7 @@ var HELP = (function () {
         'Select ' + b('Enable reminders') + ' to see a reminder balloon at the interval you set in ' + b('Display reminder balloons every') + '.',
         'Select ' + b('Place shortcut to Offline Files folder on the desktop') + ' to put a shortcut on the desktop.',
         'Drag the slider under ' + b('Amount of disk space to use for temporary offline files') + ' to set the space for them.',
-        'The computer has no network to take files from, so there are no offline files to see or delete.']),
+        'No network files have been made available offline, so there are no offline files to see or delete.']),
       ['folderopts', 'network']],
 
     taperruler: ['Set indents and tab stops', ['ruler', 'tab stops'],
@@ -1276,6 +1276,22 @@ var HELP = (function () {
         'A connection by modem needs a modem. The computer has none.']),
       ['phone']],
 
+    browser: ['Browsing with Citrouille Search', ['Citrouille Search', 'Web browser', 'tabs', 'Favourites', 'home page', 'history'],
+      h('To open a page') +
+      steps([
+        'Double-click ' + b('Citrouille Search') + ' on the desktop.',
+        'In the Address bar, type the address of a page, or words to search for, and then press ENTER.']) +
+      h('Tabs') +
+      bullets([
+        'Click + to open a new tab, and click the X on a tab to close it.',
+        'Drag a tab along the strip to move it. Drag it away from the strip to open it in its own window, or onto the strip of another window to move it there.',
+        'To open a link in a new tab, right-click the link, and then click ' + b('Open in New Tab') + '.']) +
+      h('Favourites and home page') +
+      bullets([
+        'To keep a page, click the menu button, point to ' + b('Favourites') + ', and then click ' + b('Add to Favourites') + '.',
+        'To change the home page, click the menu button, click ' + b('Internet Options') + ', and type the address under ' + b('Home page') + '.']),
+      ['inet']],
+
     wab: ['Using Address Book', ['Address Book', 'contacts', 'groups', 'folders', 'vCard', 'Find People'],
       '<p>Address Book keeps the names, e-mail addresses and phone numbers of the people you know.</p>' +
       h('To add a contact') +
@@ -1298,7 +1314,7 @@ var HELP = (function () {
         'Click ' + b('Business Card (vCard)') + ' for a .vcf file, ' + b('Address Book (WAB)') + ' for a .wab file, or ' + b('Other Address Book') + ' for a text file of comma separated values.']) +
       notes([
         'The Address Book starts with no contacts. It is kept in the file Main Identity.wab, in the Address Book folder inside Application Data.',
-        'The Internet directory services in ' + b('Find People') + ' cannot be reached, because there is no network connection to them.',
+        'The Internet directory services in ' + b('Find People') + ' do not answer.',
         'On the ' + b('Action') + ' menu, ' + b('Send Mail') + ' needs a mail program, and ' + b('Dial') + ' opens Phone Dialer with the contact\'s number.']),
       ['dialer']]
   };
@@ -1314,7 +1330,7 @@ var HELP = (function () {
     ['Introducing Citrouille Tarte 2000', ['usinghelp', 'desktop', 'startprog', 'shutdown']],
     ['Files and folders', ['browse', 'newitem', 'rename', 'copy', 'draganddrop', 'delete', 'recycle', 'find', 'shortcuts', 'views']],
     ['Accessories', ['calc', 'paint', 'cmd', 'imageview', 'notepad', 'sound', 'taperlettre', 'taperruler', 'tapobject', 'taskmgr',
-      'charmap', 'dialer', 'hypertrm', 'wab']],
+      'charmap', 'dialer', 'hypertrm', 'wab', 'browser']],
     ['Games', [['Minesweeper', ['minesweeper', 'minefield']], ['Solitaire', ['solitaire', 'soloptions']]]],
     ['Entertainment', ['cdplayer', 'cdlist', 'mplayer', 'soundedit']],
     ['System Tools', [['Disk Cleanup', ['cleanmgr']], ['Disk Defragmenter', ['defrag', 'defragwin']], ['Backup', ['backup', 'restore', 'bkschedule', 'erd']]]],

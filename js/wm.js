@@ -216,10 +216,17 @@ var WM = (function () {
     win.el.classList.add('min');
     win.taskBtn.classList.remove('active');
     if (focused === win) focused = null;
-    /* focus the next visible window */
-    for (var i = wins.length - 1; i >= 0; i--) {
-      if (!wins[i].minimized) { focus(wins[i]); break; }
-    }
+    focusFront();
+  }
+
+  /* The visible window nearest the front, which is the one used last: wins is in the order
+     the windows were opened, and says nothing about that. */
+  function focusFront() {
+    var front = null;
+    wins.forEach(function (w) {
+      if (!w.minimized && (!front || +w.el.style.zIndex > +front.el.style.zIndex)) front = w;
+    });
+    if (front) focus(front);
   }
 
   function restore(win) {
@@ -269,9 +276,7 @@ var WM = (function () {
     if (i >= 0) wins.splice(i, 1);
     if (focused === win) {
       focused = null;
-      for (var j = wins.length - 1; j >= 0; j--) {
-        if (!wins[j].minimized) { focus(wins[j]); break; }
-      }
+      focusFront();
     }
   }
 

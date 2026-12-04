@@ -72,7 +72,7 @@ var FS = (function () {
   function isAudioDisc(key) {
     var d = root[key];
     return !!d && d.children.length > 0 && d.children.every(function (n) {
-      return n.type === 'file' && /\.(wav|mp3)$/i.test(n.name);
+      return n.type === 'file' && /\.(cda|wav|mp3)$/i.test(n.name);
     });
   }
   function labelDisc(key) {
@@ -527,6 +527,7 @@ var FS = (function () {
     var made = cloneNode(src);
     delete made.from;
     delete made.auto;                /* a copy is one somebody made, not one the system installed */
+    delete made.order;               /* and it takes no place in a menu's order from where it was */
     if (!add(destPath, made, 'copy')) return false;
     record({ label: 'Copy', revert: function () {
       var d = resolve(destPath);
@@ -906,6 +907,7 @@ var FS = (function () {
     otf:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'OpenType Font File', open: 'fontview' },
     fon:  { icon: I + 'file-font16.png',  big: I + 'file-font32.png',  type: 'Font file', open: 'fontview' },
     wav:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'Wave Sound', open: 'sound' },
+    cda:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'CD Audio Track', open: 'cdplayer' },
     mp3:  { icon: I + 'file-sound16.png', big: I + 'file-sound32.png', type: 'MP3 Audio', open: 'mplayer' },
     /* what Citrouille Media Player plays: only what a browser can play */
     avi:  { icon: I + 'mplayer16.png', big: I + 'mplayer32.png', type: 'Video Clip', open: 'mplayer' },
@@ -964,12 +966,11 @@ var FS = (function () {
     return assoc(node).big || assoc(node).icon;
   }
 
-  /* The top level of the Start menu draws at 24px. Very little artwork exists at that
-     size, so an icon only gets one if a <name>24.png was actually made for it; anything
-     else falls back to its 16px face at native size rather than being resampled, which
-     is what made a scaled 32px icon look soft. */
+  /* The top level of the Start menu draws at 24px: an icon's own 24px picture if it has
+     one, else the copy of its 32px picture that tools/build-icons24.py shrank by nearest
+     neighbour (never a picture scaled by the browser, which comes out soft), else the 16px. */
   function menuIconFor(node) {
-    return node.icon24 || node.icon || iconFor(node);
+    return node.icon24 || ICONS24[largeIconFor(node)] || node.icon || iconFor(node);
   }
 
   function typeOf(node) {
@@ -1065,6 +1066,24 @@ var FS = (function () {
     return list.slice().sort(function (a, b) {
       if ((a.type === 'folder') !== (b.type === 'folder')) return a.type === 'folder' ? -1 : 1;
       return a.name.toLowerCase() < b.name.toLowerCase() ? -1 : 1;
+    });
+  }
+
+  /* The Start menu and Quick Launch keep the order their entries were dragged into (a
+     node's order); what has none yet comes after, in the usual order. */
+  function menuSort(list) {
+    var named = sortChildren(list);
+    if (!named.some(function (n) { return typeof n.order === 'number'; })) return named;
+    function at(n) { return typeof n.order === 'number' ? n.order : 1e9 + named.indexOf(n); }
+    return named.slice().sort(function (a, b) { return at(a) - at(b); });
+  }
+  /* sets the order of a folder's entries to that of names; with no names, back by name */
+  function setOrder(path, names) {
+    var f = resolve(path);
+    if (!f || !f.children) return;
+    f.children.forEach(function (c) {
+      var i = names ? names.indexOf(c.name) : -1;
+      if (i >= 0) c.order = i; else delete c.order;
     });
   }
 
@@ -1185,6 +1204,13 @@ var FS = (function () {
       if (sm && app.group !== undefined) {
         programsFolder(sm, app.group).children.push(autoShortcut(label, id, small, app));
       }
+    });
+    /* a shortcut saved before its program had a Start menu picture takes it now */
+    Object.keys(root).forEach(function (k) {
+      walk(root[k], function (node) {
+        var a = node.app && registry[node.app];
+        if (a && a.icon24 && !node.icon24 && node.icon === (a.icon16 || a.icon)) node.icon24 = a.icon24;
+      });
     });
     appsSeen = Object.keys(registry);
   }
@@ -1326,7 +1352,7 @@ var FS = (function () {
     setOpener: setOpener, addType: addType, ensureFolder: ensureFolder,
     driveKind: driveKind, hasDisc: hasDisc, eject: eject, notReady: notReady,
     formatDrive: formatDrive,
-    sortChildren: sortChildren, sortBy: sortBy, totalSize: totalSize, isHidden: isHidden, isSystem: isSystem, listable: listable,
+    sortChildren: sortChildren, menuSort: menuSort, setOrder: setOrder, sortBy: sortBy, totalSize: totalSize, isHidden: isHidden, isSystem: isSystem, listable: listable,
     add: add, move: move, removeAt: removeAt, rename: rename, createIn: createIn,
     setClip: setClip, clipboard: clipboard, canPaste: canPaste, paste: paste,
     batch: batch, undo: undo, canUndo: canUndo, undoLabel: undoLabel,

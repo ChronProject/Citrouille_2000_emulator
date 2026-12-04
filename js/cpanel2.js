@@ -1,8 +1,8 @@
 /* Citrouille Tarte 2000 - Control Panel's folders and wizards
    Add/Remove Programs, which really uninstalls; Add/Remove Hardware; Printers, where
    Add Printer installs a printer the programs can then print to, though nothing is
-   attached to its port; Network and Dial-up Connections, whose one connection has no
-   cable in it; Scheduled Tasks; and Administrative Tools, with the consoles it opens.
+   attached to its port; Network and Dial-up Connections, whose one connection is
+   the machine's way to the in-world web; Scheduled Tasks; and Administrative Tools, with the consoles it opens.
    The pieces they are built from are in js/cpanel.js. */
 
 (function () {
@@ -17,29 +17,9 @@
 
   /* Tarte Actualisation. In Windows 2000 the Windows Update button opened Internet Explorer
      at the Windows Update site, and with no connection Internet Explorer 5 showed its
-     "Cannot find server" page. This machine's browser is not wired in, so the page opens
-     in a window of its own, worded as Internet Explorer 5 worded it, with Citrouille Search
-     in place of Internet Explorer. */
-  var DNS_ERROR = [
-    ['h', 'The page cannot be displayed'],
-    ['p', 'The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.'],
-    ['p', 'Please try the following:'],
-    ['li', 'Click the Refresh button, or try again later.'],
-    ['li', 'If you typed the page address in the Address bar, make sure that it is spelled correctly.'],
-    ['li', 'To check your connection settings, click the Tools menu, and then click Internet Options. On the Connections tab, click Settings. The settings should match those provided by your local area network (LAN) administrator or Internet service provider (ISP).'],
-    ['li', 'Some sites require 128-bit connection security. Click the Help menu and then click About Citrouille Search to determine what strength security you have installed.'],
-    ['li', 'Click the Back button to try another link.'],
-    ['p', 'Cannot find server or DNS Error\nCitrouille Search']
-  ];
-  function actualisation() {
-    return box('actualisation', 'Cannot find server - Citrouille Search', 'assets/ui/pumpkin16.png', 480, 340, function (d) {
-      var page = el('div', 'cp-dnserr', d);
-      DNS_ERROR.forEach(function (x) {
-        var t = el('div', 'cp-dnserr-' + x[0], page);
-        t.textContent = x[1];
-      });
-    });
-  }
+     "Cannot find server" page. Here Citrouille Search goes to Tarte Actualisation's address,
+     which no server answers. */
+  function actualisation() { return Browser.visit('actualisation.citrouille.com'); }
   function today() { return REGIONAL.shortDate(); }
   function nowTime() { return REGIONAL.time(RUNDEAN.now()); }
 
@@ -713,7 +693,7 @@
         var pnp = c.check('Automatically detect and install my Plug and Play printer', 'pnp', { indent: 18 }); h.appendChild(pnp);
         h.appendChild(rs[1]);
       }, next: function () {
-        if (!st.local) { dialog.error('Add Printer Wizard', 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.'); return false; }
+        if (!st.local) { NETLINK.error('Add Printer Wizard', 'No printers were found on the network.'); return false; }
         return st.pnp ? 'detect' : 'port';
       } },
       { id: 'detect', title: 'New Printer Detection', sub: 'Citrouille is detecting and installing new Plug and Play printers.', build: function (h) {
@@ -918,7 +898,7 @@
               d.appendChild(text('Available port types:'));
               var tl = ui.listBox(types.map(function (x) { return { label: x }; }), { picked: 0, onPick: function (i) { at = i; } }); tl.style.flex = '1 1 auto'; d.appendChild(tl);
             }, function () {
-              if (at === 1) { dialog.error('Add Standard TCP/IP Printer Port Wizard', 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.'); return false; }
+              if (at === 1) { NETLINK.error('Add Standard TCP/IP Printer Port Wizard', 'The device could not be found. Check that it is turned on and that its address is correct.'); return false; }
               var q = { n: '' };
               C.small('portname', 'Port Name', ICON + 'printer16.png', 300, 130, function (d) {
                 d.appendChild(text('Enter a port name:'));
@@ -1007,7 +987,7 @@
         var rc = el('div', 'cp-col', r);
         rc.appendChild(c.check('Print to file', 'file'));
         rc.appendChild(button('Preferences', function () { preferences(st.printer); }));
-        g.appendChild(right(g, button('Find Printer...', function () { dialog.error('Find Printers', 'The computer is not connected to a network.'); })));
+        g.appendChild(right(g, button('Find Printer...', function () { NETLINK.error('Find Printers', 'No printers were found on the network.'); })));
         draw();
         var r2 = el('div', 'cp-two', p);
         var pr = group('Page Range', r2);
@@ -1057,17 +1037,102 @@
   var NET = C.settings('network', { name: 'Local Area Connection', off: false, ip: 'auto', addr: '', mask: '', gw: '', dns: 'auto',
                                     dns1: '', dns2: '', show: false, client: true, share: true, tcp: true,
                                     adv: { metric: true, append: true, register: true, suffixReg: false, lmhosts: true, netbios: 'default' } });
-  function lanStatus() { return S.network.off ? 'Disabled' : 'Network cable unplugged'; }
+  function lanStatus() { return S.network.off ? 'Disabled' : 'Connected'; }
+  function lanIcon() { return ICON + (S.network.off ? 'lan-unplugged16.png' : 'lan16.png'); }
+
+  /* The connection carries Citrouille Search's pages: how long it has been up, and the
+     packets they would have been, for its Status box. Disabled, no page can be fetched. */
+  var link = { since: Date.now(), sent: 0, received: 0 };
+  window.NETLINK = {
+    online: function () { return !S.network.off; },
+    /* what something that looks for another computer says: online says what went wrong
+       with the connection up; with it disabled the computer is not on a network at all */
+    error: function (title, online) {
+      dialog.error(title, S.network.off ? 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.' : online);
+    },
+    fetched: function (bytes) {
+      var packets = Math.ceil(bytes / 1460) + 2;
+      link.received += packets;
+      link.sent += Math.ceil(packets / 2) + 2;
+    }
+  };
+  function setLan(off) {
+    var n = S.network;
+    if (n.off === off) return;
+    n.off = off;
+    C.store('network');
+    lanChanged(!off);
+  }
+  /* after the connection is turned on or off, or its settings are applied */
+  var wasOff = S.network.off;
+  function lanChanged() {
+    var off = S.network.off, w = WM.find('lanstatus');
+    if (wasOff && !off) { link.since = Date.now(); link.sent = 0; link.received = 0; }
+    wasOff = off;
+    if (off && w) WM.close(w);
+    trayLan();
+    C.refresh();
+  }
+  /* "Show icon in taskbar when connected": a double click opens Status */
+  function trayLan() {
+    var n = S.network, b = document.getElementById('traylan');
+    if (n.off || !n.show) { if (b) b.remove(); return; }
+    if (!b) {
+      b = document.createElement('button');
+      b.id = 'traylan';
+      var vol = document.getElementById('trayvol');
+      vol.parentNode.insertBefore(b, vol);
+      b.ondblclick = function () { lanStatusBox(); };
+      b.oncontextmenu = function (e) {
+        e.preventDefault(); e.stopPropagation();
+        var r = document.getElementById('screen').getBoundingClientRect(), k = WM.screenScale();
+        Menu.show(Math.round((e.clientX - r.left) / k), Math.round((e.clientY - r.top) / k) - 44, [
+          { label: 'Disa&ble', action: function () { setLan(true); } },
+          { label: 'Stat&us', bold: true, action: lanStatusBox }]);
+      };
+    }
+    b.setAttribute('data-tip', n.name);
+  }
+  function lanStatusBox() {
+    ui.box('lanstatus', S.network.name + ' Status', ICON + 'lan16.png', 320, 276, function (d, win) {
+      var g = group('Connection', d), up = text(''), sent = text(''), got = text('');
+      function line(parent, label, value) {
+        var l = text(label); l.style.width = '90px';
+        parent.appendChild(row(l, spacer(), value));
+      }
+      line(g, 'Status:', text('Connected'));
+      line(g, 'Duration:', up);
+      line(g, 'Speed:', text('100.0 Mbps'));
+      var g2 = group('Activity', d);
+      var head = row(text('Sent'), spacer(), img(ICON + 'lan32.png'), spacer(), text('Received'));
+      g2.appendChild(head);
+      g2.appendChild(row(sent, spacer(), text('Packets:'), spacer(), got));
+      function two(n) { return (n < 10 ? '0' : '') + n; }
+      function tick() {
+        var s = Math.floor((Date.now() - link.since) / 1000);
+        LANG.put(up, two(Math.floor(s / 3600)) + ':' + two(Math.floor(s / 60) % 60) + ':' + two(s % 60));
+        LANG.put(sent, String(link.sent));
+        LANG.put(got, String(link.received));
+      }
+      tick();
+      var timer = setInterval(function () { if (!d.isConnected) clearInterval(timer); else tick(); }, 1000);
+      d.appendChild(ui.btnRow(button('Properties', function () { lanProps(); }), button('Disable', function () { setLan(true); }),
+                              button('Close', function () { WM.close(win); })));
+    });
+  }
+  trayLan();
   function netItems() {
     var n = S.network;
     return [C.item('Make New Connection', ICON + 'netwiz16.png', ICON + 'netwiz32.png', function () { return newConnection(); },
                    { tip: 'Connects to another computer, to the Internet, or to a private network.' }),
-            C.item(n.name, ICON + 'lan-unplugged16.png', ICON + 'lan32.png', function () { return lanProps(); }, {
+            /* a double click opens Status, or turns a disabled connection back on */
+            C.item(n.name, lanIcon(), ICON + 'lan32.png', function () { return n.off ? setLan(false) : lanStatusBox(); }, {
               typeText: 'LAN Connection', tip: 'Type: LAN Connection\nStatus: ' + lanStatus() + '\n' + ADAPTER,
               menu: function () {
-                return [{ label: 'Stat&us', disabled: true }, { label: n.off ? 'En&able' : 'Disa&ble', action: function () { n.off = !n.off; C.store('network'); C.refresh(); } },
+                return [{ label: 'Stat&us', disabled: n.off, action: lanStatusBox },
+                        { label: n.off ? 'En&able' : 'Disa&ble', action: function () { setLan(!n.off); } },
                         '-', { label: 'Create &Shortcut', action: function () {
-                          FS.add(FS.DESKTOP, FS.shortcut(n.name, 'cpl-network', ICON + 'lan-unplugged16.png', ICON + 'lan32.png')); C.refresh(); } },
+                          FS.add(FS.DESKTOP, FS.shortcut(n.name, 'cpl-network', lanIcon(), ICON + 'lan32.png')); C.refresh(); } },
                         { label: '&Delete', disabled: true }, { label: 'Rena&me', action: renameLan }, '-',
                         { label: 'P&roperties', bold: true, action: lanProps }];
               } })];
@@ -1080,12 +1145,12 @@
     }, function (w) {
       var v = w.el.querySelector('#lanrenf').value.trim();
       if (!v || /[\\\/:*?"<>|]/.test(v)) { dialog.error('Rename', 'A connection name cannot contain any of the following characters:\n\\ / : * ? " < > |'); return false; }
-      n.name = v; C.store('network'); C.refresh();
+      n.name = v; C.store('network'); lanChanged();
     });
   }
   function lanProps() {
     var v = C.copy(S.network);
-    return C.sheet({ id: 'lanprops', title: v.name + ' Properties', icon: ICON + 'lan-unplugged16.png', w: 367, h: 430, key: 'network', pages: [
+    return C.sheet({ id: 'lanprops', title: v.name + ' Properties', icon: ICON + 'lan-unplugged16.png', w: 367, h: 430, key: 'network', apply: lanChanged, pages: [
       ['General', function (p, c, vv, win) {
         p.appendChild(text('Connect using:'));
         var a = el('div', 'cp-adapter', p); a.appendChild(img(ICON + 'hardware16.png')); el('span', 'sh-grow', a).textContent = ADAPTER;
@@ -1195,8 +1260,8 @@
         Array.prototype.forEach.call(h.querySelectorAll('input[type=radio]'), function (r) { r.name = 'netkind'; });
       }, next: function (st) {
         if (st.kind === 'direct' || st.kind === 'incoming') return 'device';
-        dialog.error('Network Connection Wizard', st.kind === 'vpn' ? 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.'
-                                                                  : 'There is no modem installed on this computer. To install a modem, open Phone and Modem Options in Control Panel.');
+        if (st.kind === 'vpn') NETLINK.error('Network Connection Wizard', 'The server did not respond. Check the host name or IP address of the destination.');
+        else dialog.error('Network Connection Wizard', 'There is no modem installed on this computer. To install a modem, open Phone and Modem Options in Control Panel.');
         return false;
       } },
       { id: 'device', title: 'Select a Device', sub: 'This is the device that will be used to make the connection.', build: function (h) {

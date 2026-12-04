@@ -17,7 +17,7 @@ var MediaPlayer = (function () {
 
   var I = 'assets/icons/';
   var KEY = 'c2k.mplayer';
-  var EXTS = ['wav', 'mp3', 'ogg', 'avi', 'mpg', 'mpeg', 'mp4', 'webm'];
+  var EXTS = ['cda', 'wav', 'mp3', 'ogg', 'avi', 'mpg', 'mpeg', 'mp4', 'webm'];
   var STEP = 5;                                     /* seconds Rewind and Fast Forward move */
   var count = 0;
 
@@ -338,7 +338,7 @@ var MediaPlayer = (function () {
         }
       });
     }
-    /* Open URL asks the network, which this machine has no way onto yet */
+    /* Open URL asks a server for a file, and no server here has any */
     function urlDialog() {
       u.box('mp-url', 'Open URL', I + 'mplayer16.png', 360, 130, function (box, w) {
         var r = el('div', 'sh-row', box);
@@ -347,7 +347,7 @@ var MediaPlayer = (function () {
         r.appendChild(f);
         var ok = u.button('OK', function () {
           WM.close(w);
-          APPS.dialog.warning('Open URL', 'There is no way onto the Internet from this machine yet.');
+          NETLINK.error('Open URL', 'Citrouille Media Player cannot open this file. The server could not be found.');
         });
         w.defButton = ok;
         box.appendChild(u.btnRow(ok, u.button('Cancel', function () { WM.close(w); })));

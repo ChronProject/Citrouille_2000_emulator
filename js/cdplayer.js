@@ -7,7 +7,7 @@
    track. The modes are Standard, Random, Repeat Track, Repeat All and Preview, as the Help
    lists them; Edit Playlist (Options, Playlist) and Preferences are dialogs.
 
-   The compact disc drive is D:. The tracks of an audio disc are the sounds (.wav and .mp3)
+   The compact disc drive is D:. The tracks of an audio disc are its .cda files (or other sounds, .wav and .mp3)
    in the root of D: and in a Music folder on it, in the order of their names. A disc with
    none, or no disc, shows "No Disc" and asks for an audio CD. Eject takes the disc out
    and pressing it again closes the tray (FS.eject). Sound comes through SND, which keeps it
@@ -18,7 +18,7 @@ var CDPlayer = (function () {
   var I = 'assets/icons/';
   var KEY = 'c2k.cdplayer';
   var DRIVE = 'D:';
-  var AUDIO = /\.(wav|mp3)$/i;
+  var AUDIO = /\.(cda|wav|mp3)$/i;
   var STEP = 5;                         /* seconds Skip Back and Skip Forward move */
 
   /* ---------- what is kept between sessions ---------- */
@@ -127,10 +127,10 @@ var CDPlayer = (function () {
       m('Repeat &All', 'repeatAll'), m('Pre&view', 'preview')
     ];
   }
-  /* the real Download track names asks the Internet, which this machine has no way onto yet */
+  /* the real Download track names asks an Internet service this web does not have */
   function internetMenu(cd) {
     return [{ label: '&Download Track Names', action: function () {
-      APPS.dialog.warning('CD Player', 'There is no way onto the Internet from this machine yet.');
+      NETLINK.error('CD Player', 'No track names were found for this disc.');
     } }];
   }
   function helpMenu() {
@@ -327,6 +327,24 @@ var CDPlayer = (function () {
       sync();
     }
 
+    /* a track opened from a folder is played from where it is in the play order */
+    function playPath(path) {
+      sync();
+      var i = -1;
+      (trk || []).forEach(function (t, n) { if (t.path.toLowerCase() === String(path).toLowerCase()) i = n; });
+      if (i < 0) return;
+      /* a track the play list leaves out is played from the disc as it stands */
+      if (order.indexOf(i) < 0) order = trk.map(function (t, n) { return n; });
+      drop();
+      at = order.indexOf(i);
+      state = 'stopped';
+      if (!load1()) return;
+      state = 'playing';
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () { });
+      paint();
+    }
+
     /* ----- the display ----- */
     function timeText() {
       if (!trk) return '--:--';
@@ -470,7 +488,7 @@ var CDPlayer = (function () {
     paint();
     return {
       win: win, settings: settings, tracks: function () { return trk; },
-      play: play, pause: pause, stop: stop, next: next, prev: prev, skip: skip, eject: eject,
+      play: play, playPath: playPath, pause: pause, stop: stop, next: next, prev: prev, skip: skip, eject: eject,
       setTime: setTime, setMode: setMode, setTiny: setTiny, playlistDialog: playlistDialog, prefsDialog: prefsDialog,
       dispose: dispose, tick: tick,
       /* what the checks read */
@@ -513,7 +531,11 @@ var CDPlayer = (function () {
     label: 'CD Player', icon: I + 'cdplayer32.png', icon16: I + 'cdplayer16.png',
     exe: 'cdplayer.exe', size: 104, dir: 'C:\\Citrouille\\System', group: 'Accessories\\Entertainment',
     comment: 'Plays audio CDs',
-    run: function (node, path, opts) { return open(opts); }
+    run: function (node, path, opts) {
+      var w = open(opts);
+      if (path && w.cd) w.cd.playPath(path);
+      return w;
+    }
   };
 
   return { open: open };

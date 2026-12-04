@@ -1960,7 +1960,7 @@ var CPLFX = (function () {
     ['#screen .r-n,#screen .r-s', 'size-ns'], ['#screen .r-e,#screen .r-w', 'size-ew'],
     ['#screen .r-nw,#screen .r-se', 'size-nwse'], ['#screen .r-ne,#screen .r-sw', 'size-nesw'],
     ['#screen.tracking-move,#screen.tracking-move *', 'move'], ['#screen.tracking-size,#screen.tracking-size *', 'size-nwse'],
-    ['#screen' + NOT_HELD + ' .hp-link,#screen' + NOT_HELD + ' .wl-link,#screen' + NOT_HELD + '.fo-single .ex-item:hover,' +
+    ['#screen' + NOT_HELD + ' .hp-link,#screen' + NOT_HELD + ' .wl-link,#screen' + NOT_HELD + ' .cs-doc a[href],#screen' + NOT_HELD + '.fo-single .ex-item:hover,' +
      '#screen' + NOT_HELD + '.fo-single .ex-item:hover *,#screen' + NOT_HELD + '.fo-single .dicon:hover,' +
      '#screen' + NOT_HELD + '.fo-single .dicon:hover *,#screen .mg-clip', 'hand'],
     ['#screen.nodrop,#screen.nodrop *', 'no', '!important']

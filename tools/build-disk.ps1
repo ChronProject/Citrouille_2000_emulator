@@ -14,6 +14,7 @@
 #   any other file                          listed at its real size; pictures and sounds
 #                                           are opened straight from drive\
 #   a .wav or .mp3                          also has its format read, for Sound's Properties
+#   a .cda.wav                              an audio CD's track: listed as .cda, the sound kept as it is
 #   a .doc that is text, plain or with simple tags like <b> and <p>
 #                                           its text is copied in, so Taperlettre opens it
 # tools\system-files.txt   the system files (libraries, drivers, cursors, hives ...): each is added as
@@ -27,7 +28,7 @@ $root  = Split-Path -Parent $PSScriptRoot
 $drive = Join-Path $root 'drive'
 $out   = Join-Path $root 'js\disk.js'
 
-$TEXT  = @('txt', 'ini', 'bat', 'log', 'inf')
+$TEXT  = @('txt', 'ini', 'bat', 'log', 'inf', 'htm', 'html')
 $SKIP  = @('desktop.ini', 'thumbs.db', '.ds_store', '.gitkeep')
 $PLACEHOLDER = '^\s*size\s*[:=]\s*(\d+)\s*(kb)?\s*$'
 $utf8 = New-Object System.Text.UTF8Encoding $false
@@ -117,7 +118,7 @@ function Read-Folder($dir, $rel) {
         }
 
         $ext = Get-Ext $item.Name
-        $node = [ordered]@{ name = $item.Name; size = (Get-Kb $item.Length) }
+        $node = [ordered]@{ name = ($item.Name -replace '\.cda\.wav$', '.cda'); size = (Get-Kb $item.Length) }
         $isDocText = $false
         if ($ext -eq 'doc' -and $item.Length -lt 1048576) {
             # A Taperlettre document can be written as text: plain, or marked up with simple

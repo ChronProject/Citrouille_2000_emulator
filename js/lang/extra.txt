@@ -31,3 +31,5 @@ wab|&Tools
 106 keys
 seconds
 Escape
+cs|&Home
+cs|F&avourites

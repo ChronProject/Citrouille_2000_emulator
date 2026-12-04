@@ -50,6 +50,8 @@ var SHELL = (function () {
     if (TEXT.indexOf(ext) >= 0) { offer('notepad'); offer('taperlettre'); }
     if (PICTURES.indexOf(ext) >= 0) { offer('imageview'); offer('paint'); }
     if (SOUNDS.indexOf(ext) >= 0) { offer('sound'); offer('mplayer'); }
+    /* a CD track holds no sound of its own, so Sound Recorder cannot open it */
+    if (ext === 'cda') { offer('cdplayer'); offer('mplayer'); }
     return out;
   }
 
@@ -160,7 +162,9 @@ var SHELL = (function () {
     } else {
       var ext = FS.extOf(node.name);
       var progs = programsFor(node);
-      if (SOUNDS.indexOf(ext) >= 0) {
+      if (ext === 'cda') {
+        add({ label: '&Play', bold: true, disabled: !one, action: ctx.open });
+      } else if (SOUNDS.indexOf(ext) >= 0) {
         add({ label: '&Play', bold: true, disabled: !one, action: ctx.open });
         add({ label: '&Open', disabled: !one, action: function () {
           APPS.run(FS.openerFor(node) || 'sound', node, path, { noPlay: true }); } });
@@ -812,9 +816,10 @@ var SHELL = (function () {
   /* The Open With box: every program that opens documents, the ones that suit the type
      first, and whether to make the choice stick. */
   function chooseProgram(node, path) {
-    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound', 'mplayer'].filter(function (id) {
-      return APPS.registry[id]; });
     var ext = FS.extOf(node.name);
+    var ids = (ext === 'cda' ? ['cdplayer', 'mplayer']
+                             : ['notepad', 'taperlettre', 'imageview', 'paint', 'sound', 'mplayer']).filter(function (id) {
+      return APPS.registry[id]; });
     var pick = Math.max(0, ids.indexOf(programsFor(node)[0]));
     box('openwith', 'Open With', ICON + 'file16.png', 300, 300, function (d, win) {
       d.appendChild(text('Click the program you want to use to open the file \'' + node.name + '\'.'));
@@ -2048,7 +2053,7 @@ var SHELL = (function () {
 
   /* Change... on the File Types tab: the programs that can open a document */
   function pickOpener(ext, done) {
-    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound', 'mplayer'].filter(function (id) { return APPS.registry[id]; });
+    var ids = ['notepad', 'taperlettre', 'imageview', 'paint', 'sound', 'mplayer', 'cdplayer'].filter(function (id) { return APPS.registry[id]; });
     var at = 0;
     box('fopick', 'Open With', ICON + 'folderopt16.png', 300, 260, function (d, win) {
       d.appendChild(text('Choose the program you want to use to open this file type:'));

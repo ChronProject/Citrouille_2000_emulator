@@ -33,9 +33,36 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
 - Windows: drag, resize from the corner, minimise, maximise, close, correct z-order,
   double click the title bar to maximise.
 - Taskbar with buttons for open windows, quick launch, tray, and a live clock.
+- Quick Launch icons, the entries pinned on the Start menu, and those inside Programs and Favourites
+  can be dragged into a new order (a line shows where one will go); Sort by Name on an entry's menu
+  puts its folder back in name order. Programs, Documents and the rest below the line stay put.
 - Start menu, including Run, which starts a program by the name it has or by the name of its file (`calc`, `sol`, `minesweeper.exe`), and the Shut Down dialog (Log off, Shut down, Restart, Stand by).
-- **Citrouille Search**: tabbed browser with back, forward, reload, an address bar and a
-  working site index. Typing something without a dot searches instead of navigating.
+- **Citrouille Search** (`js/browser.js`, `search.exe` in `C:\Program Files\Citrouille Search`; on the
+  desktop, Quick Launch and Start > Programs): a tabbed browser drawn after the browser windows of
+  `Vokando-Buravetian fancy.png`, with Back, Forward, Refresh, an address box with its list of
+  recent pages, and a menu button for new tabs and windows, Home, Favourites, History, View Source,
+  Internet Options and Help. It shows the pages of `js/web.js` and nothing from the real network.
+  A tab can be slid along the strip to a new place, or dropped
+  away from the strip to open in a window of its own with its Back and Forward list, or dropped on
+  another browser window's strip to move into that window (Escape puts it back; a window's only tab
+  can join another window but does not open a new one). The menu's Show All History opens `about:history` (every page of the last Internet Options days, up
+  to 500, by Today, Yesterday and Older, with a box to narrow them, Delete and Clear History), and
+  Organise Favourites opens `about:favourites` (Rename, Move Up, Move Down, Delete).
+  Its home and results pages are laid out as a plain search engine of 2000, with Web, News and
+  Directory tabs (News and Directory are unavailable for now) and Search and Surprise Me. Words,
+  or anything without a dot, are searched for in the page index. Links open with a click, in
+  a new tab with Ctrl+click or the middle button, and have their own right-click menu. Alt+Left,
+  Alt+Right, Alt+Home, F5 and F6 work; a real browser keeps Ctrl+T and Ctrl+W for itself, so tabs
+  are opened and closed with + and X. An address typed in Run or the taskbar's Address bar opens
+  here, as do `.htm` and `.html` files. Internet Options sets the home page
+  (and Reset Web Settings puts it back), clears the history, keeps the pages in Temporary Internet
+  Files (the newest fifty; Delete Files empties it), and sets Colours, Fonts and Accessibility for
+  pages, AutoComplete of addresses, and Content Advisor, which with a supervisor password never shows
+  the sites listed. Its Advanced boxes Underline links, Show pictures, Use smooth scrolling, Show
+  friendly HTTP error messages, Use inline AutoComplete, Search from the Address bar, Reuse windows
+  for launching shortcuts and Empty Temporary Internet Files folder take effect too.
+  Favourites and history are kept in `localStorage` as `c2k.search.favourites` and
+  `c2k.search.history`.
 - **Finder**: the Current Events 3 chat room, replaying the transcript from the artwork.
   You can type into it.
 - **Minesweeper** (`js/minesweeper.js`, Start > Programs > Accessories > Games, `minesweeper.exe` in
@@ -384,8 +411,10 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
     the program's folder and the shortcuts Setup made, so it no longer starts. Calculator,
     Citrouille Paint and Sound Recorder are Tarte components, removed and put back in the Tarte
     Components Wizard. The shell, Notepad, Command Prompt and Task Manager are neither.
-    Tarte Actualisation, here and in Add Printer, gives the browser's "Cannot find server"
-    page, worded as Internet Explorer 5's, the machine having no way onto the Internet.
+    Tarte Actualisation, here and in Add Printer, opens Citrouille Search at
+    `actualisation.citrouille.com`, which no server answers: the browser shows its "page cannot
+    be displayed" page, worded as Internet Explorer 5's, the same one as for any site it
+    cannot show.
   - **Accessibility Options**, on the machine's own keyboard handling: StickyKeys holds a
     Shift, Ctrl or Alt pressed on its own for the next key, locks it when pressed twice and
     goes off when two are held together, and a latched modifier holds for the next mouse
@@ -469,7 +498,9 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
     or a mouse button, and with Prompt for password when computer goes off standby the
     machine comes back as Computer Locked; Ctrl-Alt-Delete (or Ctrl+Alt+End, or a click on
     the box) gives Unlock Computer, where the owner's empty password unlocks it.
-  - **Network and Dial-up Connections**: one Local Area Connection, its cable unplugged.
+  - **Network and Dial-up Connections**: one Local Area Connection, connected: double-click it (or its taskbar icon, with
+    Show icon in taskbar when connected) for Status, with how long it has been up and the packets
+    Citrouille Search's pages have made; while it is disabled, Citrouille Search cannot show Web pages.
     TCP/IP's Advanced... keeps its IP Settings, DNS and WINS tabs, though nothing uses them.
   - **Users and Passwords**: the one user Log Off mentions. Users must enter a user name and
     password starts the machine on the logon desktop, the desktop colour with Log On to
@@ -568,8 +599,8 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
   English; the names of controls in it are the dictionary's own translations of them.
 - **Getting Started**: greets the user after every startup, once the desktop is up and
   the startup sound has begun, until "Show this screen at startup" is cleared (kept in
-  `localStorage` as `c2k.welcome.show`). Register Now opens the Citrouille Search error
-  page that Tarte Actualisation opens, Discover Tarte opens Help, and Connect to the
+  `localStorage` as `c2k.welcome.show`). Register Now opens what Tarte Actualisation
+  opens, Discover Tarte opens Help, and Connect to the
   Internet the Network Connection Wizard. It is also `welcome.exe` in
   `C:\Citrouille\System`, under Start > Programs > Accessories > System Tools. Under
   `#dev` it stays shut; `#dev:welcome` opens it.
@@ -577,16 +608,16 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
   each with a Help topic in the Entertainment book, a file in `C:\Citrouille\System`, the Run box
   and `start`.
   - **CD Player** (`js/cdplayer.js`, `cdplayer.exe`), after the Deluxe CD Player of Windows 2000.
-    The compact disc drive D: is its drive: the tracks are the `.wav` and `.mp3` files in the root
+    The compact disc drive D: is its drive: the tracks are the `.cda`, `.wav` and `.mp3` files in the root
     of D: and in a `Music` folder on it, in the order of their names. `drive\D` holds a short
-    audio disc, `Track01.wav` to `Track04.wav` (made by `tools/build-cd-disc.py`), so D: is an
+    audio disc, `Track01.cda` to `Track04.cda` (made by `tools/build-cd-disc.py`), so D: is an
     **Audio CD (D:)** in Explorer, with the player's icon, as the real one names a disc of audio;
     with the disc out it is a Compact Disc, with nothing to read, as before. AutoPlay on the audio
     disc opens CD Player and plays it. Menus Disc, View (Normal View, Tiny View, and the display:
     Track Time Elapsed, Track Time Remaining, CD Time Elapsed, CD Time Remaining; clicking the
     time goes through them), Options (Playlist..., Preferences..., and the five modes the Help
     lists: Standard, Random, Repeat Track, Repeat All, Preview), Internet (Download Track Names,
-    which says there is no way onto the Internet) and Help (F1). Buttons Play, Pause, Stop,
+    which finds none) and Help (F1). Buttons Play, Pause, Stop,
     Previous Track, Skip Back, Skip Forward, Next Track and Eject, a volume slider (a share of the
     tray's volume) and Mute; the status bar gives the length of the disc and of the track. Eject
     takes the disc out and the player says **No Disc** and **Please insert an audio CD**; Eject
@@ -610,7 +641,7 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
     `.mp3`) plays but is not edited.
   - **Citrouille Media Player** (`js/mplayer.js`, `mplayer2.exe`), after the Windows Media Player
     6.4 of Windows 2000, with no library and no channels, as the 6.4 had none. Menus File (Open,
-    Open URL, which says there is no way onto the Internet, Close, Properties, Exit), View
+    Open URL, which finds no server, Close, Properties, Exit), View
     (Standard, Compact, Minimal, Full Screen, Statistics, Captions, Always on Top, Zoom, Options,
     Playback with Auto Rewind and Repeat), Play, Favorites, Go and Help. The display is a
     `<video>`, so a video file the browser can play shows its picture; a sound shows the bars
@@ -639,8 +670,38 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
 | `js/main.js` | desktop icon layout, Start menu contents. |
 | `js/savers.js` | the screen savers other than Blank (Starfield, Marquee) and their Settings dialogs. Add a kind to `run` and `KINDS`, and to `has` and `settings` if it has settings. |
 
-Everything currently in `js/web.js` and `drive\` is placeholder text built only from
-names already visible in the Citrouille artwork. None of it is canon.
+Citrouille Search also searches real, small old-style sites found by [Wiby](https://wiby.me/), listed in
+`js/wiby-index.js` (made by `tools/build-wiby-index.py`, which asks Wiby's search service ahead of time,
+since the page itself may not call it). Sites that do not load, may not be framed, or are not shown through the relay are
+taken out (`tools/measure-sites.mjs`, then `tools/check-relay.mjs`). Results show ten to a page with each site's own words (Wiby's terms
+ask for a link to wiby.me with its results, which the results page does not carry yet); a site opens in a sandboxed frame inside the browser, so it is fetched from its real server.
+Without the relay, clicks inside a frame do not move the address box or Back. Only sites that work over https are listed, since
+a page served over https may not show a plain http one.
+The Weltenzyklopädie may not be framed, so `js/wikireader.js` asks its public service (`api.php`) for
+each page and puts it together in the wiki's own Nostalgia skin, under `kn.weltenzyklopadie.org/articles/`
+(its miraheze.org addresses lead there too). It can be read, searched and its source and history seen;
+logging in and editing are not possible. The Weltwörterbuch is shown the same way under
+`kn.weltworterbuch.org/articles/`.
+Right-clicking a page gives Save Picture As (or Video or Audio), and Save Target As on a link to such a
+file: the file is copied to the machine's disk, which holds a few megabytes in all.
+Real sites and the wiki are made for larger screens than the machine's 800x600, so at the Zoom menu's
+100% they are drawn at four fifths of full size (the menu has 50% to 200%; 125% is full size).
+The wiki's dates (edits, history, recent changes) are given in Chron's calendar, as the wiki's own
+gadget gives them.
+Citrouille Search's results include the encyclopedia's articles, Library and Portal pages and the
+dictionary's entries, Appendix and Reconstruction pages, asked of the wikis as the search is made.
+Searches ignore accents. The wikis' own search does not, so the accented words they use are listed in
+`js/wiki-words.js`, and `python tools/build-wiki-words.py` refreshes the list.
+Drop-down lists in real sites and the wikis open as the machine's own, since a browser draws theirs with
+the real computer's pointer.
+A tab takes the site's own icon (its `/favicon.ico`, or through the relay the one the page names).
+While a page loads, its tab turns a ring in the icon's place and reads "Loading..." until the page has a
+title, as the tabbed browsers of about 2002 did.
+An optional relay (`relay/`, a Cloudflare Worker; its address goes in `js/relay-config.js`) makes the
+address box, History and Back follow links inside real sites and lets any address be visited. Run the script again to refresh the list.
+
+The web holds no other pages but Citrouille Search's own yet. Everything in `drive\` is placeholder
+text built only from names already visible in the Citrouille artwork. None of it is canon.
 
 ## The disk
 
@@ -894,8 +955,10 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/ui/btn-*.png` | the title bar buttons, from the Finder window on layer 3 |
 | `assets/ui/tb-*.png` | Explorer's Back, Forward and Up buttons, cut at 1:1 from a Windows 2000 screenshot (Wikipedia, `File:Windows 2000 scaling at 200%.png`), whose fonts are scaled but whose toolbar bitmaps are not |
 | `assets/finder/*.png` | the Finder toolbar icons and the WEBPAPER banner, layer 3 |
-| `assets/browser/nav-*.png`, `addr-drop.png` | the Citrouille Search toolbar, from `Vokando-Buravetian fancy.png` |
-| `assets/browser/tab-*.png` | tab end caps, close and new-tab glyphs, from `search-bar example.png` |
+| `assets/browser/*.png` | Citrouille Search's tab strip, tab, toolbar buttons, address list button and site icons, cut pixel for pixel from `Maps/Vokando-Buravetian fancy.png` by `tools/build-browser-art.py`; a button state the artwork does not show is the other state's face with this button's arrow, the tab's right end is the left one mirrored (where two tabs meet, their sides are straight and a pixel apart), and a tab that is not in front (the artwork has only one) is the same tab with its face greyed |
+| `assets/browser/loading.gif` | the ring of dots a loading tab shows, drawn by `tools/build-loading-gif.py` |
+| `assets/icons24/`, `js/icons24.js` | the Start menu's 24px icons, every 32px picture shrunk by nearest neighbour by `tools/build-icons24.py`; run it after adding or changing a 32px icon |
+| `assets/icons/search-browser32.png`, `search-browser16.png` | Citrouille Search's icons: `Organisations/Citrouille/Citrouille search icon.png` (36 by 34) shrunk to 32 by 30 by nearest neighbour and centred in a 32 square, that shrunk to 24 for the Start menu (`search-browser24.png`), and `assets/ui/pumpkin16.png` |
 | `assets/icons/run.png`, `find.png`, `help.png`, `shutdown.png` | the 32px block of the Windows 98 sheet |
 | `assets/icons/folder16.png` | the 16px block of the same sheet |
 | `assets/icons/file16.png`, `file32.png` | the plain page that shortcuts and files of an unknown type show: the Windows 98 icon pack's `file_windows-1` and `-0` (cut to its outline), with the Windows flag taken off and the Citrouille pumpkin put on, by `tools/build-file-icon.ps1`. The 32px pumpkin is the Start button's, pixel for pixel; the 16px one is drawn small from its colours |
@@ -938,7 +1001,7 @@ All sliced at 1:1 out of the original files, nothing redrawn:
 | `assets/icons/mplayer32.png`, `mplayer16.png` | Citrouille Media Player's icons: copied unchanged from the same pack (`active_movie-1` and `-0`, the ActiveMovie of Windows Media Player 6.4's day). No Citrouille artwork exists for it |
 | `assets/icons/sndrec32.png`, `sndrec16.png` | Sound Recorder's icons: copied unchanged from the same pack (`microphone-0` and `-1`). No Citrouille artwork exists for it |
 | `assets/ui/media-glyphs.png` | the pictures on the transport buttons of the three programs (play, stop, pause, record, rewind, fast forward, previous, next, skip back and forward, eject, speaker, muted speaker), sixteen 16 by 16 cells across with the greyed copy of each in the row below, drawn pixel by pixel by `tools/build-media-art.py` |
-| `drive/D/Track01.wav` to `Track04.wav` | the audio disc in D:, four short tunes of sine tones, 8 Bit Mono at 11.025 kHz, made by `tools/build-cd-disc.py`: not recorded from anything |
+| `drive/D/Track01.cda.wav` to `Track04.cda.wav` | the audio disc in D:, four short tunes of sine tones, 8 Bit Mono at 11.025 kHz, made by `tools/build-cd-disc.py`: not recorded from anything |
 | `assets/icons/diskclean32.png`, `diskclean16.png` | Disk Cleanup's icons: copied unchanged from the Windows 98 icon pack in `assets/win98_icons` (`clean_drive-0` and `-2`, the 32px and 16px pictures). No Citrouille artwork exists for it |
 | `assets/icons/defrag32.png`, `defrag16.png` | Disk Defragmenter's icons: copied unchanged from the Windows 98 icon pack (`defragment-0` and `-1`) |
 | `assets/icons/backup32.png`, `backup16.png` | Backup's icons, also the `.bkf` file type's: copied unchanged from the Windows 98 icon pack (`backup_devices_2-0` and `-1`) |
@@ -1097,8 +1160,7 @@ To add or finish a language:
   shows between them.
 - Inactive browser tabs are a guess. No reference art shows one.
 - Control Panel: the wizards' welcome pages have a plain blue strip where Windows had its
-  picture, there being no art of Chron's for it. The Network and Dial-up folder has Explorer's own columns, so "Network cable
-  unplugged" is in the connection's pop-up description, not a Status column. A connection
+  picture, there being no art of Chron's for it. The Network and Dial-up folder has Explorer's own columns, so "Connected" is in the connection's pop-up description, not a Status column. A connection
   with no cable gives no Status window, as in Windows 2000, so its default is Properties.
 - With the buttons swapped, the caret the right button places in an input or a textarea
   is measured on a hidden copy of the box, so a font the copy cannot match would put it a

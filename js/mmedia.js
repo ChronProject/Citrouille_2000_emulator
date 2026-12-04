@@ -128,12 +128,25 @@ var MM = (function () {
 
   /* what is at an address, as bytes: cb gets null when it cannot be read, as a file the
      browser will not let a page read (a page opened from a file) cannot */
-  function load(src, cb) {
+  /* Firefox answers this request for a sound it has already played with the partial-content
+     reply (206) the player's own request was given. That reply is taken when it holds the
+     whole file; when it holds a piece, the file is asked for once more by an address
+     nothing is saved under. */
+  function load(src, cb, again) {
     try {
       var x = new XMLHttpRequest();
-      x.open('GET', src, true);
+      x.open('GET', again ? src + '?whole=' + Date.now() : src, true);
       x.responseType = 'arraybuffer';
-      x.onload = function () { cb(x.response && (x.status === 200 || x.status === 0) ? x.response : null); };
+      x.onload = function () {
+        var r = x.response;
+        if (r && (x.status === 200 || x.status === 0)) { cb(r); return; }
+        if (r && x.status === 206) {
+          var m = /bytes 0-\d+\/(\d+)/.exec(x.getResponseHeader('Content-Range') || '');
+          if (m && r.byteLength === +m[1]) { cb(r); return; }
+          if (!again) { load(src, cb, true); return; }
+        }
+        cb(null);
+      };
       x.onerror = function () { cb(null); };
       x.send();
     } catch (e) { cb(null); }

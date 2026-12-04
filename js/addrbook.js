@@ -307,8 +307,12 @@ var AddressBook = (function () {
       d.style.width = c[2] + 'px';
       d.onclick = function () { sort(c[0], sortKey === c[0] ? !asc : true); };
     });
+    /* room for the headings to go as far as the list does beside its vertical scroll bar */
+    el('span', null, head).style.flex = '0 0 24px';
     var list = el('div', 'sh-list ab-list', right);
     list.tabIndex = 0;
+    var wide = COLS.reduce(function (n, c) { return n + c[2]; }, 0);
+    list.addEventListener('scroll', function () { head.scrollLeft = list.scrollLeft; });
     var status = el('div', 'statusbar ab-status', root);
     var st1 = el('span', 'grow', status);
 
@@ -372,9 +376,12 @@ var AddressBook = (function () {
       var rows = shown();
       sel = sel.filter(function (id) { return rows.some(function (c) { return c.id === id; }); });
       list.textContent = '';
+      /* as wide as the columns even with nobody in it */
+      el('div', null, list).style.cssText = 'width:' + wide + 'px;height:0';
       rows.forEach(function (c) {
         var r = el('div', 'sh-opt' + (sel.indexOf(c.id) >= 0 ? ' sel' : ''), list);
         r.style.gap = '0';
+        r.style.minWidth = wide + 'px';
         r._id = c.id;
         var im = el('img', null, r); im.src = I + 'wab16.png'; im.alt = ''; im.style.marginRight = '4px';
         [nameOf(c), mailOf(c), c.bizPhone, c.homePhone].forEach(function (t, i) {
@@ -421,7 +428,7 @@ var AddressBook = (function () {
       else if (e.key === 'Delete') { e.preventDefault(); remove(); return; }
       else return;
       e.preventDefault();
-      if (i >= 0 && ids[i] !== undefined) { sel = [ids[i]]; drawList(); var r = list.children[i]; if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); }
+      if (i >= 0 && ids[i] !== undefined) { sel = [ids[i]]; drawList(); var r = list.querySelectorAll('.sh-opt')[i]; if (r && r.scrollIntoView) r.scrollIntoView({ block: 'nearest' }); }
     });
 
     /* ----- sorting, bars ----- */

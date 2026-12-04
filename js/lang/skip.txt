@@ -232,3 +232,33 @@ Period
 Slash
 inset -1px -1px 0 #404040,inset 1px 1px 0 #fff,inset -2px -2px 0 #808080,inset 2px 2px 0 #D4D0C8
 inset 1px 1px 0 #404040,inset -1px -1px 0 #fff,inset 2px 2px 0 #808080,inset -2px -2px 0 #D4D0C8
+{0}/search?q={1}
+C:{0}Program Files{1}Citrouille Search
+{0}?whole={1}
+Content-Range
+{0},{1} *{color:{2}!important;background-color:{3}!important}{4} a,{5} a *{color:{6}!important}{7} a:visited{color:{8}!important}
+{0} a{text-decoration:underline!important}
+{0} img{visibility:hidden}
+This site is only available over plain http, which this window cannot show.
+<!-- {0} is another computer's page; its source cannot be read from here. -->
+/favicon.ico
+image/jpeg
+image/gif
+image/bmp
+audio/mpeg
+audio/mp3
+audio/x-wav
+audio/wave
+audio/ogg
+application/ogg
+video/ogg
+video/mp4
+video/webm
+video/mpeg
+video/x-msvideo
+application/octet-stream
+C:{0}My Documents{1}My Pictures
+C:{0}My Documents
+{0}px)
+image/png,image/jpeg,image/gif,image/bmp,audio/*,video/*,*/*;q=0.5
+*{cursor:{0} !important}a[href],a[href] *,area[href],label[for],summary{cursor:{1} !important}input,textarea{cursor:{2} !important}input[type=button],input[type=submit],input[type=reset],input[type=checkbox],input[type=radio],input[type=image],input[type=file]{cursor:{3} !important}

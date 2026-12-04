@@ -346,3 +346,8 @@ Verisign Internet Directory Service
 WhoWhere Internet Directory Service
 Com1
 Com2
+Pysau Sign
+Krone Sign
+Ken Sign
+Alt+Home
+100.0 Mbps

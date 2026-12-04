@@ -98,6 +98,15 @@ var RUNDEAN = (function () {
 
   function chronMs() { return SWITCH_CHRON + (Date.now() - SWITCH_REAL) * RATE + offset; }
 
+  /* What Chron's clock read at a real instant (ms), as the wiki's RundeanCalendar gadget dates
+     each edit: before 1 July 2026 it ran at the same speed towards June 2002, from then it
+     stood almost still at 2 Mithalbruni 2002, and from the switch it runs again. */
+  function chronAt(real) {
+    if (real >= SWITCH_REAL) return SWITCH_CHRON + (real - SWITCH_REAL) * RATE;
+    if (real >= 1782873600000) return 1025568000000 + (real - 1782873600000) * (365 / 1900000);
+    return 1023840000000 + (real - 1773878400000) * RATE;
+  }
+
   /* The time zone Date/Time Properties picks: its offset from CUT in minutes, and whether
      it keeps daylight saving time and the box to follow it is ticked. The wiki lists which
      zones keep a summer time but not when it starts or ends, so the rule here is the
@@ -227,7 +236,7 @@ var RUNDEAN = (function () {
     MONTHS: MONTHS, WEEKDAYS: WEEKDAYS, TODAY: TODAY,
     isLeap: isLeap, monthDays: monthDays, monthName: monthName,
     weekday: weekday, weekdayName: weekdayName, isToday: isToday,
-    format: format, formatLong: formatLong, clock: clock, now: now, dateAt: dateAt, setTime: setTime,
+    format: format, formatLong: formatLong, clock: clock, chronAt: chronAt, now: now, dateAt: dateAt, setTime: setTime,
     setDateTime: setDateTime, setZone: setZone, zone: zone,
     formatTime: formatTime, parseTime: parseTime, setTimeStyle: setTimeStyle, timeStyle: style
   };

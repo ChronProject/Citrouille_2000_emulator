@@ -1,4 +1,4 @@
-"""Writes the audio disc in D:, drive/D/Track01.wav to Track04.wav: four short tunes made of
+"""Writes the audio disc in D:, drive/D/Track01.cda.wav to Track04.cda.wav: four short tunes made of
 sine tones, 8-bit mono at 11025 Hz, so that CD Player has something to play. They are made
 here and not recorded, so nothing is copied from anywhere.
 
@@ -46,7 +46,7 @@ TRACKS = [
 os.makedirs('drive/D', exist_ok=True)
 for i, notes in enumerate(TRACKS, 1):
     data = tune(notes)
-    path = 'drive/D/Track%02d.wav' % i
+    path = 'drive/D/Track%02d.cda.wav' % i
     w = wave.open(path, 'wb')
     w.setnchannels(1); w.setsampwidth(1); w.setframerate(RATE)
     w.writeframes(bytes(max(0, min(255, int(128 + 127 * s))) for s in data))

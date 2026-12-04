@@ -632,11 +632,13 @@ var CPANEL = (function () {
 
   /* ---------- Internet Options ---------- */
 
-  /* Only remembered: the machine has no way onto the network yet, and its browser is
-     not on this disk. */
-  var INET = settings('inet', { home: 'about:blank', days: 20, level: 2, zone: 0, dial: 'never', advisor: false,
+  /* Citrouille Search takes its home page, history, temporary files, colours, fonts,
+     accessibility, Content Advisor and several of the Advanced boxes from here. The rest,
+     such as security zones and certificates, is only remembered. */
+  var INET = settings('inet', { home: 'http://recherche.citrouille.com/', days: 20, level: 2, zone: 0, dial: 'never', advisor: false,
                                html: '', mail: '', news: '', call: '', cal: '', contacts: '', check: true,
-                               adv: {}, cache: 'C:\\Citrouille\\Web\\Temporary Internet Files' });
+                               adv: {}, cache: 'C:\\Citrouille\\Web\\Temporary Internet Files',
+                               colours: null, font: '', mono: '', access: {}, blocked: [], adPass: '' });
   var ADV = [
     ['Accessibility', ['Always expand ALT text for images', 'Move system caret with focus/selection changes']],
     ['Browsing', ['Disable script debugging', 'Display a notification about every script error', 'Enable folder view for FTP sites',
@@ -674,8 +676,10 @@ var CPANEL = (function () {
                 ['High', '- The safest way to browse but also the least functional\n- Less secure features are disabled']];
   function internetOptions() {
     var N = ICON + 'inetopt16.png';
-    return sheet({ id: 'cpl-inet', title: 'Internet Properties', icon: N, w: 406, h: 452, key: 'inet', pages: [
-      ['General', function (p, c, v) {
+    return sheet({ id: 'cpl-inet', title: 'Internet Properties', icon: N, w: 406, h: 452, key: 'inet',
+      apply: function () { if (window.Browser) Browser.redraw(); }, pages: [
+      ['General', function (p, c, v, sheetWin) {
+        function changed() { sheetWin.cp.changed(); }
         var g = group('Home page', p);
         var home = c.field('home');
         home.classList.add('sh-grow');
@@ -684,23 +688,31 @@ var CPANEL = (function () {
         col.appendChild(text('You can change which page to use for your home page.'));
         col.appendChild(row(text('Address:'), home));
         function set(s) { home.value = s; v.home = s; p.ownerDocument && home.dispatchEvent(new Event('input')); }
-        var cur = button('Use Current', null); cur.disabled = true;
-        g.appendChild(right(g, cur, button('Use Default', function () { set('about:blank'); }),
+        /* the page in the Citrouille Search window in front, when one is open */
+        var open = WM.list.filter(function (w) { return w.browser && w.browser.info().url; });
+        var front = open.sort(function (a, b) { return b.el.style.zIndex - a.el.style.zIndex; })[0];
+        var cur = button('Use Current', function () {
+          var u = front.browser.info().url;
+          set(u === 'about:blank' ? u : 'http://' + u);
+        });
+        cur.disabled = !front;
+        g.appendChild(right(g, cur, button('Use Default', function () { set('http://recherche.citrouille.com/'); }),
                             button('Use Blank', function () { set('about:blank'); })));
         var t = group('Temporary Internet files', p);
         t.appendChild(text('Pages you view on the Internet are stored in a special folder for quick viewing later.'));
         t.appendChild(right(t, button('Delete Files...', function () {
-          dialog('Delete Files', 'Delete all files in the Temporary Internet Files folder?', { kind: 'question', buttons: ['OK', 'Cancel'] });
+          dialog('Delete Files', 'Delete all files in the Temporary Internet Files folder?',
+                 { kind: 'question', buttons: ['OK', 'Cancel'], onPick: function (a) { if (a === 'OK') Browser.clearCache(); } });
         }), button('Settings...', tempSettings)));
         var h = group('History', p);
         h.appendChild(text('The History folder contains links to pages you\'ve visited, for quick access to recently viewed pages.'));
         h.appendChild(row(text('Days to keep pages in history:'), c.spin('days', 0, 999, 36), spacer(),
                           button('Clear History', function () {
                             dialog('Internet Options', 'Are you sure you want to delete all items in your History folder?',
-                                   { kind: 'question', buttons: ['Yes', 'No'] });
+                                   { kind: 'question', buttons: ['Yes', 'No'], onPick: function (a) { if (a === 'Yes') Browser.clearHistory(); } });
                           })));
-        var r = right(p, button('Colours...', note('Colours')), button('Fonts...', note('Fonts')),
-                      button('Languages...', note('Language Preference')), button('Accessibility...', note('Accessibility')));
+        var r = right(p, button('Colours...', function () { webColours(v, changed); }), button('Fonts...', function () { webFonts(v, changed); }),
+                      button('Languages...', note('Language Preference')), button('Accessibility...', function () { webAccess(v, changed); }));
         r.querySelectorAll('button').forEach(function (b) { b.style.minWidth = '0'; });
       }],
       ['Security', function (p, c, v) {
@@ -735,18 +747,28 @@ var CPANEL = (function () {
         }
         show(); lvl();
       }],
-      ['Content', function (p, c) {
+      ['Content', function (p, c, v, sheetWin) {
+        function changed() { sheetWin.cp.changed(); }
         var g = group('Content Advisor', p);
         lead(ICON + 'msg-info32.png', 'Ratings help you control the Internet content that can be viewed on this computer.', g);
-        g.appendChild(right(g, button('Enable...', function () {
-          dialog.warning('Content Advisor', 'Content Advisor could not access the ratings file. The file may be missing or corrupted.');
-        }), (function () { var b = button('Settings...', null); b.disabled = true; return b; })()));
+        var enable = button(v.advisor ? 'Disable...' : 'Enable...', function () {
+          askPassword(v, function () {
+            v.advisor = !v.advisor;
+            enable.firstChild.textContent = v.advisor ? 'Disable...' : 'Enable...';
+            settingsB.disabled = !v.advisor;
+            changed();
+            if (v.advisor) advisorSites(v, changed);
+          });
+        });
+        var settingsB = button('Settings...', function () { askPassword(v, function () { advisorSites(v, changed); }); });
+        settingsB.disabled = !v.advisor;
+        g.appendChild(right(g, enable, settingsB));
         var g2 = group('Certificates', p);
         lead(ICON + 'key16.png', 'Use certificates to positively identify yourself, certification authorities, and publishers.', g2);
         g2.appendChild(right(g2, button('Certificates...', note('Certificate Manager')), button('Publishers...', note('Authenticode(tm) Security Technology'))));
         var g3 = group('Personal information', p);
         lead(ICON + 'users16.png', 'AutoComplete stores previous entries and suggests matches for you.', g3);
-        g3.appendChild(right(g3, button('AutoComplete...', note('AutoComplete Settings'))));
+        g3.appendChild(right(g3, button('AutoComplete...', function () { autoComplete(v, changed); })));
         lead(ICON + 'users16.png', 'CT Profile Assistant stores your personal information.', g3);
         g3.appendChild(right(g3, button('My Profile...', note('Properties'))));
       }],
@@ -767,7 +789,7 @@ var CPANEL = (function () {
         var g2 = group('Local Area Network (LAN) settings', p);
         g2.appendChild(row(spacer(), button('LAN Settings...', lanSettings)));
       }],
-      ['Programs', function (p, c) {
+      ['Programs', function (p, c, v, sheetWin) {
         var g = group('Internet programs', p);
         lead(ICON + 'inetopt32.png', 'You can specify which program Citrouille automatically uses for each Internet service.', g);
         [['HTML editor:', 'html'], ['E-mail:', 'mail'], ['Newsgroups:', 'news'], ['Internet call:', 'call'],
@@ -778,7 +800,10 @@ var CPANEL = (function () {
         });
         p.appendChild(row(text('You can reset Citrouille Search defaults for home and search pages.')));
         right(p, button('Reset Web Settings...', function () {
-          dialog('Reset Web Settings', 'You can reset your home and search pages to their defaults.', { kind: 'question', buttons: ['Yes', 'No'] });
+          dialog('Reset Web Settings', 'You can reset your home and search pages to their defaults.',
+                 { kind: 'question', buttons: ['Yes', 'No'], onPick: function (a) {
+                   if (a === 'Yes') { v.home = 'http://recherche.citrouille.com/'; sheetWin.cp.changed(); }
+                 } });
         }));
         p.appendChild(c.check('Citrouille Search should check to see whether it is the default browser', 'check'));
       }],
@@ -809,6 +834,84 @@ var CPANEL = (function () {
         right(p, button('Restore Defaults', function () { v.adv = {}; draw(); w.cp.changed(); }));
       }]
     ] });
+  }
+  /* ----- Colours, Fonts, Accessibility, AutoComplete and Content Advisor ----- */
+  var PLAIN = { text: '#000000', back: '#ffffff', link: '#0000ee', visited: '#800080' };
+  function webColours(v, changed) {
+    var o = { system: !v.colours, c: copy(v.colours || PLAIN) };
+    small('inetcol', 'Colours', ICON + 'inetopt16.png', 300, 250, function (d) {
+      var c = controls(o, function () { });
+      d.appendChild(c.check('Use Citrouille colours', 'system'));
+      [['Text:', 'text'], ['Background:', 'back'], ['Unvisited:', 'link'], ['Visited:', 'visited']].forEach(function (x) {
+        var b = CPLFX.colourButton(function () { return o.c[x[1]]; }, function (col) { o.c[x[1]] = col; o.system = false; d.querySelector('input').checked = false; });
+        var l = text(x[0]); l.style.width = '90px';
+        d.appendChild(row(l, b));
+      });
+    }, function () { v.colours = o.system ? null : o.c; changed(); });
+  }
+  function webFonts(v, changed) {
+    var names = ACCESSORIES.fonts.names(), o = { font: v.font || 'Times New Curan', mono: v.mono || 'Courier New' };
+    small('inetfont', 'Fonts', ICON + 'inetopt16.png', 330, 190, function (d) {
+      var c = controls(o, function () { });
+      var opts = names.map(function (n) { return [n, n]; });
+      [['Web page font:', 'font'], ['Plain text font:', 'mono']].forEach(function (x) {
+        var l = text(x[0]); l.style.width = '100px';
+        d.appendChild(row(l, c.combo(x[1], opts, 170)));
+      });
+    }, function () { v.font = o.font; v.mono = o.mono; changed(); });
+  }
+  function webAccess(v, changed) {
+    var o = copy(v.access || {});
+    small('inetacc', 'Accessibility', ICON + 'inetopt16.png', 344, 170, function (d) {
+      var c = controls(o, function () { });
+      d.appendChild(c.check('Ignore colours specified on Web pages', 'colours'));
+      d.appendChild(c.check('Ignore font styles specified on Web pages', 'faces'));
+      d.appendChild(c.check('Ignore font sizes specified on Web pages', 'sizes'));
+    }, function () { v.access = o; changed(); });
+  }
+  function autoComplete(v, changed) {
+    var o = { on: advOn(v, 'Use inline AutoComplete') };
+    small('inetauto', 'AutoComplete Settings', ICON + 'inetopt16.png', 330, 150, function (d) {
+      var c = controls(o, function () { });
+      d.appendChild(c.check('Use AutoComplete for Web addresses', 'on'));
+      d.appendChild(row(spacer(), button('Clear History', function () { Browser.clearHistory(); })));
+    }, function () { v.adv['Use inline AutoComplete'] = o.on; changed(); });
+  }
+  /* the supervisor password: made the first time, asked for after that */
+  function askPassword(v, then) {
+    var make = !v.adPass, o = { a: '', b: '' };
+    small('inetpass', 'Content Advisor', ICON + 'inetopt16.png', 340, make ? 190 : 140, function (d) {
+      var c = controls(o, function () { });
+      (make ? [['Create a supervisor password:', 'a'], ['Confirm password:', 'b']] : [['Supervisor password:', 'a']]).forEach(function (x) {
+        d.appendChild(text(x[0]));
+        var f = c.field(x[1]); f.type = 'password'; f.classList.add('sh-grow');
+        d.appendChild(f);
+      });
+    }, function () {
+      if (make && (!o.a || o.a !== o.b)) { dialog.error('Content Advisor', 'The passwords you typed do not match.'); return false; }
+      if (!make && o.a !== v.adPass) { dialog.error('Content Advisor', 'The password you typed is incorrect.'); return false; }
+      if (make) v.adPass = o.a;
+      setTimeout(then, 0);
+    });
+  }
+  /* the sites that are never shown */
+  function advisorSites(v, changed) {
+    var sites = (v.blocked || []).slice();
+    small('inetsites', 'Content Advisor', ICON + 'inetopt16.png', 360, 320, function (d) {
+      d.appendChild(text('Never allow people to see these Web sites:'));
+      var l = ui.listBox([]);
+      l.style.flex = '1 1 auto';
+      function draw() { l.redraw(sites.map(function (s) { return { label: s }; })); }
+      var f = ui.field(''); f.classList.add('sh-grow');
+      d.appendChild(row(f, button('Never', function () {
+        var host = f.value.trim().replace(/^https?:[/][/]/i, '').replace(/^www[.]/i, '').split('/')[0].toLowerCase();
+        if (host && sites.indexOf(host) < 0) sites.push(host);
+        f.value = ''; draw();
+      })));
+      d.appendChild(l);
+      d.appendChild(row(spacer(), button('Remove', function () { var i = l.picked ? l.picked() : -1; if (i >= 0) sites.splice(i, 1); draw(); })));
+      draw();
+    }, function () { v.blocked = sites; changed(); });
   }
   function note(title) { return function () { small('note:' + title, title, ICON + 'inetopt16.png', 300, 120, function (d) {
     d.appendChild(text('These settings take effect the next time the browser starts.'));
@@ -1661,7 +1764,7 @@ var CPANEL = (function () {
         var c = controls(st, function () { });
         c.radios('biz', [[true, 'This computer is part of a business network, and I use it to connect to other computers at work'],
                          [false, 'This computer is for home use and is not part of a business network']]).forEach(function (r) { h.appendChild(r); });
-      }, next: function (st) { if (st.biz) { dialog.error('Network Identification Wizard', 'The computer is not connected to a network. Check that the network cable is plugged in, and then try again.'); return false; } } },
+      }, next: function (st) { if (st.biz) { NETLINK.error('Network Identification Wizard', 'A domain controller for the domain could not be contacted.'); return false; } } },
       { outer: true, title: 'Completing the Network Identification Wizard', build: function (h) {
         h.appendChild(text('You have successfully completed the Network Identification Wizard.\n\nTo close this wizard, click Finish.'));
       } }
@@ -2033,7 +2136,7 @@ var CPANEL = (function () {
         var r = el('div', 'sh-row', p); r.style.alignItems = 'flex-start'; r.style.flex = '1 1 auto';
         r.appendChild(l); var bs = el('div', 'cp-col', r);
         ['New...', 'Delete', 'Properties', 'Synchronise'].forEach(function (b) { var x = button(b, null); x.disabled = b !== 'New...'; bs.appendChild(x); });
-        bs.firstChild.onclick = function () { dialog('New Active Desktop Item', 'There is no way onto the Internet from this machine yet.', { kind: 'warning' }); };
+        bs.firstChild.onclick = function () { NETLINK.error('New Active Desktop Item', 'The Web page could not be added to the desktop.'); };
         p.appendChild(text('To make changes to desktop items, click Show Web content on my Active Desktop.'));
       } },
       { label: 'Effects', build: function (p) {
@@ -2180,6 +2283,7 @@ var CPANEL = (function () {
 
   return {
     OS: OS, OWNER: OWNER, RAM_K: RAM_K, S: S, settings: settings, store: store, copy: copy,
+    inetAdv: function (label) { return advOn(S.inet, label); },
     el: el, group: group, img: img, lead: lead, spacer: spacer, right: right, controls: controls, table: table,
     sheet: sheet, small: small, wizard: wizard, item: item, openFolder: openFolder, refresh: refresh,
     hardwareTab: hardwareTab, deviceProps: deviceProps, more: more, haveDisk: haveDisk, browseFolder: browseFolder, powerSchemes: powerSchemes, ITEMS_D: ITEMS_D, envVarsNow: envVarsNow,

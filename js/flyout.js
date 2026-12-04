@@ -112,6 +112,30 @@ var Flyout = (function () {
         });
       }
 
+      /* an entry that can be dragged to a new place among those of its folder: reorder is
+         { folder, name }, and the menu's own list is changed with the rows */
+      if (it.reorder) {
+        d._item = it;
+        d.addEventListener('mousedown', function (e) {
+          function peers() {
+            return Array.prototype.filter.call(host.children, function (c) {
+              return c._item && c._item.reorder && c._item.reorder.folder === it.reorder.folder;
+            });
+          }
+          DRAG.reorder(e, d, peers, false, function (from, to) {
+            var rows = peers(), moved = rows.splice(from, 1)[0];
+            var before = rows[to] || null;
+            rows.splice(to, 0, moved);
+            host.insertBefore(moved, before || rows[rows.length - 2].nextSibling);
+            var i = items.indexOf(moved._item);
+            items.splice(i, 1);
+            var j = before ? items.indexOf(before._item) : items.indexOf(rows[rows.length - 2]._item) + 1;
+            items.splice(j, 0, moved._item);
+            FS.setOrder(it.reorder.folder, rows.map(function (r) { return r._item.reorder.name; }));
+          });
+        });
+      }
+
       var kids = it.items && it.items.length ? it.items : null;
       if (it.items) d.classList.add('has-sub');   /* the arrow, even when it is empty */
       /* A row that opens something can carry a pop-up description. One that opens a

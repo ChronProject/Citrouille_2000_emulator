@@ -282,7 +282,8 @@ var APPS = (function () {
           function () { return !!FS.parentPath(state.path); },
           function (item) {
             if (FS.drop(item.path, FS.parentPath(state.path))) EXPLORERS.refreshAll();
-          }
+          },
+          { into: function () { return FS.parentPath(state.path); } }
         ));
 
 
@@ -959,13 +960,21 @@ var APPS = (function () {
 
             d.onmousedown = function (e) {
               state.cursor = index;
-              var collapse = false;
-              if (e.shiftKey && state.anchor >= 0) {
+              /* what a left button released without dragging still has to do */
+              var release = null;
+              if (e.button !== 0) {
+                /* the right button on something already picked leaves the whole set */
+                if (!state.sel[it.name]) {
+                  if (!e.ctrlKey) state.sel = {};
+                  state.sel[it.name] = true;
+                  state.anchor = index;
+                }
+              } else if (e.shiftKey && state.anchor >= 0) {
                 var a = Math.min(state.anchor, index), b = Math.max(state.anchor, index);
                 state.sel = {};
                 for (var k = a; k <= b; k++) state.sel[items[k].name] = true;
               } else if (e.ctrlKey) {
-                if (state.sel[it.name]) delete state.sel[it.name];
+                if (state.sel[it.name]) release = function () { delete state.sel[it.name]; };
                 else state.sel[it.name] = true;
                 state.anchor = index;
               } else if (!state.sel[it.name]) {
@@ -977,26 +986,28 @@ var APPS = (function () {
                    can be dragged. If nothing is dragged, releasing collapses to this one,
                    which is how the real list behaves. */
                 state.anchor = index;
-                collapse = true;
+                release = function () { state.sel = {}; state.sel[it.name] = true; };
               }
               paintSelection();
 
-              if (collapse) {
-                document.addEventListener('mouseup', function once() {
+              if (release) {
+                document.addEventListener('mouseup', function once(up) {
+                  if (up.button !== 0) return;
                   document.removeEventListener('mouseup', once);
-                  if (!collapse) return;
-                  state.sel = {};
-                  state.sel[it.name] = true;
+                  if (!release) return;
+                  release();
                   paintSelection();
                 });
               }
 
               /* drives are locations, not files, so they cannot be picked up */
               if (!state.path) return;
-              DRAG.begin(e, {
-                name: it.name, node: it.node, path: it.path,
-                icon: it.icon, from: state.path
-              }, { onStart: function () { collapse = false; } });
+              function carried(i) {
+                return { name: i.name, node: i.node, path: i.path, icon: i.icon, from: state.path };
+              }
+              var held = carried(it), picked = selected();
+              if (state.sel[it.name] && picked.length > 1) held.items = picked.map(carried);
+              DRAG.begin(e, held, { right: true, onStart: function () { release = null; } });
             };
 
             d.oncontextmenu = function (e) {
@@ -1018,7 +1029,7 @@ var APPS = (function () {
                 function (item) { return !FS.same(item.path, it.path); },
                 function (item) {
                   if (FS.drop(item.path, it.path)) EXPLORERS.refreshAll();
-                });
+                }, { into: function () { return it.path; } });
               cleanups.push(un);
             }
             list.appendChild(d);
@@ -1277,7 +1288,8 @@ var APPS = (function () {
           function () { return !!state.path; },
           function (item) {
             if (FS.drop(item.path, state.path)) EXPLORERS.refreshAll();
-          }
+          },
+          { into: function () { return state.path; } }
         ));
 
         EXPLORERS.add(wid, render);

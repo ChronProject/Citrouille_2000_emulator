@@ -311,6 +311,9 @@
 
   function buildIcons() {
     var host = document.getElementById('icons');
+    /* the icons that are picked stay picked when the desktop is drawn again */
+    var held = selectedIcons().map(function (d) { return d._item.node; });
+    var cursorNode = deskCursor && deskCursor.parentNode && deskCursor._item.node;
     host.innerHTML = '';
     deskDrops.forEach(function (f) { f(); });
     deskDrops = [];
@@ -355,17 +358,28 @@
       d._item = { node: node, path: path, open: open, props: props,
                   rename: function () { beginDeskRename(d, node, path); } };
 
-      /* the drag chip is 16px, so hand it the list-size artwork rather than letting
-         the 32px desktop icon be resampled down to half size */
-      var small = FS.iconFor(node);
+      if (held.indexOf(node) >= 0) d.classList.add('sel');
+      if (node === cursorNode) deskCursor = d;
 
       d.addEventListener('mousedown', function (e) {
         e.stopPropagation();
-        select(d);
-        DRAG.begin(e, {
-          name: node.name, node: node, path: path,
-          icon: small, from: FS.DESKTOP
-        });
+        var release = pressIcon(d, e);
+        if (release) {
+          document.addEventListener('mouseup', function once(up) {
+            if (up.button !== 0) return;
+            document.removeEventListener('mouseup', once);
+            if (release) release();
+          });
+        }
+        function carried(i) {
+          return { name: i.node.name, node: i.node, path: i.path,
+                   icon: FS.iconFor(i.node), from: FS.DESKTOP };
+        }
+        var chip = carried(d._item), picked = selectedIcons();
+        if (d.classList.contains('sel') && picked.length > 1) {
+          chip.items = picked.map(function (x) { return carried(x._item); });
+        }
+        DRAG.begin(e, chip, { right: true, onStart: function () { release = null; } });
       });
       d.addEventListener('dblclick', function () { if (!SHELL.folderOpts.singleClick) open(); });
       /* with single-click opening set in Folder Options, a plain click opens it */
@@ -383,7 +397,8 @@
         deskDrops.push(DRAG.target(
           d,
           function (item) { return item.path !== path && item.path !== folderAt; },
-          function (item) { if (FS.drop(item.path, folderAt)) shellRefresh(); }
+          function (item) { if (FS.drop(item.path, folderAt)) shellRefresh(); },
+          { into: function () { return folderAt; } }
         ));
       } else if (prog) {
         deskDrops.push(DRAG.target(
@@ -409,7 +424,9 @@
           function (item) { return !FS.isSystemIcon(item.node, item.path) && !FS.inBin(item.path); },
           function (item) {
             SHELL.deleteItems([item.path], { done: function () { delete deskPos[item.node.name]; } });
-          }
+          },
+          { into: function () { return FS.RECYCLED; },
+            all: function (list) { deleteFromDesk(list.map(function (i) { return i.path; })); } }
         ));
       }
 
@@ -418,19 +435,27 @@
       d.addEventListener('contextmenu', function (e) {
         e.preventDefault();
         e.stopPropagation();
-        select(d);
+        /* on a picked icon the menu is for everything picked */
+        if (!d.classList.contains('sel')) select(d);
+        else deskCursor = d;
+        var picked = selectedIcons().map(function (x) { return x._item; });
+        var many = picked.length > 1;
+        /* My Computer and the Recycle Bin stay where they are when others go */
+        var paths = !many ? [path] : picked.filter(function (i) {
+          return !FS.isSystemIcon(i.node, i.path);
+        }).map(function (i) { return i.path; });
         var p = toScreen(e);
         Menu.show(p.x, p.y, SHELL.itemMenu({
-          node: node, path: path,
+          node: node, path: path, many: many, paths: paths,
           open: open,
-          cut: function () { FS.setClip(path, 'cut'); },
-          copy: function () { FS.setClip(path, 'copy'); },
+          cut: function () { FS.setClip(paths, 'cut'); },
+          copy: function () { FS.setClip(paths, 'copy'); },
           paste: function () { if (FS.paste(path)) shellRefresh(); },
-          del: function () { SHELL.deleteItems([path], { done: function () { delete deskPos[node.name]; } }); },
+          del: function () { deleteFromDesk(paths); },
           rename: function () { beginDeskRename(d, node, path); },
           shortcut: function () { FS.createShortcut(path, FS.DESKTOP); shellRefresh(); },
           emptyBin: function () { FS.emptyRecycle(); shellRefresh(); },
-          props: props
+          props: many ? function () { propertiesOfIcons(picked); } : props
         }));
       });
 
@@ -489,8 +514,44 @@
           deskPos[placed.name] = pos;
           shellRefresh();
         }
-      }
+      },
+      { into: function () { return FS.DESKTOP; },
+        all: dropSeveral,
+        placed: function (name, p, n) { deskPos[name] = n ? nextFreeSlot() : snap(p.x - 30, p.y - 16); } }
     );
+  }
+
+  /* Several things let go on the open desktop. Icons already there move together,
+     keeping their places relative to the one that was held; anything from elsewhere
+     goes where the pointer is and into the free places after it. */
+  function dropSeveral(list, p, held) {
+    var pos = snap(p.x - 30, p.y - 16);
+    if (held.from === FS.DESKTOP) {
+      var from = deskPos[held.node.name];
+      if (!deskAuto && from) {
+        var moving = list.filter(function (i) { return deskPos[i.node.name]; });
+        var xs = moving.map(function (i) { return deskPos[i.node.name].x; });
+        var ys = moving.map(function (i) { return deskPos[i.node.name].y; });
+        /* the group stops at the edge as a whole, so it is never squashed together */
+        var last = snap(0, SCREEN.h).y;
+        var cols = Math.max(0, Math.floor((SCREEN.w - GRID_X) / CELL_W) - 1);
+        var dx = Math.max(GRID_X - Math.min.apply(null, xs),
+                          Math.min(pos.x - from.x, GRID_X + cols * CELL_W - Math.max.apply(null, xs)));
+        var dy = Math.max(GRID_Y - Math.min.apply(null, ys),
+                          Math.min(pos.y - from.y, last - Math.max.apply(null, ys)));
+        moving.forEach(function (i, n) { deskPos[i.node.name] = { x: xs[n] + dx, y: ys[n] + dy }; });
+      }
+      buildIcons();
+      return;
+    }
+    FS.batch('Move', function () {
+      var n = 0;
+      list.forEach(function (i) {
+        var placed = FS.drop(i.path, FS.DESKTOP);
+        if (placed) deskPos[placed.name] = n++ ? nextFreeSlot() : pos;
+      });
+    });
+    shellRefresh();
   }
 
   /* Inline renaming on the desktop, the same behaviour as in Explorer: the caption
@@ -557,7 +618,58 @@
   function select(d) {
     document.querySelectorAll('.dicon.sel').forEach(function (x) { x.classList.remove('sel'); });
     if (d) d.classList.add('sel');
-    if (d) deskCursor = d;
+    if (d) deskCursor = deskAnchor = d;
+  }
+
+  function selectedIcons() {
+    return Array.prototype.filter.call(document.querySelectorAll('#icons .dicon.sel'),
+                                       function (d) { return d._item; });
+  }
+
+  /* What a press on an icon does to the selection. A press on one already picked holds
+     the whole set, so it can be dragged or given a menu; what is given back is what a
+     left button released without dragging still has to do. */
+  var deskAnchor = null;
+  function pressIcon(d, e) {
+    var was = d.classList.contains('sel');
+    if (e.button !== 0) {
+      if (!was) { if (e.ctrlKey) d.classList.add('sel'); else select(d); }
+      deskCursor = d;
+      return null;
+    }
+    /* Shift takes the icons in the rectangle between the last one picked and this one */
+    if (e.shiftKey && deskAnchor && deskAnchor.parentNode) {
+      var a = deskAnchor;
+      document.querySelectorAll('#icons .dicon').forEach(function (x) {
+        x.classList.toggle('sel',
+          x.offsetLeft >= Math.min(a.offsetLeft, d.offsetLeft) && x.offsetLeft <= Math.max(a.offsetLeft, d.offsetLeft) &&
+          x.offsetTop >= Math.min(a.offsetTop, d.offsetTop) && x.offsetTop <= Math.max(a.offsetTop, d.offsetTop));
+      });
+      deskCursor = d;
+      return null;
+    }
+    deskCursor = deskAnchor = d;
+    if (e.ctrlKey) {
+      if (was) return function () { d.classList.remove('sel'); };
+      d.classList.add('sel');
+      return null;
+    }
+    if (!was) { select(d); return null; }
+    return function () { select(d); };
+  }
+
+  function deleteFromDesk(paths) {
+    SHELL.deleteItems(paths, { done: function (gone) {
+      gone.forEach(function (it) { delete deskPos[it.path.split('\\').pop()]; });
+    } });
+  }
+
+  function propertiesOfIcons(items) {
+    var kb = FS.totalSize(items.map(function (i) { return i.node; }));
+    APPS.dialog.quiet(items.length + ' items Properties',
+                      'Type: Multiple' +
+                      '\nLocation: ' + FS.DESKTOP +
+                      '\nSize: ' + kb + ' KB');
   }
 
   /* The desktop takes the same keys a folder does, for the icons on it. My Computer and
@@ -580,7 +692,8 @@
     }
     /* Alt+Enter: the picked icon's Properties, or the desktop's own, which is Display */
     if (e.altKey && k === 'Enter') {
-      if (items.length) items[0].props(); else displayProperties();
+      if (items.length > 1) propertiesOfIcons(items);
+      else if (items.length) items[0].props(); else displayProperties();
       return true;
     }
     if (e.altKey) return false;
@@ -666,7 +779,7 @@
           '-',
           { label: '&Customise My Desktop...', action: displayProperties },
           { label: '&New Desktop Item...', action: function () {
-            APPS.dialog('New Active Desktop Item', 'The computer is not connected to the Internet.');
+            NETLINK.error('New Active Desktop Item', 'The Web page could not be added to the desktop.');
           } }
         ] },
         '-',
@@ -801,9 +914,21 @@
     host.querySelectorAll('.qlbtn,.tbsep.ql').forEach(function (e) { e.remove(); });
     if (!bars.quick) return;
     var folder = FS.resolve(FS.QUICKLAUNCH);
-    var items = folder ? FS.sortChildren(folder.children) : [];
+    var items = folder ? FS.menuSort(folder.children) : [];
     items.forEach(function (node) {
-      host.appendChild(bandButton(node, FS.QUICKLAUNCH + '\\' + node.name, 'qlbtn'));
+      var b = bandButton(node, FS.QUICKLAUNCH + '\\' + node.name, 'qlbtn');
+      b._name = node.name;
+      /* an icon slides along the strip to a new place */
+      b.addEventListener('mousedown', function (e) {
+        function strip() { return Array.prototype.slice.call(host.querySelectorAll('.qlbtn')); }
+        DRAG.reorder(e, b, strip, true, function (from, to) {
+          var names = strip().map(function (x) { return x._name; });
+          names.splice(to, 0, names.splice(from, 1)[0]);
+          FS.setOrder(FS.QUICKLAUNCH, names);
+          buildQuickLaunch();
+        });
+      });
+      host.appendChild(b);
     });
     if (items.length) {
       var sep = document.createElement('span');
@@ -913,6 +1038,7 @@
     var node = FS.resolve(v);
     if (node) { APPS.openNode(node, FS.canon(v)); return; }
     var low = v.toLowerCase().replace(/\.exe$/, '');
+    if (Browser.isAddress(v)) { Browser.visit(v); return; }
     if (APPS.registry[low]) { APPS.run(low); return; }
     if (low === 'explorer') { APPS.run('my-computer'); return; }
     var ids = Object.keys(APPS.registry);
@@ -1366,8 +1492,8 @@
         del: act(function () { SHELL.deleteItems([path]); }),
         rename: act(function () { SHELL.renameDialog(path, rebuildStartMenu); }),
         shortcut: act(function () { FS.createShortcut(path, FS.parentPath(path)); shellRefresh(); }),
-        /* the menu is always kept in name order, so this lays it out again as it is */
-        sortByName: act(function () { }),
+        /* Sort by Name forgets the order the folder's entries were dragged into */
+        sortByName: act(function () { FS.setOrder(FS.parentPath(path), null); }),
         props: act(function () { SHELL.properties(node, path); })
       });
     };
@@ -1376,13 +1502,14 @@
   function menuFromFolder(path, groupIcon) {
     var f = FS.resolve(path);
     if (!f || f.type !== 'folder') return [{ label: '(Empty)', disabled: true }];
-    var kids = FS.sortChildren(f.children);
+    var kids = FS.menuSort(f.children);
     if (!kids.length) return [{ label: '(Empty)', disabled: true }];
     return kids.map(function (node) {
       var p = path + '\\' + node.name;
       if (node.type === 'folder') {
         return {
           label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
+          reorder: { folder: path, name: node.name },
           icon: groupIcon || ICON16 + 'sm-programs16.png',
           items: menuFromFolder(p, groupIcon),
           context: startContext(node, p)
@@ -1390,6 +1517,7 @@
       }
       return {
         label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
+        reorder: { folder: path, name: node.name },
         icon: node.icon || FS.iconFor(node),
         tip: APPS.infoTip(node),
         context: startContext(node, p),
@@ -1433,12 +1561,13 @@
     var sm = FS.resolve(FS.STARTMENU);
 
     /* pinned entries are the loose files at the top level of the Start Menu folder */
-    var pinned = (sm ? FS.sortChildren(sm.children) : [])
+    var pinned = (sm ? FS.menuSort(sm.children) : [])
       .filter(function (node) { return node.type === 'file'; })
       .map(function (node) {
         var path = FS.STARTMENU + '\\' + node.name;
         return {
           label: node.name.replace(/&/g, '&&'), keep: LANG.keeps(node),
+          reorder: { folder: FS.STARTMENU, name: node.name },
           icon: FS.menuIconFor(node),
           tip: APPS.infoTip(node),
           context: startContext(node, path),
@@ -1525,6 +1654,7 @@
           var byFile = Object.keys(APPS.registry).filter(function (k) {
             var e = APPS.registry[k].exe; return e && e.toLowerCase().replace(/\.exe$/, '') === v; })[0];
           if (APPS.registry[v]) APPS.run(v);
+          else if (Browser.isAddress(typed)) Browser.visit(typed);
           else if (v === 'explorer') APPS.run('my-computer');
           else if (byFile) APPS.run(byFile);
           else APPS.dialog.error('Run', 'Cannot find "' + typed + '".');
@@ -1603,7 +1733,7 @@
   function shutdown() {
     SND.play('shutdown');
     var ov = document.createElement('div');
-    ov.style.cssText = 'position:absolute;inset:0;z-index:9500;background:#000;color:#F07000;' +
+    ov.style.cssText = 'position:absolute;inset:0;z-index:9650;background:#000;color:#F07000;' +
       'display:flex;align-items:center;justify-content:center;font-family:Tahoma,sans-serif;' +
       'font-size:16px;opacity:0;transition:opacity .8s';
     ov.textContent = 'It is now safe to turn off your computer.';

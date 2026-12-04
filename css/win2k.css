@@ -1030,6 +1030,9 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
 .sh-combo .sh-edit{flex:1 1 auto;min-width:0;height:15px;padding:0;margin:0;border:0;outline:0;line-height:14px;
   background:transparent;font:inherit;color:var(--wtext)}
 .sh-edit::selection{background:var(--sel);color:var(--seltext)}
+/* a greyed drop-down: the field takes the face colour and its arrow is etched */
+.sh-combo.dis{background:var(--face)}
+.sh-combo.dis .sh-drop{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='8' height='5' shape-rendering='crispEdges'%3E%3Cpath fill='%23fff' d='M1 1h7v1H1zM2 2h5v1H2zM3 3h3v1H3zM4 4h1v1H4z'/%3E%3Cpath fill='%23808080' d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E")!important}
 .sh-combo .sh-drop{flex:0 0 16px;height:15px;border:0;padding:0;cursor:default;
   background:var(--face) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='7' height='4' shape-rendering='crispEdges'%3E%3Cpath d='M0 0h7v1H0zM1 1h5v1H1zM2 2h3v1H2zM3 3h1v1H3z'/%3E%3C/svg%3E") no-repeat 4px 5px;
   box-shadow:inset -1px -1px 0 var(--dark),inset 1px 1px 0 var(--face),
@@ -1287,6 +1290,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
    to the hourglass and to Move and Size, which own the whole screen while they last. */
 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
+#screen:not(.busy):not(.tracking-move):not(.tracking-size) .cs-doc a[href],
 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
@@ -1294,6 +1298,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   cursor: url(../assets/cursors/hand.png) 5 0, pointer; }
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
+.cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .cs-doc a[href],
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
 .cur2 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
@@ -1301,6 +1306,7 @@ textarea.w2k-field{border:2px solid transparent;border-image:var(--sunken-edge);
   cursor: url(../assets/cursors/hand@2x.png) 10 0, pointer; }
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .hp-link,
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .wl-link,
+.cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size) .cs-doc a[href],
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover,
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .ex-item:hover *,
 .cur3 #screen:not(.busy):not(.tracking-move):not(.tracking-size).fo-single .dicon:hover,
@@ -1454,6 +1460,10 @@ label.sh-row:has(input:disabled){color:var(--shadow);text-shadow:1px 1px 0 var(-
 /* Power Options: the plug in the tray, and the monitor turned off */
 #traypower{flex:0 0 16px;margin-left:3px;width:16px;height:16px;border:0;padding:0;cursor:default;
   background:transparent url(../assets/icons/power16.png) no-repeat 0 0}
+#traylan{flex:0 0 16px;margin-left:3px;width:16px;height:16px;border:0;padding:0;cursor:default;
+  background:transparent url(../assets/icons/lan16.png) no-repeat 0 0}
+/* where a dragged menu entry or Quick Launch icon would land */
+.reorderline{position:absolute;z-index:9400;background:#000;pointer-events:none}
 #monitoroff{position:absolute;inset:0;z-index:9700;background:#000}
 #standby{position:absolute;inset:0;z-index:9750;background:#000}
 /* Users and Passwords' logon desktop: the desktop colour, and the Welcome and Log On boxes
