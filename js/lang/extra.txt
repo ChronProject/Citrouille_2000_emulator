@@ -5,6 +5,7 @@
 # boot screen's text, which index.html holds. One per line; a backslash and n stand
 # for a line break.
 Entertainment
+Startup
 System Tools
 start|&Help
 New Bitmap Image.bmp

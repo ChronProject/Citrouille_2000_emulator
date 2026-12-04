@@ -28,7 +28,7 @@ var LANG_CATALOGUE = [
   "Delete", // accessories.js:221 addrbook.js:291 addrbook.js:420
   "Access is denied.", // accessories.js:247 accessories.js:388 accessories.js:390
   "The process cannot access the file because it is being used by another process.", // accessories.js:248 accessories.js:251
-  "The device is not ready.", // accessories.js:249 accessories.js:347 fs.js:247
+  "The device is not ready.", // accessories.js:249 accessories.js:347 fs.js:248
   "There is not enough space on the disk.", // accessories.js:250 backup.js:191 backup.js:196
   "For more information on a specific command, type HELP command-name", // accessories.js:262
   "CD       Displays the name of or changes the current directory.", // accessories.js:263
@@ -159,7 +159,7 @@ var LANG_CATALOGUE = [
   "&Colour Box", // accessories.js:1690
   "Ctrl+L", // accessories.js:1690
   "&Status Bar", // accessories.js:1691 accessories.js:3234 addrbook.js:237
-  "&Zoom", // accessories.js:1693 browser.js:1342 mplayer.js:116
+  "&Zoom", // accessories.js:1693 browser.js:1344 mplayer.js:116
   "&Normal Size", // accessories.js:1694
   "Ctrl+PgUp", // accessories.js:1694
   "&Large Size", // accessories.js:1695
@@ -185,13 +185,13 @@ var LANG_CATALOGUE = [
   "Loxbury", // accessories.js:1804 accessories.js:3298 apps.js:1793
   "Citrouille UI", // accessories.js:1804 accessories.js:1853 cplfx.js:259
   "Citrouille Mono", // accessories.js:1805 accessories.js:1805 apps.js:1792
-  "Arial", // accessories.js:1806 browser.js:333 browser.js:379
+  "Arial", // accessories.js:1806 browser.js:335 browser.js:381
   "Arial Black", // accessories.js:1807 cplfx.js:230 fontview.js:24
   "Verdana", // accessories.js:1808 cplfx.js:230 fontview.js:25
   "Impact", // accessories.js:1809 cplfx.js:230 fontview.js:26
-  "Courier New", // accessories.js:1810 browser.js:372 cpanel.js:853
+  "Courier New", // accessories.js:1810 browser.js:374 cpanel.js:853
   "Lucida Console", // accessories.js:1811 cplfx.js:231 fontview.js:28
-  "Giorgia", // accessories.js:1813 browser.js:378 cplfx.js:231
+  "Giorgia", // accessories.js:1813 browser.js:380 cplfx.js:231
   "Valdino Linetype", // accessories.js:1814 cplfx.js:232 fontview.js:31
   "Lucida Sans Universal", // accessories.js:1815 cplfx.js:232 fontview.js:32
   "Citdings", // accessories.js:1816 charmap.js:23 cplfx.js:232
@@ -328,7 +328,7 @@ var LANG_CATALOGUE = [
   "&Sort By", // addrbook.js:240
   "&Ascending", // addrbook.js:241
   "D&escending", // addrbook.js:242
-  "&Refresh", // addrbook.js:243 apps.js:336 browser.js:475
+  "&Refresh", // addrbook.js:243 apps.js:336 browser.js:477
   "&Send Mail", // addrbook.js:248 addrbook.js:296 addrbook.js:418
   "&Dial", // addrbook.js:249 addrbook.js:296 dialer.js:130
   "&About Address Book", // addrbook.js:256
@@ -350,7 +350,7 @@ var LANG_CATALOGUE = [
   "Are you sure you want to delete these {0} items?", // addrbook.js:468 shell.js:670
   "Are you sure you want to delete this group?", // addrbook.js:482
   "Are you sure you want to delete this folder?", // addrbook.js:482
-  "New Folder", // addrbook.js:496 fs.js:498
+  "New Folder", // addrbook.js:496 fs.js:499
   "Type a name for the new folder:", // addrbook.js:497
   "{0} Properties", // addrbook.js:523 addrbook.js:688 apps.js:677
   "Enter name and e-mail information about this contact here.", // addrbook.js:534
@@ -436,7 +436,7 @@ var LANG_CATALOGUE = [
   "Advanced", // addrbook.js:804 cpanel.js:603 cpanel.js:810
   "Define Criteria", // addrbook.js:805
   "E-mail", // addrbook.js:806 addrbook.js:835
-  "Address", // addrbook.js:806 addrbook.js:836 browser.js:434
+  "Address", // addrbook.js:806 addrbook.js:836 browser.js:436
   "Phone", // addrbook.js:806 addrbook.js:836
   "starts with", // addrbook.js:807 addrbook.js:839
   "ends with", // addrbook.js:807 addrbook.js:839
@@ -474,7 +474,7 @@ var LANG_CATALOGUE = [
   "&Disconnect Network Drive...", // apps.js:178
   "&Synchronise...", // apps.js:179
   "Folder &Options...", // apps.js:181
-  "Back", // apps.js:193 browser.js:427 help.js:1495
+  "Back", // apps.js:193 browser.js:429 help.js:1495
   "Folders", // apps.js:193
   "Recycle Bin", // apps.js:239 apps.js:749 apps.js:902
   "Citrouille cannot find \"{0}\". Check the spelling and try again.", // apps.js:304
@@ -485,21 +485,21 @@ var LANG_CATALOGUE = [
   "S&mall Icons", // apps.js:324
   "&List", // apps.js:326
   "&Details", // apps.js:328
-  "Arrange &Icons", // apps.js:331 apps.js:1172 main.js:786
-  "Line &Up Icons", // apps.js:334 apps.js:1173 main.js:797
-  "by &Name", // apps.js:344 main.js:787
-  "by &Type", // apps.js:345 main.js:788
-  "by Si&ze", // apps.js:346 main.js:789
-  "&Auto Arrange", // apps.js:348 main.js:791
-  "Ne&w", // apps.js:368 main.js:811
-  "&Folder", // apps.js:369 main.js:812
-  "&Shortcut", // apps.js:371 main.js:813
-  "Taperlettre Document", // apps.js:376 fs.js:886 main.js:817
-  "Text Document", // apps.js:378 fs.js:885 fs.js:891
-  "Wave Sound", // apps.js:380 fs.js:909 main.js:819
+  "Arrange &Icons", // apps.js:331 apps.js:1172 main.js:791
+  "Line &Up Icons", // apps.js:334 apps.js:1173 main.js:802
+  "by &Name", // apps.js:344 main.js:792
+  "by &Type", // apps.js:345 main.js:793
+  "by Si&ze", // apps.js:346 main.js:794
+  "&Auto Arrange", // apps.js:348 main.js:796
+  "Ne&w", // apps.js:368 main.js:816
+  "&Folder", // apps.js:369 main.js:817
+  "&Shortcut", // apps.js:371 main.js:818
+  "Taperlettre Document", // apps.js:376 fs.js:887 main.js:822
+  "Text Document", // apps.js:378 fs.js:886 fs.js:892
+  "Wave Sound", // apps.js:380 fs.js:910 main.js:824
   "R&estore", // apps.js:396 apps.js:709 shell.js:199
   "Empty Recycle &Bin", // apps.js:398 apps.js:1181 shell.js:143
-  "&Open", // apps.js:404 browser.js:1272 cpanel2.js:655
+  "&Open", // apps.js:404 browser.js:1274 cpanel2.js:655
   "Create &Shortcut", // apps.js:407 cpanel2.js:663 cpanel2.js:1134
   "Rena&me", // apps.js:411 cpanel2.js:1136 shell.js:119
   "&Close", // apps.js:417 mplayer.js:98 shell.js:1120
@@ -511,25 +511,25 @@ var LANG_CATALOGUE = [
   "Shortcut", // apps.js:531 cpanel2.js:664 cpanel2.js:1510
   "Citrouille cannot create a shortcut here.", // apps.js:531 cpanel2.js:664
   "Do you want the shortcut to be placed on the desktop instead?", // apps.js:531 cpanel2.js:664
-  "{0} items Properties", // apps.js:665 main.js:669
-  "Type: Multiple", // apps.js:666 main.js:670
+  "{0} items Properties", // apps.js:665 main.js:674
+  "Type: Multiple", // apps.js:666 main.js:675
   "Origin: {0}", // apps.js:675
   "Type: {0}{1}{2}{3}", // apps.js:678
   "Target: {0}", // apps.js:680 shell.js:654
   "Type: File Folder", // apps.js:690
   "Contains: {0} item(s)", // apps.js:690
   "My Documents", // apps.js:747 backup.js:94 cplfx.js:806
-  "Control Panel", // apps.js:754 apps.js:896 fs.js:122
+  "Control Panel", // apps.js:754 apps.js:896 fs.js:123
   "Desktop", // apps.js:801 cpanel.js:1989 cpanel.js:2084
-  "System Folder", // apps.js:897 fs.js:977
+  "System Folder", // apps.js:897 fs.js:978
   "{0} object(s){1}", // apps.js:1042
   "Size", // apps.js:1051 cpanel.js:1620 cpanel2.js:155
   "Type", // apps.js:1051 cpanel.js:1012 cpanel.js:1620
-  "R&efresh", // apps.js:1176 apps.js:1199 main.js:799
-  "Paste &Shortcut", // apps.js:1192 apps.js:1215 main.js:804
+  "R&efresh", // apps.js:1176 apps.js:1199 main.js:804
+  "Paste &Shortcut", // apps.js:1192 apps.js:1215 main.js:809
   "&Customise This Folder...", // apps.js:1209
-  "Rename", // apps.js:1251 browser.js:712 browser.js:722
-  "Cannot rename {0}: Access is denied.", // apps.js:1251 main.js:585 shell.js:884
+  "Rename", // apps.js:1251 browser.js:714 browser.js:724
+  "Cannot rename {0}: Access is denied.", // apps.js:1251 main.js:590 shell.js:884
   "Untitled", // apps.js:1460 apps.js:1568 apps.js:1598
   "{0} - Notepad", // apps.js:1460 apps.js:1571
   "&About Notepad", // apps.js:1471
@@ -637,7 +637,7 @@ var LANG_CATALOGUE = [
   "Also back up the registry to the repair directory", // backupwin.js:104
   "Creating the Emergency Repair Diskette.", // backupwin.js:108
   "Please label the disk you just created \"Emergency Repair Disk\" and keep it in a safe place.", // backupwin.js:116
-  "Today", // backupwin.js:136 browser.js:698
+  "Today", // backupwin.js:136 browser.js:700
   "Add Job", // backupwin.js:137
   "Scheduled Job Options", // backupwin.js:165
   "Job name:", // backupwin.js:166 backupwiz.js:250
@@ -784,83 +784,83 @@ var LANG_CATALOGUE = [
   "Restore security", // backupwiz.js:331
   "Restore removable storage database", // backupwiz.js:332
   "Restore junction points, not the folders and file data they reference", // backupwiz.js:333
-  "There is not enough free disk space.", // browser.js:66 fs.js:248
-  "Delete one or more files to free disk space, and then try again.", // browser.js:66 fs.js:248
-  "Citrouille Search", // browser.js:69 browser.js:229 browser.js:398
+  "There is not enough free disk space.", // browser.js:66 fs.js:249
+  "Delete one or more files to free disk space, and then try again.", // browser.js:66 fs.js:249
+  "Citrouille Search", // browser.js:69 browser.js:231 browser.js:400
   "The file is too large.", // browser.js:69
   "Citrouille Search cannot download this file.", // browser.js:69
   "Display results, and go to the most likely site", // browser.js:171 cpanel.js:651 cpanel.js:662
   "Just go to the most likely site", // browser.js:171 cpanel.js:652 cpanel.js:663
   "Web", // browser.js:175 cpanel.js:2133
   "Temporary Internet Files", // browser.js:175 diskcleanup.js:31
-  "Click the Refresh button, or try again later.", // browser.js:215
-  "If you typed the page address in the Address bar, make sure that it is spelled correctly.", // browser.js:216
-  "To check your connection settings, click the Tools menu, and then click Internet Options. On the Connections tab, click Settings. The settings should match those provided by your local area network (LAN) administrator or Internet service provider (ISP).", // browser.js:217
-  "Some sites require 128-bit connection security. Click the Help menu and then click About Citrouille Search to determine what strength security you have installed.", // browser.js:218
-  "Click the Back button to try another link.", // browser.js:219
-  "The page cannot be displayed", // browser.js:222 browser.js:225 browser.js:815
-  "The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.", // browser.js:226
-  "Please try the following:", // browser.js:227
-  "Cannot find server or DNS Error", // browser.js:229
-  "Do not search from the Address bar", // browser.js:262 cpanel.js:651 cpanel.js:662
-  "History", // browser.js:279 browser.js:663 cpanel.js:707
-  "Favourites", // browser.js:279 browser.js:663
-  "{0} - Citrouille Search", // browser.js:311
-  "Show friendly HTTP error messages", // browser.js:316 cpanel.js:646
-  "Underline links", // browser.js:363 cpanel.js:646
-  "Show pictures", // browser.js:364 cpanel.js:649
-  "Empty Temporary Internet Files folder when browser is closed", // browser.js:404 cpanel.js:654 cpanel.js:660
-  "New Tab", // browser.js:419 browser.js:652
-  "Forward", // browser.js:428 help.js:1496
-  "Refresh", // browser.js:429
-  "Menu", // browser.js:437 cpanel.js:2086 cplfx.js:87
-  "Close Tab", // browser.js:452
-  "&New Tab", // browser.js:469 browser.js:1329
-  "&Close Tab", // browser.js:470 browser.js:1331
-  "Close &Other Tabs", // browser.js:471
-  "Loading...", // browser.js:595
-  "Use smooth scrolling", // browser.js:626 cpanel.js:647 cpanel.js:660
-  "Search history:", // browser.js:666
-  "Clear History", // browser.js:671 cpanel.js:710 cpanel.js:877
-  "Yesterday", // browser.js:698
-  "Older", // browser.js:698
-  "No pages in your history.", // browser.js:702
-  "Move Up", // browser.js:712
-  "Move Down", // browser.js:713
-  "You have no favourites.", // browser.js:716
-  "Open in New &Tab", // browser.js:1273
-  "Save Tar&get As...", // browser.js:1276
-  "Save &Picture As...", // browser.js:1281
-  "Save Vi&deo As...", // browser.js:1281
-  "Save A&udio As...", // browser.js:1281
-  "&Back", // browser.js:1285 help.js:1463
-  "Fo&rward", // browser.js:1286
-  "Re&fresh", // browser.js:1287
-  "Add to F&avourites...", // browser.js:1289
-  "&View Source", // browser.js:1290
-  "Content Advisor", // browser.js:1297 browser.js:1306 cpanel.js:752
-  "Supervisor password:", // browser.js:1298 cpanel.js:885
-  "The password you typed is incorrect.", // browser.js:1306 cpanel.js:892
-  "New &Window", // browser.js:1330
-  "&Home", // browser.js:1333 help.js:1465
-  "Alt+Home", // browser.js:1333
-  "F&avourites", // browser.js:1334 main.js:1581
-  "&Add to Favourites...", // browser.js:1334
-  "&Remove from Favourites", // browser.js:1335
-  "&Organise Favourites...", // browser.js:1336
-  "H&istory", // browser.js:1338
-  "&Show All History", // browser.js:1339
-  "&Clear History", // browser.js:1340
-  "View So&urce", // browser.js:1345
-  "Internet &Options...", // browser.js:1346
-  "A&bout Citrouille Search", // browser.js:1349
-  "About Citrouille Search", // browser.js:1350
-  "Add Favourite", // browser.js:1373
-  "Citrouille Search will add this page to your Favourites list.", // browser.js:1374
-  "Use inline AutoComplete", // browser.js:1411 cpanel.js:646 cpanel.js:873
-  "Finds and displays information and Web sites", // browser.js:1575
-  "HTML Document", // browser.js:1580 browser.js:1581
-  "Reuse windows for launching shortcuts", // browser.js:1585 cpanel.js:645
+  "Click the Refresh button, or try again later.", // browser.js:217
+  "If you typed the page address in the Address bar, make sure that it is spelled correctly.", // browser.js:218
+  "To check your connection settings, click the Tools menu, and then click Internet Options. On the Connections tab, click Settings. The settings should match those provided by your local area network (LAN) administrator or Internet service provider (ISP).", // browser.js:219
+  "Some sites require 128-bit connection security. Click the Help menu and then click About Citrouille Search to determine what strength security you have installed.", // browser.js:220
+  "Click the Back button to try another link.", // browser.js:221
+  "The page cannot be displayed", // browser.js:224 browser.js:227 browser.js:817
+  "The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.", // browser.js:228
+  "Please try the following:", // browser.js:229
+  "Cannot find server or DNS Error", // browser.js:231
+  "Do not search from the Address bar", // browser.js:264 cpanel.js:651 cpanel.js:662
+  "History", // browser.js:281 browser.js:665 cpanel.js:707
+  "Favourites", // browser.js:281 browser.js:665
+  "{0} - Citrouille Search", // browser.js:313
+  "Show friendly HTTP error messages", // browser.js:318 cpanel.js:646
+  "Underline links", // browser.js:365 cpanel.js:646
+  "Show pictures", // browser.js:366 cpanel.js:649
+  "Empty Temporary Internet Files folder when browser is closed", // browser.js:406 cpanel.js:654 cpanel.js:660
+  "New Tab", // browser.js:421 browser.js:654
+  "Forward", // browser.js:430 help.js:1496
+  "Refresh", // browser.js:431
+  "Menu", // browser.js:439 cpanel.js:2086 cplfx.js:87
+  "Close Tab", // browser.js:454
+  "&New Tab", // browser.js:471 browser.js:1331
+  "&Close Tab", // browser.js:472 browser.js:1333
+  "Close &Other Tabs", // browser.js:473
+  "Loading...", // browser.js:597
+  "Use smooth scrolling", // browser.js:628 cpanel.js:647 cpanel.js:660
+  "Search history:", // browser.js:668
+  "Clear History", // browser.js:673 cpanel.js:710 cpanel.js:877
+  "Yesterday", // browser.js:700
+  "Older", // browser.js:700
+  "No pages in your history.", // browser.js:704
+  "Move Up", // browser.js:714
+  "Move Down", // browser.js:715
+  "You have no favourites.", // browser.js:718
+  "Open in New &Tab", // browser.js:1275
+  "Save Tar&get As...", // browser.js:1278
+  "Save &Picture As...", // browser.js:1283
+  "Save Vi&deo As...", // browser.js:1283
+  "Save A&udio As...", // browser.js:1283
+  "&Back", // browser.js:1287 help.js:1463
+  "Fo&rward", // browser.js:1288
+  "Re&fresh", // browser.js:1289
+  "Add to F&avourites...", // browser.js:1291
+  "&View Source", // browser.js:1292
+  "Content Advisor", // browser.js:1299 browser.js:1308 cpanel.js:752
+  "Supervisor password:", // browser.js:1300 cpanel.js:885
+  "The password you typed is incorrect.", // browser.js:1308 cpanel.js:892
+  "New &Window", // browser.js:1332
+  "&Home", // browser.js:1335 help.js:1465
+  "Alt+Home", // browser.js:1335
+  "F&avourites", // browser.js:1336 main.js:1586
+  "&Add to Favourites...", // browser.js:1336
+  "&Remove from Favourites", // browser.js:1337
+  "&Organise Favourites...", // browser.js:1338
+  "H&istory", // browser.js:1340
+  "&Show All History", // browser.js:1341
+  "&Clear History", // browser.js:1342
+  "View So&urce", // browser.js:1347
+  "Internet &Options...", // browser.js:1348
+  "A&bout Citrouille Search", // browser.js:1351
+  "About Citrouille Search", // browser.js:1352
+  "Add Favourite", // browser.js:1375
+  "Citrouille Search will add this page to your Favourites list.", // browser.js:1376
+  "Use inline AutoComplete", // browser.js:1413 cpanel.js:646 cpanel.js:873
+  "Finds and displays information and Web sites", // browser.js:1577
+  "HTML Document", // browser.js:1582 browser.js:1583
+  "Reuse windows for launching shortcuts", // browser.js:1587 cpanel.js:645
   "CD Player", // cdplayer.js:78 cdplayer.js:133 cdplayer.js:531
   "&Disc", // cdplayer.js:81
   "&Options", // cdplayer.js:83 shell.js:1491
@@ -892,7 +892,7 @@ var LANG_CATALOGUE = [
   "Next Track", // cdplayer.js:171
   "Eject", // cdplayer.js:173
   "Volume", // cdplayer.js:175 cpanel2.js:498 cpanel2.js:500
-  "Mute", // cdplayer.js:179 main.js:1310 mplayer.js:191
+  "Mute", // cdplayer.js:179 main.js:1315 mplayer.js:191
   "Track {0}", // cdplayer.js:191 cdplayer.js:409
   "No Disc", // cdplayer.js:361
   "Audio CD", // cdplayer.js:365
@@ -1508,7 +1508,7 @@ var LANG_CATALOGUE = [
   "Copy profile to", // cpanel.js:1665
   "Permitted to use", // cpanel.js:1668
   "The specified path is invalid.", // cpanel.js:1674
-  "Error Copying File or Folder", // cpanel.js:1675 fs.js:230
+  "Error Copying File or Folder", // cpanel.js:1675 fs.js:231
   "Cannot copy NTUSER: The process cannot access the file because it is being used by another process.", // cpanel.js:1675
   "Browse for Folder", // cpanel.js:1691
   "Choose a folder:", // cpanel.js:1692
@@ -1735,8 +1735,8 @@ var LANG_CATALOGUE = [
   "Show Web content on my Active Desktop", // cpanel.js:2134
   "My Current Home Page", // cpanel.js:2135
   "Synchronise", // cpanel.js:2138
-  "New Active Desktop Item", // cpanel.js:2139 main.js:782
-  "The Web page could not be added to the desktop.", // cpanel.js:2139 main.js:782
+  "New Active Desktop Item", // cpanel.js:2139 main.js:787
+  "The Web page could not be added to the desktop.", // cpanel.js:2139 main.js:787
   "To make changes to desktop items, click Show Web content on my Active Desktop.", // cpanel.js:2140
   "Effects", // cpanel.js:2142
   "Desktop icons", // cpanel.js:2143
@@ -2481,7 +2481,7 @@ var LANG_CATALOGUE = [
   "Click Next to continue.", // cpanel2.js:1408
   "Click the program you want Citrouille to run.", // cpanel2.js:1410
   "To see more programs, click Browse.", // cpanel2.js:1411
-  "Application", // cpanel2.js:1412 fs.js:893
+  "Application", // cpanel2.js:1412 fs.js:894
   "Type a name for this task.", // cpanel2.js:1419
   "Perform this task:", // cpanel2.js:1421
   "You must type a name for the task.", // cpanel2.js:1424
@@ -2844,60 +2844,60 @@ var LANG_CATALOGUE = [
   "Compact Disc (D:)", // fs.js:25
   "Local Disk ({0})", // fs.js:67
   "Audio CD ({0})", // fs.js:80
-  "Error Deleting File or Folder", // fs.js:229
-  "Error Renaming File or Folder", // fs.js:229
-  "Error Moving File or Folder", // fs.js:230
-  "Error Creating File or Folder", // fs.js:231
-  "Error Restoring File or Folder", // fs.js:231
-  "You must type a filename.", // fs.js:234
-  "A filename cannot contain any of the following characters:", // fs.js:235
-  "Cannot delete {0}: {1}", // fs.js:240
-  "Cannot rename {0}: {1}", // fs.js:240
-  "Cannot move {0}: {1}", // fs.js:240
-  "Cannot copy {0}: {1}", // fs.js:241
-  "Cannot create {0}: {1}", // fs.js:241
-  "Cannot restore {0}: {1}", // fs.js:241
-  "Make sure the disk is not full or write-protected and that the file is not currently in use.", // fs.js:245
-  "It is being used by another person or program.", // fs.js:246
-  "Close any programs that might be using the file and try again.", // fs.js:246
-  "The destination folder is a subfolder of the source folder.", // fs.js:249
-  "A file with the name you specified already exists. Specify a different file name.", // fs.js:250
-  "&Undo {0}", // fs.js:347
-  "New Text Document.txt", // fs.js:499
-  "New Taperlettre Document.doc", // fs.js:500
-  "Shortcut to {0}", // fs.js:832
-  "Compiled HTML Help file", // fs.js:887
-  "CT-DOS Batch File", // fs.js:889
-  "Configuration Settings", // fs.js:890
-  "Setup Information", // fs.js:892
-  "Application Extension", // fs.js:894
-  "Device Driver", // fs.js:895
-  "System File", // fs.js:896
-  "DAT File", // fs.js:897
-  "Control Panel extension", // fs.js:898
-  "Tarte Control", // fs.js:899
-  "NLS File", // fs.js:900
-  "EVT File", // fs.js:901
-  "CT-DOS Application", // fs.js:903
-  "Cursor", // fs.js:904 hypertrm.js:675
-  "TrueType Font File", // fs.js:906
-  "OpenType Font File", // fs.js:907
-  "Font file", // fs.js:908
-  "CD Audio Track", // fs.js:910
-  "MP3 Audio", // fs.js:911
-  "Video Clip", // fs.js:913
-  "Movie Clip", // fs.js:914 fs.js:915
-  "MP4 Video", // fs.js:916
-  "WebM Video", // fs.js:917
-  "Ogg Vorbis Audio", // fs.js:918
-  "PNG Image", // fs.js:920
-  "GIF Image", // fs.js:921
-  "JPEG Image", // fs.js:922 fs.js:923
-  "HyperTerminal Session", // fs.js:925
-  "Address Book File", // fs.js:926
-  "vCard File", // fs.js:927
-  "File Folder", // fs.js:980
-  "{0} File", // fs.js:1012
+  "Error Deleting File or Folder", // fs.js:230
+  "Error Renaming File or Folder", // fs.js:230
+  "Error Moving File or Folder", // fs.js:231
+  "Error Creating File or Folder", // fs.js:232
+  "Error Restoring File or Folder", // fs.js:232
+  "You must type a filename.", // fs.js:235
+  "A filename cannot contain any of the following characters:", // fs.js:236
+  "Cannot delete {0}: {1}", // fs.js:241
+  "Cannot rename {0}: {1}", // fs.js:241
+  "Cannot move {0}: {1}", // fs.js:241
+  "Cannot copy {0}: {1}", // fs.js:242
+  "Cannot create {0}: {1}", // fs.js:242
+  "Cannot restore {0}: {1}", // fs.js:242
+  "Make sure the disk is not full or write-protected and that the file is not currently in use.", // fs.js:246
+  "It is being used by another person or program.", // fs.js:247
+  "Close any programs that might be using the file and try again.", // fs.js:247
+  "The destination folder is a subfolder of the source folder.", // fs.js:250
+  "A file with the name you specified already exists. Specify a different file name.", // fs.js:251
+  "&Undo {0}", // fs.js:348
+  "New Text Document.txt", // fs.js:500
+  "New Taperlettre Document.doc", // fs.js:501
+  "Shortcut to {0}", // fs.js:833
+  "Compiled HTML Help file", // fs.js:888
+  "CT-DOS Batch File", // fs.js:890
+  "Configuration Settings", // fs.js:891
+  "Setup Information", // fs.js:893
+  "Application Extension", // fs.js:895
+  "Device Driver", // fs.js:896
+  "System File", // fs.js:897
+  "DAT File", // fs.js:898
+  "Control Panel extension", // fs.js:899
+  "Tarte Control", // fs.js:900
+  "NLS File", // fs.js:901
+  "EVT File", // fs.js:902
+  "CT-DOS Application", // fs.js:904
+  "Cursor", // fs.js:905 hypertrm.js:675
+  "TrueType Font File", // fs.js:907
+  "OpenType Font File", // fs.js:908
+  "Font file", // fs.js:909
+  "CD Audio Track", // fs.js:911
+  "MP3 Audio", // fs.js:912
+  "Video Clip", // fs.js:914
+  "Movie Clip", // fs.js:915 fs.js:916
+  "MP4 Video", // fs.js:917
+  "WebM Video", // fs.js:918
+  "Ogg Vorbis Audio", // fs.js:919
+  "PNG Image", // fs.js:921
+  "GIF Image", // fs.js:922
+  "JPEG Image", // fs.js:923 fs.js:924
+  "HyperTerminal Session", // fs.js:926
+  "Address Book File", // fs.js:927
+  "vCard File", // fs.js:928
+  "File Folder", // fs.js:981
+  "{0} File", // fs.js:1013
   "Introducing Citrouille Tarte 2000", // help.js:1330
   "Files and folders", // help.js:1331
   "Games", // help.js:1334 extra.txt
@@ -3046,72 +3046,72 @@ var LANG_CATALOGUE = [
   "Show Magnifier", // magnify.js:387
   "Exit", // magnify.js:390 narrator.js:358 welcome.js:75
   "Enlarges part of the screen for people with low vision", // magnify.js:534
-  "Active Des&ktop", // main.js:771
-  "&Show Web Content", // main.js:772
-  "Show Desktop &Icons", // main.js:773
-  "&Lock Desktop Items", // main.js:777
-  "S&ynchronise", // main.js:778
-  "&Customise My Desktop...", // main.js:780
-  "&New Desktop Item...", // main.js:781
-  "Links", // main.js:1028
-  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:1049
-  "&Address", // main.js:1054
-  "&Links", // main.js:1055
-  "&Desktop", // main.js:1056
-  "&Quick Launch", // main.js:1057
-  "&New Toolbar...", // main.js:1063
-  "New Toolbar", // main.js:1070 main.js:1077
-  "Choose a folder, or type an Internet address:", // main.js:1071
-  "Cannot find '{0}'.", // main.js:1077
-  "&Open Volume Controls", // main.js:1112
-  "&Adjust Audio Properties", // main.js:1113
-  "&Adjust Date/Time", // main.js:1137
-  "E&xplore", // main.js:1150 shell.js:97 shell.js:112
-  "S&earch...", // main.js:1151 shell.js:98 shell.js:113
-  "&Toolbars", // main.js:1163
-  "&Cascade Windows", // main.js:1165
-  "Tile Windows &Horizontally", // main.js:1166
-  "Tile Windows &Vertically", // main.js:1167
-  "&Minimise All Windows", // main.js:1168
-  "Tas&k Manager...", // main.js:1172
-  "Taskbar and Start Menu Properties", // main.js:1184
-  "Always on top", // main.js:1189
-  "Show clock", // main.js:1189
-  "Volume: muted", // main.js:1329
-  "Volume: {0}%", // main.js:1330
-  "Today: {0}", // main.js:1441
-  "(Empty)", // main.js:1504 main.js:1506
-  "&My Documents", // main.js:1535
-  "&Programs", // main.js:1579
-  "&Documents", // main.js:1583
-  "&Settings", // main.js:1584 osk.js:174
-  "&Control Panel", // main.js:1585
-  "&Network and Dial-up Connections", // main.js:1586
-  "&Printers", // main.js:1587
-  "&Folder Options...", // main.js:1588
-  "&Taskbar && Start Menu...", // main.js:1589
-  "&Find", // main.js:1591
-  "&Files or Folders...", // main.js:1592
-  "&Computer...", // main.js:1594
-  "&Run...", // main.js:1597
-  "&Log Off Citrouille...", // main.js:1599
-  "Sh&ut Down...", // main.js:1600
-  "Run", // main.js:1635 main.js:1660 regional.js:34
-  "Type the name of a program:", // main.js:1640
-  "Cannot find \"{0}\".", // main.js:1660
-  "Log off {0}", // main.js:1673
-  "Ends your session, leaving the computer running on full power.", // main.js:1673
-  "Shut down", // main.js:1674
-  "Ends your session and shuts down Citrouille so that you can safely turn off power.", // main.js:1674
-  "Restart", // main.js:1675
-  "Ends your session, shuts down Citrouille, and starts Citrouille again.", // main.js:1675
-  "Stand by", // main.js:1676
-  "Maintains your session, keeping the computer running on low power with data still in memory.", // main.js:1676
-  "Shut Down Citrouille", // main.js:1680
-  "What do you want the computer to do?", // main.js:1687
-  "Log Off Citrouille", // main.js:1716
-  "Are you sure you want to log off?", // main.js:1716
-  "It is now safe to turn off your computer.", // main.js:1739
+  "Active Des&ktop", // main.js:776
+  "&Show Web Content", // main.js:777
+  "Show Desktop &Icons", // main.js:778
+  "&Lock Desktop Items", // main.js:782
+  "S&ynchronise", // main.js:783
+  "&Customise My Desktop...", // main.js:785
+  "&New Desktop Item...", // main.js:786
+  "Links", // main.js:1033
+  "Cannot find '{0}'. Make sure the path or Internet address is correct.", // main.js:1054
+  "&Address", // main.js:1059
+  "&Links", // main.js:1060
+  "&Desktop", // main.js:1061
+  "&Quick Launch", // main.js:1062
+  "&New Toolbar...", // main.js:1068
+  "New Toolbar", // main.js:1075 main.js:1082
+  "Choose a folder, or type an Internet address:", // main.js:1076
+  "Cannot find '{0}'.", // main.js:1082
+  "&Open Volume Controls", // main.js:1117
+  "&Adjust Audio Properties", // main.js:1118
+  "&Adjust Date/Time", // main.js:1142
+  "E&xplore", // main.js:1155 shell.js:97 shell.js:112
+  "S&earch...", // main.js:1156 shell.js:98 shell.js:113
+  "&Toolbars", // main.js:1168
+  "&Cascade Windows", // main.js:1170
+  "Tile Windows &Horizontally", // main.js:1171
+  "Tile Windows &Vertically", // main.js:1172
+  "&Minimise All Windows", // main.js:1173
+  "Tas&k Manager...", // main.js:1177
+  "Taskbar and Start Menu Properties", // main.js:1189
+  "Always on top", // main.js:1194
+  "Show clock", // main.js:1194
+  "Volume: muted", // main.js:1334
+  "Volume: {0}%", // main.js:1335
+  "Today: {0}", // main.js:1446
+  "(Empty)", // main.js:1509 main.js:1511
+  "&My Documents", // main.js:1540
+  "&Programs", // main.js:1584
+  "&Documents", // main.js:1588
+  "&Settings", // main.js:1589 osk.js:174
+  "&Control Panel", // main.js:1590
+  "&Network and Dial-up Connections", // main.js:1591
+  "&Printers", // main.js:1592
+  "&Folder Options...", // main.js:1593
+  "&Taskbar && Start Menu...", // main.js:1594
+  "&Find", // main.js:1596
+  "&Files or Folders...", // main.js:1597
+  "&Computer...", // main.js:1599
+  "&Run...", // main.js:1602
+  "&Log Off Citrouille...", // main.js:1604
+  "Sh&ut Down...", // main.js:1605
+  "Run", // main.js:1640 main.js:1665 regional.js:34
+  "Type the name of a program:", // main.js:1645
+  "Cannot find \"{0}\".", // main.js:1665
+  "Log off {0}", // main.js:1678
+  "Ends your session, leaving the computer running on full power.", // main.js:1678
+  "Shut down", // main.js:1679
+  "Ends your session and shuts down Citrouille so that you can safely turn off power.", // main.js:1679
+  "Restart", // main.js:1680
+  "Ends your session, shuts down Citrouille, and starts Citrouille again.", // main.js:1680
+  "Stand by", // main.js:1681
+  "Maintains your session, keeping the computer running on low power with data still in memory.", // main.js:1681
+  "Shut Down Citrouille", // main.js:1685
+  "What do you want the computer to do?", // main.js:1692
+  "Log Off Citrouille", // main.js:1721
+  "Are you sure you want to log off?", // main.js:1721
+  "It is now safe to turn off your computer.", // main.js:1744
   "Anonymous", // minesweeper.js:45 minesweeper.js:46 minesweeper.js:46
   "&Game", // minesweeper.js:84 solitaire.js:69
   "&Beginner", // minesweeper.js:107
@@ -3757,6 +3757,7 @@ var LANG_CATALOGUE = [
   "&Remove", // wm.js:809
   "Click here to begin.", // index.html
   "Keyboard layout: KN", // index.html
+  "Startup", // extra.txt
   "start|&Help", // extra.txt
   "New Bitmap Image.bmp", // extra.txt
   "New Wave Sound.wav", // extra.txt

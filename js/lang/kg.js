@@ -300,6 +300,7 @@ LANG.add('kg', {
   "Bullets": "Aufzählungszeichen",
   "For Help, press F1": "Drücken Sie F1, um die Hilfe aufzurufen.",
   "Accessories": "Zubehör",
+  "Startup": "Autostart",
   "Performs basic arithmetic tasks with an on-screen calculator": "Führt einfache Rechenoperationen mit einem Bildschirmrechner aus",
   "Performs text-based (command-line) functions": "Führt textbasierte Funktionen (Befehlszeile) aus",
   "Creates and edits drawings": "Erstellt und bearbeitet Zeichnungen",

@@ -311,6 +311,7 @@ LANG.add('gw', {
   "Bullets": "Bwledi",
   "For Help, press F1": "I gael Cymorth, pwyswch F1",
   "Accessories": "Ategolion",
+  "Startup": "Cychwyn",
   "Performs basic arithmetic tasks with an on-screen calculator": "Yn gwneud tasgau rhifyddeg sylfaenol gyda chyfrifiannell ar y sgrin",
   "Performs text-based (command-line) functions": "Yn cyflawni swyddogaethau testun (llinell orchymyn)",
   "Creates and edits drawings": "Yn creu ac yn golygu lluniadau",

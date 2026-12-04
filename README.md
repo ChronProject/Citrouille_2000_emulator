@@ -597,6 +597,8 @@ The Entertainment programs are `cdplayer`, `sound` (Sound Recorder) and `mplayer
   over a task in a topic with several is `h()`. A topic's translation is one entry
   `help:<id>` in each language's dictionary, with the same `<b>`, `<ol>` and `<ul>` as the
   English; the names of controls in it are the dictionary's own translations of them.
+- **Startup** (Start > Programs > Startup, the folder
+  `C:\Citrouille\Start Menu\Programs\Startup`): what is put in it opens at every logon.
 - **Getting Started**: greets the user after every startup, once the desktop is up and
   the startup sound has begun, until "Show this screen at startup" is cleared (kept in
   `localStorage` as `c2k.welcome.show`). Register Now opens what Tarte Actualisation

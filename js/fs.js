@@ -86,7 +86,8 @@ var FS = (function () {
      breaking because one was deleted. */
   var SHELL_FOLDERS = [
     'C:\\Citrouille', 'C:\\Citrouille\\Desktop', 'C:\\Citrouille\\Start Menu',
-    'C:\\Citrouille\\Start Menu\\Programs', 'C:\\Citrouille\\Start Menu\\Favourites',
+    'C:\\Citrouille\\Start Menu\\Programs', 'C:\\Citrouille\\Start Menu\\Programs\\Startup',
+    'C:\\Citrouille\\Start Menu\\Favourites',
     'C:\\Citrouille\\Quick Launch', 'C:\\Program Files', 'C:\\Recycled'
   ];
 
@@ -1212,7 +1213,16 @@ var FS = (function () {
         if (a && a.icon24 && !node.icon24 && node.icon === (a.icon16 || a.icon)) node.icon24 = a.icon24;
       });
     });
-    appsSeen = Object.keys(registry);
+    /* Citrouille Search came to be listed under Programs after disks had been kept with it:
+       such a disk is given the shortcut, once */
+    var LISTED = 'browser@programs', web = registry.browser;
+    if (had && had.indexOf('browser') >= 0 && had.indexOf(LISTED) < 0 && web && !web.removed && sm) {
+      var programs = programsFolder(sm, '');
+      if (!programs.children.some(function (c) { return c.app === 'browser'; })) {
+        programs.children.push(autoShortcut(web.label, 'browser', web.icon16 || web.icon, web));
+      }
+    }
+    appsSeen = Object.keys(registry).concat(LISTED);
   }
 
   /* ---------- keeping the disks ---------- */

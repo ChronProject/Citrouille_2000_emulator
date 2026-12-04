@@ -309,6 +309,7 @@ LANG.add('fl', {
   "Bullets": "Punkttegn",
   "For Help, press F1": "Trykk F1 for å få hjelp",
   "Accessories": "Tilbehør",
+  "Startup": "Oppstart",
   "Performs basic arithmetic tasks with an on-screen calculator": "Utfører grunnleggende regneoppgaver med en kalkulator på skjermen",
   "Performs text-based (command-line) functions": "Utfører tekstbaserte (kommandolinje) funksjoner",
   "Creates and edits drawings": "Oppretter og redigerer tegninger",

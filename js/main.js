@@ -223,6 +223,11 @@
       else if (CPANEL.tasksBoot) CPANEL.tasksBoot();
       /* Getting Started greets the user, unless its box has been cleared */
       WELCOME.atBoot(opts);
+      /* what is in Start > Programs > Startup opens at every logon, in the menu's order */
+      var STARTUP = FS.STARTMENU + '\\Programs\\Startup', startup = FS.resolve(STARTUP);
+      if (startup) FS.menuSort(startup.children).forEach(function (n) {
+        if (!FS.isHidden(n)) openNode(n, STARTUP + '\\' + n.name);
+      });
       /* the accessibility programs Utility Manager is set to start with the computer */
       if (window.UTILMAN) UTILMAN.atBoot(opts);
       if (opts.open) {

@@ -309,6 +309,7 @@ LANG.add('av', {
   "Bullets": "Punkttegn",
   "For Help, press F1": "Tryk på F1 for at få hjælp",
   "Accessories": "Tilbehør",
+  "Startup": "Start",
   "Performs basic arithmetic tasks with an on-screen calculator": "Udfører grundlæggende regneopgaver med en lommeregner på skærmen",
   "Performs text-based (command-line) functions": "Udfører tekstbaserede funktioner (kommandolinje)",
   "Creates and edits drawings": "Opretter og redigerer tegninger",

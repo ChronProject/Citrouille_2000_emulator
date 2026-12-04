@@ -1573,7 +1573,7 @@ var Browser = (function () {
 
   APPS.registry.browser = {
     label: 'Citrouille Search', icon: I + 'search-browser32.png', icon16: I + 'search-browser16.png', icon24: I + 'search-browser24.png',
-    exe: 'search.exe', size: 92, dir: 'C:' + SEP + 'Program Files' + SEP + 'Citrouille Search', desktop: true, start: true, quick: true,
+    exe: 'search.exe', size: 92, dir: 'C:' + SEP + 'Program Files' + SEP + 'Citrouille Search', desktop: true, start: true, quick: true, group: '',
     comment: 'Finds and displays information and Web sites',
     run: function (node, path) {
       return open(node && path ? 'file:///' + path : undefined);

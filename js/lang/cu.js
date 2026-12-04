@@ -309,6 +309,7 @@ LANG.add('cu', {
   "Bullets": "Elenco puntato",
   "For Help, press F1": "Per la Guida, premere F1",
   "Accessories": "Accessori",
+  "Startup": "Esecuzione automatica",
   "Performs basic arithmetic tasks with an on-screen calculator": "Esegue operazioni aritmetiche di base con una calcolatrice sullo schermo",
   "Performs text-based (command-line) functions": "Esegue funzioni basate su testo (riga di comando)",
   "Creates and edits drawings": "Crea e modifica disegni",

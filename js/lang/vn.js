@@ -309,6 +309,7 @@ LANG.add('vn', {
   "Bullets": "Puces",
   "For Help, press F1": "Pour obtenir de l'aide, appuyez sur F1",
   "Accessories": "Accessoires",
+  "Startup": "Démarrage",
   "Performs basic arithmetic tasks with an on-screen calculator": "Effectue des opérations arithmétiques de base avec une calculatrice à l'écran",
   "Performs text-based (command-line) functions": "Exécute des fonctions en mode texte (ligne de commande)",
   "Creates and edits drawings": "Crée et modifie des dessins",

@@ -311,6 +311,7 @@ LANG.add('kr', {
   "Bullets": "Punkter",
   "For Help, press F1": "Tryck på F1 om du vill ha hjälp",
   "Accessories": "Tillbehör",
+  "Startup": "Autostart",
   "Performs basic arithmetic tasks with an on-screen calculator": "Utför enkla aritmetiska beräkningar med en kalkylator på skärmen",
   "Performs text-based (command-line) functions": "Utför textbaserade funktioner (kommandorad)",
   "Creates and edits drawings": "Skapar och redigerar ritningar",

@@ -262,3 +262,7 @@ C:{0}My Documents
 {0}px)
 image/png,image/jpeg,image/gif,image/bmp,audio/*,video/*,*/*;q=0.5
 *{cursor:{0} !important}a[href],a[href] *,area[href],label[for],summary{cursor:{1} !important}input,textarea{cursor:{2} !important}input[type=button],input[type=submit],input[type=reset],input[type=checkbox],input[type=radio],input[type=image],input[type=file]{cursor:{3} !important}
+{0}/news
+{0}/directory
+browser@programs
+{0}\Programs\Startup

@@ -304,6 +304,7 @@ LANG.add('ak', {
   "Bullets": "箇条書き",
   "For Help, press F1": "ヘルプを表示するには F1 キーを押してください。",
   "Accessories": "アクセサリ",
+  "Startup": "スタートアップ",
   "Performs basic arithmetic tasks with an on-screen calculator": "画面上の電卓で基本的な計算をします",
   "Performs text-based (command-line) functions": "テキスト ベースの (コマンド ライン) 機能を実行します",
   "Creates and edits drawings": "絵を作成、編集します",
