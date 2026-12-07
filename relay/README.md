@@ -17,6 +17,10 @@ answer, the browser puts up its own "The page cannot be displayed" page. The rel
 origins listed as `ALLOWED` at the top of `worker.js` (and, for files to be saved, scripts of
 those origins), fetches with GET only and carries no cookies. It sees which pages are visited through it.
 
+A page that moves itself with a script written into the page or one of its handlers
+(`location.href = ...`, `location.assign(...)`) is followed: the relay rewrites those. One that does
+it from a script file the site serves leaves the relay, and the address box stays where it was.
+
 ## Deploying it
 
 1. Sign in at https://dash.cloudflare.com/ (the free plan is enough).

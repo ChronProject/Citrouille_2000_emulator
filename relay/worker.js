@@ -126,6 +126,17 @@ function reporter(address, nested) {
     ' clearTimeout(wait); wait = setTimeout(function () { send(true); }, 100); });' +
     /* the emulator cannot see a link being followed in here: say the page is being left */
     'addEventListener("pagehide", function () { parent.postMessage({ c2k: "leaving" }, "*"); });' +
+    /* A script that sets location.href, or assigns or replaces the location, would take this
+       frame to the real site, past the relay, and nothing would tell the emulator where it had
+       gone. rewrite() has the scripts and handlers written into the page say __c2k.href = ...
+       and __c2k.assign(...) instead, which go through the relay. A script the site serves as a
+       file is not rewritten, and a browser will not let this page catch its moves (the
+       Navigation API does not report a move to another origin from a sandboxed frame) */
+    'function go(to) { var s = String(to);' +
+    ' if (s.charAt(0) === "#") { location.hash = s; return; }' +
+    ' var u; try { u = new URL(s, document.baseURI); } catch (x) { location.href = s; return; }' +
+    ' location.href = /^https?:$/.test(u.protocol) ? location.origin + (location.pathname.indexOf("/f/") === 0 ? "/f/" : "/p/") + u.href : s; }' +
+    'window.__c2k = { set href(v) { go(v); }, assign: go, replace: go };' +
     'addEventListener("click", function (e) {' +
     ' var a = e.target.closest && e.target.closest("a[data-c2k-anchor]"); if (!a) return; e.preventDefault();' +
     ' var n = a.getAttribute("data-c2k-anchor"), t = n && (document.getElementById(n) || document.getElementsByName(n)[0]);' +
@@ -202,8 +213,17 @@ function set(tag, name, value) {
   return at ? tag.replace(at.whole, written) : tag.replace(/^<[a-z]+/i, '$&' + written);
 }
 
+// a page's own script that moves it by setting its location (window.location.href = '...',
+// location = '...', location.assign('...'), location.replace('...')) is made to say
+// __c2k.href = ... and __c2k.assign(...), which the reporter defines to go through the relay
+const MOVES = /(?<![\w$.]|\b(?:var|let|const)\s+)(?:(?:window|self|document|top|parent)\s*\.\s*)?location(?:\s*\.\s*href)?(?=\s*=(?!=))/g;
+const CALLS = /(?<![\w$.])(?:(?:window|self|document|top|parent)\s*\.\s*)?location\s*\.\s*(assign|replace)(?=\s*\()/g;
+const moves = code => code.replace(MOVES, '__c2k.href').replace(CALLS, '__c2k.$1');
+
 // links, frames, forms and refreshes lead back through the relay; everything else (pictures,
-// style sheets, scripts) is fetched by the visitor's browser from the site itself
+// style sheets, scripts) is fetched by the visitor's browser from the site itself. A script
+// written into the page, and the handlers of its elements, are rewritten as above; one the
+// site serves as a file is not
 export function rewrite(html, address, relay, nested) {
   let base = address;
   const declared = /<base\b[^>]*>/i.exec(html);
@@ -228,6 +248,7 @@ export function rewrite(html, address, relay, nested) {
     let at = attribute(tag, attr);
     if (kind === 'form' && !at) at = { value: address };
     if (!at) return tag;
+    if (/^\s*javascript:/i.test(at.value)) return set(tag, attr, moves(at.value));
     if (at.value.charAt(0) === '#') return set(set(tag, 'data-c2k-anchor', at.value.slice(1)), attr, '#');
     const target = (attribute(tag, 'target') || { value: into }).value;
     const to = through(at.value, nested || kind === 'frame' || kind === 'iframe' || (!!target && target.charAt(0) !== '_'));
@@ -243,6 +264,12 @@ export function rewrite(html, address, relay, nested) {
     const c = attribute(tag, 'content'), m = c && /^(\s*[\d.]+\s*;\s*url\s*=\s*)['"]?(.*?)['"]?\s*$/i.exec(c.value);
     const to = m && through(m[2], nested);
     return to ? set(tag, 'content', m[1] + to) : tag;
+  });
+  html = html.replace(/(\son[a-z]+\s*=\s*)("[^"]*"|'[^']*')/gi, (all, left, value) => left + moves(value));
+  html = html.replace(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi, (all, tag, code) => {
+    const type = attribute(' ' + tag, 'type');
+    if (/\ssrc\s*=/i.test(tag) || (type && !/javascript|ecmascript|module/i.test(type.value))) return all;
+    return '<script' + tag + '>' + moves(code) + '</script>';
   });
   const head = '<base href="' + escape(base) + (into ? '" target="' + escape(into) : '') + '">' + reporter(address, nested);
   return /<head\b[^>]*>/i.test(html) ? html.replace(/<head\b[^>]*>/i, '$&' + head) : head + html;
